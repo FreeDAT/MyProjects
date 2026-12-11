@@ -47,7 +47,17 @@ def tournees(duree: np.ndarray, noeuds: list[int], demandes: list[float], limite
     dem = [0] + [int(round(d)) for d in demandes]
     sous = duree[np.ix_(tous, tous)]
     cout = np.rint(sous + np.r_[0, np.full(len(noeuds), VIDAGE_S)][None, :]).astype(np.int64)   # vidage compté à l'arrivée
-    nv = math.ceil(sum(dem) / CAPACITE_CAMION) + 1
+    # nombre de camions disponibles : assez pour qu'un remplissage glouton tienne toujours (chaque camion peut perdre
+    # au plus une colonne de place) ; un camion inutilisé ne coûte rien
+    nv = math.ceil(sum(dem) / (CAPACITE_CAMION - max(dem))) + 1
+    for essai in range(3):
+        routes_cout = _resoudre(cout, dem, tous, nv + 2 * essai, limite_s * (1 + essai))
+        if routes_cout is not None:
+            return routes_cout
+    raise RuntimeError("pas de solution")
+
+
+def _resoudre(cout: np.ndarray, dem: list[int], tous: list[int], nv: int, limite_s: int) -> tuple[list[list[int]], float] | None:
     gestion = pywrapcp.RoutingIndexManager(len(tous), nv, 0)
     modele = pywrapcp.RoutingModel(gestion)
     rappel = modele.RegisterTransitCallback(lambda i, j: int(cout[gestion.IndexToNode(i), gestion.IndexToNode(j)]))
@@ -60,7 +70,7 @@ def tournees(duree: np.ndarray, noeuds: list[int], demandes: list[float], limite
     p.time_limit.seconds = limite_s
     sol = modele.SolveWithParameters(p)
     if sol is None:
-        raise RuntimeError("pas de solution")
+        return None
     routes = []
     for v in range(nv):
         i, r = modele.Start(v), []
