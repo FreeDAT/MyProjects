@@ -14,7 +14,8 @@ from __future__ import annotations
 import argparse
 import io
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time as dtime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import pandas as pd
@@ -36,8 +37,12 @@ def jours(debut: date, fin: date):
 
 def telecharger_periode(debut: date, fin: date, tentatives: int = 3) -> pd.DataFrame:
     """Un seul appel API pour toute la période, avec reprise en cas d'erreur réseau."""
+    # Bornes en UTC des journées françaises demandées (le champ « date » de l'API est du texte, non filtrable)
+    paris = ZoneInfo("Europe/Paris")
+    t0 = datetime.combine(debut, dtime(0), paris).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    t1 = datetime.combine(fin + timedelta(days=1), dtime(0), paris).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     params = {"select": ",".join(COLONNES), "delimiter": ";",
-              "where": f"date >= date'{debut}' AND date <= date'{fin}'", "order_by": "date_heure"}
+              "where": f"date_heure >= date'{t0}' AND date_heure < date'{t1}'", "order_by": "date_heure"}
     for essai in range(1, tentatives + 1):
         try:
             r = requests.get(API, params=params, timeout=120)

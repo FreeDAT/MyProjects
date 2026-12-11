@@ -68,7 +68,7 @@ jobs:
           from airflow.models import DagBag
           bag = DagBag("airflow/dags", include_examples=False)
           assert not bag.import_errors, bag.import_errors
-          dag = bag.get_dag("energie_quotidien")
+          dag = bag.dags["energie_quotidien"]
           print(dag.dag_id, [t.task_id for t in dag.topological_sort()], dag.schedule_interval)
           PY
 
