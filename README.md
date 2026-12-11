@@ -22,6 +22,10 @@ Modèle de machine learning entraîné sur 8 719 ventes réelles (DVF 2024). La 
 Pipeline de bout en bout sur les 54 402 accidents corporels de 2024 : API open data, base SQL, rapport qualité, requêtes analytiques et modèle de gravité (**ROC-AUC 0,79**).
 `ETL` `SQL` `Qualité des données` `Classification` · [Tableau de bord par département](https://freedat.github.io/MyProjects/securite-routiere-pipeline/docs/) · [Notebook](securite-routiere-pipeline/notebooks/exploration.ipynb)
 
+### [Le DPE fait-il le prix ? La valeur verte dans les Bouches-du-Rhône](dpe-valeur-verte)
+98 073 ventes reliées aux diagnostics énergétiques de l'ADEME sans identifiant commun, puis modèle hédonique : un logement classé B se vend **7,7 % plus cher** qu'un logement D comparable, mais les passoires ne subissent pas de décote nette dans ce département.
+`Appariement de bases` `Économétrie` `Régression hédonique` `Robustesse` · [Simulateur](https://freedat.github.io/MyProjects/dpe-valeur-verte/docs/) · [Notebook](dpe-valeur-verte/notebooks/exploration.ipynb)
+
 ## Stack
 
 Python (pandas, NumPy, SciPy, scikit-learn) · SQL / PostgreSQL · MongoDB · FME · Power BI · Superset · QGIS / ArcGIS · pytest · GitHub Actions · AWS & Azure

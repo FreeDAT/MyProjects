@@ -1,0 +1,33 @@
+{
+  "ventes_appariees": 15370,
+  "logements_diagnostiques": 331762,
+  "repartition_parc": {
+    "A": 0.039,
+    "B": 0.126,
+    "C": 0.427,
+    "D": 0.267,
+    "E": 0.104,
+    "F": 0.03,
+    "G": 0.008
+  },
+  "part_passoires_FG": 0.038,
+  "effet_prix_par_etiquette_vs_D": {
+    "A": 0.0552,
+    "B": 0.0775,
+    "C": 0.0436,
+    "E": -0.013,
+    "F": -0.0091,
+    "G": 0.0461
+  },
+  "valeur_bien_median": 216000.0,
+  "prime_B_vs_D_euros_bien_median": 16700.0,
+  "prime_C_vs_D_euros_bien_median": 9400.0,
+  "gain_E_vers_C_euros_bien_median": 12200.0,
+  "valeur_mediane_par_type": {
+    "Appartement": 175000.0,
+    "Maison": 341800.0
+  },
+  "r2_modele": 0.495,
+  "ventes_totales": 98073,
+  "dpe_total": 483119
+}

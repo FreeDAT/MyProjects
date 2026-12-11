@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        projet: [accessibilite-transports-marseille, prix-immobilier-marseille-ml, securite-routiere-pipeline]
+        projet: [accessibilite-transports-marseille, prix-immobilier-marseille-ml, securite-routiere-pipeline, dpe-valeur-verte]
     defaults:
       run:
         working-directory: ${{ matrix.projet }}

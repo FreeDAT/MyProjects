@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le DPE fait-il le prix ? Bouches-du-Rhône</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --bg:#F8F9FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1150px; margin:auto; padding-left:24px; padding-right:24px; }
+  header { padding-top:20px; } h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns: 330px 1fr; gap:20px; padding-top:16px; padding-bottom:20px; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:14px 0 6px; } label:first-child { margin-top:0; }
+  select, input[type=range] { width:100%; } select { padding:8px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  .seg { display:flex; gap:4px; } .seg button { flex:1; padding:7px 0; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-weight:700; }
+  .seg button.on { outline:3px solid var(--ink); outline-offset:-3px; }
+  .big { font-size:32px; font-weight:700; color:var(--accent); margin-top:16px; }
+  .sub { font-size:13px; color:var(--muted); line-height:1.5; }
+  .right { display:grid; gap:20px; }
+  svg text { font-size:12px; fill:var(--muted); }
+  footer { font-size:12px; color:var(--muted); padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Le DPE fait-il le prix ? La valeur verte dans les Bouches-du-Rhône</h1>
+  <p id="intro"></p>
+</header>
+<main>
+  <section class="panel">
+    <label for="commune">Commune</label><select id="commune"></select>
+    <label>Type de bien</label><div class="seg" id="type"></div>
+    <label for="surface">Surface : <b id="surface-val"></b></label><input type="range" id="surface" min="15" max="200" step="5" value="65">
+    <label>Étiquette DPE</label><div class="seg" id="etiquette"></div>
+    <div class="big" id="valeur"></div>
+    <div class="sub" id="detail"></div>
+  </section>
+  <section class="right">
+    <div class="panel"><h2>Valeur du même bien selon son étiquette</h2><svg id="barres" width="100%" height="260"></svg></div>
+    <div class="panel"><h2>Effet de l'étiquette sur le prix, à caractéristiques égales (référence D, intervalle de confiance à 95 %)</h2><svg id="effets" width="100%" height="220"></svg></div>
+  </section>
+</main>
+<footer>Données : ventes DVF 2022-2025 (DGFiP / Etalab) appariées aux DPE de l'ADEME. Modèle hédonique à commune, type de bien, surface, époque de construction et trimestre de vente identiques. Estimation indicative.</footer>
+<script>
+const D = {"effets": {"A": {"effet": 0.0552, "bas": 0.0235, "haut": 0.0879}, "B": {"effet": 0.0775, "bas": 0.0577, "haut": 0.0977}, "C": {"effet": 0.0436, "bas": 0.0299, "haut": 0.0574}, "E": {"effet": -0.013, "bas": -0.0325, "haut": 0.007}, "F": {"effet": -0.0091, "bas": -0.0449, "haut": 0.028}, "G": {"effet": 0.0461, "bas": -0.0249, "haut": 0.1221}}, "communes": {"Aix en Provence": {"Appartement": {"prix": 4866, "ventes": 378}}, "Allauch": {"Appartement": {"prix": 3500, "ventes": 15}, "Maison": {"prix": 4600, "ventes": 17}}, "Arles": {"Appartement": {"prix": 2413, "ventes": 39}, "Maison": {"prix": 2676, "ventes": 63}}, "Aubagne": {"Appartement": {"prix": 2677, "ventes": 64}}, "Chateauneuf-les-Martigues": {"Maison": {"prix": 3421, "ventes": 22}}, "Chateaurenard": {"Maison": {"prix": 3101, "ventes": 15}}, "Gardanne": {"Appartement": {"prix": 3032, "ventes": 19}}, "Istres": {"Appartement": {"prix": 2329, "ventes": 38}, "Maison": {"prix": 3116, "ventes": 45}}, "La Ciotat": {"Appartement": {"prix": 4455, "ventes": 98}, "Maison": {"prix": 5952, "ventes": 16}}, "Lambesc": {"Maison": {"prix": 3766, "ventes": 15}}, "Mallemort": {"Appartement": {"prix": 4460, "ventes": 17}}, "Marignane": {"Appartement": {"prix": 2267, "ventes": 70}, "Maison": {"prix": 3774, "ventes": 26}}, "Marseille 10Eme": {"Appartement": {"prix": 2321, "ventes": 85}}, "Marseille 11Eme": {"Appartement": {"prix": 2329, "ventes": 33}}, "Marseille 12Eme": {"Appartement": {"prix": 3494, "ventes": 41}}, "Marseille 13Eme": {"Appartement": {"prix": 2123, "ventes": 42}}, "Marseille 14Eme": {"Appartement": {"prix": 1383, "ventes": 65}}, "Marseille 15Eme": {"Appartement": {"prix": 1579, "ventes": 37}, "Maison": {"prix": 2655, "ventes": 17}}, "Marseille 16Eme": {"Appartement": {"prix": 2500, "ventes": 15}, "Maison": {"prix": 3619, "ventes": 15}}, "Marseille 1Er": {"Appartement": {"prix": 3049, "ventes": 224}}, "Marseille 2Eme": {"Appartement": {"prix": 3120, "ventes": 88}}, "Marseille 3Eme": {"Appartement": {"prix": 1632, "ventes": 149}}, "Marseille 4Eme": {"Appartement": {"prix": 2818, "ventes": 296}}, "Marseille 5Eme": {"Appartement": {"prix": 3343, "ventes": 306}}, "Marseille 6Eme": {"Appartement": {"prix": 3718, "ventes": 299}}, "Marseille 7Eme": {"Appartement": {"prix": 4590, "ventes": 175}, "Maison": {"prix": 8626, "ventes": 19}}, "Marseille 8Eme": {"Appartement": {"prix": 3912, "ventes": 168}}, "Marseille 9Eme": {"Appartement": {"prix": 2809, "ventes": 72}}, "Martigues": {"Appartement": {"prix": 2329, "ventes": 93}, "Maison": {"prix": 3844, "ventes": 22}}, "Miramas": {"Maison": {"prix": 2752, "ventes": 16}}, "Pelissanne": {"Maison": {"prix": 3765, "ventes": 15}}, "Saint Martin de Crau": {"Maison": {"prix": 2892, "ventes": 19}}, "Salon-de-Provence": {"Appartement": {"prix": 2232, "ventes": 133}, "Maison": {"prix": 3611, "ventes": 25}}, "Sausset-les-Pins": {"Maison": {"prix": 5981, "ventes": 16}}, "Tarascon": {"Appartement": {"prix": 1137, "ventes": 24}}, "Vitrolles": {"Appartement": {"prix": 2757, "ventes": 24}, "Maison": {"prix": 3770, "ventes": 43}}}, "repartition": {"A": 0.039, "B": 0.126, "C": 0.427, "D": 0.267, "E": 0.104, "F": 0.03, "G": 0.008}, "ventes": 15370, "logements": 331762};
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("fr-FR");
+const E = ["A","B","C","D","E","F","G"], C = {A:"#009C6D",B:"#52B153",C:"#78BD76",D:"#F4E70F",E:"#F0B50F",F:"#EB8235",G:"#D7221F"};
+// Un effet dont l'intervalle de confiance contient 0 n'est pas distinguable de D : on ne l'applique pas
+const signif = e => e !== "D" && !(D.effets[e].bas < 0 && D.effets[e].haut > 0);
+const eff = e => signif(e) ? D.effets[e].effet : 0;
+$("intro").textContent = `${fmt(D.ventes)} ventes reliées à leur diagnostic de performance énergétique, sur ${fmt(D.logements)} logements diagnostiqués.`;
+const noms = Object.keys(D.communes).sort((a, b) => Object.values(D.communes[b]).reduce((s, x) => s + x.ventes, 0) - Object.values(D.communes[a]).reduce((s, x) => s + x.ventes, 0));
+noms.forEach(n => $("commune").add(new Option(n, n)));
+let etat = { commune: noms[0], type: "Appartement", surface: 65, etiquette: "D" };
+["Appartement", "Maison"].forEach(t => { const b = document.createElement("button"); b.textContent = t; b.style.fontWeight = 400; b.dataset.t = t; b.onclick = () => { etat.type = t; maj(); }; $("type").appendChild(b); });
+E.forEach(e => { const b = document.createElement("button"); b.textContent = e; b.style.background = C[e]; b.dataset.e = e; b.onclick = () => { etat.etiquette = e; maj(); }; $("etiquette").appendChild(b); });
+$("commune").onchange = e => { etat.commune = e.target.value; maj(); };
+$("surface").oninput = e => { etat.surface = +e.target.value; maj(); };
+const NS = "http://www.w3.org/2000/svg";
+function el(t, a, p) { const x = document.createElementNS(NS, t); for (const k in a) x.setAttribute(k, a[k]); p.appendChild(x); return x; }
+function maj() {
+  const com = D.communes[etat.commune];
+  if (!com[etat.type]) etat.type = Object.keys(com)[0];
+  document.querySelectorAll("#type button").forEach(b => { b.classList.toggle("on", b.dataset.t === etat.type); b.disabled = !com[b.dataset.t]; b.style.background = b.dataset.t === etat.type ? "#243B6B" : "#fff"; b.style.color = b.dataset.t === etat.type ? "#fff" : (com[b.dataset.t] ? "#1B1F24" : "#C7CCD4"); });
+  document.querySelectorAll("#etiquette button").forEach(b => b.classList.toggle("on", b.dataset.e === etat.etiquette));
+  $("surface-val").textContent = etat.surface + " m²";
+  const ref = com[etat.type].prix * etat.surface, val = e => ref * (1 + eff(e)), v = val(etat.etiquette);
+  $("valeur").textContent = fmt(Math.round(v / 1000) * 1000) + " €";
+  const best = val("B");
+  $("detail").innerHTML = `Valeur estimée d'un ${etat.type.toLowerCase()} de ${etat.surface} m² classé <b>${etat.etiquette}</b> à ${etat.commune} (prix de référence ${fmt(com[etat.type].prix)} €/m² pour un bien classé D, ${com[etat.type].ventes} ventes).<br>` +
+    (etat.etiquette !== "D" && !signif(etat.etiquette) ? `L'effet de l'étiquette ${etat.etiquette} n'est pas statistiquement différent de D : même valeur retenue.<br>` : "") + (etat.etiquette !== "B" ? `Classé B, ce même bien vaudrait environ <b>${best > v ? "+" : ""}${fmt(Math.round((best - v) / 100) * 100)} €</b>.` : "C'est l'étiquette la mieux valorisée dans le département.");
+  // valeur par étiquette
+  let s = $("barres"); s.innerHTML = ""; let W = s.clientWidth || 600, H = 260, B = 26, T = 34, w = W / E.length;
+  const vals = E.map(val), lo = Math.min(...vals) * 0.9, hi = Math.max(...vals);
+  E.forEach((e, i) => { const h = (H - B - T) * (vals[i] - lo) / (hi - lo) + 10;
+    el("rect", { x: i * w + 8, y: H - B - h, width: w - 16, height: h, fill: C[e], rx: 3, stroke: e === etat.etiquette ? "#1B1F24" : "none", "stroke-width": 2.5 }, s);
+    el("text", { x: i * w + w / 2, y: H - B - h - 6, "text-anchor": "middle", style: "fill:#1B1F24;font-weight:600" }, s).textContent = fmt(Math.round(vals[i] / 1000)) + " k€";
+    el("text", { x: i * w + w / 2, y: H - 8, "text-anchor": "middle", style: "font-weight:700" }, s).textContent = e; });
+  // effets
+  s = $("effets"); s.innerHTML = ""; W = s.clientWidth || 600; H = 220; const L = 30, R = 20, lo2 = -0.06, hi2 = 0.13, sx = x => L + (W - L - R) * (x - lo2) / (hi2 - lo2), h2 = (H - 30) / E.length;
+  [-0.05, 0, 0.05, 0.1].forEach(x => { el("line", { x1: sx(x), x2: sx(x), y1: 0, y2: H - 24, stroke: x === 0 ? "#1B1F24" : "#EEF0F3" }, s); el("text", { x: sx(x), y: H - 8, "text-anchor": "middle" }, s).textContent = (x > 0 ? "+" : "") + Math.round(x * 100) + " %"; });
+  E.forEach((e, i) => { const y = i * h2 + h2 / 2; el("text", { x: 8, y: y + 4, style: "font-weight:700;fill:" + C[e] }, s).textContent = e;
+    if (e === "D") { el("circle", { cx: sx(0), cy: y, r: 5, fill: C[e], stroke: "#1B1F24" }, s); return; }
+    const r = D.effets[e]; el("line", { x1: sx(r.bas), x2: sx(r.haut), y1: y, y2: y, stroke: "#9CA3AF", "stroke-width": 3 }, s);
+    el("circle", { cx: sx(r.effet), cy: y, r: 6, fill: C[e], stroke: "#1B1F24" }, s); });
+}
+window.onresize = maj; maj();
+</script>
+</body>
+</html>
