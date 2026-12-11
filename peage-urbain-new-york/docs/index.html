@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Péage urbain de New York : moins de trajets, plus de vitesse ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --jaune:#d99a00; --vtc:#2457c5; --vert:#1a8f5a; --rouge:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .outils button, select { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:10px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; }
+  .legende i { display:inline-block; width:22px; height:10px; border-radius:2px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Péage urbain de New York : moins de trajets, plus de vitesse ?</h1>
+  <p class="sous" id="sous">Depuis le 5 janvier 2025, chaque trajet en taxi (0,75 $) ou en VTC (1,50 $) qui entre dans Manhattan au sud de la 60e rue, en sort ou y circule paie un péage. Tous les trajets publiés par la Taxi &amp; Limousine Commission depuis 2009 sont lus ici avec DuckDB.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="services"></div>
+    <div class="outils"><select id="analyse"></select></div>
+    <h2 id="titre_courbe">Effet mois par mois</h2>
+    <svg id="courbe" viewBox="0 0 1000 330" width="100%"></svg>
+    <p class="note">Chaque point compare l'écart entre le groupe concerné et le groupe témoin (trajets entièrement hors de Manhattan) à ce même écart un an plus tôt, au même jour de la semaine ; 2026 est comparée à 2024. Avant 2025, les points sont des placebos (années sans péage) et doivent rester autour de zéro. Intervalles à 95 % (Newey-West).</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Effets par période</h2>
+    <table id="effets"></table>
+    <p class="note">Écart en %, d'une année sur l'autre, après neutralisation de ce qui touche toute la ville, avec la marge d'erreur à 95 %. Vitesses calculées sur les trajets plausibles (1 min à 3 h, 0,1 à 50 miles, 1 à 60 mph).</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Où les départs ont-ils baissé ?</h2>
+      <div class="outils" id="carte_mesure"></div>
+      <svg id="carte" viewBox="0 0 520 560" width="100%"></svg>
+      <div class="legende" id="carte_legende"></div>
+      <p class="note">Février à décembre 2025 contre les mêmes mois de 2024, taxis jaunes et VTC. Contour épais : zone de péage, déduite des trajets internes à chaque zone qui paient le péage.</p>
+    </section>
+    <section class="bloc">
+      <h2>Qui paie le péage ?</h2>
+      <table id="peage"></table>
+      <p class="note">Les trajets qui ne commencent ni ne finissent dans la zone mais la traversent paient aussi : ils expliquent la part de trajets « hors zone » qui paient.</p>
+      <h2 style="margin-top:18px">Ordres de grandeur</h2>
+      <table id="niveaux"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Dix-sept ans de taxis et de VTC à New York</h2>
+    <svg id="long" viewBox="0 0 1000 300" width="100%"></svg>
+    <p class="note" id="note_long">Trajets par mois. Les VTC à grand volume (Uber, Lyft, Via, Juno) sont publiés depuis février 2019.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Chaque fichier mensuel (Parquet) est téléchargé, résumé par DuckDB (jour × heure × catégorie de départ × catégorie d'arrivée) puis supprimé ; les noms de colonnes, qui ont changé depuis 2009, sont détectés fichier par fichier. Différence de différences quotidienne, d'une année sur l'autre, avec un groupe témoin hors de Manhattan, placebos sur 2023 et 2024, erreurs-types de Newey-West. Les résumés sont mis en cache : seuls les nouveaux mois sont recalculés. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/peage-urbain-new-york">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => { const v = +(x * 100).toFixed(d) || 0; return (v > 0 ? "+" : "") + fmt(v, d) + " %"; };
+const SERV = { fhvhv: "VTC (Uber, Lyft)", yellow: "Taxis jaunes" }, COUL = { yellow: "#d99a00", green: "#1a8f5a", fhvhv: "#2457c5" };
+let D, service = "fhvhv", analyse = "trajets_zone", mesure = "evolution_departs";
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; return fetch("zones.geojson").then(r => r.ok ? r.json() : null).catch(() => null); })
+  .then(g => { D.geo = g; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+const effet = (s, a, p) => D.effets.find(e => e.service === s && e.analyse === a && e.periode === p);
+function init() {
+  const v = D.volumes, an = "2025 (contre 2024)";
+  const t = effet("fhvhv", "trajets_zone", an), ty = effet("yellow", "trajets_zone", an), vz = effet("yellow", "vitesse_zone_plein_tarif", an);
+  const p25 = D.peage.filter(p => p.annee === 2025), parJour = p25.reduce((s, p) => s + p.peage_par_jour_dollars, 0);
+  document.getElementById("kpis").innerHTML = [
+    [fmt(v.lignes / 1e9, 2) + " Md", `trajets lus dans ${fmt(v.fichiers)} fichiers (${fmt(v.octets / 1e9)} Go), de ${Object.values(v.par_service).map(s => s.premier_mois).sort()[0]} à ${Object.values(v.par_service).map(s => s.dernier_mois).sort().pop()}`],
+    [t ? pct(t.effet) : "–", `trajets en VTC qui touchent la zone en 2025${ty ? " (taxis jaunes : " + pct(ty.effet) + ")" : ""}, par rapport aux trajets hors de Manhattan`],
+    [vz ? pct(vz.effet) : "–", "vitesse des taxis dans la zone aux heures de plein tarif, en 2025"],
+    [parJour ? fmt(parJour) + " $" : "–", "de péage payés chaque jour par les passagers des taxis et des VTC en 2025"],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  document.getElementById("services").innerHTML = Object.entries(SERV).map(([k, l]) => `<button data-k="${k}" class="${k === service ? "actif" : ""}">${l}</button>`).join("");
+  document.querySelectorAll("#services button").forEach(b => b.onclick = () => { service = b.dataset.k; document.querySelectorAll("#services button").forEach(x => x.classList.toggle("actif", x === b)); courbe(); tableau(); });
+  const libs = [...new Map(D.effets.map(e => [e.analyse, e.libelle])).entries()];
+  const sel = document.getElementById("analyse");
+  sel.innerHTML = libs.map(([k, l]) => `<option value="${k}" ${k === analyse ? "selected" : ""}>${l}</option>`).join("");
+  sel.onchange = () => { analyse = sel.value; courbe(); };
+  document.getElementById("carte_mesure").innerHTML = [["evolution_departs", "Départs"], ["evolution_vitesse", "Vitesse dans Manhattan"]].map(([k, l]) => `<button data-k="${k}" class="${k === mesure ? "actif" : ""}">${l}</button>`).join("");
+  document.querySelectorAll("#carte_mesure button").forEach(b => b.onclick = () => { mesure = b.dataset.k; document.querySelectorAll("#carte_mesure button").forEach(x => x.classList.toggle("actif", x === b)); carte(); });
+  courbe(); tableau(); carte(); peage(); niveaux(); long();
+}
+function courbe() {
+  const c = (D.courbes[service + "|" + analyse] || []).filter(r => r.effet !== null), W = 1000, H = 330, g = 60, b = 40;
+  document.getElementById("titre_courbe").textContent = (D.effets.find(e => e.analyse === analyse) || {}).libelle + " — " + SERV[service];
+  if (!c.length) { document.getElementById("courbe").innerHTML = ""; return; }
+  const vals = c.flatMap(r => [r.ic_bas, r.ic_haut]).filter(x => x !== null), mn = Math.min(...vals, -0.02), mx = Math.max(...vals, 0.02);
+  const x = i => g + (i + 0.5) * (W - g - 10) / c.length, y = v => H - b - (v - mn) / (mx - mn) * (H - b - 20);
+  let h = "";
+  const pas = (mx - mn) > 0.4 ? 0.1 : (mx - mn) > 0.15 ? 0.05 : 0.02;
+  for (let t = Math.ceil(mn / pas) * pas; t <= mx; t += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${pct(t, 0)}</text>`;
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
+  const i0 = c.findIndex(r => r.mois >= "2025-01");
+  if (i0 >= 0) h += `<line x1="${x(i0) - (W - g) / c.length / 2}" x2="${x(i0) - (W - g) / c.length / 2}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="4 4"/><text x="${x(i0) - (W - g) / c.length / 2 + 4}" y="20">péage</text>`;
+  c.forEach((r, i) => {
+    const coul = r.mois >= "2025-01" ? "#c2410c" : "#9aa3af";
+    if (r.ic_bas !== null) h += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(r.ic_bas)}" y2="${y(r.ic_haut)}" stroke="${coul}" stroke-opacity=".45" stroke-width="3"/>`;
+    h += `<circle cx="${x(i)}" cy="${y(r.effet)}" r="3.5" fill="${coul}"><title>${r.mois} : ${pct(r.effet)}</title></circle>`;
+    if (r.mois.endsWith("-01")) h += `<text x="${x(i)}" y="${H - 14}" text-anchor="middle">${r.mois.slice(0, 4)}</text>`;
+  });
+  document.getElementById("courbe").innerHTML = h;
+}
+function tableau() {
+  const E = D.effets.filter(e => e.service === service), per = [...new Set(E.map(e => e.periode))];
+  const libs = [...new Map(E.map(e => [e.analyse, e.libelle])).entries()];
+  document.getElementById("effets").innerHTML = "<tr><th>" + SERV[service] + "</th>" + per.map(p => `<th class="n">${p}</th>`).join("") + "</tr>" +
+    libs.map(([k, l]) => "<tr><td>" + l + "</td>" + per.map(p => { const e = E.find(r => r.analyse === k && r.periode === p);
+      return `<td class="n">${e && e.effet !== null ? (p.startsWith("placebo") ? pct(e.effet) : "<b>" + pct(e.effet) + "</b>") + ` <span class="note">± ${fmt(1.96 * e.se * 100, 1)}</span>` : "–"}</td>`; }).join("") + "</tr>").join("");
+}
+function carte() {
+  const svg = document.getElementById("carte");
+  if (!D.geo) { svg.innerHTML = "<text x='10' y='20'>Carte indisponible</text>"; return; }
+  const Z = new Map(D.zones.map(z => [z.zone, z])), W = 520, H = 560;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const anneaux = f => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates);
+  D.geo.features.forEach(f => anneaux(f).forEach(p => p[0].forEach(([lo, la]) => { x0 = Math.min(x0, lo); x1 = Math.max(x1, lo); y0 = Math.min(y0, la); y1 = Math.max(y1, la); })));
+  const k = Math.cos(40.7 * Math.PI / 180), s = Math.min((W - 10) / ((x1 - x0) * k), (H - 10) / (y1 - y0));
+  const px = lo => 5 + (lo - x0) * k * s, py = la => 5 + (y1 - la) * s;
+  const echelle = mesure === "evolution_departs" ? 0.3 : 0.15;
+  const couleur = v => { if (v === null || v === undefined || isNaN(v)) return "#eef0f3"; const t = Math.max(-1, Math.min(1, v / echelle));
+    return t < 0 ? `rgb(${215 + 40 * (1 + t)},${80 + 175 * (1 + t)},${60 + 195 * (1 + t)})` : `rgb(${255 - 200 * t},${255 - 120 * t},${255 - 60 * t})`; };
+  let h = "";
+  D.geo.features.forEach(f => {
+    const z = Z.get(f.properties.id) || {}, v = z[mesure];
+    const d = anneaux(f).map(p => p.map(r => "M" + r.map(([lo, la]) => px(lo).toFixed(1) + "," + py(la).toFixed(1)).join("L") + "Z").join("")).join("");
+    h += `<path d="${d}" fill="${couleur(v)}" stroke="${f.properties.cat === "Z" ? "#1d2433" : "#fff"}" stroke-width="${f.properties.cat === "Z" ? 1.2 : 0.5}"><title>${f.properties.zone} : ${v === null || v === undefined ? "–" : pct(v)}</title></path>`;
+  });
+  svg.innerHTML = h;
+  document.getElementById("carte_legende").innerHTML = `<span><i style="background:${couleur(-echelle)}"></i> ${pct(-echelle, 0)}</span><span><i style="background:${couleur(0)}"></i> 0 %</span><span><i style="background:${couleur(echelle)}"></i> ${pct(echelle, 0)}</span><span><i style="background:#eef0f3"></i> trop peu de trajets</span>`;
+}
+function peage() {
+  const P = D.peage.filter(p => p.annee === 2025);
+  document.getElementById("peage").innerHTML = "<tr><th>2025</th><th>Trajets</th><th class='n'>Qui paient</th><th class='n'>Péage par jour</th></tr>" +
+    P.map(p => `<tr><td>${SERV[p.service] || p.service}</td><td>${p.touche ? "touchent la zone" : "hors zone"}</td><td class="n">${pct(p.part_qui_paient, 1).replace("+", "")}</td><td class="n">${fmt(p.peage_par_jour_dollars)} $</td></tr>`).join("");
+}
+function niveaux() {
+  const N = D.niveaux.filter(n => (n.annee === 2024 || n.annee === 2025) && ["ZZ", "BB", "MM"].includes(n.classe) && n.service !== "green");
+  const nom = { ZZ: "dans la zone", BB: "hors de Manhattan", MM: "reste de Manhattan" };
+  document.getElementById("niveaux").innerHTML = "<tr><th>Service</th><th>Trajets</th><th class='n'>Par jour 2024</th><th class='n'>2025</th><th class='n'>Vitesse 2024</th><th class='n'>2025</th></tr>" +
+    ["fhvhv", "yellow"].flatMap(s => ["ZZ", "MM", "BB"].map(c => { const a = N.find(n => n.service === s && n.classe === c && n.annee === 2024), b = N.find(n => n.service === s && n.classe === c && n.annee === 2025);
+      return a && b ? `<tr><td>${SERV[s]}</td><td>${nom[c]}</td><td class="n">${fmt(a.trajets_par_jour)}</td><td class="n">${fmt(b.trajets_par_jour)}</td><td class="n">${fmt(a.vitesse_kmh, 1)} km/h</td><td class="n">${fmt(b.vitesse_kmh, 1)} km/h</td></tr>` : ""; })).join("");
+}
+function long() {
+  const M = D.mensuel, mois = [...new Set(M.map(m => m.mois))].sort(), W = 1000, H = 300, g = 60, b = 30;
+  const mx = Math.max(...M.map(m => m.trajets)) * 1.05, x = i => g + i * (W - g - 10) / (mois.length - 1), y = v => H - b - v / mx * (H - b - 10);
+  let h = "";
+  for (let t = 0; t <= mx; t += 5e6) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t / 1e6)} M</text>`;
+  mois.forEach((m, i) => { if (m.endsWith("-01") && +m.slice(0, 4) % 2 === 1) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m.slice(0, 4)}</text>`; });
+  ["yellow", "green", "fhvhv"].forEach((s, k) => {
+    const pts = mois.map((m, i) => { const r = M.find(u => u.service === s && u.mois === m); return r ? `${x(i).toFixed(1)},${y(r.trajets).toFixed(1)}` : null; }).filter(Boolean);
+    if (pts.length) h += `<polyline fill="none" stroke="${COUL[s]}" stroke-width="2" points="${pts.join(" ")}"/><text x="${W - 14}" y="${18 + k * 16}" text-anchor="end" style="fill:${COUL[s]}">— ${({ yellow: "taxis jaunes", green: "taxis verts", fhvhv: "VTC (Uber, Lyft)" })[s]}</text>`;
+  });
+  document.getElementById("long").innerHTML = h;
+}
+</script>
+</body>
+</html>
