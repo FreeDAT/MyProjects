@@ -1,0 +1,120 @@
+{
+  "delai_mois": 0,
+  "periode": [
+    "2023-01",
+    "2025-12"
+  ],
+  "politiques": [
+    {
+      "politique": "statique",
+      "mae_moyenne": 830.1228758651467,
+      "reentrainements": 0,
+      "deploiements": 0,
+      "secondes_de_calcul": 0.9,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "annuel",
+      "mae_moyenne": 826.8156499950544,
+      "reentrainements": 2,
+      "deploiements": 2,
+      "secondes_de_calcul": 6.3,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "mensuel",
+      "mae_moyenne": 825.0933145187216,
+      "reentrainements": 34,
+      "deploiements": 19,
+      "secondes_de_calcul": 74.7,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "sur_alerte",
+      "mae_moyenne": 830.1228758651467,
+      "reentrainements": 0,
+      "deploiements": 0,
+      "secondes_de_calcul": 1.8,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "statique",
+      "mae_moyenne": 832.0979595122974,
+      "reentrainements": 0,
+      "deploiements": 0,
+      "secondes_de_calcul": 0.8,
+      "scenario": "choc_de_prix_juin_2024"
+    },
+    {
+      "politique": "annuel",
+      "mae_moyenne": 813.5630054238312,
+      "reentrainements": 2,
+      "deploiements": 2,
+      "secondes_de_calcul": 5.5,
+      "scenario": "choc_de_prix_juin_2024"
+    },
+    {
+      "politique": "mensuel",
+      "mae_moyenne": 805.939694688062,
+      "reentrainements": 34,
+      "deploiements": 21,
+      "secondes_de_calcul": 80.7,
+      "scenario": "choc_de_prix_juin_2024"
+    },
+    {
+      "politique": "sur_alerte",
+      "mae_moyenne": 807.0952386024487,
+      "reentrainements": 12,
+      "deploiements": 8,
+      "secondes_de_calcul": 29.7,
+      "scenario": "choc_de_prix_juin_2024"
+    }
+  ],
+  "incidents": [
+    {
+      "incident": "aucun",
+      "debut": null,
+      "detecte_par_controle_qualite": null,
+      "detecte_par_surveillance": null,
+      "fausses_alertes_avant_incident": 0,
+      "mae_avant": 832.1188235225558,
+      "mae_pendant": null
+    },
+    {
+      "incident": "baisse_des_prix_10pct",
+      "debut": "2024-06",
+      "detecte_par_controle_qualite": null,
+      "detecte_par_surveillance": "2024-06 : biais +16.1%",
+      "fausses_alertes_avant_incident": 0,
+      "mae_avant": 843.6238493260241,
+      "mae_pendant": 849.2286459954521
+    },
+    {
+      "incident": "surfaces_en_dm2_sur_5pct",
+      "debut": "2024-06",
+      "detecte_par_controle_qualite": "2024-06",
+      "detecte_par_surveillance": null,
+      "fausses_alertes_avant_incident": 0,
+      "mae_avant": 843.6238493260241,
+      "mae_pendant": 823.7694011239844
+    },
+    {
+      "incident": "coordonnees_inversees_sur_10pct",
+      "debut": "2024-06",
+      "detecte_par_controle_qualite": "2024-06",
+      "detecte_par_surveillance": null,
+      "fausses_alertes_avant_incident": 0,
+      "mae_avant": 843.6238493260241,
+      "mae_pendant": 824.0143410994032
+    },
+    {
+      "incident": "afflux_de_maisons",
+      "debut": "2024-06",
+      "detecte_par_controle_qualite": null,
+      "detecte_par_surveillance": null,
+      "fausses_alertes_avant_incident": 0,
+      "mae_avant": 843.6238493260241,
+      "mae_pendant": 856.6004199934117
+    }
+  ]
+}

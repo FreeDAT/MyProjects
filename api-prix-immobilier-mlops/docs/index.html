@@ -26,6 +26,8 @@
   pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow:auto; font-size:13px; }
   .note { color:var(--doux); font-size:13px; }
   a { color:var(--accent); }
+  .outils { display:flex; gap:8px; flex-wrap:wrap; }
+  select { font:inherit; padding:6px 10px; border:1px solid var(--ligne); border-radius:6px; background:#fff; }
 </style>
 </head>
 <body>
@@ -61,6 +63,30 @@
     </section>
   </div>
 
+  <section class="bloc" style="margin-bottom:16px">
+    <h2>Faut-il réentraîner ? Rejeu de 36 mois de production (2023-2025)</h2>
+    <p class="note">Chaque mois, le modèle en place prédit les ventes du mois. Quatre politiques sont comparées, toutes avec un contrôle champion / challenger : un nouveau modèle n'est déployé que s'il bat le modèle en place sur le dernier mois connu.</p>
+    <div class="outils" style="margin:8px 0">
+      <select id="scenario"><option value="marche_reel">Marché réel</option><option value="choc_de_prix_juin_2024">Choc simulé : prix −10 % en juin 2024</option></select>
+      <select id="delai"><option value="0">Prix connus le mois suivant</option><option value="6">Prix connus 6 mois après (rythme réel de DVF)</option></select>
+    </div>
+    <svg id="rejeu" viewBox="0 0 960 260" width="100%"></svg>
+    <table id="politiques" style="margin-top:10px"></table>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Incidents injectés : sont-ils détectés ?</h2>
+      <table id="incidents"></table>
+      <p class="note">Le flux de 2024 est volontairement corrompu à partir de juin. Le contrôle qualité bloque les lots cassés ; la surveillance détecte les changements de marché.</p>
+    </section>
+    <section class="bloc">
+      <h2>Test de charge du conteneur</h2>
+      <table id="charge"></table>
+      <p class="note">2 cœurs, 2 processus uvicorn, vraies ventes de 2025 envoyées à l'API.</p>
+    </section>
+  </div>
+
   <section class="bloc">
     <h2>Appeler l'API</h2>
 <pre>docker build -t api-prix-immobilier .
@@ -73,6 +99,46 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
   </section>
 </main>
 <script>
+const COULEURS = { statique: "#9aa3af", annuel: "#d97706", mensuel: "#2457c5", sur_alerte: "#c2410c" };
+const NOMS = { statique: "Jamais réentraîné", annuel: "Chaque janvier", mensuel: "Chaque mois", sur_alerte: "Sur alerte" };
+const csv = t => { const [h, ...l] = t.trim().split("\n"); const k = h.split(","); return l.map(x => Object.fromEntries(x.split(",").map((v, i) => [k[i], isNaN(v) ? v : +v]))); };
+const charger2 = f => fetch("../outputs/" + f).then(r => r.ok ? r.text() : null).catch(() => null);
+let REJEU = {};
+async function rejeu() {
+  for (const d of [0, 6]) {
+    const [j, c] = await Promise.all([charger2(`rejeu_delai_${d}.json`), charger2(`rejeu_delai_${d}.csv`)]);
+    if (j && c) REJEU[d] = { resume: JSON.parse(j), serie: csv(c) };
+  }
+  if (!REJEU[0]) return;
+  const maj = () => dessinerRejeu(document.getElementById("scenario").value, +document.getElementById("delai").value);
+  document.getElementById("scenario").onchange = maj; document.getElementById("delai").onchange = maj; maj();
+  const inc = REJEU[0].resume.incidents || [];
+  document.getElementById("incidents").innerHTML = "<tr><th>Incident (dès juin 2024)</th><th>Contrôle qualité</th><th>Surveillance</th><th class='n'>Fausses alertes avant</th></tr>" +
+    inc.map(i => `<tr><td>${i.incident.replaceAll("_", " ")}</td><td>${i.detecte_par_controle_qualite ? "bloqué en " + i.detecte_par_controle_qualite : "–"}</td><td>${i.detecte_par_surveillance || "–"}</td><td class="n">${i.fausses_alertes_avant_incident}</td></tr>`).join("");
+  const ch = await charger2("charge.json");
+  if (ch) document.getElementById("charge").innerHTML = "<tr><th>Scénario</th><th class='n'>Logements/s</th><th class='n'>p50</th><th class='n'>p95</th><th class='n'>Erreurs</th></tr>" +
+    JSON.parse(ch).map(r => `<tr><td>${r.scenario}</td><td class="n">${fmt(r.logements_par_s)}</td><td class="n">${fmt(r.p50_ms)} ms</td><td class="n">${fmt(r.p95_ms)} ms</td><td class="n">${r.erreurs}</td></tr>`).join("");
+}
+function dessinerRejeu(scenario, delai) {
+  const R = REJEU[delai] || REJEU[0], serie = R.serie.filter(l => l.scenario === scenario);
+  const mois = [...new Set(serie.map(l => l.mois))], W = 960, H = 260, g = 50, b = 30;
+  const max = Math.max(...serie.map(l => l.mape)) * 1.1, min = Math.min(...serie.map(l => l.mape)) * 0.9;
+  const x = i => g + i * (W - g - 120) / (mois.length - 1), y = v => H - b - (v - min) / (max - min) * (H - b - 10);
+  let h = "";
+  for (let t = Math.ceil(min * 100); t <= max * 100; t += 1) h += `<line x1="${g}" x2="${W - 120}" y1="${y(t / 100)}" y2="${y(t / 100)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t / 100) + 4}" text-anchor="end">${t} %</text>`;
+  mois.forEach((m, i) => { if (i % 3 === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+  if (scenario.startsWith("choc")) { const i = mois.indexOf("2024-06"); h += `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${H - b}" stroke="#c2410c" stroke-dasharray="4 4"/><text x="${x(i) + 4}" y="12">choc</text>`; }
+  Object.keys(NOMS).forEach((p, k) => {
+    const s = serie.filter(l => l.politique === p);
+    h += `<polyline fill="none" stroke="${COULEURS[p]}" stroke-width="${p === "sur_alerte" ? 2.6 : 1.6}" points="${s.map(l => x(mois.indexOf(l.mois)) + "," + y(l.mape)).join(" ")}"/>`;
+    h += `<text x="${W - 112}" y="${20 + k * 18}" fill="${COULEURS[p]}" style="fill:${COULEURS[p]}">■ ${NOMS[p]}</text>`;
+  });
+  document.getElementById("rejeu").innerHTML = h + `<text x="${g}" y="12">Erreur relative moyenne (MAPE) mois par mois</text>`;
+  const res = R.resume.politiques.filter(p => p.scenario === scenario);
+  document.getElementById("politiques").innerHTML = "<tr><th>Politique</th><th class='n'>Erreur moyenne</th><th class='n'>Biais moyen depuis juin 2024</th><th class='n'>Entraînements</th><th class='n'>Déploiements</th></tr>" +
+    res.map(p => `<tr><td><span style="color:${COULEURS[p.politique]}">■</span> ${NOMS[p.politique]}</td><td class="n">${fmt(p.mae_moyenne)} €/m² (${fmt(p.mape_moyenne * 100, 1)} %)</td><td class="n">${fmt(p.biais_absolu_moyen_depuis_juin_2024 * 100, 1)} %</td><td class="n">${p.reentrainements}</td><td class="n">${p.deploiements}</td></tr>`).join("");
+}
+rejeu();
 const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
 const charger = f => fetch("../outputs/" + f).then(r => r.ok ? r.json() : null).catch(() => null);
 

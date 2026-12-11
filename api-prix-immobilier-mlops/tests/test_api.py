@@ -44,3 +44,14 @@ def test_model_info_compte_les_requetes(client):
     client.post("/predict", json=LOGEMENT)
     info = client.get("/model-info").json()
     assert info["requetes_servies"] >= 1 and info["departement"] == "13"
+
+
+def test_prediction_par_lot(client):
+    r = client.post("/predict/batch", json={"logements": [LOGEMENT, LOGEMENT | {"surface": 120, "pieces": 5}]})
+    assert r.status_code == 200 and len(r.json()) == 2
+    a, b = r.json()
+    assert a["prix_m2_bas"] <= a["prix_m2"] <= a["prix_m2_haut"] and b["prix_total"] > a["prix_total"]
+
+
+def test_lot_vide_refuse(client):
+    assert client.post("/predict/batch", json={"logements": []}).status_code == 422

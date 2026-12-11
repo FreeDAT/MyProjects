@@ -31,16 +31,23 @@ jobs:
         run: python training/train.py --annee-train 2024 --annee-test 2025
       - name: Contrôle de dérive sur 2025
         run: python monitoring/drift.py --annee 2025
+      - name: Rejeu de la production 2023-2025 (politiques de réentraînement, incidents injectés)
+        run: |
+          python monitoring/rejeu.py --delai 0
+          python monitoring/rejeu.py --delai 6
       - name: Construction de l'image Docker
         run: docker build -t api-prix-immobilier .
       - name: Test de bout en bout du conteneur
         run: |
-          docker run -d --name api -p 8000:8000 api-prix-immobilier
+          docker run -d --name api --cpus 2 -p 8000:8000 api-prix-immobilier
           for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
           curl -sf -X POST localhost:8000/predict -H "Content-Type: application/json" \
             -d '{"type_local":"Appartement","code_commune":"13208","surface":65,"pieces":3,"longitude":5.3806,"latitude":43.2540,"terrain":0,"mois":6}' \
             | python -m json.tool | tee outputs/exemple_prediction.json
           curl -sf localhost:8000/model-info > /dev/null
+      - name: Test de charge (latence et débit)
+        run: |
+          python monitoring/charge.py
           docker stop api
       - name: Historique des expériences MLflow
         run: |

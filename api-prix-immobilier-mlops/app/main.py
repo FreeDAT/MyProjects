@@ -7,11 +7,12 @@ from __future__ import annotations
 import json
 import os
 import time
-from pathlib import Path
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 import joblib
+import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -64,6 +65,10 @@ class Estimation(BaseModel):
     duree_ms: float
 
 
+class Lot(BaseModel):
+    logements: list[Logement] = Field(min_length=1, max_length=1000)
+
+
 @app.get("/health")
 def sante() -> dict:
     present = (MODEL / "modeles.joblib").exists()
@@ -87,3 +92,19 @@ def predire(l: Logement) -> Estimation:
     return Estimation(prix_m2=round(med), prix_m2_bas=round(bas), prix_m2_haut=round(haut), prix_total=round(med * l.surface, -2),
                       version_modele=meta["version"], commune_connue=l.code_commune in set(meta["communes"]),
                       duree_ms=round((time.perf_counter() - t0) * 1000, 2))
+
+
+@app.post("/predict/batch", response_model=list[Estimation])
+def predire_lot(lot: Lot) -> list[Estimation]:
+    """Jusqu'à 1 000 logements en un appel : une seule prédiction vectorisée, bien plus rapide qu'un appel par logement."""
+    t0 = time.perf_counter()
+    m, meta = modeles()
+    x = pd.DataFrame([{**l.model_dump(), "surface_par_piece": l.surface / l.pieces} for l in lot.logements])[meta["variables"]]
+    bas, med, haut = (m[k].predict(x) for k in ("bas", "median", "haut"))
+    bas, haut = np.minimum(bas, med), np.maximum(haut, med)
+    connues = set(meta["communes"])
+    _etat["requetes"] += 1
+    duree = round((time.perf_counter() - t0) * 1000, 2)
+    return [Estimation(prix_m2=round(md), prix_m2_bas=round(b), prix_m2_haut=round(h), prix_total=round(md * l.surface, -2),
+                       version_modele=meta["version"], commune_connue=l.code_commune in connues, duree_ms=duree)
+            for l, b, md, h in zip(lot.logements, bas, med, haut)]
