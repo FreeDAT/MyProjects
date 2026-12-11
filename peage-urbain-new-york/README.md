@@ -2,7 +2,7 @@
 
 Le 5 janvier 2025, New York a mis en place le premier péage urbain des États-Unis : Manhattan au sud de la 60e rue (incluse). Les voitures paient à l'entrée ; les taxis et VTC paient un péage par trajet, à la charge du passager, pour chaque trajet qui entre dans la zone, en sort, y circule ou la traverse : **0,75 $** pour un taxi, **1,50 $** pour un VTC à grand volume (Uber, Lyft).
 
-Ce projet lit **tous les trajets en taxi et en VTC publiés par la Taxi & Limousine Commission depuis 2009 : plus de 3,5 milliards de lignes, 75 Go de Parquet**, avec DuckDB, dans GitHub Actions, en une quinzaine de minutes. Il mesure ce que le péage a changé pour les courses et pour la vitesse de circulation.
+Ce projet lit **tous les trajets en taxi et en VTC publiés par la Taxi & Limousine Commission depuis 2009 : 3,6 milliards de lignes, 76 Go de Parquet**, avec DuckDB, dans GitHub Actions, en une quinzaine de minutes. Il mesure ce que le péage a changé pour les courses et pour la vitesse de circulation.
 
 **[Tableau de bord](https://freedat.github.io/MyProjects/peage-urbain-new-york/docs/)**
 
@@ -12,9 +12,9 @@ Ce projet lit **tous les trajets en taxi et en VTC publiés par la Taxi & Limous
 
 | VTC (Uber, Lyft), témoin : reste de Manhattan | Rupture 2025 | Placebo (2024) | Rupture 2026 |
 |---|---:|---:|---:|
-| Trajets qui touchent la zone | **0,0 %** ± 1,4 | +1,9 % ± 2,7 | −5,4 % ± 2,4 |
-| Trajets entièrement dans la zone | **−0,2 %** ± 1,6 | +1,5 % ± 2,9 | −3,4 % ± 2,4 |
-| Trajets qui touchent la zone (témoin : hors de Manhattan) | −1,6 % ± 1,9 | −2,8 % ± 2,9 | −5,6 % ± 3,4 |
+| Trajets qui touchent la zone | **0,0 %** ± 1,4 | +1,9 % ± 2,9 | −5,4 % ± 2,3 |
+| Trajets entièrement dans la zone | **−0,2 %** ± 1,5 | +1,5 % ± 2,9 | −3,4 % ± 2,4 |
+| Trajets qui touchent la zone (témoin : hors de Manhattan) | −1,6 % ± 1,8 | −2,8 % ± 2,8 | −5,6 % ± 3,2 |
 
 La zone perdait déjà des courses face au reste de la ville avant le péage (−3,3 % de 2023 à 2024). Une fois cette tendance retirée, 2025 ne montre aucun décrochage : 1,50 $ de plus sur une course n'a pas changé la demande de façon mesurable. En 2026, les courses touchant la zone reculent de 5 % de plus que la tendance, sans cause identifiée dans ces données.
 
@@ -23,8 +23,8 @@ La zone perdait déjà des courses face au reste de la ville avant le péage (�
 | Vitesse des VTC | Rupture 2025 | Placebo (2024) |
 |---|---:|---:|
 | Dans la zone, témoin : reste de Manhattan | **+5,4 %** ± 1,1 | +1,4 % ± 1,1 |
-| Dans la zone, heures de plein tarif | **+5,6 %** ± 1,2 | +1,6 % ± 1,2 |
-| Dans la zone, la nuit | +4,3 % ± 1,1 | +1,6 % ± 1,0 |
+| Dans la zone, heures de plein tarif | **+5,6 %** ± 1,3 | +1,6 % ± 1,2 |
+| Dans la zone, la nuit | +4,3 % ± 1,2 | +1,6 % ± 1,0 |
 | Dans la zone, témoin : hors de Manhattan | +3,2 % ± 1,1 | +2,1 % ± 1,0 |
 | Reste de Manhattan, témoin : hors de Manhattan | **−2,1 %** ± 0,8 | +0,7 % ± 0,7 |
 
@@ -55,7 +55,7 @@ Ces résultats vont dans le sens des chiffres de la MTA, qui ne portent pas sur 
 ```bash
 pip install -r requirements.txt
 python src/zones.py
-python src/agregats.py        # environ 15 minutes, 75 Go téléchargés au fil de l'eau
+python src/agregats.py        # environ 15 minutes, 76 Go téléchargés au fil de l'eau
 python src/analyses.py
 pytest -q
 ```
