@@ -1,0 +1,89 @@
+{
+  "delai_mois": 6,
+  "periode": [
+    "2023-01",
+    "2025-12"
+  ],
+  "politiques": [
+    {
+      "politique": "statique",
+      "mae_moyenne": 826.3652606026764,
+      "mape_moyenne": 0.2652356111737834,
+      "biais_absolu_moyen_depuis_juin_2024": 0.018311761638021336,
+      "reentrainements": 0,
+      "deploiements": 0,
+      "secondes_de_calcul": 0.6,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "annuel",
+      "mae_moyenne": 827.4510031826801,
+      "mape_moyenne": 0.2671945196711645,
+      "biais_absolu_moyen_depuis_juin_2024": 0.01703726690139929,
+      "reentrainements": 2,
+      "deploiements": 2,
+      "secondes_de_calcul": 3.6,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "mensuel",
+      "mae_moyenne": 826.9895893930809,
+      "mape_moyenne": 0.265557421601842,
+      "biais_absolu_moyen_depuis_juin_2024": 0.01852494906748602,
+      "reentrainements": 28,
+      "deploiements": 16,
+      "secondes_de_calcul": 39.3,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "sur_alerte",
+      "mae_moyenne": 825.0663299599219,
+      "mape_moyenne": 0.26611594208734574,
+      "biais_absolu_moyen_depuis_juin_2024": 0.01939385231736841,
+      "reentrainements": 1,
+      "deploiements": 1,
+      "secondes_de_calcul": 2.5,
+      "scenario": "marche_reel"
+    },
+    {
+      "politique": "statique",
+      "mae_moyenne": 828.7909881462128,
+      "mape_moyenne": 0.2950977030052448,
+      "biais_absolu_moyen_depuis_juin_2024": 0.12029426081966187,
+      "reentrainements": 0,
+      "deploiements": 0,
+      "secondes_de_calcul": 0.6,
+      "scenario": "choc_de_prix_juin_2024"
+    },
+    {
+      "politique": "annuel",
+      "mae_moyenne": 839.2733304829895,
+      "mape_moyenne": 0.3008805533647218,
+      "biais_absolu_moyen_depuis_juin_2024": 0.13331082409052533,
+      "reentrainements": 2,
+      "deploiements": 1,
+      "secondes_de_calcul": 3.6,
+      "scenario": "choc_de_prix_juin_2024"
+    },
+    {
+      "politique": "mensuel",
+      "mae_moyenne": 810.391561372119,
+      "mape_moyenne": 0.28367650561923585,
+      "biais_absolu_moyen_depuis_juin_2024": 0.08298467735779567,
+      "reentrainements": 28,
+      "deploiements": 18,
+      "secondes_de_calcul": 40.0,
+      "scenario": "choc_de_prix_juin_2024"
+    },
+    {
+      "politique": "sur_alerte",
+      "mae_moyenne": 812.9072405751168,
+      "mape_moyenne": 0.28412199929942883,
+      "biais_absolu_moyen_depuis_juin_2024": 0.08885728421719168,
+      "reentrainements": 13,
+      "deploiements": 10,
+      "secondes_de_calcul": 18.9,
+      "scenario": "choc_de_prix_juin_2024"
+    }
+  ]
+}
