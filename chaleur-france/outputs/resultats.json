@@ -203,160 +203,10 @@
  ],
  "anomalies": [
   {
-   "annee": 1950,
-   "anomalie": -1.207,
-   "stations": 1,
-   "rang": 44
-  },
-  {
-   "annee": 1951,
-   "anomalie": -1.813,
-   "stations": 1,
-   "rang": 52
-  },
-  {
-   "annee": 1952,
-   "anomalie": -1.32,
-   "stations": 1,
-   "rang": 47
-  },
-  {
-   "annee": 1953,
-   "anomalie": -1.735,
-   "stations": 1,
-   "rang": 50
-  },
-  {
-   "annee": 1954,
-   "anomalie": -1.976,
-   "stations": 1,
-   "rang": 54
-  },
-  {
-   "annee": 1955,
-   "anomalie": -1.281,
-   "stations": 1,
-   "rang": 46
-  },
-  {
-   "annee": 1956,
-   "anomalie": -2.925,
-   "stations": 1,
-   "rang": 58
-  },
-  {
-   "annee": 1957,
-   "anomalie": -1.764,
-   "stations": 1,
-   "rang": 51
-  },
-  {
-   "annee": 1958,
-   "anomalie": -1.581,
-   "stations": 1,
-   "rang": 49
-  },
-  {
-   "annee": 1959,
-   "anomalie": -0.769,
-   "stations": 1,
-   "rang": 37
-  },
-  {
-   "annee": 1960,
-   "anomalie": -1.562,
-   "stations": 1,
-   "rang": 48
-  },
-  {
-   "annee": 1961,
-   "anomalie": -0.764,
-   "stations": 1,
-   "rang": 36
-  },
-  {
-   "annee": 1962,
-   "anomalie": -2.229,
-   "stations": 1,
-   "rang": 56
-  },
-  {
-   "annee": 1963,
-   "anomalie": -2.657,
-   "stations": 1,
-   "rang": 57
-  },
-  {
-   "annee": 1964,
-   "anomalie": -1.972,
-   "stations": 1,
-   "rang": 53
-  },
-  {
-   "annee": 1965,
-   "anomalie": -1.983,
-   "stations": 1,
-   "rang": 55
-  },
-  {
-   "annee": 1966,
-   "anomalie": -1.229,
-   "stations": 1,
-   "rang": 45
-  },
-  {
-   "annee": 1985,
-   "anomalie": -1.067,
-   "stations": 2,
-   "rang": 41
-  },
-  {
-   "annee": 1986,
-   "anomalie": -0.623,
-   "stations": 1,
-   "rang": 33
-  },
-  {
-   "annee": 1987,
-   "anomalie": -0.834,
-   "stations": 5,
-   "rang": 38
-  },
-  {
-   "annee": 1988,
-   "anomalie": -0.638,
-   "stations": 8,
-   "rang": 34
-  },
-  {
-   "annee": 1989,
-   "anomalie": -0.102,
-   "stations": 9,
-   "rang": 23
-  },
-  {
-   "annee": 1990,
-   "anomalie": -0.064,
-   "stations": 9,
-   "rang": 20
-  },
-  {
-   "annee": 1991,
-   "anomalie": -0.851,
-   "stations": 40,
-   "rang": 39
-  },
-  {
-   "annee": 1992,
-   "anomalie": -0.543,
-   "stations": 69,
-   "rang": 32
-  },
-  {
    "annee": 1993,
    "anomalie": -0.882,
    "stations": 302,
-   "rang": 40
+   "rang": 31
   },
   {
    "annee": 1994,
@@ -368,13 +218,13 @@
    "annee": 1995,
    "anomalie": -0.184,
    "stations": 391,
-   "rang": 26
+   "rang": 24
   },
   {
    "annee": 1996,
    "anomalie": -1.163,
    "stations": 386,
-   "rang": 43
+   "rang": 33
   },
   {
    "annee": 1997,
@@ -386,13 +236,13 @@
    "annee": 1998,
    "anomalie": -0.509,
    "stations": 393,
-   "rang": 31
+   "rang": 29
   },
   {
    "annee": 1999,
    "anomalie": -0.079,
    "stations": 392,
-   "rang": 21
+   "rang": 20
   },
   {
    "annee": 2000,
@@ -404,7 +254,7 @@
    "annee": 2001,
    "anomalie": -0.268,
    "stations": 390,
-   "rang": 27
+   "rang": 25
   },
   {
    "annee": 2002,
@@ -422,13 +272,13 @@
    "annee": 2004,
    "anomalie": -0.417,
    "stations": 394,
-   "rang": 28
+   "rang": 26
   },
   {
    "annee": 2005,
    "anomalie": -0.448,
    "stations": 392,
-   "rang": 29
+   "rang": 27
   },
   {
    "annee": 2006,
@@ -440,13 +290,13 @@
    "annee": 2007,
    "anomalie": -0.096,
    "stations": 394,
-   "rang": 22
+   "rang": 21
   },
   {
    "annee": 2008,
    "anomalie": -0.481,
    "stations": 396,
-   "rang": 30
+   "rang": 28
   },
   {
    "annee": 2009,
@@ -458,7 +308,7 @@
    "annee": 2010,
    "anomalie": -1.135,
    "stations": 392,
-   "rang": 42
+   "rang": 32
   },
   {
    "annee": 2011,
@@ -470,13 +320,13 @@
    "annee": 2012,
    "anomalie": -0.179,
    "stations": 395,
-   "rang": 25
+   "rang": 23
   },
   {
    "annee": 2013,
    "anomalie": -0.649,
    "stations": 394,
-   "rang": 35
+   "rang": 30
   },
   {
    "annee": 2014,
@@ -524,7 +374,7 @@
    "annee": 2021,
    "anomalie": -0.107,
    "stations": 395,
-   "rang": 24
+   "rang": 22
   },
   {
    "annee": 2022,
