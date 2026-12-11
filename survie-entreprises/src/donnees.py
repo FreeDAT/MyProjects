@@ -18,6 +18,7 @@ Usage : python src/donnees.py
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -137,10 +138,9 @@ def main() -> None:
     for cle, info in f.items():
         print(f"{info['titre']} : {info['octets'] / 1e9:.2f} Go", flush=True)
         telecharger(info["url"], DATA / f"{cle}.parquet")
-    date_extraction = f["unites"]["titre"].rsplit("- ", 1)[-1]
+    j, m, a = re.search(r"(\d{1,2}) (\w+) (\d{4})", f["unites"]["titre"]).groups()
     mois = {"janvier": 1, "février": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7, "août": 8, "septembre": 9,
             "octobre": 10, "novembre": 11, "décembre": 12}
-    j, m, a = date_extraction.split()
     date_iso = f"{int(a):04d}-{mois[m.lower()]:02d}-{int(j):02d}"
     con = duckdb.connect()
     con.execute("SET memory_limit = '10GB'; SET preserve_insertion_order = false")
