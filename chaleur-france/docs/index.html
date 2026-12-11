@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaleur en France : des centaines de millions de mesures horaires</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --chaud:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:10px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; }
+  .legende i { display:inline-block; width:12px; height:12px; border-radius:50%; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chaleur en France : ce que disent toutes les mesures horaires de Météo-France</h1>
+  <p class="sous" id="sous">Toutes les mesures horaires de toutes les stations de Météo-France depuis 1950, lues avec DuckDB. Les tendances portent sur un panel fixe de stations bien mesurées chaque été depuis 1991, pour ne pas confondre réchauffement et ouverture de nouvelles stations.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="indicateurs"></div>
+    <h2 id="titre_serie"></h2>
+    <svg id="serie" viewBox="0 0 1000 320" width="100%"></svg>
+    <p class="note" id="note_serie"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Où la chaleur a-t-elle le plus augmenté ?</h2>
+      <div class="outils" id="carte_mesure"></div>
+      <svg id="carte" viewBox="0 0 520 540" width="100%"></svg>
+      <div class="legende" id="legende"></div>
+      <p class="note">Pente de Theil-Sen par décennie, 1991-2025, pour chaque station du panel. Cercle plein : hausse significative (test de Mann-Kendall, p &lt; 0,05).</p>
+    </section>
+    <section class="bloc">
+      <h2>Les journées les plus chaudes depuis 1991</h2>
+      <table id="jours"></table>
+      <p class="note">Moyenne des températures maximales du jour (TX, de 6 h UTC à 6 h UTC le lendemain) sur les stations du panel.</p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Contrôle : les années les plus chaudes</h2>
+      <table id="anomalies"></table>
+      <p class="note">Écart de la température moyenne annuelle à la normale 1991-2020 de chaque station, moyenné sur le panel. Ce classement se compare à celui que publie Météo-France.</p>
+    </section>
+    <section class="bloc">
+      <h2>1991-2000 contre 2016-2025</h2>
+      <table id="decennies"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Chaque fichier (un département, une décennie) est téléchargé, lu par DuckDB, résumé par station et par année, et par station et par jour de mai à septembre, puis supprimé ; seuls les fichiers modifiés par Météo-France sont relus. TX et TN suivent les définitions de Météo-France (6 h-6 h et 18 h-18 h UTC), avec au moins 18 heures mesurées. Température humide : formule de Stull (2011), à partir de la température et de l'humidité relative. Tendances : pente de Theil-Sen et test de Mann-Kendall. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/chaleur-france">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 0) => { const v = +(x * 100).toFixed(d) || 0; return (v > 0 ? "+" : "") + fmt(v, d) + " %"; };
+let D, ind = "h30", mesure = "h30";
+const UNITE = { h30: "heures", h35: "heures", jours30: "jours", nuits20: "nuits", h_tw24: "heures" };
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function init() {
+  const v = D.volumes, dec = D.decennies, t = D.tendances;
+  document.getElementById("sous").textContent = `${fmt(v.lignes / 1e6)} millions de mesures horaires de ${fmt(v.stations)} stations (${fmt(v.octets / 1e9, 1)} Go compressés), de ${v.premiere_annee} au ${v.derniere_mesure.slice(0, 10)}, lues avec DuckDB. Les tendances portent sur un panel fixe de ${D.panel.stations} stations de métropole, bien mesurées chaque été depuis 1991, pour ne pas confondre réchauffement et ouverture de nouvelles stations.`;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(v.lignes / 1e6) + " M", `mesures horaires lues dans ${fmt(v.fichiers)} fichiers`],
+    ["× " + fmt(dec.h30.rapport, 1), `heures à 30 °C et plus : ${fmt(dec.h30["1991-2000"])} par an et par station en 1991-2000, ${fmt(dec.h30["2016-2025"])} en 2016-2025`],
+    ["× " + fmt(dec.nuits20.rapport, 1), `nuits tropicales : ${fmt(dec.nuits20["1991-2000"], 1)} par an et par station en 1991-2000, ${fmt(dec.nuits20["2016-2025"], 1)} en 2016-2025`],
+    [`${D.stations_hausse_significative_h30} / ${D.panel.stations}`, "stations où les heures à 30 °C augmentent significativement depuis 1991"],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  document.getElementById("indicateurs").innerHTML = Object.entries(D.indicateurs).map(([k, l]) => `<button data-k="${k}" class="${k === ind ? "actif" : ""}">${l.replace(/ \(.*\)/, "")}</button>`).join("");
+  document.querySelectorAll("#indicateurs button").forEach(b => b.onclick = () => { ind = b.dataset.k; document.querySelectorAll("#indicateurs button").forEach(x => x.classList.toggle("actif", x === b)); serie(); });
+  document.getElementById("carte_mesure").innerHTML = [["h30", "Heures à 30 °C"], ["nuits20", "Nuits tropicales"]].map(([k, l]) => `<button data-k="${k}" class="${k === mesure ? "actif" : ""}">${l}</button>`).join("");
+  document.querySelectorAll("#carte_mesure button").forEach(b => b.onclick = () => { mesure = b.dataset.k; document.querySelectorAll("#carte_mesure button").forEach(x => x.classList.toggle("actif", x === b)); carte(); });
+  serie(); carte(); tables();
+}
+function serie() {
+  const S = D.series.filter(r => r.annee >= 1991 && r[ind] !== null), W = 1000, H = 320, g = 50, b = 34, t = D.tendances[ind] || {};
+  document.getElementById("titre_serie").textContent = D.indicateurs[ind] + " : moyenne par station et par an";
+  const mx = Math.max(...S.map(r => r[ind])) * 1.1 || 1, n = S.length, x = i => g + (i + 0.5) * (W - g - 10) / n, y = v => H - b - v / mx * (H - b - 14), bw = (W - g - 10) / n * 0.7;
+  let h = "";
+  const pas = [1, 2, 5, 10, 20, 50, 100, 200].find(p => mx / p <= 8);
+  for (let v = 0; v <= mx; v += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  S.forEach((r, i) => {
+    h += `<rect x="${x(i) - bw / 2}" y="${y(r[ind])}" width="${bw}" height="${H - b - y(r[ind])}" fill="${r.annee > 2025 ? "#f59e0b" : "#c2410c"}" opacity=".85"><title>${r.annee} : ${fmt(r[ind], 1)} ${UNITE[ind]} (${r.stations} stations)</title></rect>`;
+    if (r.annee % 5 === 0) h += `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${r.annee}</text>`;
+  });
+  if (t.pente_par_decennie !== undefined) {
+    const i0 = S.findIndex(r => r.annee === 1991), i1 = S.findIndex(r => r.annee === 2025);
+    if (i0 >= 0 && i1 >= 0) h += `<line x1="${x(i0)}" x2="${x(i1)}" y1="${y(t.valeur_debut)}" y2="${y(t.valeur_fin)}" stroke="#1d2433" stroke-width="2" stroke-dasharray="6 4"/>`;
+  }
+  document.getElementById("serie").innerHTML = h;
+  document.getElementById("note_serie").textContent = t.pente_par_decennie !== undefined ? `Tendance 1991-2025 (Theil-Sen) : ${t.pente_par_decennie > 0 ? "+" : ""}${fmt(t.pente_par_decennie, 1)} ${UNITE[ind]} par décennie (intervalle à 95 % : ${fmt(t.ic_bas, 1)} à ${fmt(t.ic_haut, 1)}), test de Mann-Kendall p ${t.p_mann_kendall < 0.001 ? "< 0,001" : "= " + fmt(t.p_mann_kendall, 3)}. En orange : ${D.series.some(r => r.annee > 2025) ? "2026, été complet" : ""}.` : "";
+}
+function carte() {
+  const P = D.stations.filter(s => s.lat && s.lon && s[mesure + "_pente"] !== null), W = 520, H = 540;
+  const lo0 = -5.3, lo1 = 9.7, la0 = 41.2, la1 = 51.2, k = Math.cos(46.5 * Math.PI / 180), sc = Math.min((W - 20) / ((lo1 - lo0) * k), (H - 20) / (la1 - la0));
+  const px = lo => 10 + (lo - lo0) * k * sc, py = la => 10 + (la1 - la) * sc;
+  const vals = P.map(s => Math.abs(s[mesure + "_pente"])).sort((a, b) => a - b), m = vals[Math.floor(vals.length * 0.95)] || 1;
+  const couleur = v => { const t = Math.max(-1, Math.min(1, v / m)); return t >= 0 ? `rgb(${255 - 60 * t},${235 - 170 * t},${200 - 190 * t})` : `rgb(${200 + 55 * (1 + t)},${220 + 35 * (1 + t)},255)`; };
+  document.getElementById("carte").innerHTML = P.map(s => { const v = s[mesure + "_pente"], sig = s[mesure + "_p"] !== null && s[mesure + "_p"] < 0.05;
+    return `<circle cx="${px(s.lon).toFixed(1)}" cy="${py(s.lat).toFixed(1)}" r="5" fill="${sig ? couleur(v) : "#fff"}" stroke="${couleur(v)}" stroke-width="2"><title>${s.nom} : ${v > 0 ? "+" : ""}${fmt(v, 1)} ${mesure === "h30" ? "heures" : "nuits"} par décennie</title></circle>`; }).join("");
+  document.getElementById("legende").innerHTML = [m, m / 2, 0].map(v => `<span><i style="background:${couleur(v)}"></i> ${v > 0 ? "+" : ""}${fmt(v)} par décennie</span>`).join("");
+}
+function tables() {
+  document.getElementById("jours").innerHTML = "<tr><th>Jour</th><th class='n'>TX moyen</th><th class='n'>Stations</th></tr>" +
+    D.jours_les_plus_chauds.slice(0, 12).map(j => `<tr><td>${new Date(j.jour).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</td><td class="n">${fmt(j.tx_moyen, 1)} °C</td><td class="n">${j.stations}</td></tr>`).join("");
+  const A = [...D.anomalies].sort((a, b) => a.rang - b.rang).slice(0, 8);
+  document.getElementById("anomalies").innerHTML = "<tr><th>Rang</th><th>Année</th><th class='n'>Écart à la normale</th><th class='n'>Stations</th></tr>" +
+    A.map(a => `<tr><td>${a.rang}</td><td>${a.annee}</td><td class="n">${a.anomalie > 0 ? "+" : ""}${fmt(a.anomalie, 2)} °C</td><td class="n">${a.stations}</td></tr>`).join("");
+  document.getElementById("decennies").innerHTML = "<tr><th>Par station et par an</th><th class='n'>1991-2000</th><th class='n'>2016-2025</th><th class='n'>Rapport</th></tr>" +
+    Object.entries(D.decennies).map(([k, d]) => `<tr><td>${D.indicateurs[k]}</td><td class="n">${fmt(d["1991-2000"], 1)}</td><td class="n">${fmt(d["2016-2025"], 1)}</td><td class="n"><b>${d.rapport ? "× " + fmt(d.rapport, 1) : "–"}</b></td></tr>`).join("");
+}
+</script>
+</body>
+</html>
