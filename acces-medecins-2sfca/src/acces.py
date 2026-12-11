@@ -53,16 +53,26 @@ def regrouper_offre(medecins: pd.DataFrame, pas_km: float = 0.5) -> pd.DataFrame
     return g.groupby(["cx", "cy"]).agg(x=("x", "mean"), y=("y", "mean"), medecins=("x", "size")).reset_index(drop=True)
 
 
-def e2sfca(pop_xy: np.ndarray, population: np.ndarray, offre_xy: np.ndarray, offre: np.ndarray) -> np.ndarray:
-    """Retourne A_i, en médecins pour 10 000 habitants, pour chaque point de population."""
-    arbre = cKDTree(pop_xy)
-    paires = arbre.query_ball_point(offre_xy, r=PORTEE)
+def e2sfca_paires(i: np.ndarray, j: np.ndarray, w: np.ndarray, population: np.ndarray, offre: np.ndarray) -> np.ndarray:
+    """E2SFCA sur une liste de paires (commune i, lieu de soins j) pondérées par w (distance ou temps de trajet).
+    Retourne A_i en médecins pour 10 000 habitants."""
+    demande = np.bincount(j, weights=population[i] * w, minlength=len(offre))
+    r = np.divide(offre, demande, out=np.zeros(len(offre), float), where=demande > 0)
+    return np.bincount(i, weights=r[j] * w, minlength=len(population)) * 1e4
+
+
+def paires_proches(pop_xy: np.ndarray, offre_xy: np.ndarray, portee: float = PORTEE) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Toutes les paires (commune, lieu de soins) à moins de `portee` km, avec leur distance."""
+    paires = cKDTree(pop_xy).query_ball_point(offre_xy, r=portee)
     j = np.repeat(np.arange(len(offre_xy)), [len(p) for p in paires])
     i = np.concatenate([np.asarray(p, dtype=np.int64) for p in paires]) if len(j) else np.array([], dtype=np.int64)
-    w = poids(np.linalg.norm(pop_xy[i] - offre_xy[j], axis=1))
-    demande = np.bincount(j, weights=population[i] * w, minlength=len(offre_xy))
-    r = np.divide(offre, demande, out=np.zeros(len(offre), float), where=demande > 0)
-    return np.bincount(i, weights=r[j] * w, minlength=len(pop_xy)) * 1e4
+    return i, j, np.linalg.norm(pop_xy[i] - offre_xy[j], axis=1)
+
+
+def e2sfca(pop_xy: np.ndarray, population: np.ndarray, offre_xy: np.ndarray, offre: np.ndarray) -> np.ndarray:
+    """Retourne A_i, en médecins pour 10 000 habitants, pour chaque point de population (distances à vol d'oiseau)."""
+    i, j, d = paires_proches(pop_xy, offre_xy)
+    return e2sfca_paires(i, j, poids(d), population, offre)
 
 
 def niveau(rapport: np.ndarray) -> np.ndarray:
@@ -75,6 +85,10 @@ def calculer(communes: pd.DataFrame, medecins: pd.DataFrame) -> tuple[pd.DataFra
     offre = regrouper_offre(medecins)
     o_xy = offre[["x", "y"]].to_numpy()
     c["acces_2sfca"] = e2sfca(c_xy, c["population"].to_numpy(float), o_xy, offre["medecins"].to_numpy(float))
+    if "population_standardisee" in c:
+        # demande pondérée par les besoins de soins selon l'âge (population standardisée publiée par la DREES)
+        std = c["population_standardisee"].fillna(c["population"]).to_numpy(float)
+        c["acces_2sfca_age"] = e2sfca(c_xy, std, o_xy, offre["medecins"].to_numpy(float))
     c["distance_medecin_km"] = cKDTree(o_xy).query(c_xy)[0]
     c["medecins_commune"] = c["code_commune"].map(medecins["code_commune"].value_counts()).fillna(0).astype(int)
     c["densite_commune"] = np.where(c["population"] > 0, c["medecins_commune"] / c["population"].clip(lower=1) * 1e4, np.nan)
@@ -110,6 +124,7 @@ def par_departement(c: pd.DataFrame) -> pd.DataFrame:
 def exporter(c: pd.DataFrame, d: pd.DataFrame, resume: dict) -> None:
     OUT.mkdir(exist_ok=True); DOCS.mkdir(exist_ok=True)
     cols = ["code_commune", "nom", "dep", "population", "medecins_commune", "acces_2sfca", "rapport_national", "niveau", "distance_medecin_km"]
+    cols += [x for x in ("acces_2sfca_age", "lon", "lat") if x in c]
     c[cols].round(3).sort_values("code_commune").to_csv(OUT / "communes_acces.csv.gz", index=False)
     d.to_csv(OUT / "departements.csv", index=False)
     grandes = c[c["population"] >= 20000]
@@ -124,9 +139,30 @@ def exporter(c: pd.DataFrame, d: pd.DataFrame, resume: dict) -> None:
     (DOCS / "donnees.json").write_text(json.dumps(carte, ensure_ascii=False, separators=(",", ":")))
 
 
+PARENTS = {"75": "75056", "69": "69123", "13": "13055"}
+
+
+def commune_parente(code: pd.Series) -> pd.Series:
+    """Arrondissements municipaux de Paris, Lyon et Marseille → code de la commune."""
+    arr = code.str.match(r"^(751\d\d|6938\d|132\d\d)$")
+    return code.where(~arr, code.str[:2].map(PARENTS))
+
+
+def ajouter_demande_standardisee(communes: pd.DataFrame, apl: pd.DataFrame) -> pd.DataFrame:
+    """Applique à chaque commune le rapport population standardisée / population de la DREES."""
+    a = apl.dropna(subset=["population_standardisee", "population_apl"])
+    ratio = (a["population_standardisee"] / a["population_apl"]).groupby(a["code_commune"]).first()
+    r = communes["code_commune"].map(ratio).fillna(commune_parente(communes["code_commune"]).map(ratio))
+    return communes.assign(population_standardisee=communes["population"] * r)
+
+
 def main() -> None:
     communes = pd.read_csv(DATA / "communes.csv", dtype={"code_commune": str, "dep": str})
     medecins = pd.read_csv(DATA / "medecins.csv", dtype={"code_commune": str})
+    if (DATA / "apl.csv").exists():
+        apl = pd.read_csv(DATA / "apl.csv", dtype={"code_commune": str})
+        if "population_standardisee" in apl:
+            communes = ajouter_demande_standardisee(communes, apl)
     c, resume = calculer(communes, medecins)
     d = par_departement(c)
     exporter(c, d, resume)

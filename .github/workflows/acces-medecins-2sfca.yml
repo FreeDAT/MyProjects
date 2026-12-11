@@ -27,11 +27,28 @@ jobs:
         run: pytest -q
       - name: Téléchargement BPE 2025 et population INSEE
         run: python src/telecharger.py
-      - name: Calcul E2SFCA
+      - name: Indicateur APL de la DREES
+        run: python src/apl.py
+      - name: Calcul E2SFCA (vol d'oiseau, demande brute et pondérée par l'âge)
         run: python src/acces.py
+      - name: Validation contre l'APL
+        run: python src/validation.py
+      - name: Réseau routier PACA (OpenStreetMap) et serveur d'itinéraires OSRM
+        run: |
+          mkdir -p "$RUNNER_TEMP/osrm" && cd "$RUNNER_TEMP/osrm"
+          curl -sSfL -o paca.osm.pbf https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur-latest.osm.pbf
+          IMG=ghcr.io/project-osrm/osrm-backend
+          docker run --rm -v "$PWD:/data" $IMG osrm-extract -p /opt/car.lua /data/paca.osm.pbf
+          docker run --rm -v "$PWD:/data" $IMG osrm-partition /data/paca.osrm
+          docker run --rm -v "$PWD:/data" $IMG osrm-customize /data/paca.osrm
+          docker run -d --name osrm -p 5000:5000 -v "$PWD:/data" $IMG osrm-routed --algorithm mld --max-table-size 1000 /data/paca.osrm
+          for i in $(seq 1 60); do curl -sf "localhost:5000/route/v1/driving/5.37,43.30;5.45,43.53" > /dev/null && break; sleep 2; done
+      - name: E2SFCA en temps de trajet routier (PACA)
+        run: python src/routier.py
       - name: Publier les résultats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add outputs docs
+          docker stop osrm || true
           git diff --cached --quiet || (git commit -m "Résultats accès aux médecins" && git pull --rebase && git push)
