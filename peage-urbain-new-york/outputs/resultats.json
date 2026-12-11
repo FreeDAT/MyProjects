@@ -1,0 +1,1371 @@
+{
+ "volumes": {
+  "fichiers": 461,
+  "lignes": 3641804516,
+  "octets": 76262745136,
+  "par_service": {
+   "fhvhv": {
+    "fichiers": 93,
+    "lignes": 1692388984,
+    "premier_mois": "2019-02",
+    "dernier_mois": "2026-10"
+   },
+   "green": {
+    "fichiers": 154,
+    "lignes": 84509397,
+    "premier_mois": "2014-01",
+    "dernier_mois": "2026-10"
+   },
+   "yellow": {
+    "fichiers": 214,
+    "lignes": 1864906135,
+    "premier_mois": "2009-01",
+    "dernier_mois": "2026-10"
+   }
+  }
+ },
+ "debut_peage": "2025-01-05",
+ "effets": [
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.12230570171893504,
+   "se": 0.016114712999253548,
+   "effet": -0.11512218151922635,
+   "ic_bas": -0.14263413616917636,
+   "ic_haut": -0.08672739763546597
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.46234124972309587,
+   "se": 0.02934007812932772,
+   "effet": -0.3701926183278261,
+   "ic_bas": -0.40538896081462145,
+   "ic_haut": -0.33291292648689663
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.892269901646147,
+   "se": 0.03887800777291413,
+   "effet": -0.590275338274516,
+   "ic_bas": -0.6203368234707032,
+   "ic_haut": -0.5578336040890489
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.6791537105675534,
+   "se": 0.10776216365423684,
+   "effet": -0.4929540815552694,
+   "ic_bas": -0.5894951565805304,
+   "ic_haut": -0.3737088184639267
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.09309957796354576,
+   "se": 0.01574097606513453,
+   "effet": -0.08889722997957206,
+   "ic_bas": -0.11657765961942658,
+   "ic_haut": -0.06034948450444346
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.44226220453392956,
+   "se": 0.030324747400551154,
+   "effet": -0.3574188743200878,
+   "ic_bas": -0.39449878503276803,
+   "ic_haut": -0.3180682501150577
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.9004286838422723,
+   "se": 0.03766909834970116,
+   "effet": -0.5936045927510075,
+   "ic_bas": -0.6225284648105457,
+   "ic_haut": -0.5624644201312253
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.7265222833082463,
+   "se": 0.10294017896300833,
+   "effet": -0.5164121493624635,
+   "ic_bas": -0.6047690629154375,
+   "ic_haut": -0.40830236871311304
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": 0.039531684979924174,
+   "se": 0.01098585946711252,
+   "effet": 0.04032346099072951,
+   "ic_bas": 0.018162365924282647,
+   "ic_haut": 0.06296690951177324
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.009634036723756045,
+   "se": 0.005614939656848599,
+   "effet": -0.009587778063688726,
+   "ic_bas": -0.020427785516231346,
+   "ic_haut": 0.0013721855899728754
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": 0.04474968021009735,
+   "se": 0.004875433988092605,
+   "effet": 0.04576605120390934,
+   "ic_bas": 0.03582046200206132,
+   "ic_haut": 0.05580713450748686
+  },
+  {
+   "service": "yellow",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": 0.0016679316836223778,
+   "se": 0.011498581302210981,
+   "effet": 0.0016693234553588204,
+   "ic_bas": -0.020653031071147413,
+   "ic_haut": 0.024500473666556895
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 360,
+   "log": -0.007776971430982569,
+   "se": 0.011218539928067171,
+   "effet": -0.0077468090300212185,
+   "ic_bas": -0.029326685560441143,
+   "ic_haut": 0.014312828367562386
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 361,
+   "log": 0.013985142073636343,
+   "se": 0.010884365730688319,
+   "effet": 0.014083391650198547,
+   "ic_bas": -0.0073212826364919045,
+   "ic_haut": 0.03594960507669866
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.02158437866444733,
+   "se": 0.008094714127373831,
+   "effet": -0.02135310293295548,
+   "ic_bas": -0.03675743903372959,
+   "ic_haut": -0.0057024181134665555
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.07868738254635954,
+   "se": 0.01741128100903746,
+   "effet": -0.07567115938890595,
+   "ic_bas": -0.1066827457882916,
+   "ic_haut": -0.043583003062685956
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 359,
+   "log": -0.0027212658153290227,
+   "se": 0.010441335099362842,
+   "effet": -0.002717566527852515,
+   "ic_bas": -0.022919546277890755,
+   "ic_haut": 0.017902106549553244
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 361,
+   "log": 0.032782530014495145,
+   "se": 0.010145873274801051,
+   "effet": 0.033325797458699964,
+   "ic_bas": 0.012980138434732367,
+   "ic_haut": 0.054080098099036446
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.004641435235386775,
+   "se": 0.007019853017923595,
+   "effet": -0.0046306804205573085,
+   "ic_bas": -0.01823209431353056,
+   "ic_haut": 0.009159167478881671
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.06835271499740204,
+   "se": 0.014281340481255686,
+   "effet": -0.06606899599545163,
+   "ic_bas": -0.09184857107387148,
+   "ic_haut": -0.03955761951249096
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 141,
+   "log": -0.08736529358231142,
+   "se": 0.013517300078642599,
+   "effet": -0.08365769947395946,
+   "ic_bas": -0.10761640690222224,
+   "ic_haut": -0.05905574886409527
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 163,
+   "log": -0.043944597947347695,
+   "se": 0.012463527843146336,
+   "effet": -0.04299302384475722,
+   "ic_bas": -0.06608804567984707,
+   "ic_haut": -0.019326877471539418
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "2025 (contre 2024)",
+   "jours": 318,
+   "log": 0.031569518731744864,
+   "se": 0.006529397805921514,
+   "effet": 0.0320731215162501,
+   "ic_bas": 0.01894919880895291,
+   "ic_haut": 0.045366078506540446
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "2026 (contre 2024)",
+   "jours": 260,
+   "log": 0.009799073448025617,
+   "se": 0.00903789939868174,
+   "effet": 0.009847241574018917,
+   "ic_bas": -0.00788396658908091,
+   "ic_haut": 0.0278953438627406
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 360,
+   "log": 0.033111714100781814,
+   "se": 0.008355781901666219,
+   "effet": 0.03366600786002574,
+   "ic_bas": 0.016875185663444953,
+   "ic_haut": 0.050734083070557545
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 361,
+   "log": 0.034156610828074745,
+   "se": 0.011939817009007788,
+   "effet": 0.034746646568356555,
+   "ic_bas": 0.010812607745097139,
+   "ic_haut": 0.05924739598664027
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.03233866644898962,
+   "se": 0.009425355908373815,
+   "effet": -0.0318213630706341,
+   "ic_bas": -0.049543006277490184,
+   "ic_haut": -0.013769292879679464
+  },
+  {
+   "service": "yellow",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.059542657953724244,
+   "se": 0.014113067279740255,
+   "effet": -0.05780465939127791,
+   "ic_bas": -0.08351013471061253,
+   "ic_haut": -0.03137820341910839
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.049515606557409934,
+   "se": 0.013161610322644035,
+   "effet": -0.04830969458882534,
+   "ic_bas": -0.07254626095955675,
+   "ic_haut": -0.023439769243175562
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.0780167283798383,
+   "se": 0.006514080010610261,
+   "effet": -0.07505104648330516,
+   "ic_bas": -0.08678535295280006,
+   "ic_haut": -0.06316596062282562
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.09425321988360658,
+   "se": 0.0068552228919458195,
+   "effet": -0.08994771027299368,
+   "ic_bas": -0.1020936080933281,
+   "ic_haut": -0.07763751600127893
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone",
+   "libelle": "Trajets qui touchent la zone de péage",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.21378961445044153,
+   "se": 0.01143307706435256,
+   "effet": -0.19248174267493812,
+   "ic_bas": -0.2103760389352235,
+   "ic_haut": -0.17418192954277478
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.0660088095039256,
+   "se": 0.014290998777385435,
+   "effet": -0.06387738252057978,
+   "ic_bas": -0.08973468507967644,
+   "ic_haut": -0.03728556873198387
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.09846109005983995,
+   "se": 0.008733568170278328,
+   "effet": -0.09376904667956477,
+   "ic_bas": -0.10914970407866938,
+   "ic_haut": -0.07812284003710053
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.11728235191254038,
+   "se": 0.008305629901539173,
+   "effet": -0.11066594746055974,
+   "ic_bas": -0.12502624426456938,
+   "ic_haut": -0.0960699657312052
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_internes",
+   "libelle": "Trajets entièrement dans la zone",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.23349123091558535,
+   "se": 0.0127147946060854,
+   "effet": -0.2082354612401177,
+   "ic_bas": -0.22772318791042193,
+   "ic_haut": -0.18825597891325177
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.052604446520736224,
+   "se": 0.013303622500695047,
+   "effet": -0.05124477830133691,
+   "ic_bas": -0.07566391638974089,
+   "ic_haut": -0.02618053469822497
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.033465293517332434,
+   "se": 0.005366290006214244,
+   "effet": -0.03291152511164699,
+   "ic_bas": -0.04302998655130764,
+   "ic_haut": -0.02268607676490767
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.033300832309156855,
+   "se": 0.004654351565544253,
+   "effet": -0.03275246349327972,
+   "ic_bas": -0.041536081939462094,
+   "ic_haut": -0.02388834962984238
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "trajets_zone_temoin_manhattan",
+   "libelle": "Trajets qui touchent la zone (témoin : reste de Manhattan)",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.12246272294908894,
+   "se": 0.005838074001869147,
+   "effet": -0.11526111521476474,
+   "ic_bas": -0.12532714977368162,
+   "ic_haut": -0.1050792372845633
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.032066069435458,
+   "se": 0.0033096928936881356,
+   "effet": -0.03155740449011621,
+   "ic_bas": -0.03781935714311744,
+   "ic_haut": -0.025254698521903814
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.010930873708809434,
+   "se": 0.003826369728049456,
+   "effet": -0.010871348792656558,
+   "ic_bas": -0.0182617542768573,
+   "ic_haut": -0.003425309239538932
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": 0.0202320219095627,
+   "se": 0.0041574733620421515,
+   "effet": 0.020438076552775613,
+   "ic_bas": 0.012156673020176362,
+   "ic_haut": 0.0287872380188034
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone",
+   "libelle": "Vitesse dans la zone",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.006179800911171172,
+   "se": 0.005529005396890299,
+   "effet": -0.006160745215195986,
+   "ic_bas": -0.016872686035116963,
+   "ic_haut": 0.0046679105759190355
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.03467209687402057,
+   "se": 0.003807978803468532,
+   "effet": -0.03407790679113631,
+   "ic_bas": -0.041260363099729074,
+   "ic_haut": -0.02684164267420923
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.010560614853369774,
+   "se": 0.004493440425133947,
+   "effet": -0.010505047341384643,
+   "ic_bas": -0.019181408059931335,
+   "ic_haut": -0.0017519351869078547
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": 0.020506654545841045,
+   "se": 0.004820814488351156,
+   "effet": 0.020718360637715028,
+   "ic_bas": 0.011119222238644538,
+   "ic_haut": 0.03040862919827182
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_plein_tarif",
+   "libelle": "Vitesse dans la zone, heures de plein tarif",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.00782408374566058,
+   "se": 0.006488539206495187,
+   "effet": -0.007793555273423945,
+   "ic_bas": -0.02033207873129082,
+   "ic_haut": 0.004905445594277762
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": -0.025059185966667924,
+   "se": 0.003621818195482098,
+   "effet": -0.024747810923400337,
+   "ic_bas": -0.03164638109635663,
+   "ic_haut": -0.01780009520123333
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": -0.009417807891642508,
+   "se": 0.003622767925889443,
+   "effet": -0.00937359923064349,
+   "ic_bas": -0.016382751819122892,
+   "ic_haut": -0.0023145001613561855
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": 0.02411416547201068,
+   "se": 0.0036357216997185814,
+   "effet": 0.024407263153668046,
+   "ic_bas": 0.01713327018126312,
+   "ic_haut": 0.03173327583215648
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_zone_nuit",
+   "libelle": "Vitesse dans la zone, nuit",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.0036823110247156806,
+   "se": 0.005197210639804516,
+   "effet": -0.0036755396314827825,
+   "ic_bas": -0.013773114526280845,
+   "ic_haut": 0.006525420214849105
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "placebo 2023 (contre 2022)",
+   "jours": 364,
+   "log": 0.006777098105644152,
+   "se": 0.0020251299588127463,
+   "effet": 0.0068001146006479414,
+   "ic_bas": 0.00281178907070265,
+   "ic_haut": 0.010804302270135444
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "placebo 2024 (contre 2023)",
+   "jours": 364,
+   "log": 0.013886453450023355,
+   "se": 0.003037297331560215,
+   "effet": 0.01398331809418977,
+   "ic_bas": 0.007964903090259021,
+   "ic_haut": 0.020037668197694418
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "2025 (contre 2024)",
+   "jours": 360,
+   "log": -0.00752365507072695,
+   "se": 0.002913322643878462,
+   "effet": -0.007495423224508312,
+   "ic_bas": -0.013146586154983653,
+   "ic_haut": -0.0018118992138373342
+  },
+  {
+   "service": "fhvhv",
+   "analyse": "vitesse_manhattan_nord",
+   "libelle": "Vitesse dans le reste de Manhattan (débordement ?)",
+   "periode": "2026 (contre 2024)",
+   "jours": 304,
+   "log": -0.008008809832548053,
+   "se": 0.0033272336472251088,
+   "effet": -0.00797682475949416,
+   "ic_bas": -0.014425134035020928,
+   "ic_haut": -0.0014863262054572012
+  }
+ ],
+ "niveaux": [
+  {
+   "service": "fhvhv",
+   "annee": 2022,
+   "classe": "BB",
+   "trajets_par_jour": 258478.21,
+   "vitesse_kmh": 22.18
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2022,
+   "classe": "MM",
+   "trajets_par_jour": 31577.61,
+   "vitesse_kmh": 17.93
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2022,
+   "classe": "ZZ",
+   "trajets_par_jour": 99491.72,
+   "vitesse_kmh": 14.44
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2022,
+   "classe": "Z_autre",
+   "trajets_par_jour": 119367.92,
+   "vitesse_kmh": 26.84
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2022,
+   "classe": "autre",
+   "trajets_par_jour": 73046.42,
+   "vitesse_kmh": 34.42
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2023,
+   "classe": "BB",
+   "trajets_par_jour": 287890.05,
+   "vitesse_kmh": 21.76
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2023,
+   "classe": "MM",
+   "trajets_par_jour": 35271.91,
+   "vitesse_kmh": 17.72
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2023,
+   "classe": "ZZ",
+   "trajets_par_jour": 103443.2,
+   "vitesse_kmh": 13.75
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2023,
+   "classe": "Z_autre",
+   "trajets_par_jour": 127746.07,
+   "vitesse_kmh": 26.41
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2023,
+   "classe": "autre",
+   "trajets_par_jour": 82607.73,
+   "vitesse_kmh": 33.85
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2024,
+   "classe": "BB",
+   "trajets_par_jour": 305706.58,
+   "vitesse_kmh": 21.44
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2024,
+   "classe": "MM",
+   "trajets_par_jour": 35814.18,
+   "vitesse_kmh": 17.72
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2024,
+   "classe": "ZZ",
+   "trajets_par_jour": 99175.89,
+   "vitesse_kmh": 13.43
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2024,
+   "classe": "Z_autre",
+   "trajets_par_jour": 127153.39,
+   "vitesse_kmh": 26.16
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2024,
+   "classe": "autre",
+   "trajets_par_jour": 86440.81,
+   "vitesse_kmh": 33.35
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "classe": "BB",
+   "trajets_par_jour": 324422.64,
+   "vitesse_kmh": 21.19
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "classe": "MM",
+   "trajets_par_jour": 35771.01,
+   "vitesse_kmh": 17.37
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "classe": "ZZ",
+   "trajets_par_jour": 93512.18,
+   "vitesse_kmh": 13.52
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "classe": "Z_autre",
+   "trajets_par_jour": 124883.45,
+   "vitesse_kmh": 26.68
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "classe": "autre",
+   "trajets_par_jour": 88779.73,
+   "vitesse_kmh": 33.16
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "classe": "BB",
+   "trajets_par_jour": 354834.5,
+   "vitesse_kmh": 20.63
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "classe": "MM",
+   "trajets_par_jour": 37901.55,
+   "vitesse_kmh": 16.99
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "classe": "ZZ",
+   "trajets_par_jour": 92417.69,
+   "vitesse_kmh": 12.95
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "classe": "Z_autre",
+   "trajets_par_jour": 122356.51,
+   "vitesse_kmh": 26.03
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "classe": "autre",
+   "trajets_par_jour": 89483.04,
+   "vitesse_kmh": 32.71
+  },
+  {
+   "service": "green",
+   "annee": 2022,
+   "classe": "BB",
+   "trajets_par_jour": 766.67,
+   "vitesse_kmh": 18.17
+  },
+  {
+   "service": "green",
+   "annee": 2022,
+   "classe": "MM",
+   "trajets_par_jour": 1048.67,
+   "vitesse_kmh": 16.86
+  },
+  {
+   "service": "green",
+   "annee": 2022,
+   "classe": "ZZ",
+   "trajets_par_jour": 1.37,
+   "vitesse_kmh": 24.53
+  },
+  {
+   "service": "green",
+   "annee": 2022,
+   "classe": "Z_autre",
+   "trajets_par_jour": 231.34,
+   "vitesse_kmh": 21.28
+  },
+  {
+   "service": "green",
+   "annee": 2022,
+   "classe": "autre",
+   "trajets_par_jour": 254.78,
+   "vitesse_kmh": 28.66
+  },
+  {
+   "service": "green",
+   "annee": 2023,
+   "classe": "BB",
+   "trajets_par_jour": 742.11,
+   "vitesse_kmh": 18.43
+  },
+  {
+   "service": "green",
+   "annee": 2023,
+   "classe": "MM",
+   "trajets_par_jour": 1011.78,
+   "vitesse_kmh": 16.55
+  },
+  {
+   "service": "green",
+   "annee": 2023,
+   "classe": "ZZ",
+   "trajets_par_jour": 1.15,
+   "vitesse_kmh": 10.5
+  },
+  {
+   "service": "green",
+   "annee": 2023,
+   "classe": "Z_autre",
+   "trajets_par_jour": 187.9,
+   "vitesse_kmh": 21.04
+  },
+  {
+   "service": "green",
+   "annee": 2023,
+   "classe": "autre",
+   "trajets_par_jour": 213.89,
+   "vitesse_kmh": 29.33
+  },
+  {
+   "service": "green",
+   "annee": 2024,
+   "classe": "BB",
+   "trajets_par_jour": 587.01,
+   "vitesse_kmh": 17.97
+  },
+  {
+   "service": "green",
+   "annee": 2024,
+   "classe": "MM",
+   "trajets_par_jour": 886.44,
+   "vitesse_kmh": 16.21
+  },
+  {
+   "service": "green",
+   "annee": 2024,
+   "classe": "ZZ",
+   "trajets_par_jour": 10.52,
+   "vitesse_kmh": 14.39
+  },
+  {
+   "service": "green",
+   "annee": 2024,
+   "classe": "Z_autre",
+   "trajets_par_jour": 155.78,
+   "vitesse_kmh": 20.64
+  },
+  {
+   "service": "green",
+   "annee": 2024,
+   "classe": "autre",
+   "trajets_par_jour": 168.57,
+   "vitesse_kmh": 29.67
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "classe": "BB",
+   "trajets_par_jour": 508.85,
+   "vitesse_kmh": 18.51
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "classe": "MM",
+   "trajets_par_jour": 806.32,
+   "vitesse_kmh": 15.76
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "classe": "ZZ",
+   "trajets_par_jour": 1.74,
+   "vitesse_kmh": 12.09
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "classe": "Z_autre",
+   "trajets_par_jour": 148.84,
+   "vitesse_kmh": 20.75
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "classe": "autre",
+   "trajets_par_jour": 154.81,
+   "vitesse_kmh": 28.73
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "classe": "BB",
+   "trajets_par_jour": 466.17,
+   "vitesse_kmh": 18.32
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "classe": "MM",
+   "trajets_par_jour": 674.86,
+   "vitesse_kmh": 15.37
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "classe": "ZZ",
+   "trajets_par_jour": 2.2,
+   "vitesse_kmh": 11.67
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "classe": "Z_autre",
+   "trajets_par_jour": 131.85,
+   "vitesse_kmh": 19.83
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "classe": "autre",
+   "trajets_par_jour": 150.8,
+   "vitesse_kmh": 26.98
+  },
+  {
+   "service": "yellow",
+   "annee": 2022,
+   "classe": "BB",
+   "trajets_par_jour": 1113.98,
+   "vitesse_kmh": 23.22
+  },
+  {
+   "service": "yellow",
+   "annee": 2022,
+   "classe": "MM",
+   "trajets_par_jour": 20457.38,
+   "vitesse_kmh": 15.97
+  },
+  {
+   "service": "yellow",
+   "annee": 2022,
+   "classe": "ZZ",
+   "trajets_par_jour": 42794.57,
+   "vitesse_kmh": 14.44
+  },
+  {
+   "service": "yellow",
+   "annee": 2022,
+   "classe": "Z_autre",
+   "trajets_par_jour": 36152.42,
+   "vitesse_kmh": 23.47
+  },
+  {
+   "service": "yellow",
+   "annee": 2022,
+   "classe": "autre",
+   "trajets_par_jour": 8124.48,
+   "vitesse_kmh": 35.15
+  },
+  {
+   "service": "yellow",
+   "annee": 2023,
+   "classe": "BB",
+   "trajets_par_jour": 1213.36,
+   "vitesse_kmh": 21.29
+  },
+  {
+   "service": "yellow",
+   "annee": 2023,
+   "classe": "MM",
+   "trajets_par_jour": 19160.44,
+   "vitesse_kmh": 15.29
+  },
+  {
+   "service": "yellow",
+   "annee": 2023,
+   "classe": "ZZ",
+   "trajets_par_jour": 42741.06,
+   "vitesse_kmh": 13.27
+  },
+  {
+   "service": "yellow",
+   "annee": 2023,
+   "classe": "Z_autre",
+   "trajets_par_jour": 33777.42,
+   "vitesse_kmh": 22.57
+  },
+  {
+   "service": "yellow",
+   "annee": 2023,
+   "classe": "autre",
+   "trajets_par_jour": 8065.25,
+   "vitesse_kmh": 34.65
+  },
+  {
+   "service": "yellow",
+   "annee": 2024,
+   "classe": "BB",
+   "trajets_par_jour": 2154.36,
+   "vitesse_kmh": 20.61
+  },
+  {
+   "service": "yellow",
+   "annee": 2024,
+   "classe": "MM",
+   "trajets_par_jour": 20711.07,
+   "vitesse_kmh": 15.02
+  },
+  {
+   "service": "yellow",
+   "annee": 2024,
+   "classe": "ZZ",
+   "trajets_par_jour": 46806.04,
+   "vitesse_kmh": 12.73
+  },
+  {
+   "service": "yellow",
+   "annee": 2024,
+   "classe": "Z_autre",
+   "trajets_par_jour": 35273.16,
+   "vitesse_kmh": 21.46
+  },
+  {
+   "service": "yellow",
+   "annee": 2024,
+   "classe": "autre",
+   "trajets_par_jour": 7539.8,
+   "vitesse_kmh": 33.47
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "classe": "BB",
+   "trajets_par_jour": 6198.11,
+   "vitesse_kmh": 21.81
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "classe": "MM",
+   "trajets_par_jour": 22971.43,
+   "vitesse_kmh": 15.24
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "classe": "ZZ",
+   "trajets_par_jour": 54049.13,
+   "vitesse_kmh": 13.06
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "classe": "Z_autre",
+   "trajets_par_jour": 41346.22,
+   "vitesse_kmh": 21.53
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "classe": "autre",
+   "trajets_par_jour": 8921.11,
+   "vitesse_kmh": 31.94
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "classe": "BB",
+   "trajets_par_jour": 4643.19,
+   "vitesse_kmh": 20.65
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "classe": "MM",
+   "trajets_par_jour": 22242.62,
+   "vitesse_kmh": 14.87
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "classe": "ZZ",
+   "trajets_par_jour": 48557.74,
+   "vitesse_kmh": 12.5
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "classe": "Z_autre",
+   "trajets_par_jour": 40724.8,
+   "vitesse_kmh": 20.95
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "classe": "autre",
+   "trajets_par_jour": 8651.68,
+   "vitesse_kmh": 31.45
+  }
+ ],
+ "peage": [
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "touche": false,
+   "n": 162151653.0,
+   "n_peage": 4693433.0,
+   "peage": 7040157.0,
+   "jours": 361,
+   "part_qui_paient": 0.0289,
+   "peage_par_jour_dollars": 19501.8199
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2025,
+   "touche": true,
+   "n": 78960089.0,
+   "n_peage": 78086181.0,
+   "peage": 117129480.0,
+   "jours": 361,
+   "part_qui_paient": 0.9889,
+   "peage_par_jour_dollars": 324458.3934
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "touche": false,
+   "n": 146594605.0,
+   "n_peage": 3834264.0,
+   "peage": 5751403.5,
+   "jours": 304,
+   "part_qui_paient": 0.0262,
+   "peage_par_jour_dollars": 18919.0905
+  },
+  {
+   "service": "fhvhv",
+   "annee": 2026,
+   "touche": true,
+   "n": 65291357.0,
+   "n_peage": 64675699.0,
+   "peage": 97013752.5,
+   "jours": 304,
+   "part_qui_paient": 0.9906,
+   "peage_par_jour_dollars": 319124.1859
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "touche": false,
+   "n": 531682.0,
+   "n_peage": 8077.0,
+   "peage": 6055.5,
+   "jours": 361,
+   "part_qui_paient": 0.0152,
+   "peage_par_jour_dollars": 16.7742
+  },
+  {
+   "service": "green",
+   "annee": 2025,
+   "touche": true,
+   "n": 54154.0,
+   "n_peage": 46377.0,
+   "peage": 34773.75,
+   "jours": 361,
+   "part_qui_paient": 0.8564,
+   "peage_par_jour_dollars": 96.3262
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "touche": false,
+   "n": 392718.0,
+   "n_peage": 6394.0,
+   "peage": 4788.75,
+   "jours": 304,
+   "part_qui_paient": 0.0163,
+   "peage_par_jour_dollars": 15.7525
+  },
+  {
+   "service": "green",
+   "annee": 2026,
+   "touche": true,
+   "n": 40490.0,
+   "n_peage": 31632.0,
+   "peage": 23709.75,
+   "jours": 304,
+   "part_qui_paient": 0.7812,
+   "peage_par_jour_dollars": 77.9926
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "touche": false,
+   "n": 13800366.0,
+   "n_peage": 1327850.0,
+   "peage": 978574.25,
+   "jours": 361,
+   "part_qui_paient": 0.0962,
+   "peage_par_jour_dollars": 2710.732
+  },
+  {
+   "service": "yellow",
+   "annee": 2025,
+   "touche": true,
+   "n": 34557948.0,
+   "n_peage": 33576729.0,
+   "peage": 24817730.0,
+   "jours": 361,
+   "part_qui_paient": 0.9716,
+   "peage_par_jour_dollars": 68747.1745
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "touche": false,
+   "n": 10803398.0,
+   "n_peage": 1113898.0,
+   "peage": 831186.0,
+   "jours": 304,
+   "part_qui_paient": 0.1031,
+   "peage_par_jour_dollars": 2734.1645
+  },
+  {
+   "service": "yellow",
+   "annee": 2026,
+   "touche": true,
+   "n": 27141892.0,
+   "n_peage": 26404076.0,
+   "peage": 19713234.0,
+   "jours": 304,
+   "part_qui_paient": 0.9728,
+   "peage_par_jour_dollars": 64846.1645
+  }
+ ],
+ "zones_controle": {
+  "zones_detectees": 38,
+  "zones_liste_carte": 38,
+  "detectees_hors_liste": [],
+  "liste_non_detectees": [],
+  "part_peage_intra_zone_peage": 0.8920159780837102,
+  "part_peage_intra_hors_zone": 0.001731931843456007
+ }
+}
