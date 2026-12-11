@@ -2,7 +2,7 @@
   "parametres": {
     "kg_verre_par_habitant_an": 33.0,
     "annee": "2024",
-    "habitants": 2055147.0,
+    "habitants": 2055135.0,
     "points": 1277,
     "capacite_point_kg": 1200.0,
     "capacite_camion_kg": 10000.0,
@@ -13,42 +13,42 @@
   "strategies": {
     "A": {
       "nom": "Jours fixes par secteur",
-      "km_par_semaine": 2117.05435,
-      "heures_par_semaine": 163.6176388888889,
+      "km_par_semaine": 2312.3507250000002,
+      "heures_par_semaine": 170.085,
       "vidages_par_semaine": 1277.0,
-      "tournees_par_semaine": 101.625,
-      "remplissage_moyen_au_vidage": 0.6365899031973318,
-      "verre_deborde_kg_par_semaine": 295652.1470611518,
-      "points_jours_pleins_par_semaine": 1139.375,
-      "part_du_verre_qui_deborde": 0.2273873939630377
+      "tournees_par_semaine": 115.125,
+      "remplissage_moyen_au_vidage": 0.7212350694882782,
+      "verre_deborde_kg_par_semaine": 161536.4010664262,
+      "points_jours_pleins_par_semaine": 738.375,
+      "part_du_verre_qui_deborde": 0.12425502025045644
     },
     "B": {
       "nom": "Fréquence adaptée à chaque point",
-      "km_par_semaine": 3226.429975,
-      "heures_par_semaine": 236.29875,
-      "vidages_par_semaine": 1661.0,
-      "tournees_par_semaine": 128.875,
-      "remplissage_moyen_au_vidage": 0.6270988337756217,
-      "verre_deborde_kg_par_semaine": 28165.181383972093,
-      "points_jours_pleins_par_semaine": 177.25,
-      "part_du_verre_qui_deborde": 0.02166196748124075
+      "km_par_semaine": 3084.5318875000003,
+      "heures_par_semaine": 220.17708333333334,
+      "vidages_par_semaine": 1521.625,
+      "tournees_par_semaine": 129.5,
+      "remplissage_moyen_au_vidage": 0.6832699479217248,
+      "verre_deborde_kg_par_semaine": 20348.731739768627,
+      "points_jours_pleins_par_semaine": 154.125,
+      "part_du_verre_qui_deborde": 0.015652398206868107
     },
     "C": {
       "nom": "À la demande (capteurs)",
-      "km_par_semaine": 3043.7508749999997,
-      "heures_par_semaine": 203.64958333333334,
-      "vidages_par_semaine": 1325.125,
+      "km_par_semaine": 2987.0085,
+      "heures_par_semaine": 200.2445833333333,
+      "vidages_par_semaine": 1307.5,
       "tournees_par_semaine": 131.875,
-      "remplissage_moyen_au_vidage": 0.7922630378523345,
-      "verre_deborde_kg_par_semaine": 15249.110234735826,
-      "points_jours_pleins_par_semaine": 95.625,
-      "part_du_verre_qui_deborde": 0.011728159159332835
+      "remplissage_moyen_au_vidage": 0.8037858616462853,
+      "verre_deborde_kg_par_semaine": 7959.449660640563,
+      "points_jours_pleins_par_semaine": 57.125,
+      "part_du_verre_qui_deborde": 0.006122468819635826
     },
     "C_vs_B": {
-      "km_par_semaine": 0.05661957687459196,
-      "heures_par_semaine": 0.13816901979662044,
-      "vidages_par_semaine": 0.20221252257676103,
-      "verre_deborde_kg_par_semaine": 0.4585829209886214
+      "km_par_semaine": 0.03161691662038313,
+      "heures_par_semaine": 0.09052940341581128,
+      "vidages_par_semaine": 0.14072126838084287,
+      "verre_deborde_kg_par_semaine": 0.6088478750208801
     }
   }
 }
