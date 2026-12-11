@@ -9,7 +9,7 @@ garde des agrégats :
   des trajets plausibles (pour les vitesses), le prix et les pourboires ;
 - mensuels par zone de taxi : départs, arrivées, et vitesse des trajets internes à Manhattan.
 
-Services : taxis jaunes (depuis 2009), taxis verts (depuis 2013), VTC à grand volume : Uber, Lyft... (depuis 2019).
+Services : taxis jaunes (depuis 2009), taxis verts (depuis 2014), VTC à grand volume : Uber, Lyft... (depuis 2019).
 Les noms de colonnes ont changé au fil des années : ils sont détectés fichier par fichier.
 
 Les agrégats déjà calculés (data/agregats/) sont réutilisés ; seuls les mois manquants et les quatre derniers mois
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA, OUT = ROOT / "data", ROOT / "outputs"
 AGR = DATA / "agregats"
 URL = "https://d37ci6vzurychx.cloudfront.net/trip-data/{service}_tripdata_{mois}.parquet"
-DEBUT = {"yellow": "2009-01", "green": "2013-08", "fhvhv": "2019-02"}
+DEBUT = {"yellow": "2009-01", "green": "2014-01", "fhvhv": "2019-02"}
 ENTETES = {"User-Agent": "Mozilla/5.0 (projet data open source)"}
 
 # noms possibles des colonnes utiles, du plus récent au plus ancien

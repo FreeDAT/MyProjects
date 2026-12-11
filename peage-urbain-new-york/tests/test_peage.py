@@ -100,3 +100,17 @@ def test_erreur_type_newey_west_plus_large_si_autocorrelation():
         x[i] = 0.8 * x[i - 1] + rng.normal()
     _, se = analyses.moyenne_hac(x, lags=30)
     assert se > 2 * x.std() / np.sqrt(len(x))
+
+
+def test_rupture_de_tendance_retire_la_tendance():
+    rng = np.random.default_rng(2)
+    jours = pd.date_range("2022-01-01", "2026-06-30")
+    ans = (jours - pd.Timestamp("2022-01-01")).days / 365.25
+    temoin = pd.Series(10000 * np.exp(rng.normal(0, 0.02, len(jours))), jours)
+    # la zone perd 5 % par an depuis toujours, et 8 % de plus avec le péage
+    traite = pd.Series(30000 * np.exp(-0.05 * ans + rng.normal(0, 0.02, len(jours))), jours) * np.where(jours >= analyses.DEBUT_PEAGE, np.exp(-0.08), 1)
+    annuels = analyses.effets(analyses.ecarts_annuels(traite, temoin))
+    r = {x["periode"]: x for x in analyses.ruptures(annuels)}
+    assert r["rupture 2025"]["log"] == pytest.approx(-0.08, abs=0.01)
+    assert r["rupture 2026"]["log"] == pytest.approx(-0.08, abs=0.015)
+    assert abs(r["placebo de rupture 2024"]["log"]) < 0.01

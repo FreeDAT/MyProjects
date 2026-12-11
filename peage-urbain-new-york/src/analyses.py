@@ -11,8 +11,13 @@ Méthode : différence de différences sur séries quotidiennes, d'une année su
 - On compare D au même jour de la semaine un an plus tôt (364 jours) : ΔD = D(jour) − D(jour − 364). Pour 2026, la
   comparaison se fait avec 2024 (728 jours), dernière année sans péage. La saisonnière propre à chaque groupe
   s'annule.
-- Effet d'une période = moyenne des ΔD, erreurs-types de Newey-West (les jours voisins se ressemblent).
-- Placebos : 2024 contre 2023 et 2023 contre 2022, années sans péage : l'écart doit être nul.
+- Moyenne des ΔD sur une année, erreurs-types de Newey-West (les jours voisins se ressemblent).
+- Les écarts d'une année sur l'autre ne sont pas nuls avant le péage : la zone perd des trajets face au reste de
+  la ville depuis 2023. On mesure donc une rupture de tendance : effet 2025 = ΔD(2025 contre 2024) − ΔD(2024
+  contre 2023). Placebo : ΔD(2024 contre 2023) − ΔD(2023 contre 2022), qui doit être nul si la tendance est stable.
+- Témoin principal : le reste de Manhattan (au nord de la 60e rue), voisin et comparable. Les autres
+  arrondissements servent de second témoin ; pour les taxis jaunes, ils ne conviennent pas (leurs courses y ont
+  été multipliées par plus de cinq entre 2022 et 2025).
 
 Usage : python src/analyses.py
 """
@@ -129,26 +134,52 @@ def serie(s: pd.DataFrame, service: str, classes: list[str], mesure: str, tarif:
 
 ANALYSES = [
     # (clé, libellé, mesure, classes traitées, classes témoins, plage)
-    ("trajets_zone", "Trajets qui touchent la zone de péage", "trajets", ["ZZ", "Z_autre"], ["BB"], None),
-    ("trajets_internes", "Trajets entièrement dans la zone", "trajets", ["ZZ"], ["BB"], None),
-    ("trajets_zone_temoin_manhattan", "Trajets qui touchent la zone (témoin : reste de Manhattan)", "trajets", ["ZZ", "Z_autre"], ["MM"], None),
-    ("vitesse_zone", "Vitesse dans la zone", "vitesse", ["ZZ"], ["BB"], None),
-    ("vitesse_zone_plein_tarif", "Vitesse dans la zone, heures de plein tarif", "vitesse", ["ZZ"], ["BB"], "plein tarif"),
-    ("vitesse_zone_nuit", "Vitesse dans la zone, nuit", "vitesse", ["ZZ"], ["BB"], "nuit"),
-    ("vitesse_manhattan_nord", "Vitesse dans le reste de Manhattan (débordement ?)", "vitesse", ["MM"], ["BB"], None),
+    ("trajets_zone", "Trajets qui touchent la zone (témoin : reste de Manhattan)", "trajets", ["ZZ", "Z_autre"], ["MM"], None),
+    ("trajets_internes", "Trajets entièrement dans la zone (témoin : reste de Manhattan)", "trajets", ["ZZ"], ["MM"], None),
+    ("trajets_zone_temoin_hors_manhattan", "Trajets qui touchent la zone (témoin : hors de Manhattan)", "trajets", ["ZZ", "Z_autre"], ["BB"], None),
+    ("vitesse_zone", "Vitesse dans la zone (témoin : reste de Manhattan)", "vitesse", ["ZZ"], ["MM"], None),
+    ("vitesse_zone_plein_tarif", "Vitesse dans la zone, heures de plein tarif", "vitesse", ["ZZ"], ["MM"], "plein tarif"),
+    ("vitesse_zone_nuit", "Vitesse dans la zone, nuit (peu d'embouteillages)", "vitesse", ["ZZ"], ["MM"], "nuit"),
+    ("vitesse_zone_temoin_hors_manhattan", "Vitesse dans la zone (témoin : hors de Manhattan)", "vitesse", ["ZZ"], ["BB"], None),
+    ("vitesse_manhattan_nord", "Vitesse dans le reste de Manhattan (témoin : hors de Manhattan)", "vitesse", ["MM"], ["BB"], None),
 ]
+
+
+def cotes_taxis(s: pd.DataFrame, classes: list[str]) -> pd.Series:
+    """Cote des taxis jaunes face aux VTC (trajets en taxi / trajets en VTC) pour des classes de trajets."""
+    g = s[s["classe"].isin(classes) & s["service"].isin(["yellow", "fhvhv"])].groupby(["jour", "service"])["n"].sum().unstack()
+    return g["yellow"] / g["fhvhv"]
+
+
+def ruptures(lignes: list[dict]) -> list[dict]:
+    """Rupture de tendance : écart d'une année sur l'autre après le péage, moins celui de l'année précédente."""
+    e = {r["periode"]: r for r in lignes}
+    a23, a24 = e.get("placebo 2023 (contre 2022)"), e.get("placebo 2024 (contre 2023)")
+    a25, a26 = e.get("2025 (contre 2024)"), e.get("2026 (contre 2024)")
+    out = []
+    for nom, x, y, k in (("placebo de rupture 2024", a24, a23, 1), ("rupture 2025", a25, a24, 1), ("rupture 2026", a26, a24, 2)):
+        if x and y and x["log"] == x["log"] and y["log"] == y["log"]:
+            m, se = x["log"] - k * y["log"], float(np.hypot(x["se"], k * y["se"]))
+            out.append({"periode": nom, "jours": x["jours"], "log": m, "se": se, "effet": float(np.expm1(m)),
+                        "ic_bas": float(np.expm1(m - 1.96 * se)), "ic_haut": float(np.expm1(m + 1.96 * se))})
+    return out
 
 
 def estimer(s: pd.DataFrame) -> tuple[list[dict], dict]:
     tableau, courbes = [], {}
-    for service in ("yellow", "fhvhv"):
-        for cle, lib, mesure, t, c, plage in ANALYSES:
-            ec = ecarts_annuels(serie(s, service, t, mesure, plage), serie(s, service, c, mesure, plage))
-            if ec.empty:
-                continue
-            for r in effets(ec):
-                tableau.append({"service": service, "analyse": cle, "libelle": lib} | r)
-            courbes[f"{service}|{cle}"] = mensuel(ec)
+    travaux = [(service, cle, lib, (lambda service=service, mesure=mesure, t=t, plage=plage: serie(s, service, t, mesure, plage)),
+                (lambda service=service, mesure=mesure, c=c, plage=plage: serie(s, service, c, mesure, plage)))
+               for service in ("yellow", "fhvhv") for cle, lib, mesure, t, c, plage in ANALYSES]
+    travaux.append(("yellow", "cote_taxis_zone", "Cote des taxis face aux VTC dans la zone (témoin : reste de Manhattan)",
+                    lambda: cotes_taxis(s, ["ZZ", "Z_autre"]), lambda: cotes_taxis(s, ["MM"])))
+    for service, cle, lib, f_t, f_c in travaux:
+        ec = ecarts_annuels(f_t(), f_c())
+        if ec.empty:
+            continue
+        annuels = effets(ec)
+        for r in annuels + ruptures(annuels):
+            tableau.append({"service": service, "analyse": cle, "libelle": lib} | r)
+        courbes[f"{service}|{cle}"] = mensuel(ec)
     return tableau, courbes
 
 

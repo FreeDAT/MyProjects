@@ -39,13 +39,13 @@
     <div class="outils"><select id="analyse"></select></div>
     <h2 id="titre_courbe">Effet mois par mois</h2>
     <svg id="courbe" viewBox="0 0 1000 330" width="100%"></svg>
-    <p class="note">Chaque point compare l'écart entre le groupe concerné et le groupe témoin (trajets entièrement hors de Manhattan) à ce même écart un an plus tôt, au même jour de la semaine ; 2026 est comparée à 2024. Avant 2025, les points sont des placebos (années sans péage) et doivent rester autour de zéro. Intervalles à 95 % (Newey-West).</p>
+    <p class="note">Chaque point compare l'écart entre le groupe concerné et le groupe témoin à ce même écart un an plus tôt, au même jour de la semaine ; 2026 est comparée à 2024. Avant le péage, les points ne sont pas nuls : la zone suit déjà sa propre tendance (ligne bleue). L'effet du péage se lit comme un décrochage par rapport à cette tendance. Intervalles à 95 % (Newey-West).</p>
   </section>
 
   <section class="bloc">
     <h2>Effets par période</h2>
     <table id="effets"></table>
-    <p class="note">Écart en %, d'une année sur l'autre, après neutralisation de ce qui touche toute la ville, avec la marge d'erreur à 95 %. Vitesses calculées sur les trajets plausibles (1 min à 3 h, 0,1 à 50 miles, 1 à 60 mph).</p>
+    <p class="note">Écart en %, d'une année sur l'autre, entre le groupe concerné et le témoin, avec la marge d'erreur à 95 %. La rupture retire la tendance d'avant le péage ; le placebo applique le même calcul à 2024, année sans péage, et doit être nul. Vitesses calculées sur les trajets plausibles (1 min à 3 h, 0,1 à 50 miles, 1 à 60 mph).</p>
   </section>
 
   <div class="grille">
@@ -73,7 +73,7 @@
 
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Chaque fichier mensuel (Parquet) est téléchargé, résumé par DuckDB (jour × heure × catégorie de départ × catégorie d'arrivée) puis supprimé ; les noms de colonnes, qui ont changé depuis 2009, sont détectés fichier par fichier. Différence de différences quotidienne, d'une année sur l'autre, avec un groupe témoin hors de Manhattan, placebos sur 2023 et 2024, erreurs-types de Newey-West. Les résumés sont mis en cache : seuls les nouveaux mois sont recalculés. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/peage-urbain-new-york">dépôt GitHub</a>.</p>
+    <p class="note">Chaque fichier mensuel (Parquet) est téléchargé, résumé par DuckDB (jour × heure × catégorie de départ × catégorie d'arrivée) puis supprimé ; les noms de colonnes, qui ont changé depuis 2009, sont détectés fichier par fichier. Différence de différences quotidienne, d'une année sur l'autre, avec le reste de Manhattan comme témoin principal ; rupture de tendance (la tendance 2023-2024 est retirée), placebo de rupture sur 2024, erreurs-types de Newey-West. Les résumés sont mis en cache : seuls les nouveaux mois sont recalculés. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/peage-urbain-new-york">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -85,14 +85,15 @@ fetch("donnees.json").then(r => r.json()).then(d => { D = d; return fetch("zones
   .then(g => { D.geo = g; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
 const effet = (s, a, p) => D.effets.find(e => e.service === s && e.analyse === a && e.periode === p);
 function init() {
-  const v = D.volumes, an = "2025 (contre 2024)";
-  const t = effet("fhvhv", "trajets_zone", an), ty = effet("yellow", "trajets_zone", an), vz = effet("yellow", "vitesse_zone_plein_tarif", an);
-  const p25 = D.peage.filter(p => p.annee === 2025), parJour = p25.reduce((s, p) => s + p.peage_par_jour_dollars, 0);
+  const v = D.volumes, r = (sv, an) => effet(sv, an, "rupture 2025");
+  const t = r("fhvhv", "trajets_zone"), vz = r("fhvhv", "vitesse_zone"), cote = r("yellow", "cote_taxis_zone");
+  const recette = D.peage.filter(p => p.annee === 2025).reduce((s, p) => s + p.peage, 0);
+  const ic = e => e ? ` (de ${pct(e.ic_bas)} à ${pct(e.ic_haut)})` : "";
   document.getElementById("kpis").innerHTML = [
-    [fmt(v.lignes / 1e9, 2) + " Md", `trajets lus dans ${fmt(v.fichiers)} fichiers (${fmt(v.octets / 1e9)} Go), de ${Object.values(v.par_service).map(s => s.premier_mois).sort()[0]} à ${Object.values(v.par_service).map(s => s.dernier_mois).sort().pop()}`],
-    [t ? pct(t.effet) : "–", `trajets en VTC qui touchent la zone en 2025${ty ? " (taxis jaunes : " + pct(ty.effet) + ")" : ""}, par rapport aux trajets hors de Manhattan`],
-    [vz ? pct(vz.effet) : "–", "vitesse des taxis dans la zone aux heures de plein tarif, en 2025"],
-    [parJour ? fmt(parJour) + " $" : "–", "de péage payés chaque jour par les passagers des taxis et des VTC en 2025"],
+    [fmt(v.lignes / 1e9, 2) + " Md", `trajets lus dans ${fmt(v.fichiers)} fichiers (${fmt(v.octets / 1e9)} Go), de ${Object.values(v.par_service).map(s => s.premier_mois).sort()[0]} à ${Object.values(v.par_service).map(s => s.dernier_mois).sort().pop()}, en une quinzaine de minutes`],
+    [t ? pct(t.effet) : "–", "trajets en VTC qui touchent la zone en 2025, une fois la tendance d'avant le péage retirée" + ic(t)],
+    [vz ? pct(vz.effet) : "–", "vitesse des VTC dans la zone en 2025, tendance retirée, par rapport au reste de Manhattan" + ic(vz)],
+    [recette ? fmt(recette / 1e6) + " M$" : "–", "de péage payés en 2025 par les passagers des taxis et des VTC" + (cote ? ` ; les taxis jaunes, deux fois moins taxés, gagnent ${pct(cote.effet, 0)} de cote face aux VTC dans la zone` : "")],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
   document.getElementById("services").innerHTML = Object.entries(SERV).map(([k, l]) => `<button data-k="${k}" class="${k === service ? "actif" : ""}">${l}</button>`).join("");
   document.querySelectorAll("#services button").forEach(b => b.onclick = () => { service = b.dataset.k; document.querySelectorAll("#services button").forEach(x => x.classList.toggle("actif", x === b)); courbe(); tableau(); });
@@ -108,12 +109,14 @@ function courbe() {
   const c = (D.courbes[service + "|" + analyse] || []).filter(r => r.effet !== null), W = 1000, H = 330, g = 60, b = 40;
   document.getElementById("titre_courbe").textContent = (D.effets.find(e => e.analyse === analyse) || {}).libelle + " — " + SERV[service];
   if (!c.length) { document.getElementById("courbe").innerHTML = ""; return; }
-  const vals = c.flatMap(r => [r.ic_bas, r.ic_haut]).filter(x => x !== null), mn = Math.min(...vals, -0.02), mx = Math.max(...vals, 0.02);
+  const vals = c.flatMap(r => [r.ic_bas, r.ic_haut]).filter(x => x !== null), mn = Math.min(...vals, -0.02), mx = Math.max(...vals, 0.04);
   const x = i => g + (i + 0.5) * (W - g - 10) / c.length, y = v => H - b - (v - mn) / (mx - mn) * (H - b - 20);
   let h = "";
   const pas = (mx - mn) > 0.4 ? 0.1 : (mx - mn) > 0.15 ? 0.05 : 0.02;
   for (let t = Math.ceil(mn / pas) * pas; t <= mx; t += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${pct(t, 0)}</text>`;
   h += `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
+  const tend = effet(service, analyse, "placebo 2024 (contre 2023)");
+  if (tend && tend.effet !== null) h += `<line x1="${g}" x2="${W - 10}" y1="${y(tend.effet)}" y2="${y(tend.effet)}" stroke="#2457c5" stroke-dasharray="6 4"/><text x="${W - 14}" y="${y(tend.effet) - 6}" text-anchor="end" style="fill:#2457c5">tendance avant le péage (2024 contre 2023) : ${pct(tend.effet)}</text>`;
   const i0 = c.findIndex(r => r.mois >= "2025-01");
   if (i0 >= 0) h += `<line x1="${x(i0) - (W - g) / c.length / 2}" x2="${x(i0) - (W - g) / c.length / 2}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="4 4"/><text x="${x(i0) - (W - g) / c.length / 2 + 4}" y="20">péage</text>`;
   c.forEach((r, i) => {
@@ -125,11 +128,14 @@ function courbe() {
   document.getElementById("courbe").innerHTML = h;
 }
 function tableau() {
-  const E = D.effets.filter(e => e.service === service), per = [...new Set(E.map(e => e.periode))];
+  const E = D.effets.filter(e => e.service === service);
+  const cols = [["placebo 2024 (contre 2023)", "Tendance avant le péage<br>(2024 contre 2023)"], ["2025 (contre 2024)", "2025 contre 2024"],
+                ["rupture 2025", "Rupture 2025<br>(tendance retirée)"], ["placebo de rupture 2024", "Placebo de rupture<br>(2024)"], ["rupture 2026", "Rupture 2026<br>(contre 2024)"]];
   const libs = [...new Map(E.map(e => [e.analyse, e.libelle])).entries()];
-  document.getElementById("effets").innerHTML = "<tr><th>" + SERV[service] + "</th>" + per.map(p => `<th class="n">${p}</th>`).join("") + "</tr>" +
-    libs.map(([k, l]) => "<tr><td>" + l + "</td>" + per.map(p => { const e = E.find(r => r.analyse === k && r.periode === p);
-      return `<td class="n">${e && e.effet !== null ? (p.startsWith("placebo") ? pct(e.effet) : "<b>" + pct(e.effet) + "</b>") + ` <span class="note">± ${fmt(1.96 * e.se * 100, 1)}</span>` : "–"}</td>`; }).join("") + "</tr>").join("");
+  document.getElementById("effets").innerHTML = "<tr><th>" + SERV[service] + "</th>" + cols.map(([, l]) => `<th class="n">${l}</th>`).join("") + "</tr>" +
+    libs.map(([k, l]) => "<tr><td>" + l + "</td>" + cols.map(([p]) => { const e = E.find(r => r.analyse === k && r.periode === p);
+      const fort = p.startsWith("rupture");
+      return `<td class="n">${e && e.effet !== null ? (fort ? "<b>" + pct(e.effet) + "</b>" : pct(e.effet)) + ` <span class="note">± ${fmt(1.96 * e.se * 100, 1)}</span>` : "–"}</td>`; }).join("") + "</tr>").join("");
 }
 function carte() {
   const svg = document.getElementById("carte");
