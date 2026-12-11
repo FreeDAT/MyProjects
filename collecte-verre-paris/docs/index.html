@@ -64,17 +64,17 @@ const PAL = ["#2457c5", "#c2410c", "#047857", "#7c3aed", "#be185d", "#0891b2", "
 let D, choix = "C";
 fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
 function init() {
-  const S = D.resultats.strategies, P = D.resultats.parametres;
+  const S = D.resultats.strategies, P = D.resultats.parametres, G = S.C_vs_B;
   document.getElementById("kpis").innerHTML = [
-    [`−${fmt(S.C.gain_km_vs_A * 100)} %`, "de kilomètres avec la collecte à la demande, par rapport aux jours fixes"],
-    [`${fmt(S.A.remplissage_moyen_au_vidage * 100)} % → ${fmt(S.C.remplissage_moyen_au_vidage * 100)} %`, "remplissage moyen d'une colonne quand on la vide"],
-    [`${fmt(S.A.verre_deborde_kg_par_semaine / 1000, 1)} t → ${fmt(S.C.verre_deborde_kg_par_semaine / 1000, 1)} t`, "de verre qui ne rentre plus dans une colonne pleine, par semaine"],
+    [`−${fmt(G.heures_par_semaine * 100)} %`, "d'heures de camion avec des capteurs, par rapport à des fréquences adaptées à chaque point"],
+    [`−${fmt(G.vidages_par_semaine * 100)} %`, `de vidages : les colonnes sont vidées pleines à ${fmt(S.C.remplissage_moyen_au_vidage * 100)} % au lieu de ${fmt(S.B.remplissage_moyen_au_vidage * 100)} %`],
+    [`${fmt(S.A.part_du_verre_qui_deborde * 100)} %`, "du verre déborde avec un seul passage par semaine : une fréquence unique ne convient pas"],
     [fmt(P.points), `points de collecte, ${fmt(P.habitants / 1e6, 2)} M d'habitants, ${fmt(P.kg_verre_par_habitant_an)} kg de verre par habitant (${P.annee})`],
   ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
   document.getElementById("strategies").innerHTML = "<tr><th>Stratégie</th><th class='n'>km / semaine</th><th class='n'>Heures de camion</th><th class='n'>Vidages</th><th class='n'>Remplissage au vidage</th><th class='n'>Verre débordant</th></tr>" +
-    Object.entries(S).map(([k, s]) => `<tr><td><span style="color:${COUL[k]}">■</span> ${s.nom}</td><td class="n">${fmt(s.km_par_semaine)}</td><td class="n">${fmt(s.heures_par_semaine)}</td><td class="n">${fmt(s.vidages_par_semaine)}</td><td class="n">${fmt(s.remplissage_moyen_au_vidage * 100)} %</td><td class="n">${fmt(s.verre_deborde_kg_par_semaine / 1000, 1)} t</td></tr>`).join("");
+    Object.entries(S).filter(([k]) => k.length === 1).map(([k, s]) => `<tr><td><span style="color:${COUL[k]}">■</span> ${s.nom}</td><td class="n">${fmt(s.km_par_semaine)}</td><td class="n">${fmt(s.heures_par_semaine)}</td><td class="n">${fmt(s.vidages_par_semaine)}</td><td class="n">${fmt(s.remplissage_moyen_au_vidage * 100)} %</td><td class="n">${fmt(s.verre_deborde_kg_par_semaine / 1000, 1)} t (${fmt(s.part_du_verre_qui_deborde * 100, 1)} %)</td></tr>`).join("");
   document.getElementById("hypotheses").textContent = `Hypothèses : colonne pleine à ${fmt(P.capacite_point_kg)} kg, camion de ${fmt(P.capacite_camion_kg / 1000)} t, ${fmt(P.vidage_minutes)} min de vidage par point, capteur déclenchant la collecte à ${fmt(P.seuil_capteur * 100)} % de remplissage.`;
-  document.getElementById("choix").innerHTML = Object.entries(S).map(([k, s]) => `<button data-k="${k}" class="${k === choix ? "actif" : ""}">${s.nom}</button>`).join("");
+  document.getElementById("choix").innerHTML = Object.entries(S).filter(([k]) => k.length === 1).map(([k, s]) => `<button data-k="${k}" class="${k === choix ? "actif" : ""}">${s.nom}</button>`).join("");
   document.querySelectorAll("#choix button").forEach(b => b.onclick = () => { choix = b.dataset.k; document.querySelectorAll("#choix button").forEach(x => x.classList.toggle("actif", x === b)); carte(); });
   carte(); series();
 }

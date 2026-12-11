@@ -143,14 +143,15 @@ def scenario_depots(p: pd.DataFrame, seed: int = 0) -> tuple[np.ndarray, np.ndar
     return depots, rng.uniform(0, 0.5, len(p)) * CAPACITE_POINT
 
 
-def resume(j: pd.DataFrame) -> dict:
+def resume(j: pd.DataFrame, depose_kg: float | None = None) -> dict:
     o = j.dropna(subset=["km"])
-    semaines = JOURS / 7
+    semaines = j["jour"].nunique() / 7
     return {"km_par_semaine": float(o["km"].sum() / semaines), "heures_par_semaine": float(o["heures"].sum() / semaines),
             "vidages_par_semaine": float(o["points_vides"].sum() / semaines), "tournees_par_semaine": float(o["tournees"].sum() / semaines),
             "remplissage_moyen_au_vidage": float(np.average(o["remplissage_moyen_au_vidage"].fillna(0), weights=o["points_vides"].clip(lower=1))),
             "verre_deborde_kg_par_semaine": float(j["debordement_kg"].sum() / semaines),
-            "points_jours_pleins_par_semaine": float(j["points_pleins"].sum() / semaines)}
+            "points_jours_pleins_par_semaine": float(j["points_pleins"].sum() / semaines)} | (
+        {"part_du_verre_qui_deborde": float(j["debordement_kg"].sum() / depose_kg)} if depose_kg else {})
 
 
 def main() -> None:
@@ -163,14 +164,14 @@ def main() -> None:
     noms = {"A": "Jours fixes par secteur", "B": "Fréquence adaptée à chaque point", "C": "À la demande (capteurs)"}
     for s in "ABC":
         j, routes = simuler(p, duree, dist, s, depots, init)
-        res[s] = {"nom": noms[s]} | resume(j)
+        res[s] = {"nom": noms[s]} | resume(j, float(depots.sum()))
         series.append(j)
         exemple[s] = routes
         print(s, json.dumps(res[s], ensure_ascii=False))
-    ref = res["A"]
-    for s in "BC":
-        res[s]["gain_km_vs_A"] = 1 - res[s]["km_par_semaine"] / ref["km_par_semaine"]
-        res[s]["gain_heures_vs_A"] = 1 - res[s]["heures_par_semaine"] / ref["heures_par_semaine"]
+    # Comparaison principale : capteurs (C) contre fréquences adaptées (B), deux stratégies au service comparable.
+    # Le passage hebdomadaire (A) laisse déborder trop de verre pour servir de référence de coût.
+    b, c = res["B"], res["C"]
+    res["C_vs_B"] = {k: 1 - c[k] / b[k] for k in ("km_par_semaine", "heures_par_semaine", "vidages_par_semaine", "verre_deborde_kg_par_semaine")}
     params = json.loads((DATA / "parametres.json").read_text())
     sortie = {"parametres": params | {"capacite_point_kg": CAPACITE_POINT, "capacite_camion_kg": CAPACITE_CAMION,
                                        "vidage_minutes": VIDAGE_S / 60, "seuil_capteur": SEUIL_DEMANDE, "jours_simules": JOURS},
