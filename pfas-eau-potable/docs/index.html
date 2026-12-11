@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PFAS dans l'eau du robinet</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:860px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 380px; gap:16px; margin-bottom:16px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone, .grille { grid-template-columns:1fr; } }
+  #cadre { position:relative; } canvas { width:100%; display:block; border-radius:8px; background:#eef2f6; }
+  #bulle { position:absolute; pointer-events:none; background:#111827; color:#fff; font-size:13px; padding:8px 10px; border-radius:6px; display:none; }
+  .legende { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--doux); margin-top:8px; }
+  .legende span::before { content:""; display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px; background:var(--c); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .barre { display:flex; height:22px; border-radius:4px; overflow:hidden; margin:4px 0 10px; }
+  .barre div { height:100%; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PFAS dans l'eau du robinet : qui est exposé, et à quoi ?</h1>
+  <p class="sous">Tous les résultats du contrôle sanitaire des agences régionales de santé publiés sur Hub'Eau depuis 2023, rapportés aux réseaux de distribution et à la population qu'ils desservent. Depuis janvier 2026, la recherche de 20 PFAS est obligatoire partout en France, avec une limite de 0,1 µg/L pour leur somme.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Concentration maximale mesurée depuis 2025 dans les réseaux qui desservent chaque commune</h2>
+      <div id="cadre"><canvas id="carte" width="1000" height="950"></canvas><div id="bulle"></div></div>
+      <div class="legende"><span style="--c:#d6d3d1">moins de 0,02 µg/L</span><span style="--c:#f59e0b">0,02 à 0,1 µg/L</span><span style="--c:#b91c1c">plus de 0,1 µg/L (limite de qualité)</span><span class="note">somme de 20 PFAS</span></div>
+    </section>
+    <aside class="bloc">
+      <h2>Habitants concernés selon le seuil retenu</h2>
+      <table id="seuils"></table>
+      <p class="note">Fourchette : borne basse si tous les réseaux de la commune dépassent, borne haute si au moins un réseau dépasse. Le contrôle ne couvrait pas encore tous les réseaux avant 2026.</p>
+      <h2 style="margin-top:18px">Signatures de pollution</h2>
+      <div id="signatures"></div>
+      <p class="note">Factorisation en matrices non négatives de la composition des prélèvements contaminés. Chaque barre montre le poids des molécules dans une signature type.</p>
+    </aside>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Foyers de contamination</h2>
+      <table id="foyers"></table>
+      <p class="note">Communes à moins de 12 km l'une de l'autre dont au moins un réseau dépasse 0,1 µg/L (regroupement DBSCAN).</p>
+    </section>
+    <section class="bloc">
+      <h2>Les réseaux en dépassement s'améliorent-ils ?</h2>
+      <svg id="evolution" viewBox="0 0 520 250" width="100%"></svg>
+      <p class="note">Part des prélèvements au-dessus de 0,1 µg/L, par trimestre, dans les réseaux qui ont dépassé la limite depuis 2025.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode et limites</h2>
+    <p class="note">Les résultats sous la limite de quantification sont comptés à zéro pour les sommes. Les seuils comparés : 0,1 µg/L pour 20 PFAS (limite française et européenne), 0,02 µg/L pour la somme de 4 PFAS (PFOA, PFNA, PFHxS, PFOS ; limite allemande à partir de 2028) et 0,002 µg/L (limite danoise). Le TFA, PFAS très répandu, n'entre pas dans la somme des 20. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/pfas-eau-potable">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const COUL = ["#b91c1c", "#2457c5", "#059669", "#7c3aed", "#d97706", "#0891b2", "#be185d", "#4b5563", "#65a30d", "#ea580c"];
+let C = [];
+fetch("donnees.json").then(r => r.json()).then(init).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function init(d) {
+  const R = d.resultats, E = R.exposition, cles = Object.keys(E), e1 = E[cles[0]];
+  C = d.communes.map(a => ({ code: a[0], nom: a[1], dep: a[2], lon: a[3], lat: a[4], pop: a[5], max: a[6] }));
+  const fourchette = e => e.habitants_borne_basse === e.habitants_borne_haute ? fmt(e.habitants_borne_haute) : `${fmt(e.habitants_borne_basse / 1e6, 1)} à ${fmt(e.habitants_borne_haute / 1e6, 1)} M`;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(e1.reseaux_en_depassement), `réseaux de distribution au-dessus de 0,1 µg/L depuis 2025, sur ${fmt(e1.reseaux_mesures)} mesurés`],
+    [fourchette(e1), "habitants desservis par un réseau en dépassement"],
+    [fmt(R.prelevements_somme_20), "prélèvements analysés pour la somme des 20 PFAS"],
+    [fmt(R.part_prelevements_somme_20_quantifiee * 100) + " %", "de ces prélèvements contiennent des PFAS quantifiables"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("seuils").innerHTML = "<tr><th>Seuil</th><th class='n'>Réseaux</th><th class='n'>Habitants</th></tr>" +
+    cles.map(k => `<tr><td>${k}</td><td class="n">${fmt(E[k].reseaux_en_depassement)}</td><td class="n">${fourchette(E[k])}</td></tr>`).join("");
+  const mols = Object.keys(Object.values(R.signatures)[0]);
+  document.getElementById("signatures").innerHTML = Object.entries(R.signatures).map(([nom, comp]) =>
+    `<div style="font-size:13px"><strong>${nom}</strong> · ${fmt((R.signatures_part_prelevements[nom] || 0) * 100)} % des prélèvements contaminés</div><div class="barre">` +
+    mols.map((m, i) => comp[m] > 0.02 ? `<div title="${m} ${fmt(comp[m] * 100)} %" style="width:${comp[m] * 100}%;background:${COUL[i]}"></div>` : "").join("") + "</div>").join("") +
+    `<div class="legende">${mols.map((m, i) => `<span style="--c:${COUL[i]}">${m}</span>`).join("")}</div>`;
+  document.getElementById("foyers").innerHTML = "<tr><th>Autour de</th><th>Dép.</th><th class='n'>Communes</th><th class='n'>Habitants</th><th class='n'>Max (µg/L)</th></tr>" +
+    R.foyers.map(f => `<tr><td>${f.commune_principale}</td><td>${f.departements}</td><td class="n">${f.communes}</td><td class="n">${fmt(f.habitants)}</td><td class="n">${fmt(f.maximum, 3)}</td></tr>`).join("");
+  carte(); evolution(R.evolution_reseaux_en_depassement);
+}
+function carte() {
+  const cv = document.getElementById("carte"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const met = C.filter(c => c.lon > -5.5 && c.lon < 10 && c.lat > 41.2 && c.lat < 51.2), k = Math.cos(46.5 * Math.PI / 180);
+  const s = Math.min(W / (15.5 * k), H / 10), x = lon => (lon + 5.5) * k * s + (W - 15.5 * k * s) / 2, y = lat => H - (lat - 41.2) * s;
+  met.forEach(c => { c.x = x(c.lon); c.y = y(c.lat); });
+  const coul = m => m > 0.1 ? "#b91c1c" : m > 0.02 ? "#f59e0b" : "#d6d3d1";
+  [...met].sort((a, b) => a.max - b.max).forEach(c => { g.fillStyle = coul(c.max); g.beginPath(); g.arc(c.x, c.y, c.max > 0.02 ? 3 : 1.6, 0, 7); g.fill(); });
+  const bulle = document.getElementById("bulle");
+  cv.onmousemove = ev => { const b = cv.getBoundingClientRect(), px = (ev.clientX - b.left) * W / b.width, py = (ev.clientY - b.top) * H / b.height;
+    let best = null, bd = 64; met.forEach(c => { const dd = (c.x - px) ** 2 + (c.y - py) ** 2; if (dd < bd) { bd = dd; best = c; } });
+    if (!best) { bulle.style.display = "none"; return; }
+    bulle.style.display = "block"; bulle.style.left = Math.min(ev.clientX - b.left + 12, cv.clientWidth - 240) + "px"; bulle.style.top = ev.clientY - b.top + 12 + "px";
+    bulle.innerHTML = `<strong>${best.nom}</strong> (${best.dep})<br>max ${fmt(best.max, 3)} µg/L · ${fmt(best.pop)} hab.`; };
+  cv.onmouseleave = () => bulle.style.display = "none";
+}
+function evolution(E) {
+  if (!E.length) return;
+  const W = 520, H = 250, g = 44, b = 34, n = E.length, mx = Math.max(...E.map(e => e.part_au_dessus), 0.1) * 1.1;
+  const x = i => g + (i + 0.5) * (W - g - 10) / n, y = v => H - b - v / mx * (H - b - 10);
+  let h = "";
+  for (let t = 0; t <= mx; t += 0.2) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t * 100)} %</text>`;
+  E.forEach((e, i) => { h += `<rect x="${x(i) - 12}" y="${y(e.part_au_dessus)}" width="24" height="${H - b - y(e.part_au_dessus)}" fill="#b91c1c" rx="3"><title>${e.date} : ${fmt(e.part_au_dessus * 100)} % de ${e.prelevements} prélèvements</title></rect><text x="${x(i)}" y="${H - 14}" text-anchor="middle">${e.date.replace("Q", " T")}</text>`; });
+  document.getElementById("evolution").innerHTML = h;
+}
+</script>
+</body>
+</html>
