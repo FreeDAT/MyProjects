@@ -1,0 +1,5 @@
+FROM apache/airflow:2.10.5-python3.12
+COPY requirements-pipeline.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements-pipeline.txt
+COPY --chown=airflow:root pipeline/ /opt/pipeline/pipeline/
+COPY --chown=airflow:root dbt/ /opt/pipeline/dbt/

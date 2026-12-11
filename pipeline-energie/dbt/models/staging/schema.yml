@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_eco2mix
+    description: Relevés éCO2mix typés et dédoublonnés (un relevé par demi-heure).
+    columns:
+      - name: horodatage_utc
+        tests: [not_null, unique]
+      - name: consommation_mw
+        tests: [not_null]
+      - name: taux_co2_g_kwh
+        description: Intensité carbone de la production française (gCO2/kWh)

@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: eco2mix
+        description: Relevés éCO2mix au pas de 30 minutes, chargés par pipeline/load.py
+        loaded_at_field: charge_le
+        columns:
+          - name: date_heure
+            tests: [not_null]
