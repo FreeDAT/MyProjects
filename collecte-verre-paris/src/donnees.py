@@ -1,7 +1,7 @@
 """Points de collecte du verre à Paris, habitants desservis et verre produit.
 
 - Colonnes à verre et stations Trilib' (Ville de Paris, open data)
-- Habitants au carreau de 200 m (INSEE, Filosofi 2021), chacun rattaché au point de collecte le plus proche
+- Habitants au carreau de 200 m (INSEE, Filosofi 2021), répartis entre les points de collecte à moins de 300 m
 - Verre collecté par habitant et par an à Paris (dernière année publiée par la Ville)
 
 Usage : python src/donnees.py
@@ -76,10 +76,28 @@ def metres(lon, lat) -> np.ndarray:
     return np.c_[lon * np.cos(np.radians(48.86)), lat] * 6371000
 
 
-def rattacher(points_: pd.DataFrame, carreaux: pd.DataFrame) -> pd.Series:
-    """Chaque carreau apporte ses habitants au point de collecte le plus proche."""
-    _, idx = cKDTree(metres(points_["lon"], points_["lat"])).query(metres(carreaux["lon"], carreaux["lat"]))
-    return pd.Series(np.bincount(idx, weights=carreaux["habitants"], minlength=len(points_)), index=points_.index)
+RAYON_M = 300          # un habitant va déposer son verre dans l'un des points à moins de 300 m de chez lui
+
+
+def rattacher(points_: pd.DataFrame, carreaux: pd.DataFrame, rayon: float = RAYON_M) -> pd.Series:
+    """Les habitants de chaque carreau de 200 m sont répartis entre les points situés à moins de `rayon` mètres de
+    son centre, avec un poids inversement proportionnel à la distance (plus 50 m, pour ne pas tout donner à un point
+    posé au centre du carreau) ; un carreau sans point à cette distance va au point le plus proche. Le rattachement
+    au seul point le plus proche laisserait sans habitant un point sur sept là où les points sont plus serrés
+    que la grille."""
+    arbre = cKDTree(metres(points_["lon"], points_["lat"]))
+    xy = metres(carreaux["lon"], carreaux["lat"])
+    hab = carreaux["habitants"].to_numpy(float)
+    total = np.zeros(len(points_))
+    _, plus_proche = arbre.query(xy)
+    for k, voisins in enumerate(arbre.query_ball_point(xy, rayon)):
+        if not voisins:
+            total[plus_proche[k]] += hab[k]
+            continue
+        d = np.linalg.norm(arbre.data[voisins] - xy[k], axis=1)
+        w = 1 / (d + 50)
+        total[voisins] += hab[k] * w / w.sum()
+    return pd.Series(total, index=points_.index)
 
 
 def main() -> None:

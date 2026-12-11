@@ -55,4 +55,7 @@ def test_rattachement_des_habitants():
     import donnees
     pts = pd.DataFrame({"lon": [2.30, 2.40], "lat": [48.85, 48.85]})
     car = pd.DataFrame({"lon": [2.301, 2.399, 2.398], "lat": [48.85, 48.85, 48.851], "habitants": [100, 50, 25]})
-    assert donnees.rattacher(pts, car).tolist() == [100, 75]
+    assert donnees.rattacher(pts, car).tolist() == [100, 75]           # points éloignés : le plus proche
+    proches = pd.DataFrame({"lon": [2.3000, 2.3020], "lat": [48.85, 48.85]})   # 150 m d'écart
+    r = donnees.rattacher(proches, pd.DataFrame({"lon": [2.3001], "lat": [48.85], "habitants": [100]}))
+    assert abs(r.sum() - 100) < 1e-9 and r.iloc[0] > r.iloc[1] > 0     # partagés, davantage au plus proche
