@@ -1,6 +1,9 @@
 # Image de service : uniquement l'API et le modèle entraîné (pas MLflow ni les données)
 FROM python:3.12-slim
 WORKDIR /srv
+# Un seul thread de calcul par processus : sans cela, chaque prédiction lance autant de threads OpenMP que de
+# cœurs, et les requêtes simultanées se disputent le processeur (constaté au test de charge)
+ENV OMP_NUM_THREADS=1
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 COPY app/ app/
