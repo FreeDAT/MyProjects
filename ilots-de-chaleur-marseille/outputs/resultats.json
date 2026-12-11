@@ -1,0 +1,316 @@
+{
+  "carreaux": 6067,
+  "habitants": 1101501,
+  "scenes": [
+    "2022-06-29",
+    "2022-07-07",
+    "2022-07-08",
+    "2022-07-15",
+    "2022-07-31",
+    "2022-08-01",
+    "2022-08-09",
+    "2022-08-16",
+    "2022-08-25",
+    "2023-06-16",
+    "2023-06-24",
+    "2023-07-02",
+    "2023-07-03",
+    "2023-07-10",
+    "2023-07-26",
+    "2023-08-20",
+    "2024-06-27",
+    "2024-07-04",
+    "2024-07-05",
+    "2024-07-13",
+    "2024-07-20",
+    "2024-07-28",
+    "2024-07-29",
+    "2024-08-05",
+    "2024-08-13",
+    "2024-08-21",
+    "2024-08-22",
+    "2024-08-29",
+    "2025-06-21",
+    "2025-06-29",
+    "2025-07-31",
+    "2025-08-08",
+    "2025-08-09",
+    "2025-08-16",
+    "2025-08-17",
+    "2025-08-24"
+  ],
+  "gradient": [
+    {
+      "decile": 1,
+      "ecart_moyen": 3.388,
+      "ic_bas": 3.093,
+      "ic_haut": 3.62,
+      "niveau_vie_median": 14207.105,
+      "habitants": 109471.5
+    },
+    {
+      "decile": 2,
+      "ecart_moyen": 3.203,
+      "ic_bas": 2.93,
+      "ic_haut": 3.514,
+      "niveau_vie_median": 16929.711,
+      "habitants": 110553.0
+    },
+    {
+      "decile": 3,
+      "ecart_moyen": 2.982,
+      "ic_bas": 2.721,
+      "ic_haut": 3.266,
+      "niveau_vie_median": 19389.213,
+      "habitants": 110299.5
+    },
+    {
+      "decile": 4,
+      "ecart_moyen": 2.965,
+      "ic_bas": 2.711,
+      "ic_haut": 3.226,
+      "niveau_vie_median": 21102.108,
+      "habitants": 109918.0
+    },
+    {
+      "decile": 5,
+      "ecart_moyen": 2.77,
+      "ic_bas": 2.557,
+      "ic_haut": 2.992,
+      "niveau_vie_median": 22856.893,
+      "habitants": 109965.5
+    },
+    {
+      "decile": 6,
+      "ecart_moyen": 2.175,
+      "ic_bas": 1.653,
+      "ic_haut": 2.539,
+      "niveau_vie_median": 24486.129,
+      "habitants": 110551.5
+    },
+    {
+      "decile": 7,
+      "ecart_moyen": 2.028,
+      "ic_bas": 1.828,
+      "ic_haut": 2.224,
+      "niveau_vie_median": 26155.832,
+      "habitants": 109815.0
+    },
+    {
+      "decile": 8,
+      "ecart_moyen": 1.754,
+      "ic_bas": 1.582,
+      "ic_haut": 1.965,
+      "niveau_vie_median": 28017.993,
+      "habitants": 110604.0
+    },
+    {
+      "decile": 9,
+      "ecart_moyen": 1.244,
+      "ic_bas": 1.006,
+      "ic_haut": 1.498,
+      "niveau_vie_median": 30446.331,
+      "habitants": 110143.5
+    },
+    {
+      "decile": 10,
+      "ecart_moyen": 0.443,
+      "ic_bas": 0.185,
+      "ic_haut": 0.696,
+      "niveau_vie_median": 34530.356,
+      "habitants": 110179.5
+    }
+  ],
+  "expositions": {
+    "ensemble": 2.294363780272615,
+    "20_pct_plus_modestes": 3.2947555233410832,
+    "20_pct_plus_aises": 0.8435274090199418,
+    "65_ans_et_plus": 2.0696093060097995,
+    "moins_de_4_ans": 2.487370940901448
+  },
+  "regressions": {
+    "revenu seul": {
+      "coefficients": {
+        "revenu_z": {
+          "coef": -0.7613560162307803,
+          "se": 0.05059369652802678
+        }
+      },
+      "r2": 0.2432211281157528,
+      "moran_residus": 0.5931908822389249
+    },
+    "+ végétation et bâti": {
+      "coefficients": {
+        "revenu_z": {
+          "coef": -0.6066613251953363,
+          "se": 0.06788300773552224
+        },
+        "ndvi": {
+          "coef": 0.2393995358177463,
+          "se": 1.7739065950465722
+        },
+        "ndbi": {
+          "coef": 11.135447294323697,
+          "se": 2.8790588935879975
+        }
+      },
+      "r2": 0.35749363156411407,
+      "moran_residus": 0.6530076551595397
+    },
+    "+ relief, mer, densité": {
+      "coefficients": {
+        "revenu_z": {
+          "coef": -0.7041398141936028,
+          "se": 0.06983993657064669
+        },
+        "ndvi": {
+          "coef": -3.7710832598407436,
+          "se": 1.782411276567321
+        },
+        "ndbi": {
+          "coef": 7.425432353361106,
+          "se": 2.741565389316874
+        },
+        "altitude": {
+          "coef": -0.0017527202965179067,
+          "se": 0.0008400042066058909
+        },
+        "distance_eau_km": {
+          "coef": 0.2227964701436993,
+          "se": 0.031547481841221414
+        },
+        "log_densite": {
+          "coef": -0.2621720634883502,
+          "se": 0.06420421108566449
+        }
+      },
+      "r2": 0.419726948628267,
+      "moran_residus": 0.6417370912762751
+    },
+    "moran_temperature": 0.6722309570307635,
+    "n_carreaux": 6067,
+    "note": "revenu_z : +1 écart-type de log(niveau de vie) ; ndvi : +1 point d'indice (0 à 1)"
+  },
+  "priorites": {
+    "carreaux": 187,
+    "habitants": 85557,
+    "habitants_65_ans_et_plus": 11902,
+    "enfants_moins_de_4_ans": 5115,
+    "part_population_zone": 0.0776735563562811,
+    "ndvi_moyen_priorites": 0.23935518433556668,
+    "ndvi_moyen_ensemble": 0.31514613325933694,
+    "refroidissement_associe_ndvi_plus_0_1": {
+      "degres": 0.3771083259840744,
+      "ic_bas": 0.027755715776879433,
+      "ic_haut": 0.7264609361912693
+    },
+    "par_commune": [
+      {
+        "nom_commune": "Marseille 14e",
+        "carreaux": 42,
+        "habitants": 18880.0,
+        "ecart_moyen": 4.775,
+        "ndvi_moyen": 0.247
+      },
+      {
+        "nom_commune": "Marseille 3e",
+        "carreaux": 25,
+        "habitants": 18386.0,
+        "ecart_moyen": 4.276,
+        "ndvi_moyen": 0.203
+      },
+      {
+        "nom_commune": "Marseille 15e",
+        "carreaux": 45,
+        "habitants": 16841.5,
+        "ecart_moyen": 4.673,
+        "ndvi_moyen": 0.225
+      },
+      {
+        "nom_commune": "Marseille 13e",
+        "carreaux": 19,
+        "habitants": 9436.5,
+        "ecart_moyen": 4.322,
+        "ndvi_moyen": 0.275
+      },
+      {
+        "nom_commune": "Vitrolles",
+        "carreaux": 11,
+        "habitants": 6580.5,
+        "ecart_moyen": 5.602,
+        "ndvi_moyen": 0.246
+      },
+      {
+        "nom_commune": "Marseille 10e",
+        "carreaux": 9,
+        "habitants": 4723.5,
+        "ecart_moyen": 4.95,
+        "ndvi_moyen": 0.257
+      },
+      {
+        "nom_commune": "Marseille 11e",
+        "carreaux": 6,
+        "habitants": 2554.0,
+        "ecart_moyen": 5.092,
+        "ndvi_moyen": 0.285
+      },
+      {
+        "nom_commune": "Marseille 16e",
+        "carreaux": 8,
+        "habitants": 1750.0,
+        "ecart_moyen": 4.769,
+        "ndvi_moyen": 0.251
+      },
+      {
+        "nom_commune": "Aubagne",
+        "carreaux": 4,
+        "habitants": 1532.5,
+        "ecart_moyen": 4.74,
+        "ndvi_moyen": 0.258
+      },
+      {
+        "nom_commune": "Marseille 1er",
+        "carreaux": 2,
+        "habitants": 1405.5,
+        "ecart_moyen": 4.903,
+        "ndvi_moyen": 0.126
+      },
+      {
+        "nom_commune": "Marseille 2e",
+        "carreaux": 3,
+        "habitants": 789.5,
+        "ecart_moyen": 3.993,
+        "ndvi_moyen": 0.136
+      },
+      {
+        "nom_commune": "Marseille 12e",
+        "carreaux": 2,
+        "habitants": 769.5,
+        "ecart_moyen": 5.327,
+        "ndvi_moyen": 0.334
+      },
+      {
+        "nom_commune": "Marignane",
+        "carreaux": 2,
+        "habitants": 618.5,
+        "ecart_moyen": 5.436,
+        "ndvi_moyen": 0.253
+      },
+      {
+        "nom_commune": "La Ciotat",
+        "carreaux": 2,
+        "habitants": 582.0,
+        "ecart_moyen": 3.894,
+        "ndvi_moyen": 0.276
+      },
+      {
+        "nom_commune": "Marseille 9e",
+        "carreaux": 2,
+        "habitants": 390.0,
+        "ecart_moyen": 4.377,
+        "ndvi_moyen": 0.159
+      }
+    ]
+  },
+  "ecart_decile_1_vs_10": 2.9447092678774984
+}
