@@ -27,6 +27,9 @@
   .barre { height:12px; border-radius:6px; display:flex; overflow:hidden; margin:10px 0 4px; }
   table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
   th { cursor:pointer; user-select:none; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .grille2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .grille2 { grid-template-columns:1fr; } }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
   .tab-scroll { max-height:420px; overflow:auto; } .note { color:var(--doux); font-size:13px; }
   a { color:var(--accent); }
 </style>
@@ -56,9 +59,24 @@
     <p class="note">Accès moyen pondéré par la population. « Très sous-dotée » : moins de la moitié de la densité nationale accessible.</p>
   </section>
 
+  <div class="grille2">
+    <section class="bloc">
+      <h2>Validation contre l'indicateur officiel (APL de la DREES)</h2>
+      <svg id="nuage" viewBox="0 0 520 330" width="100%"></svg>
+      <p class="note" id="nuage-note"></p>
+    </section>
+    <section class="bloc">
+      <h2>Concordance avec l'APL selon la méthode</h2>
+      <table id="validation"></table>
+      <h2 style="margin-top:18px">Vol d'oiseau ou temps de trajet ? Test en PACA</h2>
+      <table id="routier"></table>
+      <p class="note">Temps de trajet en voiture calculés avec OSRM sur les routes OpenStreetMap, pour les 799 communes de Provence-Alpes-Côte d'Azur situées à plus de 20 km d'un médecin d'une autre région. Corrélation de rang de Spearman avec l'APL.</p>
+    </section>
+  </div>
+
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">1) Chaque lieu d'exercice reçoit un ratio médecins / population qui peut s'y rendre (moins de 20 km, pondérée : 1 jusqu'à 5 km, 0,68 jusqu'à 10 km, 0,22 jusqu'à 20 km). 2) Chaque commune additionne les ratios des lieux qu'elle peut atteindre, avec les mêmes poids. Le résultat s'exprime en médecins pour 10 000 habitants ; sa moyenne nationale pondérée est égale à la densité nationale. Les distances sont à vol d'oiseau entre centres de communes. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/acces-medecins-2sfca">dépôt GitHub</a>.</p>
+    <p class="note">1) Chaque lieu d'exercice reçoit un ratio médecins / population qui peut s'y rendre (moins de 20 km, pondérée : 1 jusqu'à 5 km, 0,68 jusqu'à 10 km, 0,22 jusqu'à 20 km). 2) Chaque commune additionne les ratios des lieux qu'elle peut atteindre, avec les mêmes poids. Le résultat s'exprime en médecins pour 10 000 habitants ; sa moyenne nationale pondérée est égale à la densité nationale. La carte utilise les distances à vol d'oiseau entre centres de communes ; le test en PACA montre ce que les temps de trajet routiers changent. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/acces-medecins-2sfca">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -67,6 +85,28 @@ const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDig
 const niveau = r => NIV.find(([s]) => r < s);
 let D, C = [], vue = [], nat = 1, choisie = null, proj;
 
+Promise.all([fetch("validation.json").then(r => r.json()), fetch("../outputs/routier_paca.json").then(r => r.json())])
+  .then(([v, r]) => validation(v, r)).catch(() => {});
+const DEPS = { "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes", "06": "Alpes-Maritimes", "13": "Bouches-du-Rhône", "83": "Var", "84": "Vaucluse" };
+function validation(v, r) {
+  const R = v.resultats, I = R.indicateurs;
+  document.getElementById("validation").innerHTML = "<tr><th>Indicateur</th><th class='n'>Spearman</th><th class='n'>Communes de 2 000 hab. et +</th><th class='n'>Accord sur les sous-dotées</th></tr>" +
+    Object.values(I).map(i => `<tr><td>${i.libelle}</td><td class="n">${fmt(i.spearman, 2)}</td><td class="n">${fmt(i.spearman_communes_2000_hab, 2)}</td><td class="n">${fmt(i.rappel * 100)} %</td></tr>`).join("");
+  const S = r.spearman_apl;
+  document.getElementById("routier").innerHTML = "<tr><th>Zone</th><th class='n'>Vol d'oiseau</th><th class='n'>Temps de trajet</th></tr>" +
+    `<tr><td><strong>PACA</strong></td><td class="n">${fmt(S.vol_oiseau, 2)}</td><td class="n"><strong>${fmt(S.routier, 2)}</strong></td></tr>` +
+    Object.keys(DEPS).filter(k => S[k]).map(k => `<tr><td>${DEPS[k]}</td><td class="n">${fmt(S[k].vol_oiseau, 2)}</td><td class="n">${fmt(S[k].routier, 2)}</td></tr>`).join("");
+  const W = 520, H = 330, g = 44, b = 36, pts = v.nuage, mx = 7, my = 25;
+  const x = a => g + Math.min(a, mx) / mx * (W - g - 10), y = n => H - b - Math.min(n, my) / my * (H - b - 10);
+  let h = "";
+  for (let t = 0; t <= mx; t++) h += `<text x="${x(t)}" y="${H - 18}" text-anchor="middle">${t}</text>`;
+  for (let t = 0; t <= my; t += 5) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  h += `<line x1="${x(2.5)}" x2="${x(2.5)}" y1="0" y2="${H - b}" stroke="#b91c1c" stroke-dasharray="4 4"/><text x="${x(2.5) + 4}" y="12">seuil de sous-dotation (2,5)</text>`;
+  pts.forEach(p => h += `<circle cx="${x(p[3])}" cy="${y(p[4])}" r="${Math.min(6, 1.2 + Math.sqrt(p[2]) / 60)}" fill="#2457c5" fill-opacity="0.25"><title>${p[0]} (${p[1]}) : APL ${fmt(p[3], 1)}, notre indicateur ${fmt(p[4], 1)}</title></circle>`);
+  h += `<text x="${(W + g) / 2}" y="${H - 2}" text-anchor="middle">APL de la DREES (consultations par an et par habitant)</text><text x="12" y="${(H - b) / 2}" transform="rotate(-90 12 ${(H - b) / 2})" text-anchor="middle">Notre E2SFCA (médecins / 10 000 hab.)</text>`;
+  document.getElementById("nuage").innerHTML = h;
+  document.getElementById("nuage-note").textContent = `${fmt(R.communes_comparees)} communes comparées à l'APL ${R.annee_apl}. Échantillon de communes de 1 000 habitants ou plus ; taille des points selon la population.`;
+}
 fetch("donnees.json").then(r => r.json()).then(init).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
 
 function init(d) {
