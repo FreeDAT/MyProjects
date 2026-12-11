@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: insee
+    description: Base du comparateur de territoires de l'INSEE (fichiers CSV en format long)
+    meta:
+      external_location: "read_csv('../data/raw/{name}.csv', delim=';', header=true, all_varchar=true)"
+    tables:
+      - name: comparateur
+      - name: comparateur_metadata
+  - name: ref
+    meta:
+      external_location: "read_csv('../ref/{name}.csv', header=true, all_varchar=true)"
+    tables:
+      - name: communes_dvf
+        description: Nom et position (centre des ventes DVF) des communes

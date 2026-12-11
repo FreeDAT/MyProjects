@@ -1,0 +1,7 @@
+territoires:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('ENTREPOT', '../data/territoires.duckdb') }}"
+      threads: 4

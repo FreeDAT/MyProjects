@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: dim_territoire
+    columns:
+      - name: id_territoire
+        tests: [not_null, unique]
+  - name: dim_indicateur
+    columns:
+      - name: code_indicateur
+        tests: [not_null, unique]
+  - name: fct_indicateurs
+    columns:
+      - name: id_territoire
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_territoire'), field: id_territoire}
+      - name: code_indicateur
+        tests:
+          - relationships: {to: ref('dim_indicateur'), field: code_indicateur}
+  - name: mart_communes_indicateurs
+    columns:
+      - name: id_territoire
+        tests: [not_null, unique]
