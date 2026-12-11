@@ -34,6 +34,7 @@ RESOLUTION = 10                             # mètres
 SCL_VALIDES = [4, 5, 7]                     # végétation, sol nu, non classé (on exclut nuages, ombres, eau, neige)
 SEUIL_VEGETATION = 0.4
 SEUIL_CHANGEMENT = 0.15
+DECALAGE_BASELINE_4 = 1000
 IMAGES_PAR_ANNEE = 16                       # la zone chevauche deux tuiles Sentinel-2 : on empile plusieurs dates et tuiles
 
 
@@ -65,14 +66,19 @@ def composite(annee: int) -> tuple[np.ndarray, list[dict]]:
         rouge = lire(it.assets["B04"].href, bornes, forme)
         pir = lire(it.assets["B08"].href, bornes, forme)
         scl = lire(it.assets["SCL"].href, bornes, forme)
-        valide = np.isin(scl, SCL_VALIDES) & (rouge > 0) & (pir > 0)
+        presents = (rouge > 0) & (pir > 0)
+        # Depuis la version 04.00 de la chaîne de traitement ESA (janvier 2022), les réflectances sont
+        # décalées de +1 000 : sans correction, le NDVI des images récentes serait artificiellement bas.
+        if float(it.properties.get("s2:processing_baseline", "0")) >= 4.0:
+            rouge, pir = rouge - DECALAGE_BASELINE_4, pir - DECALAGE_BASELINE_4
+        valide = np.isin(scl, SCL_VALIDES) & presents & (rouge > 0) & (pir > 0)
         print(f"  {it.id} epsg={it.properties.get('proj:epsg') or it.properties.get('proj:code')} couverture={(rouge > 0).mean():.2f} "
               f"valides={valide.mean():.2f} classes={np.unique(scl.astype(int), return_counts=True)}")
-        if (rouge > 0).mean() < 0.05:   # tuile qui ne recouvre presque pas la zone
+        if presents.mean() < 0.05:   # tuile qui ne recouvre presque pas la zone
             continue
         ndvi = np.where(valide, (pir - rouge) / (pir + rouge + 1e-6), np.nan)
         piles.append(ndvi)
-        utilisees.append({"id": it.id, "date": it.properties["datetime"][:10], "nuages_%": round(it.properties["eo:cloud_cover"], 2),
+        utilisees.append({"baseline": it.properties.get("s2:processing_baseline"), "id": it.id, "date": it.properties["datetime"][:10], "nuages_%": round(it.properties["eo:cloud_cover"], 2),
                           "pixels_valides": round(float(valide.mean()), 3)})
         if len(piles) == IMAGES_PAR_ANNEE:
             break
