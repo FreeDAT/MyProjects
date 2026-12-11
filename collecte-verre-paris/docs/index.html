@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collecte du verre à Paris : jours fixes ou à la demande ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --A:#9aa3af; --B:#d97706; --C:#047857; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:880px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  canvas { width:100%; display:block; border-radius:8px; background:#eef2f6; }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:7px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Collecte du verre à Paris : tournées à jours fixes ou collecte à la demande ?</h1>
+  <p class="sous">Simulation de huit semaines de collecte sur les colonnes à verre et stations Trilib' de Paris, avec les habitants réellement desservis par chaque point (INSEE), le verre collecté par habitant (Ville de Paris), les temps de trajet routiers (OpenStreetMap) et un solveur d'optimisation de tournées (OR-Tools).</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc" style="margin-bottom:16px">
+    <h2>Comparaison des trois stratégies</h2>
+    <table id="strategies"></table>
+    <p class="note" id="hypotheses"></p>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <div class="outils" id="choix"></div>
+      <h2>Tournées d'un lundi</h2>
+      <canvas id="carte" width="900" height="640"></canvas>
+      <p class="note">Chaque couleur est un camion (10 t). Taille des points : verre déposé par jour.</p>
+    </section>
+    <section class="bloc">
+      <h2>Kilomètres parcourus et verre qui déborde, jour après jour</h2>
+      <svg id="km" viewBox="0 0 520 230" width="100%"></svg>
+      <svg id="deborde" viewBox="0 0 520 200" width="100%"></svg>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Chaque carreau de 200 m habité est rattaché au point de collecte le plus proche ; le verre déposé chaque jour suit la population, un effet du jour de la semaine (plus le week-end) et un aléa (coefficient de variation de 50 %). Les trois stratégies voient exactement le même verre déposé. Chaque jour de collecte (lundi à samedi), les points à vider sont répartis en tournées par un solveur de tournées de véhicules avec capacité (OR-Tools, recherche locale guidée, 3 secondes par jour), sur une matrice de temps de trajet calculée par OSRM. Le dépôt est hypothétique. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/collecte-verre-paris">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const COUL = { A: "#9aa3af", B: "#d97706", C: "#047857" };
+const PAL = ["#2457c5", "#c2410c", "#047857", "#7c3aed", "#be185d", "#0891b2", "#ca8a04", "#4b5563", "#dc2626", "#65a30d", "#9333ea", "#0f766e"];
+let D, choix = "C";
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function init() {
+  const S = D.resultats.strategies, P = D.resultats.parametres;
+  document.getElementById("kpis").innerHTML = [
+    [`−${fmt(S.C.gain_km_vs_A * 100)} %`, "de kilomètres avec la collecte à la demande, par rapport aux jours fixes"],
+    [`${fmt(S.A.remplissage_moyen_au_vidage * 100)} % → ${fmt(S.C.remplissage_moyen_au_vidage * 100)} %`, "remplissage moyen d'une colonne quand on la vide"],
+    [`${fmt(S.A.verre_deborde_kg_par_semaine / 1000, 1)} t → ${fmt(S.C.verre_deborde_kg_par_semaine / 1000, 1)} t`, "de verre qui ne rentre plus dans une colonne pleine, par semaine"],
+    [fmt(P.points), `points de collecte, ${fmt(P.habitants / 1e6, 2)} M d'habitants, ${fmt(P.kg_verre_par_habitant_an)} kg de verre par habitant (${P.annee})`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("strategies").innerHTML = "<tr><th>Stratégie</th><th class='n'>km / semaine</th><th class='n'>Heures de camion</th><th class='n'>Vidages</th><th class='n'>Remplissage au vidage</th><th class='n'>Verre débordant</th></tr>" +
+    Object.entries(S).map(([k, s]) => `<tr><td><span style="color:${COUL[k]}">■</span> ${s.nom}</td><td class="n">${fmt(s.km_par_semaine)}</td><td class="n">${fmt(s.heures_par_semaine)}</td><td class="n">${fmt(s.vidages_par_semaine)}</td><td class="n">${fmt(s.remplissage_moyen_au_vidage * 100)} %</td><td class="n">${fmt(s.verre_deborde_kg_par_semaine / 1000, 1)} t</td></tr>`).join("");
+  document.getElementById("hypotheses").textContent = `Hypothèses : colonne pleine à ${fmt(P.capacite_point_kg)} kg, camion de ${fmt(P.capacite_camion_kg / 1000)} t, ${fmt(P.vidage_minutes)} min de vidage par point, capteur déclenchant la collecte à ${fmt(P.seuil_capteur * 100)} % de remplissage.`;
+  document.getElementById("choix").innerHTML = Object.entries(S).map(([k, s]) => `<button data-k="${k}" class="${k === choix ? "actif" : ""}">${s.nom}</button>`).join("");
+  document.querySelectorAll("#choix button").forEach(b => b.onclick = () => { choix = b.dataset.k; document.querySelectorAll("#choix button").forEach(x => x.classList.toggle("actif", x === b)); carte(); });
+  carte(); series();
+}
+function carte() {
+  const cv = document.getElementById("carte"), g = cv.getContext("2d"), W = cv.width, H = cv.height, pts = D.points, k = Math.cos(48.86 * Math.PI / 180);
+  const lon = pts.map(p => p[0]), lat = pts.map(p => p[1]), x0 = Math.min(...lon), x1 = Math.max(...lon), y0 = Math.min(...lat), y1 = Math.max(...lat);
+  const s = Math.min((W - 30) / ((x1 - x0) * k), (H - 30) / (y1 - y0)), x = l => 15 + (l - x0) * k * s, y = l => H - 15 - (l - y0) * s;
+  g.clearRect(0, 0, W, H);
+  pts.forEach(p => { g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(x(p[0]), y(p[1]), 1.5 + Math.sqrt(p[4]) / 4, 0, 7); g.fill(); });
+  (D.tournees_exemple[choix] || []).forEach((r, i) => {
+    g.strokeStyle = PAL[i % PAL.length]; g.lineWidth = 1.8; g.beginPath();
+    r.forEach((n, j) => { const p = pts[n]; j ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1])); }); g.stroke();
+    r.forEach(n => { const p = pts[n]; g.fillStyle = PAL[i % PAL.length]; g.beginPath(); g.arc(x(p[0]), y(p[1]), 3, 0, 7); g.fill(); });
+  });
+}
+function series() {
+  const J = D.journalier, n = J.jour.length, strat = ["A", "B", "C"];
+  const trace = (id, champ, titre, H) => {
+    const W = 520, g = 50, b = 24, par = {}; strat.forEach(s => par[s] = J.jour.map((d, i) => J.strategie[i] === s ? [d, J[champ][i]] : null).filter(v => v && v[1] !== null && v[1] !== ""));
+    const mx = Math.max(...strat.flatMap(s => par[s].map(v => +v[1]))) * 1.1 || 1, jm = Math.max(...J.jour);
+    const x = d => g + d / jm * (W - g - 10), y = v => H - b - v / mx * (H - b - 20);
+    let h = `<text x="${g}" y="12">${titre}</text>`;
+    for (let t = 0; t <= mx; t += Math.max(1, Math.round(mx / 4 / 10) * 10)) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`;
+    strat.forEach(s => h += `<polyline fill="none" stroke="${COUL[s]}" stroke-width="2" points="${par[s].map(v => x(v[0]) + "," + y(+v[1])).join(" ")}"/>`);
+    for (let w = 0; w <= jm; w += 7) h += `<text x="${x(w)}" y="${H - 6}" text-anchor="middle">S${w / 7 + 1}</text>`;
+    document.getElementById(id).innerHTML = h;
+  };
+  trace("km", "km", "Kilomètres parcourus par jour de collecte", 230);
+  trace("deborde", "debordement_kg", "Verre débordant (kg par jour)", 200);
+}
+</script>
+</body>
+</html>

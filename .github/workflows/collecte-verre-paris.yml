@@ -1,0 +1,53 @@
+name: Collecte du verre à Paris (tournées)
+
+on:
+  push:
+    paths: ["collecte-verre-paris/**", ".github/workflows/collecte-verre-paris.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: collecte-verre-paris
+
+jobs:
+  tournees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collecte-verre-paris/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q
+      - name: Points de collecte, habitants desservis, verre par habitant
+        run: python src/donnees.py
+      - name: Réseau routier de Paris (OpenStreetMap) et serveur OSRM
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          mkdir -p "$RUNNER_TEMP/osrm" && cd "$RUNNER_TEMP/osrm"
+          curl -sSfL -o idf.osm.pbf https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf
+          osmium extract -b 2.20,48.79,2.50,48.93 idf.osm.pbf -o paris.osm.pbf
+          IMG=ghcr.io/project-osrm/osrm-backend
+          docker run --rm -v "$PWD:/data" $IMG osrm-extract -p /opt/car.lua /data/paris.osm.pbf
+          docker run --rm -v "$PWD:/data" $IMG osrm-partition /data/paris.osrm
+          docker run --rm -v "$PWD:/data" $IMG osrm-customize /data/paris.osrm
+          docker run -d --name osrm -p 5000:5000 -v "$PWD:/data" $IMG osrm-routed --algorithm mld --max-table-size 2000 /data/paris.osrm
+          for i in $(seq 1 60); do curl -sf "localhost:5000/route/v1/driving/2.35,48.85;2.37,48.89" > /dev/null && break; sleep 2; done
+      - name: Matrice des temps de trajet
+        run: python src/distances.py
+      - name: Simulation de 8 semaines (3 stratégies, OR-Tools)
+        run: python src/simulation.py
+      - name: Publier les résultats
+        run: |
+          docker stop osrm || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats collecte du verre" && git pull --rebase && git push)
