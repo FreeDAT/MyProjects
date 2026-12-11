@@ -53,14 +53,15 @@ def reconstituer_valeurs_d_origine(dpe: pd.DataFrame) -> pd.DataFrame:
     ep = ef_autres + 1,9 × ef_élec et ef = ef_autres + ef_élec, d'où ef_élec = (ep − ef) / 0,9 et
     ep d'origine = ep + 0,4 × ef_élec. Au-delà de 40 m², l'étiquette d'origine est recalculée (la plus mauvaise des
     lettres énergie et climat ; les émissions ne dépendent pas du coefficient). En dessous, les seuils ont changé en
-    juillet 2024 : on garde l'étiquette publiée. Un DPE dont le rapport primaire / finale dépasse 1,9 n'a pas été
+    juillet 2024 : on garde l'étiquette publiée. Un DPE dont le rapport primaire / finale dépasse 2,1 n'a pas été
     recalculé (cas de quelques DPE de 2021) : il est gardé tel quel."""
     d = dpe.copy()
     d["conso_ep_publiee"], d["etiquette_publiee"] = d["conso_5_usages_par_m2_ep"], d["etiquette_dpe"]
     ep, ef = d["conso_5_usages_par_m2_ep"], d["conso_5_usages_par_m2_ef"]
     elec = ((ep - ef) / (COEF_APRES - 1)).clip(lower=0).clip(upper=ef)
-    # un rapport primaire / finale au-dessus de 1,9 n'est possible qu'avec 2,3 : DPE non recalculé (quelques DPE de 2021)
-    ok = (d["date_dpe"] < DATE_REFORME) & elec.notna() & (ep <= (COEF_APRES + 0.01) * ef)
+    # un rapport primaire / finale nettement au-dessus de 1,9 (plus de 2,1, à mi-chemin de 2,3) n'est possible qu'avec
+    # l'ancien coefficient : DPE non recalculé (quelques DPE de 2021). Entre 1,9 et 2,1 : arrondis des valeurs publiées.
+    ok = (d["date_dpe"] < DATE_REFORME) & elec.notna() & (ep <= 2.1 * ef)
     d.loc[ok, "conso_5_usages_par_m2_ep"] = (ep + (COEF_AVANT - COEF_APRES) * elec)[ok].round(1)
     grand = ok & (d["surface_habitable_logement"] > 40) & d["emission_ges_5_usages_par_m2"].notna()
     d.loc[grand, "etiquette_dpe"] = etiquette_attendue(d.loc[grand, "conso_5_usages_par_m2_ep"], d.loc[grand, "emission_ges_5_usages_par_m2"])
