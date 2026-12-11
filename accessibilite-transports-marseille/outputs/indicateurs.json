@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-15",
+  "heure": "08:00",
+  "origines": {
+    "Vieux-Port": {
+      "km2_en_15_min": 12.9,
+      "km2_en_30_min": 65.3,
+      "km2_en_45_min": 144.2
+    },
+    "Gare Saint-Charles": {
+      "km2_en_15_min": 15.9,
+      "km2_en_30_min": 80.7,
+      "km2_en_45_min": 156.8
+    },
+    "Hôpital Nord": {
+      "km2_en_15_min": 5.6,
+      "km2_en_30_min": 30.3,
+      "km2_en_45_min": 86.2
+    },
+    "Luminy": {
+      "km2_en_15_min": 5.4,
+      "km2_en_30_min": 16.7,
+      "km2_en_45_min": 45.7
+    }
+  }
+}

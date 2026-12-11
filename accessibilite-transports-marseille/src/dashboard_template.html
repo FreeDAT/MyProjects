@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isochrones en transports en commun à Marseille</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --bg:#F8F9FB; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding: 20px 24px 8px; max-width: 1200px; margin: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  main { display:grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 16px 24px 32px; max-width: 1200px; margin:auto; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  select, input[type=range] { width:100%; }
+  select { padding:8px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  .seg { display:flex; gap:6px; }
+  .seg button { flex:1; padding:8px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-size:14px; }
+  .seg button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .kpi { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+  .kpi .big { font-size:34px; font-weight:700; color:var(--accent); line-height:1; }
+  .kpi .sub { font-size:13px; color:var(--muted); margin-top:4px; }
+  .bars { margin-top:12px; font-size:12px; color:var(--muted); }
+  .bars div { display:flex; align-items:center; gap:8px; margin:4px 0; }
+  .bars span:first-child { width:52px; }
+  .bars i { display:block; height:10px; background:var(--accent); border-radius:2px; }
+  .map { position:relative; }
+  canvas { width:100%; height:auto; display:block; border-radius:8px; background:#F3F4F6; cursor:crosshair; }
+  .legend { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-top:10px; }
+  .legend .scale { flex:1; height:10px; border-radius:2px; }
+  footer { max-width:1200px; margin:auto; padding: 0 24px 24px; font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Jusqu'où peut-on aller en transports en commun à Marseille ?</h1>
+  <p>Temps de trajet calculés sur les horaires réels du réseau RTM (bus, tram, métro) avec la marche à pied. Cliquez sur la carte pour choisir le point de départ le plus proche.</p>
+</header>
+<main>
+  <section class="panel">
+    <label for="origine">Point de départ</label>
+    <select id="origine"></select>
+    <label>Heure de départ</label>
+    <div class="seg" id="heures"></div>
+    <label for="seuil">Temps maximum : <b id="seuil-val"></b></label>
+    <input type="range" id="seuil" min="5" max="60" step="5" value="30">
+    <div class="kpi">
+      <div class="big" id="km2"></div>
+      <div class="sub" id="km2-sub"></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+  <section class="panel map">
+    <canvas id="carte"></canvas>
+    <div class="legend"><span>0 min</span><div class="scale" id="scale"></div><span id="legend-max"></span></div>
+  </section>
+</main>
+<footer>Données : GTFS RTM, transport.data.gouv.fr · Algorithme : Connection Scan Algorithm · Grille de 200 m · <span id="date"></span></footer>
+<script>
+const D = /*__DONNEES__*/null;
+const $ = id => document.getElementById(id);
+const COUL = [[255,247,188],[254,196,79],[236,112,20],[187,62,3],[102,37,6],[44,22,10]];
+function couleur(t, max) {
+  const x = Math.min(t / max, 1) * (COUL.length - 1), i = Math.floor(x), f = x - i;
+  const a = COUL[i], b = COUL[Math.min(i + 1, COUL.length - 1)];
+  return a.map((v, k) => Math.round(v + (b[k] - v) * f));
+}
+const cache = {};
+function temps(nom, h) {
+  const k = nom + "|" + h;
+  if (!cache[k]) cache[k] = Uint8Array.from(atob(D.temps[k]), c => c.charCodeAt(0));
+  return cache[k];
+}
+let etat = { origine: "Gare Saint-Charles", heure: D.heures[0], seuil: 30 };
+const noms = Object.keys(D.origines).sort((a, b) => a.startsWith("Métro") - b.startsWith("Métro") || a.localeCompare(b, "fr"));
+noms.forEach(n => $("origine").add(new Option(n, n)));
+D.heures.forEach(h => { const b = document.createElement("button"); b.textContent = h + " h"; b.onclick = () => { etat.heure = h; dessiner(); }; b.dataset.h = h; $("heures").appendChild(b); });
+$("origine").onchange = e => { etat.origine = e.target.value; dessiner(); };
+$("seuil").oninput = e => { etat.seuil = +e.target.value; dessiner(); };
+$("date").textContent = "mardi " + D.date;
+$("scale").style.background = "linear-gradient(90deg," + COUL.map(c => `rgb(${c})`).join(",") + ")";
+
+const cv = $("carte"), ctx = cv.getContext("2d"), Z = 4;
+cv.width = D.largeur * Z; cv.height = D.hauteur * Z;
+cv.onclick = e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * D.largeur, y = (e.clientY - r.top) / r.height * D.hauteur;
+  let best = null, dmin = Infinity;
+  for (const [n, [ox, oy]] of Object.entries(D.origines)) { const d = (ox - x) ** 2 + (oy - y) ** 2; if (d < dmin) { dmin = d; best = n; } }
+  etat.origine = best; $("origine").value = best; dessiner();
+};
+
+function dessiner() {
+  $("origine").value = etat.origine;
+  document.querySelectorAll("#heures button").forEach(b => b.classList.toggle("on", +b.dataset.h === etat.heure));
+  $("seuil-val").textContent = etat.seuil + " min";
+  $("legend-max").textContent = etat.seuil + " min";
+  const t = temps(etat.origine, etat.heure);
+  const img = ctx.createImageData(D.largeur, D.hauteur);
+  let n = 0;
+  D.cellules.forEach((c, i) => {
+    const col = c % D.largeur, lig = D.hauteur - 1 - Math.floor(c / D.largeur), p = (lig * D.largeur + col) * 4;
+    if (t[i] <= etat.seuil) { const rgb = couleur(t[i], etat.seuil); img.data.set([...rgb, 255], p); n++; }
+    else img.data.set([209, 213, 219, 255], p);
+  });
+  const off = new OffscreenCanvas(D.largeur, D.hauteur); off.getContext("2d").putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0, cv.width, cv.height);
+  const [ox, oy] = D.origines[etat.origine];
+  ctx.beginPath(); ctx.arc(ox * Z, oy * Z, 9, 0, 2 * Math.PI); ctx.fillStyle = "#B91C1C"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
+  $("km2").textContent = (n * D.km2).toFixed(1).replace(".", ",") + " km²";
+  $("km2-sub").textContent = `atteignables en ${etat.seuil} min depuis ${etat.origine}, départ à ${etat.heure} h`;
+  const res = [15, 30, 45, 60].map(s => [s, D.cellules.filter((_, i) => t[i] <= s).length * D.km2]);
+  const max = Math.max(...res.map(r => r[1]), 1);
+  $("bars").innerHTML = res.map(([s, v]) => `<div><span>${s} min</span><i style="width:${v / max * 150}px"></i><span>${v.toFixed(0)} km²</span></div>`).join("");
+}
+dessiner();
+</script>
+</body>
+</html>

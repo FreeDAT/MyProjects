@@ -1,0 +1,45 @@
+{
+  "nettoyage": {
+    "lignes_brutes": 81098,
+    "ventes_appartement_unique": 8982,
+    "apres_valeurs_aberrantes": 8719,
+    "bornes_prix_m2": [
+      399,
+      8180
+    ]
+  },
+  "validation_croisee": {
+    "Référence (médiane)": {
+      "MAE_cv": 1087.8938393821468,
+      "R2_cv": -0.009322224981121386
+    },
+    "Ridge": {
+      "MAE_cv": 809.1005545276396,
+      "R2_cv": 0.4037136581210844
+    },
+    "Random Forest": {
+      "MAE_cv": 698.2559507796634,
+      "R2_cv": 0.5135211829924661
+    },
+    "Gradient Boosting": {
+      "MAE_cv": 718.6486634789276,
+      "R2_cv": 0.4922450759543363
+    }
+  },
+  "test": {
+    "modele": "Random Forest",
+    "MAE": 686.7669086976931,
+    "MAPE": 0.27355696242660366,
+    "R2": 0.5298723864287767
+  },
+  "importances": {
+    "latitude": 443.3,
+    "longitude": 326.1,
+    "surface_reelle_bati": 74.9,
+    "km_vieux_port": 72.7,
+    "arrondissement": 41.3,
+    "surface_par_piece": 38.3,
+    "pieces": 3.7,
+    "mois_depuis_debut": 1.3
+  }
+}

@@ -1,0 +1,11 @@
+luminosite,zone,accidents,part_graves
+Crépuscule ou aube,Hors agglomération,1524,0.544
+Nuit sans éclairage,Hors agglomération,4904,0.544
+Plein jour,Hors agglomération,12971,0.512
+Nuit sans éclairage,En agglomération,1197,0.443
+"Nuit, éclairage éteint",En agglomération,386,0.443
+"Nuit, éclairage éteint",Hors agglomération,237,0.426
+Nuit avec éclairage,Hors agglomération,756,0.356
+Crépuscule ou aube,En agglomération,2075,0.283
+Plein jour,En agglomération,22609,0.261
+Nuit avec éclairage,En agglomération,7743,0.254
