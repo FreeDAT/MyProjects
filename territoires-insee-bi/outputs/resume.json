@@ -1,0 +1,135 @@
+{
+  "lignes": {
+    "dim_territoire": 41831,
+    "dim_indicateur": 28,
+    "fct_indicateurs": 2891233,
+    "mart_communes_indicateurs": 34923
+  },
+  "communes": 34875,
+  "population_france": 68094280,
+  "annee_population": 2023,
+  "communes_en_baisse_de_population": 0.477,
+  "niveau_vie_median_france": 25920.0,
+  "top_croissance_grandes_communes": [
+    {
+      "nom": "Romainville",
+      "departement": "93",
+      "population": 37152.0,
+      "evolution_population": 0.348
+    },
+    {
+      "nom": "Carrieres sous Poissy",
+      "departement": "78",
+      "population": 20825.0,
+      "evolution_population": 0.285
+    },
+    {
+      "nom": "Saint Laurent du Maroni",
+      "departement": "973",
+      "population": 54429.0,
+      "evolution_population": 0.277
+    },
+    {
+      "nom": "Castelnau le Lez",
+      "departement": "34",
+      "population": 26058.0,
+      "evolution_population": 0.272
+    },
+    {
+      "nom": "Villenave D Ornon",
+      "departement": "33",
+      "population": 42545.0,
+      "evolution_population": 0.248
+    }
+  ],
+  "top_baisse_grandes_communes": [
+    {
+      "nom": "Grande-Synthe",
+      "departement": "59",
+      "population": 20239.0,
+      "evolution_population": -0.119
+    },
+    {
+      "nom": "Marseille 6Eme",
+      "departement": "13",
+      "population": 38476.0,
+      "evolution_population": -0.102
+    },
+    {
+      "nom": "Calais",
+      "departement": "62",
+      "population": 67571.0,
+      "evolution_population": -0.086
+    },
+    {
+      "nom": "Montrouge",
+      "departement": "92",
+      "population": 46324.0,
+      "evolution_population": -0.078
+    },
+    {
+      "nom": "Paris 10",
+      "departement": "75",
+      "population": 83873.0,
+      "evolution_population": -0.072
+    }
+  ],
+  "top_niveau_vie_grandes_communes": [
+    {
+      "nom": "Neuilly-sur-Seine",
+      "departement": "92",
+      "niveau_vie_median": 56030.0
+    },
+    {
+      "nom": "Paris 07",
+      "departement": "75",
+      "niveau_vie_median": 52840.0
+    },
+    {
+      "nom": "Paris 08",
+      "departement": "75",
+      "niveau_vie_median": 51690.0
+    },
+    {
+      "nom": "Paris 16",
+      "departement": "75",
+      "niveau_vie_median": 49030.0
+    },
+    {
+      "nom": "Paris 06",
+      "departement": "75",
+      "niveau_vie_median": 48110.0
+    }
+  ],
+  "top_pauvrete_grandes_communes": [
+    {
+      "nom": "Marseille 3Eme",
+      "departement": "13",
+      "taux_pauvrete": 55.0
+    },
+    {
+      "nom": "Roubaix",
+      "departement": "59",
+      "taux_pauvrete": 47.4
+    },
+    {
+      "nom": "Marseille 15Eme",
+      "departement": "13",
+      "taux_pauvrete": 46.9
+    },
+    {
+      "nom": "Marseille 14Eme",
+      "departement": "13",
+      "taux_pauvrete": 46.2
+    },
+    {
+      "nom": "Saint-Benoit",
+      "departement": "974",
+      "taux_pauvrete": 45.9
+    }
+  ],
+  "annee_evolution": [
+    2017,
+    2023
+  ]
+}

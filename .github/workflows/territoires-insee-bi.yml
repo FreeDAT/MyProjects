@@ -1,0 +1,48 @@
+name: Territoires INSEE (BI)
+
+on:
+  push:
+    paths: ["territoires-insee-bi/**", ".github/workflows/territoires-insee-bi.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: territoires-insee-bi
+
+jobs:
+  entrepot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q
+      - name: Télécharger la base INSEE
+        run: python -m pipeline.telecharger
+      - name: Contrôle des populations
+        run: |
+          python - <<'PY'
+          import duckdb
+          con = duckdb.connect()
+          print(con.execute("""select geo_object, time_period, count(*) n, sum(try_cast(obs_value as double)) pop
+              from read_csv('data/raw/comparateur.csv', delim=';', all_varchar=true)
+              where tab_measure = 'POP' and geo_object in ('COM','ARM','DEP','REG','FRANCE') and time_period in ('2023','2022')
+              group by all order by 2,1""").df().to_string())
+          PY
+      - name: dbt build (modèle en étoile et tests)
+        working-directory: territoires-insee-bi/dbt
+        run: dbt build --profiles-dir .
+      - name: Export BI et tableau de bord
+        run: python -m pipeline.exporter
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs outputs
+          git diff --cached --quiet || (git commit -m "Résultats du pipeline INSEE" && git pull --rebase && git push)

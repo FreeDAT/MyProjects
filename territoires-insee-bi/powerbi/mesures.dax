@@ -1,0 +1,61 @@
+// Mesures DAX du modèle Power BI « Territoires »
+// Modèle en étoile : fct_indicateurs (faits) relié à dim_territoire (id_territoire) et dim_indicateur (code_indicateur)
+// Fichiers à importer : data/powerbi/*.parquet (générés par pipeline/exporter.py)
+
+Dernière année =
+    MAXX ( FILTER ( ALL ( fct_indicateurs[annee] ), TRUE () ), fct_indicateurs[annee] )
+
+Valeur dernière année =
+    VAR an = CALCULATE ( MAX ( fct_indicateurs[annee] ), ALLEXCEPT ( fct_indicateurs, fct_indicateurs[code_indicateur] ) )
+    RETURN CALCULATE ( SUM ( fct_indicateurs[valeur] ), fct_indicateurs[annee] = an )
+
+Population =
+    CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "POP" )
+
+Population il y a 6 ans =
+    VAR an = CALCULATE ( MAX ( fct_indicateurs[annee] ), dim_indicateur[code_indicateur] = "POP" ) - 6
+    RETURN CALCULATE ( SUM ( fct_indicateurs[valeur] ), dim_indicateur[code_indicateur] = "POP", fct_indicateurs[annee] = an )
+
+Évolution population % =
+    DIVIDE ( [Population] - [Population il y a 6 ans], [Population il y a 6 ans] )
+
+Superficie km² =
+    CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "SUP" )
+
+Densité =
+    DIVIDE ( [Population], [Superficie km²] )
+
+Logements =
+    CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "DWELLINGS" )
+
+Part logements vacants % =
+    DIVIDE ( CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "DWELLINGS_OCS_DW_VAC" ), [Logements] )
+
+Part résidences secondaires % =
+    DIVIDE ( CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "DWELLINGS_OCS_DW_SEC_DW_OCC" ), [Logements] )
+
+// Le niveau de vie médian ne s'additionne pas : on l'affiche pour un territoire unique, sinon on pondère par la population
+Niveau de vie médian =
+    IF (
+        HASONEVALUE ( dim_territoire[id_territoire] ),
+        CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "MED_SL" ),
+        DIVIDE (
+            SUMX ( VALUES ( dim_territoire[id_territoire] ),
+                CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "MED_SL" ) * [Population] ),
+            SUMX ( VALUES ( dim_territoire[id_territoire] ),
+                IF ( NOT ISBLANK ( CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "MED_SL" ) ), [Population] ) )
+        )
+    )
+
+Taux de pauvreté % =
+    IF (
+        HASONEVALUE ( dim_territoire[id_territoire] ),
+        CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "PR_MD60" ) / 100,
+        BLANK ()   // non additif : à consulter au niveau d'un territoire (département, commune)
+    )
+
+Établissements pour 1 000 habitants =
+    DIVIDE ( CALCULATE ( [Valeur dernière année], dim_indicateur[code_indicateur] = "UNIT_LOC" ), [Population] ) * 1000
+
+Rang niveau de vie (communes) =
+    RANKX ( FILTER ( ALL ( dim_territoire ), dim_territoire[niveau] = "COM" ), [Niveau de vie médian], , DESC, DENSE )

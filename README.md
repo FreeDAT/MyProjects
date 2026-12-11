@@ -26,8 +26,20 @@ Pipeline de bout en bout sur les 54 402 accidents corporels de 2024 : API open d
 98 073 ventes reliées aux diagnostics énergétiques de l'ADEME sans identifiant commun, puis modèle hédonique : un logement classé B se vend **7,7 % plus cher** qu'un logement D comparable, mais les passoires ne subissent pas de décote nette dans ce département.
 `Appariement de bases` `Économétrie` `Régression hédonique` `Robustesse` · [Simulateur](https://freedat.github.io/MyProjects/dpe-valeur-verte/docs/) · [Notebook](dpe-valeur-verte/notebooks/exploration.ipynb)
 
+### [Pipeline de données : l'électricité française, de l'API à l'entrepôt](pipeline-energie)
+Pipeline de data engineering industrialisé : extraction quotidienne des données RTE, chargement idempotent, transformations et **tests de qualité dbt**, orchestration **Airflow**, **Docker**, et un job **Spark** sur 3,5 millions de lignes. Tout s'exécute sur GitHub Actions avec les données réelles.
+`dbt` `Airflow` `Spark` `Docker` `DuckDB / BigQuery` `CI`
+
+### [Portrait des territoires français : entrepôt INSEE et BI](territoires-insee-bi)
+2,9 millions de valeurs INSEE modélisées **en étoile avec dbt**, testées, exposées à **Power BI** (Parquet, mesures DAX) et à un tableau de bord par département et commune.
+`Modélisation dimensionnelle` `dbt` `Power BI / DAX` `Qualité des données` · [Tableau de bord](https://freedat.github.io/MyProjects/territoires-insee-bi/docs/)
+
+### [La végétation de Marseille vue par satellite](vegetation-satellite-marseille)
+Images **Sentinel-2** : indice de végétation NDVI à 10 m, composites médians et détection des changements entre 2017 et 2025. L'incendie de juillet 2025 et la repousse après celui de 2016 apparaissent nettement.
+`Imagerie satellite` `STAC` `rasterio` `Télédétection` · [Comparateur avant / après](https://freedat.github.io/MyProjects/vegetation-satellite-marseille/docs/)
+
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · SQL / PostgreSQL · MongoDB · FME · Power BI · Superset · QGIS / ArcGIS · pytest · GitHub Actions · AWS & Azure
+Python (pandas, NumPy, SciPy, scikit-learn) · SQL · dbt · Airflow · Spark · Docker · DuckDB / BigQuery · PostgreSQL · MongoDB · FME · Power BI · Superset · QGIS / ArcGIS · pytest · GitHub Actions · AWS & Azure
 
 📫 benraislnd@gmail.com

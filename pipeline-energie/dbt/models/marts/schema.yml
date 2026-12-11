@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: jour
+        tests: [not_null, unique]
+  - name: fct_consommation_horaire
+    description: Consommation horaire et erreur de la prévision de RTE de la veille.
+    columns:
+      - name: heure_locale
+        tests: [not_null, unique]
+  - name: fct_mix_quotidien
+    description: Énergie consommée, mix de production et intensité carbone par jour.
+    columns:
+      - name: jour
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: jour
+      - name: part_renouvelable
+        tests: [not_null]

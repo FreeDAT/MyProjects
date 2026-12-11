@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait des territoires français (INSEE)</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --bg:#F8F9FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1200px; margin:auto; padding-left:24px; padding-right:24px; }
+  header { padding-top:20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  select { padding:9px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  main { padding-top:16px; padding-bottom:20px; display:grid; gap:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .row { display:grid; grid-template-columns: 3fr 2fr; gap:20px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns:repeat(2,1fr);} .row { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .kpi b { display:block; font-size:22px; color:var(--accent); } .kpi span { font-size:12px; color:var(--muted); }
+  canvas { width:100%; display:block; cursor:crosshair; }
+  .leg { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .leg .scale { flex:1; height:10px; border-radius:2px; }
+  #info { font-size:13px; color:var(--muted); min-height:20px; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; } td.n { text-align:right; font-variant-numeric: tabular-nums; }
+  footer { font-size:12px; color:var(--muted); padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Portrait des territoires français</h1><p id="intro"></p></div>
+  <div><select id="dep"></select> <select id="ind"></select></div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="row">
+    <div class="panel"><h2 id="titre-carte"></h2><canvas id="carte" height="600"></canvas>
+      <div class="leg"><span id="lmin"></span><div class="scale" id="scale"></div><span id="lmax"></span></div><div id="info"></div></div>
+    <div class="panel"><h2 id="titre-table"></h2><table id="table"></table></div>
+  </div>
+</main>
+<footer>Source : INSEE, base du comparateur de territoires (recensement, Filosofi, Flores, état civil). Communes de plus de 1 000 habitants sur la carte. Modèle en étoile construit avec dbt et DuckDB.</footer>
+<script>
+const D = /*__DONNEES__*/null;
+const $ = id => document.getElementById(id);
+const C = Object.fromEntries(D.colonnes.map((c, i) => [c, i]));
+const fmt = (n, d = 0) => n == null ? "–" : Number(n).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = n => n == null ? "–" : (n * 100).toFixed(1).replace(".", ",") + " %";
+const IND = {
+  evolution_population: { nom: "Évolution de la population", lo: -0.08, hi: 0.08, f: pct, div: true },
+  niveau_vie_median: { nom: "Niveau de vie médian (€/an)", lo: 19000, hi: 32000, f: v => fmt(v) + " €" },
+  taux_pauvrete: { nom: "Taux de pauvreté", lo: 5, hi: 30, f: v => v == null ? "–" : fmt(v, 1) + " %" },
+  part_logements_vacants: { nom: "Logements vacants", lo: 0.03, hi: 0.15, f: pct },
+  part_residences_secondaires: { nom: "Résidences secondaires", lo: 0, hi: 0.4, f: pct },
+  densite: { nom: "Densité (hab./km²)", lo: 0, hi: 3000, f: v => fmt(v) },
+};
+$("intro").textContent = `${fmt(D.resume.communes)} communes, population ${fmt(D.resume.population_france)} (${D.resume.annee_population}), évolution ${D.resume.annee_evolution.join(" → ")}.`;
+$("dep").add(new Option("France entière", "FR"));
+D.departements.map(d => d.dep).sort((a, b) => a.localeCompare(b, "fr", { numeric: true })).forEach(c => $("dep").add(new Option(`${c} – ${D.noms[c] || c}`, c)));
+Object.entries(IND).forEach(([k, v]) => $("ind").add(new Option(v.nom, k)));
+$("dep").onchange = maj; $("ind").onchange = maj; window.onresize = maj;
+const DIV = [[33,102,172],[146,197,222],[247,247,247],[244,165,130],[178,24,43]], SEQ = [[237,248,251],[158,202,225],[66,146,198],[8,81,156],[8,29,88]];
+const col = (v, I) => { const st = I.div ? DIV : SEQ, x = Math.max(0, Math.min(1, (v - I.lo) / (I.hi - I.lo))) * (st.length - 1), i = Math.min(Math.floor(x), st.length - 2), f = x - i; return st[i].map((c, k) => Math.round(c + (st[i + 1][k] - c) * f)); };
+let pts = [];
+function maj() {
+  const dep = $("dep").value, k = $("ind").value, I = IND[k];
+  const liste = D.communes.filter(c => dep === "FR" || c[C.departement] === dep);
+  // KPI : département (agrégats INSEE) ou France (somme des départements)
+  const deps = dep === "FR" ? D.departements : D.departements.filter(d => d.dep === dep);
+  const s = f => deps.reduce((a, d) => a + (d[f] || 0), 0), pond = f => deps.reduce((a, d) => a + (d[f] || 0) * (d.pop || 0), 0) / s("pop");
+  const kp = [["Population", fmt(s("pop"))], ["Densité", fmt(s("pop") / s("sup")) + " hab./km²"], ["Niveau de vie médian", dep === "FR" ? fmt(D.resume.niveau_vie_median_france) + " €" : fmt(deps[0].med_sl) + " €"],
+    ["Taux de pauvreté", dep === "FR" ? fmt(pond("pr_md60"), 1) + " %" : fmt(deps[0].pr_md60, 1) + " %"], ["Logements vacants", pct(s("dwellings_ocs_dw_vac") / s("dwellings"))], ["Résidences secondaires", pct(s("dwellings_ocs_dw_sec_dw_occ") / s("dwellings"))]];
+  $("kpis").innerHTML = kp.map(([a, b]) => `<div class="panel kpi"><b>${b}</b><span>${a}</span></div>`).join("");
+  // Carte
+  const cv = $("carte"), ctx = cv.getContext("2d"), W = cv.clientWidth, H = 600; cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  const pl = liste.filter(c => c[C.lon] != null && c[C.lat] > 41 && c[C.lat] < 52 && c[C.lon] > -5.5 && c[C.lon] < 10);
+  const lons = pl.map(c => c[C.lon]), lats = pl.map(c => c[C.lat]);
+  const [x0, x1, y0, y1] = dep === "FR" ? [-5.2, 9.7, 41.3, 51.2] : [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+  const kc = Math.cos((y0 + y1) / 2 * Math.PI / 180), sc = Math.min((W - 30) / ((x1 - x0) * kc || 1), (H - 30) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * kc * sc) / 2, oy = (H - (y1 - y0) * sc) / 2;
+  ctx.clearRect(0, 0, W, H);
+  pts = pl.sort((a, b) => b[C.population] - a[C.population]).map(c => { const px = ox + (c[C.lon] - x0) * kc * sc, py = H - (oy + (c[C.lat] - y0) * sc), r = Math.max(1.6, Math.sqrt(c[C.population]) * (dep === "FR" ? 0.012 : 0.04));
+    const v = c[C[k]]; ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fillStyle = v == null ? "rgba(200,200,200,0.5)" : `rgba(${col(v, I)},0.9)`; ctx.fill(); return [px, py, r, c]; });
+  $("titre-carte").textContent = `${I.nom} — ${fmt(pl.length)} communes`;
+  $("lmin").textContent = I.f(I.lo); $("lmax").textContent = I.f(I.hi);
+  $("scale").style.background = "linear-gradient(90deg," + (I.div ? DIV : SEQ).map(x => `rgb(${x})`).join(",") + ")";
+  // Tableau : 10 communes les plus peuplées avec l'indicateur
+  const top = [...liste].sort((a, b) => b[C.population] - a[C.population]).slice(0, 12);
+  $("titre-table").textContent = "Les communes les plus peuplées";
+  $("table").innerHTML = `<tr><th>Commune</th><th class="n">Population</th><th class="n">${I.nom}</th></tr>` + top.map(c => `<tr><td>${c[C.nom] || "?"}</td><td class="n">${fmt(c[C.population])}</td><td class="n">${I.f(c[C[k]])}</td></tr>`).join("");
+}
+$("carte").onmousemove = e => { const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d0 = 1e9;
+  for (const p of pts) { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < Math.max(p[2] ** 2, 30) && d < d0) { d0 = d; b = p[3]; } }
+  const I = IND[$("ind").value]; $("info").innerHTML = b ? `<b style="color:#1B1F24">${b[C.nom]}</b> (${b[C.departement]}) · ${fmt(b[C.population])} hab. · ${I.nom} : ${I.f(b[C[$("ind").value]])}` : ""; };
+$("dep").value = "13"; $("ind").value = "niveau_vie_median";
+maj();
+</script>
+</body>
+</html>

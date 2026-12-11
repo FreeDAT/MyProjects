@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La végétation de Marseille vue par satellite</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --bg:#F8F9FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1150px; margin:auto; padding-left:24px; padding-right:24px; }
+  header { padding-top:20px; } h1 { font-size:22px; margin:0 0 4px; } header p { margin:0; color:var(--muted); font-size:14px; }
+  main { padding-top:16px; padding-bottom:20px; display:grid; grid-template-columns: 1fr 300px; gap:20px; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .seg { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .seg button { padding:6px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-size:13px; }
+  .seg button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .comparateur { position:relative; width:100%; aspect-ratio: 1 / 1.04; overflow:hidden; border-radius:8px; background:#EEF2F7; user-select:none; }
+  .comparateur img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  #haut { clip-path: inset(0 50% 0 0); }
+  .barre { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); pointer-events:none; }
+  .etiquette { position:absolute; top:10px; padding:3px 8px; background:rgba(27,31,36,.75); color:#fff; font-size:12px; border-radius:4px; }
+  .kpi { margin-bottom:14px; } .kpi b { display:block; font-size:24px; color:var(--accent); } .kpi span { font-size:13px; color:var(--muted); }
+  .leg { height:10px; border-radius:2px; margin:6px 0 2px; } .leg-t { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  p.note { font-size:13px; color:var(--muted); line-height:1.5; }
+  footer { font-size:12px; color:var(--muted); padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>La végétation de Marseille vue par satellite</h1>
+  <p id="intro">Indice de végétation NDVI calculé sur les images Sentinel-2 de l'été, à 10 m de résolution.</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="seg" id="mode"><button data-m="comparer" class="on">Comparer avant / après</button><button data-m="variation">Carte des variations</button></div>
+    <div class="comparateur" id="comp">
+      <img id="bas" alt="NDVI année récente"><img id="haut" alt="NDVI année de départ">
+      <div class="barre" id="barre"></div>
+      <span class="etiquette" id="eg" style="left:10px"></span><span class="etiquette" id="ed" style="right:10px"></span>
+    </div>
+    <div class="leg" id="leg"></div><div class="leg-t" id="leg-t"></div>
+  </section>
+  <aside class="panel" id="stats"></aside>
+</main>
+<footer>Images : Copernicus Sentinel-2 (ESA), niveau 2A, via Microsoft Planetary Computer. Nuages, ombres et eau masqués ; composite médian de 16 images par été.</footer>
+<script>
+let S, mode = "comparer", pos = 50;
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+fetch("statistiques.json").then(r => r.json()).then(s => { S = s; init(); });
+function init() {
+  const [a1, a2] = S.annees;
+  $("intro").textContent += ` Été ${a1} comparé à l'été ${a2}, sur ${fmt(S.surface_analysee_km2, 0)} km² de terres.`;
+  $("stats").innerHTML = `
+    <div class="kpi"><b>${fmt(S["vegetation_km2_" + a2], 0)} km²</b><span>de végétation dense en ${a2} (NDVI &gt; 0,4)</span></div>
+    <div class="kpi"><b>${S.evolution_vegetation >= 0 ? "+" : ""}${fmt(S.evolution_vegetation * 100)} %</b><span>par rapport à ${a1} (${fmt(S["vegetation_km2_" + a1], 0)} km²)</span></div>
+    <div class="kpi"><b>${fmt(S.perte_nette_vegetation_km2)} km²</b><span>de végétation perdue (forte baisse du NDVI)</span></div>
+    <div class="kpi"><b>${fmt(S.gain_vegetation_km2)} km²</b><span>de végétation gagnée</span></div>
+    <p class="note">La plus forte perte, au nord-ouest, correspond à l'incendie du 8 juillet 2025 entre Les Pennes-Mirabeau et L'Estaque. Au sud, la végétation repousse sur la zone brûlée en septembre 2016 entre Luminy et la Gineste.</p>`;
+  document.querySelectorAll("#mode button").forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll("#mode button").forEach(x => x.classList.toggle("on", x === b)); maj(); });
+  const comp = $("comp"); const bouger = e => { if (mode !== "comparer") return; const r = comp.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; pos = Math.max(0, Math.min(100, x / r.width * 100)); maj(); };
+  comp.addEventListener("mousemove", bouger); comp.addEventListener("touchmove", bouger);
+  maj();
+}
+function maj() {
+  const [a1, a2] = S.annees;
+  if (mode === "comparer") {
+    $("bas").src = "apres.jpg"; $("haut").src = "avant.jpg"; $("haut").style.display = ""; $("barre").style.display = "";
+    $("haut").style.clipPath = `inset(0 ${100 - pos}% 0 0)`; $("barre").style.left = pos + "%";
+    $("eg").textContent = "Été " + a1; $("ed").textContent = "Été " + a2; $("eg").style.display = $("ed").style.display = "";
+    $("leg").style.background = "linear-gradient(90deg,#a50026,#f46d43,#fee08b,#d9ef8b,#66bd63,#006837)"; $("leg-t").innerHTML = "<span>sol nu, bâti</span><span>végétation dense</span>";
+  } else {
+    $("bas").src = "variation.jpg"; $("haut").style.display = "none"; $("barre").style.display = "none"; $("eg").style.display = $("ed").style.display = "none";
+    $("leg").style.background = "linear-gradient(90deg,#543005,#bf812d,#f6e8c3,#f5f5f5,#c7eae5,#35978f,#003c30)"; $("leg-t").innerHTML = "<span>perte de végétation</span><span>gain de végétation</span>";
+  }
+}
+</script>
+</body>
+</html>

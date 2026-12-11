@@ -1,0 +1,33 @@
+name: Végétation satellite
+
+on:
+  push:
+    paths: ["vegetation-satellite-marseille/**", ".github/workflows/vegetation-satellite.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: vegetation-satellite-marseille
+
+jobs:
+  ndvi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q
+      - name: Calcul NDVI 2017 et 2025 (Sentinel-2)
+        run: python src/ndvi.py --annees 2017 2025
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats NDVI" && git pull --rebase && git push)

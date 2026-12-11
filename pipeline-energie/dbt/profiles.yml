@@ -1,0 +1,17 @@
+energie:
+  target: dev
+  outputs:
+    # Développement et CI : entrepôt DuckDB local
+    dev:
+      type: duckdb
+      path: "{{ env_var('ENTREPOT', '../data/entrepot.duckdb') }}"
+      threads: 4
+    # Production : BigQuery (renseigner le projet GCP et un compte de service)
+    prod:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('GCP_PROJECT', 'mon-projet') }}"
+      dataset: energie
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS', '') }}"
+      location: EU
+      threads: 8
