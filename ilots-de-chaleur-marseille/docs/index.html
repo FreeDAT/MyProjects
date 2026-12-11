@@ -49,7 +49,7 @@
       <svg id="exposition" viewBox="0 0 320 230" width="100%"></svg>
       <h2 style="margin-top:14px">Ce qui explique l'écart</h2>
       <table id="regressions"></table>
-      <p class="note">Effet d'un écart-type de revenu en plus, en °C. Il diminue quand on tient compte de la végétation et du bâti : la différence de chaleur entre quartiers riches et pauvres passe largement par les espaces verts.</p>
+      <p class="note">Effet d'un écart-type de revenu en plus, en °C. Il reste presque entier quand on compare des carreaux de végétation, de bâti, de relief et de distance à la mer comparables : la végétation n'explique qu'une petite partie de l'écart entre quartiers modestes et aisés.</p>
     </aside>
   </div>
 
@@ -73,7 +73,7 @@
 </main>
 <script>
 const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
-const sg = x => (x > 0 ? "+" : "") + fmt(x, 1);
+const sg = x => (x > 0 ? "+" : "") + fmt(x, Math.abs(x) < 1 ? 2 : 1);
 const COUCHES = {
   chaleur: { nom: "Chaleur", i: 3, min: -4, max: 4, couleurs: ["#2563eb", "#f5f5f4", "#b91c1c"], unite: "°C par rapport à la médiane" },
   revenu: { nom: "Niveau de vie", i: 4, min: 12000, max: 40000, couleurs: ["#7c2d12", "#fde68a", "#14532d"], unite: "€ par an et par personne" },
@@ -148,7 +148,7 @@ function gradient(G) {
 function regressions(R) {
   const noms = Object.keys(R).filter(k => R[k].coefficients);
   document.getElementById("regressions").innerHTML = "<tr><th>Modèle</th><th class='n'>Effet du revenu</th><th class='n'>R²</th></tr>" +
-    noms.map(n => { const c = R[n].coefficients.revenu_z; return `<tr><td>${n}</td><td class="n">${sg(c.coef)} ± ${fmt(1.96 * c.se, 2)}</td><td class="n">${fmt(R[n].r2, 2)}</td></tr>`; }).join("");
+    noms.map(n => { const c = R[n].coefficients.revenu_z; return `<tr><td>${n}</td><td class="n">${sg(c.coef)} ± ${fmt(1.96 * c.se, 2)}</td><td class="n">${R[n].r2 !== undefined ? fmt(R[n].r2, 2) : "intra " + fmt(R[n].r2_intra, 2)}</td></tr>`; }).join("");
 }
 function priorites(P) {
   const r = P.refroidissement_associe_ndvi_plus_0_1;

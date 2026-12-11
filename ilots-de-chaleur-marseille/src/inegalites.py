@@ -116,6 +116,16 @@ def regressions(d: pd.DataFrame) -> dict:
         res[nom] = {"coefficients": {c: {"coef": float(b[i + 1]), "se": float(se[i + 1])} for i, c in enumerate(cols)},
                     "r2": float(1 - np.average(e ** 2, weights=w) / np.average((y - np.average(y, weights=w)) ** 2, weights=w)),
                     "moran_residus": moran(e, xy)}
+    # Comparaison à l'intérieur d'une même commune (ou d'un même arrondissement de Marseille) : effets fixes
+    # absorbés par moyennes pondérées, erreurs groupées par commune
+    cols = modeles["+ relief, mer, densité"]
+    m = d[["ecart_temperature"] + cols + ["commune", "pop"]].copy()
+    for c in ["ecart_temperature"] + cols:
+        m[c] = m[c] - (m[c] * m["pop"]).groupby(m["commune"]).transform("sum") / m["pop"].groupby(m["commune"]).transform("sum")
+    b, se, e = mcp_cluster(m[cols].to_numpy(float), m["ecart_temperature"].to_numpy(), w, d["commune"].to_numpy())
+    res["+ comparaison dans la même commune"] = {"coefficients": {c: {"coef": float(b[i]), "se": float(se[i])} for i, c in enumerate(cols)},
+                                                "r2_intra": float(1 - np.average(e ** 2, weights=w) / np.average(m["ecart_temperature"] ** 2, weights=w)),
+                                                "moran_residus": moran(e, xy), "communes": int(d["commune"].nunique())}
     res["moran_temperature"] = moran(y, xy)
     res["n_carreaux"] = int(len(d))
     res["note"] = "revenu_z : +1 écart-type de log(niveau de vie) ; ndvi : +1 point d'indice (0 à 1)"
