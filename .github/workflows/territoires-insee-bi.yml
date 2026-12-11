@@ -25,6 +25,16 @@ jobs:
         run: pytest -q
       - name: Télécharger la base INSEE
         run: python -m pipeline.telecharger
+      - name: Contrôle des populations
+        run: |
+          python - <<'PY'
+          import duckdb
+          con = duckdb.connect()
+          print(con.execute("""select geo_object, time_period, count(*) n, sum(try_cast(obs_value as double)) pop
+              from read_csv('data/raw/comparateur.csv', delim=';', all_varchar=true)
+              where tab_measure = 'POP' and geo_object in ('COM','ARM','DEP','REG','FRANCE') and time_period in ('2023','2022')
+              group by all order by 2,1""").df().to_string())
+          PY
       - name: dbt build (modèle en étoile et tests)
         working-directory: territoires-insee-bi/dbt
         run: dbt build --profiles-dir .

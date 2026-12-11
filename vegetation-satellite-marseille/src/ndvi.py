@@ -63,12 +63,12 @@ def composite(annee: int) -> tuple[np.ndarray, list[dict]]:
     items, total = chercher(annee)
     piles, utilisees = [], []
     for it in items:
-        if str(it.properties.get("proj:epsg", "32631")) not in ("32631", "None"):
-            continue
         rouge = lire(it.assets["B04"].href, bornes, forme)
         pir = lire(it.assets["B08"].href, bornes, forme)
         scl = lire(it.assets["SCL"].href, bornes, forme)
         valide = np.isin(scl, SCL_VALIDES) & (rouge > 0) & (pir > 0)
+        print(f"  {it.id} epsg={it.properties.get('proj:epsg') or it.properties.get('proj:code')} couverture={(rouge > 0).mean():.2f} "
+              f"valides={valide.mean():.2f} classes={np.unique(scl.astype(int), return_counts=True)}")
         if valide.mean() < 0.5:     # tuile qui couvre mal la zone ou image trop nuageuse localement
             continue
         ndvi = np.where(valide, (pir - rouge) / (pir + rouge + 1e-6), np.nan)

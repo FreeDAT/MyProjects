@@ -1,12 +1,15 @@
--- La somme des populations communales doit être proche de la population de la France (à 3 % près)
-with communes as (
-    select sum(valeur) as pop from {{ ref('fct_indicateurs') }}
-    where id_territoire like 'COM-%' and code_indicateur = 'POP'
-      and annee = (select max(annee) from {{ ref('fct_indicateurs') }} where code_indicateur = 'POP')
+-- La somme des populations communales doit égaler celle des départements (à 1 % près)
+with derniere as (
+    select max(annee) as annee from {{ ref('fct_indicateurs') }} where code_indicateur = 'POP'
 ),
-france as (
-    select sum(valeur) as pop from {{ ref('fct_indicateurs') }}
-    where id_territoire like 'FRANCE-%' and code_indicateur = 'POP'
-      and annee = (select max(annee) from {{ ref('fct_indicateurs') }} where code_indicateur = 'POP')
+communes as (
+    select sum(valeur) as pop from {{ ref('fct_indicateurs') }}, derniere
+    where id_territoire like 'COM-%' and code_indicateur = 'POP' and fct_indicateurs.annee = derniere.annee
+),
+departements as (
+    select sum(valeur) as pop from {{ ref('fct_indicateurs') }}, derniere
+    where id_territoire like 'DEP-%' and code_indicateur = 'POP' and fct_indicateurs.annee = derniere.annee
 )
-select * from communes, france where abs(communes.pop / france.pop - 1) > 0.03
+select communes.pop as pop_communes, departements.pop as pop_departements
+from communes, departements
+where abs(communes.pop / departements.pop - 1) > 0.01
