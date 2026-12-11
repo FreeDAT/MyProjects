@@ -40,7 +40,7 @@
     <h2 id="titre_survie"></h2>
     <svg id="survie" viewBox="0 0 1000 300" width="100%"></svg>
     <div class="legende"><span><i style="background:var(--soc)"></i> sociétés commerciales</span><span><i style="background:var(--ei)"></i> entrepreneurs individuels (dont micro-entrepreneurs)</span></div>
-    <p class="note">Part des entreprises créées une année donnée qui ne sont pas cessées k ans après leur création. Seules les cohortes entièrement suivies sur k ans sont tracées.</p>
+    <p class="note">Part des entreprises créées une année donnée qui ne sont pas cessées au répertoire k ans après leur création (survie administrative). Seules les cohortes entièrement suivies sur k ans sont tracées.</p>
   </section>
 
   <div class="grille">
@@ -56,6 +56,12 @@
       <p class="note" id="note_carte"></p>
     </section>
   </div>
+
+  <section class="bloc">
+    <h2>Contrôle : le répertoire surestime la survie réelle</h2>
+    <table id="controle"></table>
+    <p class="note">Le répertoire Sirene ne connaît une cessation que lorsqu'elle est déclarée ou prononcée : une entreprise en sommeil reste inscrite. L'enquête Sine de l'Insee interroge les entreprises et mesure l'activité réelle. L'écart entre les deux mesure les entreprises « fantômes ». Outre-mer, les cessations ne sont presque pas enregistrées : ces départements sont exclus de la carte.</p>
+  </section>
 
   <section class="bloc">
     <h2>Créations et cessations par mois</h2>
@@ -82,15 +88,15 @@ function init() {
   const s3 = cohorte("société commerciale", c3), e3 = cohorte("entrepreneur individuel", c3), s5 = cohorte("société commerciale", c5), s10 = cohorte("société commerciale", c5 - 5);
   document.getElementById("kpis").innerHTML = [
     [fmt((m.lignes.unites + m.lignes.etablissements) / 1e6) + " M", "lignes lues (unités légales et établissements)"],
-    [s3 ? p100(s3.survie_3) : "–", `des sociétés commerciales créées en ${c3} sont encore actives 3 ans après (${s3 ? fmt(s3.creees) : ""} créations)`],
-    [e3 ? p100(e3.survie_3) : "–", `des entrepreneurs individuels créés en ${c3} sont encore actifs 3 ans après`],
+    [s3 ? p100(s3.survie_3) : "–", `des sociétés commerciales créées en ${c3} sont encore inscrites au répertoire 3 ans après (${s3 ? fmt(s3.creees) : ""} créations)`],
+    [e3 ? p100(e3.survie_3) : "–", `des entrepreneurs individuels (dont micro-entrepreneurs) créés en ${c3} sont encore inscrits 3 ans après`],
     [s10 && s10.survie_10 ? p100(s10.survie_10) : (s5 ? p100(s5.survie_5) : "–"), s10 && s10.survie_10 ? `des sociétés commerciales créées en ${c5 - 5} ont passé le cap des 10 ans` : `des sociétés créées en ${c5} ont passé 5 ans`],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
   document.getElementById("horizons").innerHTML = [1, 2, 3, 5, 10].map(h => `<button data-k="${h}" class="${h === k ? "actif" : ""}">${h} an${h > 1 ? "s" : ""}</button>`).join("");
   document.querySelectorAll("#horizons button").forEach(b => b.onclick = () => { k = +b.dataset.k; document.querySelectorAll("#horizons button").forEach(x => x.classList.toggle("actif", x === b)); survie(); });
   document.getElementById("formes").innerHTML = Object.keys(COUL).map(f => `<button data-k="${f}" class="${f === forme ? "actif" : ""}">${f === "société commerciale" ? "Sociétés commerciales" : "Entrepreneurs individuels"}</button>`).join("");
   document.querySelectorAll("#formes button").forEach(b => b.onclick = () => { forme = b.dataset.k; document.querySelectorAll("#formes button").forEach(x => x.classList.toggle("actif", x === b)); sections(); carte(); });
-  survie(); sections(); carte(); flux();
+  survie(); sections(); carte(); flux(); controle();
 }
 function survie() {
   const W = 1000, H = 300, g = 50, b = 30, cle = "survie_" + k;
@@ -126,6 +132,13 @@ function carte() {
   document.getElementById("legende").innerHTML = [-5, 0, 5].map(v => `<span><i style="background:${couleur(v)}"></i> ${v > 0 ? "+" : ""}${v} points</span>`).join("");
   const L = D.territoires[forme] || [];
   document.getElementById("note_carte").textContent = L.length ? `Survie à 3 ans observée moins survie attendue compte tenu des secteurs et des cohortes du département. Plus faible : ${L[0].departement} (${fmt(L[0].ecart_points, 1)} points) ; plus forte : ${L[L.length - 1].departement} (+${fmt(L[L.length - 1].ecart_points, 1)} points).` : "";
+}
+function controle() {
+  const I = D.insee_sine || {}, s14 = cohorte("société commerciale", 2014), om = D.outre_mer || [];
+  const met = om.find(o => o.zone === "métropole"), dom = om.find(o => o.zone === "outre-mer");
+  document.getElementById("controle").innerHTML = "<tr><th>Mesure</th><th class='n'>Répertoire Sirene</th><th class='n'>Insee, enquête Sine</th></tr>" +
+    (s14 && I.societes_2014_5ans ? `<tr><td>Sociétés créées en 2014, encore là 5 ans après</td><td class="n">${p100(s14.survie_5)}</td><td class="n">${p100(I.societes_2014_5ans)} encore actives</td></tr>` : "") +
+    (met && dom ? `<tr><td>Sociétés, survie à 3 ans : métropole / outre-mer</td><td class="n">${p100(met.survie_3, 1)} / ${p100(dom.survie_3, 1)}</td><td class="n">–</td></tr>` : "");
 }
 function flux() {
   const F = D.flux_mensuels, W = 1000, H = 280, g = 60, b = 30, mois = [...new Set(F.map(f => f.mois))].sort();

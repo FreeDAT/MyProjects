@@ -1,7 +1,9 @@
 """Survie des entreprises françaises : qui tient 3 ans, 5 ans, 10 ans ?
 
-- Taux de survie à k ans d'une cohorte = part des entreprises créées l'année N qui ne sont pas cessées k ans après
-  leur création. Une cohorte n'est retenue pour un horizon que si toutes ses entreprises ont pu être suivies
+- Taux de survie à k ans d'une cohorte = part des entreprises créées l'année N qui ne sont pas cessées au répertoire
+  k ans après leur création. C'est une survie administrative : une entreprise en sommeil reste inscrite tant
+  qu'elle n'est pas radiée. Elle dépasse donc la pérennité mesurée par l'enquête Sine de l'Insee (activité réelle),
+  à laquelle on la compare. Une cohorte n'est retenue pour un horizon que si toutes ses entreprises ont pu être suivies
   jusqu'au bout (31 décembre de l'année N + k ans avant la date d'extraction) : pas de censure à corriger.
 - Comparaisons par forme juridique, par secteur (section NAF) et par département.
 - Effet territoire : survie observée d'un département moins la survie attendue compte tenu de ses secteurs et de
@@ -59,11 +61,17 @@ def par_section(s: pd.DataFrame, extraction: pd.Timestamp, forme: str, k: int = 
     return g.reset_index().sort_values(f"survie_{k}")
 
 
+def metropole(dep: pd.Series) -> pd.Series:
+    d = dep.astype(str)
+    return d.isin(["2A", "2B"]) | (d.str.fullmatch(r"\d{2}") & (pd.to_numeric(d, errors="coerce") <= 95))
+
+
 def effet_territoire(s: pd.DataFrame, extraction: pd.Timestamp, forme: str, k: int = 3, fenetre: int = 8) -> pd.DataFrame:
     """Survie observée moins survie attendue (taux nationaux par cohorte et section appliqués aux créations du
-    département), en points, avec un intervalle à 95 % binomial."""
+    département), en points, avec un intervalle à 95 % binomial. Métropole seulement : outre-mer, les cessations
+    sont très peu enregistrées au répertoire (survie à 3 ans proche de 98 %), ce qui fausserait la comparaison."""
     fin = cohortes_completes(extraction, k)
-    d = s[(s["forme"] == forme) & s["cohorte"].between(fin - fenetre + 1, fin) & (s["departement"] != "?")].copy()
+    d = s[(s["forme"] == forme) & s["cohorte"].between(fin - fenetre + 1, fin) & metropole(s["departement"])].copy()
     nat = d.groupby(["cohorte", "section"])[["creees", HORIZONS[k]]].sum()
     d = d.join((nat[HORIZONS[k]] / nat["creees"]).rename("taux_national"), on=["cohorte", "section"])
     d["attendues"] = d["creees"] * d["taux_national"]
@@ -74,6 +82,21 @@ def effet_territoire(s: pd.DataFrame, extraction: pd.Timestamp, forme: str, k: i
     g["ecart_points"] = 100 * (g["survie_observee"] - g["survie_attendue"])
     g["ic_points"] = 100 * 1.96 * np.sqrt(g["survie_observee"] * (1 - g["survie_observee"]) / g["creees"])
     return g.reset_index().sort_values("ecart_points")
+
+
+def outre_mer(s: pd.DataFrame, extraction: pd.Timestamp, k: int = 3, fenetre: int = 8) -> list[dict]:
+    """Contrôle de qualité : survie à 3 ans des sociétés en métropole et outre-mer."""
+    fin = cohortes_completes(extraction, k)
+    d = s[(s["forme"] == "société commerciale") & s["cohorte"].between(fin - fenetre + 1, fin) & (s["departement"] != "?")]
+    d = d.assign(zone=np.where(metropole(d["departement"]), "métropole", np.where(d["departement"].astype(str).str.startswith("97"), "outre-mer", "autre")))
+    g = d.groupby("zone")[["creees", HORIZONS[k]]].sum()
+    g["survie_3"] = 1 - g[HORIZONS[k]] / g["creees"]
+    return g.reset_index().to_dict("records")
+
+
+# Pérennité à 5 ans mesurée par l'enquête Sine de l'Insee (activité réelle, hors micro-entrepreneurs)
+INSEE_SINE = {"societes_2014_5ans": 0.67, "ensemble_hors_micro_2014_5ans": 0.61, "ensemble_hors_micro_2018_5ans": 0.69,
+              "micro_entrepreneurs_2018_5ans": 0.28}
 
 
 def flux_annuels(f: pd.DataFrame) -> pd.DataFrame:
@@ -95,7 +118,7 @@ def main() -> None:
     recent = coh[coh["forme"].isin(FORMES)]
     res = {"meta": meta, "derniere_cohorte_3ans": cohortes_completes(extraction, 3), "derniere_cohorte_5ans": cohortes_completes(extraction, 5),
            "survie_par_cohorte": recent.round(4).to_dict("records"), "sections": sections, "territoires": territoires,
-           "flux_annuels": fa.to_dict("records")}
+           "flux_annuels": fa.to_dict("records"), "outre_mer": outre_mer(s, extraction), "insee_sine": INSEE_SINE}
     texte = json.dumps(res, ensure_ascii=False, default=float)
     texte = re.sub(r"\b(NaN|-?Infinity)\b", "null", texte)
     (OUT / "resultats.json").write_text(texte)
