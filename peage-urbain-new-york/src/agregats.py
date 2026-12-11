@@ -205,8 +205,18 @@ def main() -> None:
                 print(f"[{i}/{len(taches)}] {s} {m} : {meta['lignes']:,} lignes, {meta['octets'] / 1e6:,.0f} Mo, {meta['secondes']} s"
                       f" ({(time.perf_counter() - debut) / 60:.0f} min)", flush=True)
             except Exception as e:                                   # un mois en échec n'arrête pas les autres
-                erreurs.append(f"{s} {m} : {e}")
+                erreurs.append((s, m))
                 print(f"[{i}/{len(taches)}] ÉCHEC {s} {m} : {e}", flush=True)
+        # deuxième passage, un fichier à la fois, pour les échecs (le plus souvent un téléchargement interrompu)
+        reste = []
+        for s, m in erreurs:
+            time.sleep(30)
+            try:
+                meta = traiter(s, m, zones, Path(tmp))
+                print(f"repris : {s} {m} ({meta['lignes']:,} lignes)", flush=True)
+            except Exception as e:
+                reste.append(f"{s} {m} : {e}")
+        erreurs = reste
     metas = [json.loads(p.read_text()) for p in sorted(AGR.glob("meta_*.json"))]
     total = sum(m["lignes"] for m in metas)
     print(f"{len(metas)} fichiers résumés, {total:,} lignes au total ; {len(erreurs)} échecs")

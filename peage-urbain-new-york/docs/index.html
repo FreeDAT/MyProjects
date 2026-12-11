@@ -66,7 +66,7 @@
   </div>
 
   <section class="bloc">
-    <h2>Dix-sept ans de taxis et de VTC à New York</h2>
+    <h2>Taxis et VTC à New York depuis 2009</h2>
     <svg id="long" viewBox="0 0 1000 300" width="100%"></svg>
     <p class="note" id="note_long">Trajets par mois. Les VTC à grand volume (Uber, Lyft, Via, Juno) sont publiés depuis février 2019.</p>
   </section>
@@ -79,21 +79,21 @@
 <script>
 const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
 const pct = (x, d = 1) => { const v = +(x * 100).toFixed(d) || 0; return (v > 0 ? "+" : "") + fmt(v, d) + " %"; };
-const SERV = { fhvhv: "VTC (Uber, Lyft)", yellow: "Taxis jaunes" }, COUL = { yellow: "#d99a00", green: "#1a8f5a", fhvhv: "#2457c5" };
+const SERV = { fhvhv: "VTC (Uber, Lyft)", yellow: "Taxis jaunes" }, NOMS_SERV = { fhvhv: "VTC (Uber, Lyft)", yellow: "Taxis jaunes", green: "Taxis verts" }, COUL = { yellow: "#d99a00", green: "#1a8f5a", fhvhv: "#2457c5" };
 let D, service = "fhvhv", analyse = "trajets_zone", mesure = "evolution_departs";
 fetch("donnees.json").then(r => r.json()).then(d => { D = d; return fetch("zones.geojson").then(r => r.ok ? r.json() : null).catch(() => null); })
   .then(g => { D.geo = g; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
 const effet = (s, a, p) => D.effets.find(e => e.service === s && e.analyse === a && e.periode === p);
 function init() {
   const v = D.volumes, r = (sv, an) => effet(sv, an, "rupture 2025");
-  const t = r("fhvhv", "trajets_zone"), vz = r("fhvhv", "vitesse_zone"), cote = r("yellow", "cote_taxis_zone");
+  const t = r("fhvhv", "trajets_zone"), vz = r("fhvhv", "vitesse_zone"), nord = r("fhvhv", "vitesse_manhattan_nord");
   const recette = D.peage.filter(p => p.annee === 2025).reduce((s, p) => s + p.peage, 0);
   const ic = e => e ? ` (de ${pct(e.ic_bas)} à ${pct(e.ic_haut)})` : "";
   document.getElementById("kpis").innerHTML = [
     [fmt(v.lignes / 1e9, 2) + " Md", `trajets lus dans ${fmt(v.fichiers)} fichiers (${fmt(v.octets / 1e9)} Go), de ${Object.values(v.par_service).map(s => s.premier_mois).sort()[0]} à ${Object.values(v.par_service).map(s => s.dernier_mois).sort().pop()}, en une quinzaine de minutes`],
     [t ? pct(t.effet) : "–", "trajets en VTC qui touchent la zone en 2025, une fois la tendance d'avant le péage retirée" + ic(t)],
     [vz ? pct(vz.effet) : "–", "vitesse des VTC dans la zone en 2025, tendance retirée, par rapport au reste de Manhattan" + ic(vz)],
-    [recette ? fmt(recette / 1e6) + " M$" : "–", "de péage payés en 2025 par les passagers des taxis et des VTC" + (cote ? ` ; les taxis jaunes, deux fois moins taxés, gagnent ${pct(cote.effet, 0)} de cote face aux VTC dans la zone` : "")],
+    [recette ? fmt(recette / 1e6) + " M$" : "–", "de péage payés en 2025 par les passagers des taxis et des VTC" + (nord ? ` ; au nord de la 60e rue, les VTC ralentissent (${pct(nord.effet)} par rapport aux autres arrondissements) : une partie du trafic se reporte` : "")],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
   document.getElementById("services").innerHTML = Object.entries(SERV).map(([k, l]) => `<button data-k="${k}" class="${k === service ? "actif" : ""}">${l}</button>`).join("");
   document.querySelectorAll("#services button").forEach(b => b.onclick = () => { service = b.dataset.k; document.querySelectorAll("#services button").forEach(x => x.classList.toggle("actif", x === b)); courbe(); tableau(); });
@@ -109,14 +109,19 @@ function courbe() {
   const c = (D.courbes[service + "|" + analyse] || []).filter(r => r.effet !== null), W = 1000, H = 330, g = 60, b = 40;
   document.getElementById("titre_courbe").textContent = (D.effets.find(e => e.analyse === analyse) || {}).libelle + " — " + SERV[service];
   if (!c.length) { document.getElementById("courbe").innerHTML = ""; return; }
-  const vals = c.flatMap(r => [r.ic_bas, r.ic_haut]).filter(x => x !== null), mn = Math.min(...vals, -0.02), mx = Math.max(...vals, 0.04);
+  const tl = (effet(service, analyse, "placebo 2024 (contre 2023)") || {}).log || 0;
+  const vals = c.flatMap(r => [r.ic_bas, r.ic_haut]).filter(x => x !== null), mn = Math.min(...vals, -0.02, Math.expm1(2 * tl) - 0.02), mx = Math.max(...vals, 0.04, Math.expm1(2 * tl) + 0.02);
   const x = i => g + (i + 0.5) * (W - g - 10) / c.length, y = v => H - b - (v - mn) / (mx - mn) * (H - b - 20);
   let h = "";
   const pas = (mx - mn) > 0.4 ? 0.1 : (mx - mn) > 0.15 ? 0.05 : 0.02;
   for (let t = Math.ceil(mn / pas) * pas; t <= mx; t += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${pct(t, 0)}</text>`;
   h += `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
   const tend = effet(service, analyse, "placebo 2024 (contre 2023)");
-  if (tend && tend.effet !== null) h += `<line x1="${g}" x2="${W - 10}" y1="${y(tend.effet)}" y2="${y(tend.effet)}" stroke="#2457c5" stroke-dasharray="6 4"/><text x="${W - 14}" y="${y(tend.effet) - 6}" text-anchor="end" style="fill:#2457c5">tendance avant le péage (2024 contre 2023) : ${pct(tend.effet)}</text>`;
+  if (tend && tend.effet !== null) {
+    const i26 = c.findIndex(r => r.mois >= "2026-01"), xf = i26 >= 0 ? x(i26) - (W - g) / c.length / 2 : W - 10;
+    h += `<line x1="${g}" x2="${xf}" y1="${y(tend.effet)}" y2="${y(tend.effet)}" stroke="#2457c5" stroke-dasharray="6 4"/><text x="${g + 6}" y="${y(tend.effet) - 6}" style="fill:#2457c5">tendance avant le péage (2024 contre 2023) : ${pct(tend.effet)}</text>`;
+    if (i26 >= 0) { const t2 = Math.expm1(2 * tend.log); h += `<line x1="${xf}" x2="${W - 10}" y1="${y(t2)}" y2="${y(t2)}" stroke="#2457c5" stroke-dasharray="6 4"/><text x="${W - 14}" y="${y(t2) + 16}" text-anchor="end" style="fill:#2457c5">2026 contre 2024 : deux ans de tendance</text>`; }
+  }
   const i0 = c.findIndex(r => r.mois >= "2025-01");
   if (i0 >= 0) h += `<line x1="${x(i0) - (W - g) / c.length / 2}" x2="${x(i0) - (W - g) / c.length / 2}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="4 4"/><text x="${x(i0) - (W - g) / c.length / 2 + 4}" y="20">péage</text>`;
   c.forEach((r, i) => {
@@ -161,7 +166,7 @@ function carte() {
 function peage() {
   const P = D.peage.filter(p => p.annee === 2025);
   document.getElementById("peage").innerHTML = "<tr><th>2025</th><th>Trajets</th><th class='n'>Qui paient</th><th class='n'>Péage par jour</th></tr>" +
-    P.map(p => `<tr><td>${SERV[p.service] || p.service}</td><td>${p.touche ? "touchent la zone" : "hors zone"}</td><td class="n">${pct(p.part_qui_paient, 1).replace("+", "")}</td><td class="n">${fmt(p.peage_par_jour_dollars)} $</td></tr>`).join("");
+    P.map(p => `<tr><td>${NOMS_SERV[p.service] || p.service}</td><td>${p.touche ? "touchent la zone" : "hors zone"}</td><td class="n">${pct(p.part_qui_paient, 1).replace("+", "")}</td><td class="n">${fmt(p.peage_par_jour_dollars)} $</td></tr>`).join("");
 }
 function niveaux() {
   const N = D.niveaux.filter(n => (n.annee === 2024 || n.annee === 2025) && ["ZZ", "BB", "MM"].includes(n.classe) && n.service !== "green");
