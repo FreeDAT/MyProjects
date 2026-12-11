@@ -1,0 +1,49 @@
+{
+  "parametres": {
+    "kg_verre_par_habitant_an": 33.0,
+    "annee": "2024",
+    "habitants": 2055147.0,
+    "points": 1277,
+    "capacite_point_kg": 1200.0,
+    "capacite_camion_kg": 10000.0,
+    "vidage_minutes": 4.0,
+    "seuil_capteur": 0.75,
+    "jours_simules": 56
+  },
+  "strategies": {
+    "A": {
+      "nom": "Jours fixes par secteur",
+      "km_par_semaine": 2106.55075,
+      "heures_par_semaine": 163.0584375,
+      "vidages_par_semaine": 1277.0,
+      "tournees_par_semaine": 101.625,
+      "remplissage_moyen_au_vidage": 0.6365899031973318,
+      "verre_deborde_kg_par_semaine": 295652.1470611518,
+      "points_jours_pleins_par_semaine": 1139.375
+    },
+    "B": {
+      "nom": "Fréquence adaptée à chaque point",
+      "km_par_semaine": 3211.082575,
+      "heures_par_semaine": 235.72145833333332,
+      "vidages_par_semaine": 1661.0,
+      "tournees_par_semaine": 129.375,
+      "remplissage_moyen_au_vidage": 0.6274769738689014,
+      "verre_deborde_kg_par_semaine": 27666.558145813535,
+      "points_jours_pleins_par_semaine": 178.375,
+      "gain_km_vs_A": -0.5243319321881992,
+      "gain_heures_vs_A": -0.4456256416251585
+    },
+    "C": {
+      "nom": "À la demande (capteurs)",
+      "km_par_semaine": 3029.70895,
+      "heures_par_semaine": 203.014375,
+      "vidages_par_semaine": 1325.125,
+      "tournees_par_semaine": 131.875,
+      "remplissage_moyen_au_vidage": 0.7922630378523345,
+      "verre_deborde_kg_par_semaine": 15249.110234735826,
+      "points_jours_pleins_par_semaine": 95.625,
+      "gain_km_vs_A": -0.4382321194967651,
+      "gain_heures_vs_A": -0.24504060085820467
+    }
+  }
+}
