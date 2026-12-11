@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Îlots de chaleur et inégalités à Marseille</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --accent:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:860px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 340px; gap:16px; margin-bottom:16px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone, .grille { grid-template-columns:1fr; } }
+  .onglets { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .onglets button { font:inherit; font-size:14px; padding:6px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .onglets button.actif { background:var(--texte); color:#fff; border-color:var(--texte); }
+  #cadre { position:relative; } canvas { width:100%; display:block; border-radius:8px; background:#e8eef3; }
+  #bulle { position:absolute; pointer-events:none; background:#111827; color:#fff; font-size:13px; padding:8px 10px; border-radius:6px; display:none; max-width:260px; }
+  .legende { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--doux); margin-top:8px; }
+  .degrade { height:10px; flex:1; max-width:280px; border-radius:5px; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Îlots de chaleur : les plus modestes vivent-ils dans les quartiers les plus chauds ?</h1>
+  <p class="sous">Température de surface mesurée par les satellites Landsat 8 et 9 lors des étés 2022 à 2025, croisée avec les revenus et l'âge des habitants au carreau de 200 m (INSEE, Filosofi 2021), sur Marseille et les communes voisines.</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <div class="onglets" id="couches"></div>
+      <div id="cadre"><canvas id="carte" width="1000" height="760"></canvas><div id="bulle"></div></div>
+      <div class="legende" id="legende"></div>
+    </section>
+    <aside class="bloc">
+      <h2>Exposition à la chaleur</h2>
+      <p class="note" style="margin-top:0">Écart de température de surface par rapport à la médiane de la zone, en moyenne sur les habitants de chaque groupe.</p>
+      <svg id="exposition" viewBox="0 0 320 230" width="100%"></svg>
+      <h2 style="margin-top:14px">Ce qui explique l'écart</h2>
+      <table id="regressions"></table>
+      <p class="note">Effet d'un écart-type de revenu en plus, en °C. Il diminue quand on tient compte de la végétation et du bâti : la différence de chaleur entre quartiers riches et pauvres passe largement par les espaces verts.</p>
+    </aside>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Écart de température selon le niveau de vie</h2>
+      <svg id="gradient" viewBox="0 0 520 260" width="100%"></svg>
+      <p class="note">Dixièmes d'habitants classés par niveau de vie du carreau. Intervalles de confiance à 95 % par bootstrap par blocs de 1 km.</p>
+    </section>
+    <section class="bloc">
+      <h2>Zones prioritaires : à la fois très chaudes et très modestes</h2>
+      <div id="prio-texte" class="note"></div>
+      <table id="priorites"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Pour chaque image Landsat d'été sans nuages, la température de surface de chaque pixel de 30 m est ramenée à son écart à la médiane de la zone ce jour-là, puis les écarts sont moyennés : on compare les quartiers entre eux sans dépendre de la météo. La végétation (NDVI) et le bâti (NDBI) viennent des mêmes images, le relief du modèle Copernicus. Les régressions sont pondérées par la population, avec des erreurs groupées par carreau de 1 km. La température de surface (sols, toits) n'est pas la température de l'air ressentie, mais elle en est un bon indicateur l'après-midi. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/ilots-de-chaleur-marseille">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const sg = x => (x > 0 ? "+" : "") + fmt(x, 1);
+const COUCHES = {
+  chaleur: { nom: "Chaleur", i: 3, min: -4, max: 4, couleurs: ["#2563eb", "#f5f5f4", "#b91c1c"], unite: "°C par rapport à la médiane" },
+  revenu: { nom: "Niveau de vie", i: 4, min: 12000, max: 40000, couleurs: ["#7c2d12", "#fde68a", "#14532d"], unite: "€ par an et par personne" },
+  vegetation: { nom: "Végétation", i: 5, min: 0, max: 0.6, couleurs: ["#e7e5e4", "#86efac", "#14532d"], unite: "indice NDVI" },
+  priorites: { nom: "Zones prioritaires", i: 7 }
+};
+let D, C = [], couche = "chaleur", proj;
+const interp = (cs, t) => { t = Math.max(0, Math.min(1, t)); const k = t < 0.5 ? 0 : 1, u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+  const a = cs[k].match(/\w\w/g).map(h => parseInt(h, 16)), b = cs[k + 1].match(/\w\w/g).map(h => parseInt(h, 16));
+  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * u)).join(",")})`; };
+
+fetch("donnees.json").then(r => r.json()).then(init).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+
+function init(d) {
+  D = d; const R = d.resultats, E = R.expositions, P = R.priorites;
+  C = d.carreaux.map(a => ({ x: a[0], y: a[1], pop: a[2], ecart: a[3], nv: a[4], ndvi: a[5], p65: a[6], prio: a[7], com: a[8] }));
+  document.getElementById("kpis").innerHTML = [
+    [sg(E["20_pct_plus_modestes"] - E["20_pct_plus_aises"]) + " °C", "d'écart de température de surface entre les 20 % les plus modestes et les 20 % les plus aisés"],
+    [sg(R.ecart_decile_1_vs_10) + " °C", "entre le dixième le plus pauvre et le plus riche"],
+    [fmt(P.habitants), "habitants dans les carreaux à la fois parmi les plus chauds et les plus modestes"],
+    [fmt(R.habitants), `habitants couverts (${fmt(R.carreaux)} carreaux de 200 m, ${R.scenes.length} images d'été)`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("couches").innerHTML = Object.entries(COUCHES).map(([k, c]) => `<button data-k="${k}" class="${k === couche ? "actif" : ""}">${c.nom}</button>`).join("");
+  document.querySelectorAll("#couches button").forEach(b => b.onclick = () => { couche = b.dataset.k; document.querySelectorAll("#couches button").forEach(x => x.classList.toggle("actif", x === b)); dessiner(); });
+  const xs = C.map(c => c.x), ys = C.map(c => c.y), cv = document.getElementById("carte");
+  const x0 = Math.min(...xs) - 200, x1 = Math.max(...xs) + 200, y0 = Math.min(...ys) - 200, y1 = Math.max(...ys) + 200;
+  const s = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0));
+  proj = (x, y) => [(x - x0) * s + (cv.width - (x1 - x0) * s) / 2, cv.height - (y - y0) * s - (cv.height - (y1 - y0) * s) / 2];
+  C.forEach(c => { [c.px, c.py] = proj(c.x, c.y); c.taille = 200 * s; });
+  dessiner(); exposition(E); gradient(R.gradient); regressions(R.regressions); priorites(P);
+}
+
+function couleur(c) {
+  if (couche === "priorites") return c.prio ? "#b91c1c" : "#d6d3d1";
+  const L = COUCHES[couche], v = [null, null, null, c.ecart, c.nv, c.ndvi][L.i];
+  return interp(L.couleurs, (v - L.min) / (L.max - L.min));
+}
+function dessiner() {
+  const cv = document.getElementById("carte"), g = cv.getContext("2d");
+  g.clearRect(0, 0, cv.width, cv.height);
+  C.forEach(c => { g.fillStyle = couleur(c); g.fillRect(c.px - c.taille / 2, c.py - c.taille / 2, c.taille + 0.6, c.taille + 0.6); });
+  const L = COUCHES[couche];
+  document.getElementById("legende").innerHTML = couche === "priorites"
+    ? `<span style="display:inline-block;width:12px;height:12px;background:#b91c1c;border-radius:2px"></span> 20 % des habitants les plus exposés à la chaleur et 20 % les plus modestes`
+    : `<span>${fmt(L.min, L.max < 2 ? 1 : 0)}</span><div class="degrade" style="background:linear-gradient(90deg,${L.couleurs.join(",")})"></div><span>${fmt(L.max, L.max < 2 ? 1 : 0)}</span><span>${L.unite}</span>`;
+}
+const cv = document.getElementById("carte"), bulle = document.getElementById("bulle");
+cv.onmousemove = ev => {
+  const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left) * cv.width / b.width, y = (ev.clientY - b.top) * cv.height / b.height;
+  const c = C.find(c => Math.abs(c.px - x) <= c.taille / 2 && Math.abs(c.py - y) <= c.taille / 2);
+  if (!c) { bulle.style.display = "none"; return; }
+  bulle.style.display = "block"; bulle.style.left = Math.min(ev.clientX - b.left + 14, cv.clientWidth - 260) + "px"; bulle.style.top = ev.clientY - b.top + 14 + "px";
+  bulle.innerHTML = `<strong>${D.communes[c.com] || c.com}</strong><br>${sg(c.ecart)} °C · ${fmt(c.nv)} €/an<br>NDVI ${fmt(c.ndvi, 2)} · ${fmt(c.pop)} habitants · ${fmt(c.p65 * 100)} % de 65 ans et +`;
+};
+cv.onmouseleave = () => bulle.style.display = "none";
+
+function exposition(E) {
+  const lignes = [["20 % les plus aisés", E["20_pct_plus_aises"]], ["Ensemble", E.ensemble], ["65 ans et plus", E["65_ans_et_plus"]], ["Moins de 4 ans", E.moins_de_4_ans], ["20 % les plus modestes", E["20_pct_plus_modestes"]]];
+  const m = Math.max(...lignes.map(l => Math.abs(l[1]))) * 1.3, x = v => 170 + v / m * 140;
+  document.getElementById("exposition").innerHTML = `<line x1="170" x2="170" y1="0" y2="225" stroke="#1d2433"/>` + lignes.map(([n, v], i) =>
+    `<text x="0" y="${i * 45 + 27}">${n}</text><rect x="${Math.min(170, x(v))}" y="${i * 45 + 12}" width="${Math.abs(x(v) - 170)}" height="22" rx="3" fill="${v > 0 ? "#c2410c" : "#2563eb"}"/><text x="${v > 0 ? x(v) + 4 : x(v) - 4}" y="${i * 45 + 28}" text-anchor="${v > 0 ? "start" : "end"}">${sg(v)}</text>`).join("");
+}
+function gradient(G) {
+  const W = 520, H = 260, g = 48, b = 34, all = G.flatMap(r => [r.ic_bas, r.ic_haut]), mn = Math.min(...all, 0) - 0.2, mx = Math.max(...all, 0) + 0.2;
+  const x = i => g + (i + 0.5) * (W - g - 10) / G.length, y = v => H - b - (v - mn) / (mx - mn) * (H - b - 10);
+  let h = `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
+  for (let t = Math.ceil(mn); t <= mx; t += 0.5) h += `<text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${sg(t)}</text>`;
+  G.forEach((r, i) => { h += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(r.ic_bas)}" y2="${y(r.ic_haut)}" stroke="#9aa3af" stroke-width="2"/><circle cx="${x(i)}" cy="${y(r.ecart_moyen)}" r="5" fill="${r.ecart_moyen > 0 ? "#c2410c" : "#2563eb"}"><title>${r.decile}e dixième : ${sg(r.ecart_moyen)} °C, niveau de vie médian ${fmt(r.niveau_vie_median)} €</title></circle><text x="${x(i)}" y="${H - 16}" text-anchor="middle">D${r.decile}</text>`; });
+  h += `<text x="${g}" y="${H - 2}">plus modestes</text><text x="${W - 10}" y="${H - 2}" text-anchor="end">plus aisés</text>`;
+  document.getElementById("gradient").innerHTML = h;
+}
+function regressions(R) {
+  const noms = Object.keys(R).filter(k => R[k].coefficients);
+  document.getElementById("regressions").innerHTML = "<tr><th>Modèle</th><th class='n'>Effet du revenu</th><th class='n'>R²</th></tr>" +
+    noms.map(n => { const c = R[n].coefficients.revenu_z; return `<tr><td>${n}</td><td class="n">${sg(c.coef)} ± ${fmt(1.96 * c.se, 2)}</td><td class="n">${fmt(R[n].r2, 2)}</td></tr>`; }).join("");
+}
+function priorites(P) {
+  const r = P.refroidissement_associe_ndvi_plus_0_1;
+  document.getElementById("prio-texte").innerHTML = `<p style="margin-top:0">${fmt(P.carreaux)} carreaux, ${fmt(P.habitants)} habitants dont ${fmt(P.habitants_65_ans_et_plus)} de 65 ans et plus et ${fmt(P.enfants_moins_de_4_ans)} enfants de moins de 4 ans. Leur végétation moyenne (NDVI ${fmt(P.ndvi_moyen_priorites, 2)}) est inférieure à celle de l'ensemble (${fmt(P.ndvi_moyen_ensemble, 2)}). À caractéristiques égales, +0,1 de NDVI est associé à ${fmt(r.degres, 1)} °C de moins (de ${fmt(r.ic_bas, 1)} à ${fmt(r.ic_haut, 1)}).</p>`;
+  document.getElementById("priorites").innerHTML = "<tr><th>Commune</th><th class='n'>Carreaux</th><th class='n'>Habitants</th><th class='n'>Écart moyen</th></tr>" +
+    P.par_commune.map(z => `<tr><td>${z.nom_commune}</td><td class="n">${z.carreaux}</td><td class="n">${fmt(z.habitants)}</td><td class="n">${sg(z.ecart_moyen)} °C</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
