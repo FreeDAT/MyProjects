@@ -70,63 +70,63 @@
     },
     {
       "date": "2024Q2",
-      "mediane": 0.0889,
-      "prelevements": 77,
-      "part_au_dessus": 0.4416
+      "mediane": 0.0904,
+      "prelevements": 72,
+      "part_au_dessus": 0.4444
     },
     {
       "date": "2024Q3",
       "mediane": 0.102,
-      "prelevements": 80,
-      "part_au_dessus": 0.5375
+      "prelevements": 79,
+      "part_au_dessus": 0.5443
     },
     {
       "date": "2024Q4",
-      "mediane": 0.1225,
-      "prelevements": 94,
-      "part_au_dessus": 0.6809
+      "mediane": 0.123,
+      "prelevements": 90,
+      "part_au_dessus": 0.7
     },
     {
       "date": "2025Q1",
-      "mediane": 0.135,
-      "prelevements": 147,
-      "part_au_dessus": 0.7075
+      "mediane": 0.136,
+      "prelevements": 145,
+      "part_au_dessus": 0.7034
     },
     {
       "date": "2025Q2",
       "mediane": 0.126,
-      "prelevements": 227,
-      "part_au_dessus": 0.5859
+      "prelevements": 216,
+      "part_au_dessus": 0.5787
     },
     {
       "date": "2025Q3",
-      "mediane": 0.0945,
-      "prelevements": 316,
-      "part_au_dessus": 0.4873
+      "mediane": 0.09,
+      "prelevements": 283,
+      "part_au_dessus": 0.4876
     },
     {
       "date": "2025Q4",
-      "mediane": 0.0635,
-      "prelevements": 274,
-      "part_au_dessus": 0.354
+      "mediane": 0.067,
+      "prelevements": 267,
+      "part_au_dessus": 0.3596
     },
     {
       "date": "2026Q1",
       "mediane": 0.049,
-      "prelevements": 217,
-      "part_au_dessus": 0.2258
+      "prelevements": 214,
+      "part_au_dessus": 0.2243
     },
     {
       "date": "2026Q2",
-      "mediane": 0.035,
-      "prelevements": 181,
-      "part_au_dessus": 0.1547
+      "mediane": 0.036,
+      "prelevements": 178,
+      "part_au_dessus": 0.1573
     },
     {
       "date": "2026Q3",
-      "mediane": 0.032,
-      "prelevements": 189,
-      "part_au_dessus": 0.1534
+      "mediane": 0.0322,
+      "prelevements": 186,
+      "part_au_dessus": 0.1505
     }
   ],
   "signatures": {
@@ -209,7 +209,7 @@
       "habitants": 60678.0,
       "maximum": 0.72,
       "departements": "68",
-      "commune_principale": "68297",
+      "commune_principale": "Saint-Louis",
       "lon": 7.5285,
       "lat": 47.5959
     },
@@ -236,7 +236,7 @@
       "habitants": 40230.0,
       "maximum": 0.28,
       "departements": "57",
-      "commune_principale": "57480",
+      "commune_principale": "Montigny-Les-Metz",
       "lon": 6.1252,
       "lat": 49.0718
     },
