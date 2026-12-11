@@ -2,6 +2,7 @@ name: Tests
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -11,16 +12,15 @@ jobs:
       fail-fast: false
       matrix:
         projet: [accessibilite-transports-marseille, prix-immobilier-marseille-ml, securite-routiere-pipeline]
+    defaults:
+      run:
+        working-directory: ${{ matrix.projet }}
     steps:
-      # Le dépôt utilise le format d'objets SHA-256, que actions/checkout ne gère pas : clone direct.
-      - name: Récupérer le code
-        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Installer les dépendances
-        working-directory: ${{ matrix.projet }}
-        run: pip install -r requirements.txt
-      - name: Lancer les tests
-        working-directory: ${{ matrix.projet }}
-        run: pytest -q
+          cache: pip
+          cache-dependency-path: ${{ matrix.projet }}/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: pytest -q
