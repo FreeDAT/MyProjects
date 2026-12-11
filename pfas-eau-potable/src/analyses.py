@@ -17,6 +17,7 @@ Usage : python src/analyses.py
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -84,8 +85,13 @@ def exposition(reseaux: pd.DataFrame, communes_udi: pd.DataFrame, communes: pd.D
 
 
 def evolution(r: pd.DataFrame, reseaux_depassement: set) -> pd.DataFrame:
-    """Les réseaux en dépassement s'améliorent-ils ? Médiane trimestrielle de la somme des 20 PFAS."""
+    """Les réseaux en dépassement s'améliorent-ils ? Médiane trimestrielle de la somme des 20 PFAS, sur les seuls
+    réseaux mesurés à la fois en 2025 et en 2026 (à réseaux constants, pour ne pas confondre amélioration et
+    arrivée de nouveaux réseaux dans le contrôle)."""
     s = r[(r["parametre"] == "somme_20") & r["reseau"].isin(reseaux_depassement)]
+    annees = s.groupby("reseau")["date"].agg(lambda d: set(d.dt.year))
+    constants = annees[annees.apply(lambda a: {2025, 2026} <= a)].index
+    s = s[s["reseau"].isin(constants)]
     return s.groupby(s["date"].dt.to_period("Q").astype(str)).agg(mediane=("valeur_basse", "median"), prelevements=("valeur_basse", "size"),
                                                                  part_au_dessus=("valeur_basse", lambda v: float((v > 0.1).mean()))).reset_index()
 
@@ -133,6 +139,10 @@ def main() -> None:
     agr = plm.groupby("code_commune").agg(nom=("nom", lambda s: s.iloc[0].split(" ")[0]), dep=("dep", "first"), population=("population", "sum"),
                                           lon=("lon", "mean"), lat=("lat", "mean")).reset_index()
     communes = pd.concat([communes, agr], ignore_index=True)
+    # noms manquants (Alsace-Moselle) : on les reprend des résultats Hub'Eau
+    noms_hubeau = r.dropna(subset=["nom_commune"]).groupby("code_commune")["nom_commune"].first().str.title()
+    sans_nom = communes["nom"].isna() | (communes["nom"] == communes["code_commune"])
+    communes.loc[sans_nom, "nom"] = communes.loc[sans_nom, "code_commune"].map(noms_hubeau).fillna(communes.loc[sans_nom, "nom"])
     reseaux = par_reseau(r)
     expo, par_commune = exposition(reseaux, cu, communes)
     depassement = set(reseaux.loc[(reseaux["parametre"] == "somme_20") & (reseaux["maximum"] > 0.1), "reseau"])
@@ -149,11 +159,12 @@ def main() -> None:
            "foyers": f.round(4).head(15).to_dict("records"),
            "reseaux_les_plus_touches": reseaux[reseaux["parametre"] == "somme_20"].nlargest(15, "maximum")
                .assign(date_derniere=lambda d: d["date_derniere"].dt.date.astype(str)).round(4).to_dict("records")}
-    (OUT / "resultats.json").write_text(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    strict = lambda t: re.sub(r"\b(NaN|-?Infinity)\b", "null", t)  # noqa: E731
+    (OUT / "resultats.json").write_text(strict(json.dumps(res, ensure_ascii=False, indent=2, default=str)))
     reseaux.to_csv(OUT / "reseaux.csv", index=False)
     carte = par_commune.merge(communes[["code_commune", "nom", "dep", "lon", "lat"]], on="code_commune").dropna(subset=["lon", "lat"])
-    (DOCS / "donnees.json").write_text(json.dumps({"resultats": res, "communes": carte[["code_commune", "nom", "dep", "lon", "lat", "population", "maximum"]]
-                                                   .round({"maximum": 4, "lon": 3, "lat": 3}).values.tolist()}, ensure_ascii=False, separators=(",", ":"), default=str))
+    (DOCS / "donnees.json").write_text(strict(json.dumps({"resultats": res, "communes": carte[["code_commune", "nom", "dep", "lon", "lat", "population", "maximum"]]
+                                                   .round({"maximum": 4, "lon": 3, "lat": 3}).values.tolist()}, ensure_ascii=False, separators=(",", ":"), default=str)))
     print(json.dumps({k: res[k] for k in ("periode", "prelevements_somme_20", "part_prelevements_somme_20_au_dessus_0_1", "exposition")}, indent=1, ensure_ascii=False))
     print(h.round(2).to_string())
     print(f.head(10).to_string())
