@@ -120,7 +120,8 @@ def main() -> None:
                 "reference": reference(train)}
         (MODEL / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
         mlflow.log_artifact(str(MODEL / "metadata.json"))
-        mlflow.sklearn.log_model(modeles["median"], name="modele_median")
+        # Modèle produit par ce script lui-même : sérialisation cloudpickle (le format skops refuse les arbres de HistGradientBoosting)
+        mlflow.sklearn.log_model(modeles["median"], name="modele_median", serialization_format="cloudpickle")
     (OUT / "metriques.json").write_text(json.dumps({"version": version, **metriques, "n_train": len(train), "n_test": len(test)}, indent=2))
     print(json.dumps(metriques, indent=2))
 
