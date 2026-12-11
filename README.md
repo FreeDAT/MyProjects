@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml/badge.svg)](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml)
 
-**Data Scientist · Data Analyst** : Python, SQL, machine learning et données géospatiales, à Marseille.
+**Data Scientist · Data Analyst** : Python, SQL, machine learning et données géospatiales.
 
 J'ai 14 ans d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
