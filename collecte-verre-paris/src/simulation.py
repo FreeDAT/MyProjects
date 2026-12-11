@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from pathlib import Path
 
@@ -188,9 +189,10 @@ def main() -> None:
               "strategies": res}
     pd.concat(series).round(3).to_csv(OUT / "simulation_journaliere.csv", index=False)
     (OUT / "resultats.json").write_text(json.dumps(sortie, ensure_ascii=False, indent=2))
-    (DOCS / "donnees.json").write_text(json.dumps({"resultats": sortie, "points": p[["lon", "lat", "type", "habitants", "kg_par_jour"]].round(5).values.tolist(),
-                                                   "tournees_exemple": exemple, "journalier": pd.concat(series).round(2).to_dict("list")},
-                                                  ensure_ascii=False, separators=(",", ":")))
+    texte = json.dumps({"resultats": sortie, "points": p[["lon", "lat", "type", "habitants", "kg_par_jour"]].round(5).values.tolist(),
+                        "tournees_exemple": exemple, "journalier": pd.concat(series).round(2).to_dict("list")},
+                       ensure_ascii=False, separators=(",", ":"))
+    (DOCS / "donnees.json").write_text(re.sub(r"\b(NaN|-?Infinity)\b", "null", texte))      # JSON strict pour le navigateur
 
 
 if __name__ == "__main__":

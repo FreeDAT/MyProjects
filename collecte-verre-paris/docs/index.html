@@ -54,7 +54,7 @@
 
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Chaque carreau de 200 m habité est rattaché au point de collecte le plus proche ; le verre déposé chaque jour suit la population, un effet du jour de la semaine (plus le week-end) et un aléa (coefficient de variation de 50 %). Les trois stratégies voient exactement le même verre déposé. Chaque jour de collecte (lundi à samedi), les points à vider sont répartis en tournées par un solveur de tournées de véhicules avec capacité (OR-Tools, recherche locale guidée, 3 secondes par jour), sur une matrice de temps de trajet calculée par OSRM. Le dépôt est hypothétique. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/collecte-verre-paris">dépôt GitHub</a>.</p>
+    <p class="note">Les habitants de chaque carreau de 200 m sont répartis entre les points de collecte à moins de 300 m, en privilégiant les plus proches ; le verre déposé chaque jour suit la population, un effet du jour de la semaine (plus le week-end) et un aléa (coefficient de variation de 50 %). Les trois stratégies voient exactement le même verre déposé. Chaque jour de collecte (lundi à samedi), les points à vider sont répartis en tournées par un solveur de tournées de véhicules avec capacité (OR-Tools, recherche locale guidée, 3 secondes par jour), sur une matrice de temps de trajet calculée par OSRM. Le dépôt est hypothétique. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/collecte-verre-paris">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
