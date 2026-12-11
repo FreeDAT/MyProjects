@@ -8,6 +8,7 @@ import json
 import os
 import time
 from pathlib import Path
+from contextlib import asynccontextmanager
 from typing import Literal
 
 import joblib
@@ -18,9 +19,18 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = Path(os.environ.get("MODEL_DIR", ROOT / "model"))
 
-app = FastAPI(title="API prix immobilier", version="1.0",
-              description="Estimation du prix au m² d'un logement des Bouches-du-Rhône, avec une fourchette à 80 %.")
 _etat: dict = {}
+
+
+@asynccontextmanager
+async def demarrage(_app):
+    if (MODEL / "modeles.joblib").exists():
+        modeles()                      # chargement au démarrage : la première requête n'attend pas
+    yield
+
+
+app = FastAPI(title="API prix immobilier", version="1.0", lifespan=demarrage,
+              description="Estimation du prix au m² d'un logement des Bouches-du-Rhône, avec une fourchette à 80 %.")
 
 
 def modeles():

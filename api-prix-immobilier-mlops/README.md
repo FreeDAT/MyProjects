@@ -6,15 +6,15 @@ Un modèle de prix au m² n'a de valeur que s'il est **servi, versionné et surv
 
 ## Résultats
 
-Entraînement sur les 20 726 ventes de logements de 2024 dans les Bouches-du-Rhône, évaluation sur les **24 581 ventes de 2025**, que le modèle n'a jamais vues (validation temporelle, comme en production) :
+Entraînement sur les 20 668 ventes de logements de 2024 dans les Bouches-du-Rhône, évaluation sur les **24 537 ventes de 2025**, que le modèle n'a jamais vues (validation temporelle, comme en production) :
 
 | | Erreur absolue moyenne |
 |---|---|
-| Référence : prix médian 2024 de la commune | 1 025 €/m² |
-| **Modèle (gradient boosting)** | **805 €/m² (−21 %)** |
+| Référence : prix médian 2024 de la commune | 1 026 €/m² |
+| **Modèle (gradient boosting)** | **808 €/m² (−21 %)** |
 
-- R² de 0,54 ; la fourchette à 80 % contient 76 % des ventes réelles de 2025.
-- **Aucune dérive détectée** sur 2025 : tous les PSI sont inférieurs à 0,01, et l'erreur reste stable de janvier à décembre (entre 758 et 823 €/m²).
+- R² de 0,53 ; la fourchette à 80 % contient 76 % des ventes réelles de 2025.
+- **Aucune dérive détectée** sur 2025 : tous les PSI sont inférieurs à 0,01, et l'erreur reste stable de janvier à décembre (entre 758 et 827 €/m²).
 - Les chiffres sont recalculés à chaque exécution du CI (`outputs/metriques.json`, `outputs/rapport_derive.json`).
 
 ## Architecture
@@ -36,7 +36,7 @@ model/ (3 modèles : quantiles 10 %, 50 %, 90 % + métadonnées et profil de ré
 | Brique | Rôle |
 |---|---|
 | `training/train.py` | Nettoyage DVF (ventes d'un seul logement, bornes de surface et de prix), trois modèles `HistGradientBoostingRegressor` en perte quantile, suivi MLflow, export du modèle et du profil des données d'entraînement |
-| `app/main.py` | API FastAPI : `POST /predict` (prix au m², fourchette, prix total), `GET /health`, `GET /model-info` ; validation des entrées par Pydantic (commune des Bouches-du-Rhône, bornes de surface et de coordonnées) |
+| `app/main.py` | API FastAPI (modèle chargé au démarrage) : `POST /predict` (prix au m², fourchette, prix total), `GET /health`, `GET /model-info` ; validation des entrées par Pydantic (commune des Bouches-du-Rhône, bornes de surface et de coordonnées) |
 | `Dockerfile` | Image de service légère (sans MLflow ni données), utilisateur non root, healthcheck |
 | `monitoring/drift.py` | PSI par variable sur les déciles d'entraînement, erreur mois par mois, alerte au-delà de 0,2 ou si l'erreur dépasse de 15 % celle du test |
 | `.github/workflows/api-prix-immobilier-mlops.yml` | Tests, entraînement, contrôle de dérive, construction de l'image, appel réel de l'API dans le conteneur ; relancé chaque mois |
@@ -70,7 +70,7 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
 
 ## Limites
 
-- Les DVF ne décrivent ni l'état du bien, ni l'étage, ni l'exposition : une part importante de la variance reste inexpliquée (R² de 0,54).
+- Les DVF ne décrivent ni l'état du bien, ni l'étage, ni l'exposition : une part importante de la variance reste inexpliquée (R² de 0,53).
 - La couverture de la fourchette (76 %) est un peu inférieure aux 80 % visés : les quantiles extrêmes sont plus difficiles à estimer.
 
 Données : [Demandes de valeurs foncières géolocalisées](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/), Etalab, Licence Ouverte 2.0.
