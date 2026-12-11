@@ -34,7 +34,7 @@ RESOLUTION = 10                             # mètres
 SCL_VALIDES = [4, 5, 7]                     # végétation, sol nu, non classé (on exclut nuages, ombres, eau, neige)
 SEUIL_VEGETATION = 0.4
 SEUIL_CHANGEMENT = 0.15
-IMAGES_PAR_ANNEE = 4
+IMAGES_PAR_ANNEE = 16                       # la zone chevauche deux tuiles Sentinel-2 : on empile plusieurs dates et tuiles
 
 
 def grille():
@@ -47,9 +47,8 @@ def chercher(annee: int, n: int = IMAGES_PAR_ANNEE):
     cat = pystac_client.Client.open(STAC, modifier=planetary_computer.sign_inplace)
     items = list(cat.search(collections=["sentinel-2-l2a"], bbox=ZONE, datetime=f"{annee}-06-01/{annee}-08-31",
                             query={"eo:cloud_cover": {"lt": 10}}).items())
-    # Les tuiles qui couvrent toute la zone d'abord, puis les moins nuageuses
     items.sort(key=lambda it: it.properties["eo:cloud_cover"])
-    return items[: n * 2], len(items)
+    return items, len(items)
 
 
 def lire(href: str, bornes, forme, resampling=Resampling.nearest) -> np.ndarray:
@@ -69,7 +68,7 @@ def composite(annee: int) -> tuple[np.ndarray, list[dict]]:
         valide = np.isin(scl, SCL_VALIDES) & (rouge > 0) & (pir > 0)
         print(f"  {it.id} epsg={it.properties.get('proj:epsg') or it.properties.get('proj:code')} couverture={(rouge > 0).mean():.2f} "
               f"valides={valide.mean():.2f} classes={np.unique(scl.astype(int), return_counts=True)}")
-        if valide.mean() < 0.5:     # tuile qui couvre mal la zone ou image trop nuageuse localement
+        if (rouge > 0).mean() < 0.05:   # tuile qui ne recouvre presque pas la zone
             continue
         ndvi = np.where(valide, (pir - rouge) / (pir + rouge + 1e-6), np.nan)
         piles.append(ndvi)
@@ -77,8 +76,10 @@ def composite(annee: int) -> tuple[np.ndarray, list[dict]]:
                           "pixels_valides": round(float(valide.mean()), 3)})
         if len(piles) == IMAGES_PAR_ANNEE:
             break
-    print(f"{annee} : {total} images d'été à moins de 10 % de nuages, {len(piles)} retenues")
-    return np.nanmedian(np.stack(piles), axis=0), utilisees
+    comp = np.nanmedian(np.stack(piles), axis=0)
+    print(f"{annee} : {total} images d'été à moins de 10 % de nuages, {len(piles)} retenues, "
+          f"{np.isfinite(comp).mean():.0%} de la zone couverte (hors mer)")
+    return comp, utilisees
 
 
 def zones_touchees(diff: np.ndarray, taille: int = 50, n: int = 10) -> list[dict]:
