@@ -1,0 +1,554 @@
+{
+ "volumes": {
+  "fichiers": 918,
+  "lignes": 511835281,
+  "octets": 14746756141,
+  "stations": 5635,
+  "stations_metropole": 5149,
+  "premiere_annee": 1950,
+  "derniere_mesure": "2026-12-11 17:00:00"
+ },
+ "panel": {
+  "stations": 398,
+  "fenetre": [
+   1991,
+   2025
+  ],
+  "stations_1961": 0
+ },
+ "indicateurs": {
+  "h30": "Heures à 30 °C et plus",
+  "h35": "Heures à 35 °C et plus",
+  "jours30": "Jours à 30 °C et plus",
+  "nuits20": "Nuits tropicales (TN ≥ 20 °C)",
+  "h_tw24": "Heures de chaleur humide (température humide ≥ 24 °C)"
+ },
+ "tendances": {
+  "h30": {
+   "pente_par_decennie": 28.132258175003535,
+   "ic_bas": 11.673918021525068,
+   "ic_haut": 44.6646725440806,
+   "tau": 0.3815126050420168,
+   "p_mann_kendall": 0.0012653481668241074,
+   "valeur_debut": 36.71672281534029,
+   "valeur_fin": 132.36640061035268
+  },
+  "h35": {
+   "pente_par_decennie": 3.51643811533052,
+   "ic_bas": 1.452955109299647,
+   "ic_haut": 5.740630486222425,
+   "tau": 0.4151260504201681,
+   "p_mann_kendall": 0.00045190720314688417,
+   "valeur_debut": -2.970349859353064,
+   "valeur_fin": 8.98553973277069
+  },
+  "jours30": {
+   "pente_par_decennie": 4.766207079411375,
+   "ic_bas": 2.302512880457915,
+   "ic_haut": 7.149170274170275,
+   "tau": 0.411764705882353,
+   "p_mann_kendall": 0.0005026300645801935,
+   "valeur_debut": 10.096936456049207,
+   "valeur_fin": 26.302040526047904
+  },
+  "nuits20": {
+   "pente_par_decennie": 1.4041195038739915,
+   "ic_bas": 0.5630567069406474,
+   "ic_haut": 2.0373376623376624,
+   "tau": 0.43529411764705883,
+   "p_mann_kendall": 0.00023491254392462256,
+   "valeur_debut": 1.6079590600388656,
+   "valeur_fin": 6.381965373210448
+  },
+  "h_tw24": {
+   "pente_par_decennie": 1.5271648036271992,
+   "ic_bas": -0.7494063115676894,
+   "ic_haut": 3.9046341428137508,
+   "tau": 0.1495798319327731,
+   "p_mann_kendall": 0.20625606734135327,
+   "valeur_debut": 3.5204379096355183,
+   "valeur_fin": 8.71279824196796
+  }
+ },
+ "decennies": {
+  "h30": {
+   "1991-2000": 64.54604761482565,
+   "2016-2025": 147.50318776732297,
+   "rapport": 2.2852396578569563
+  },
+  "h35": {
+   "1991-2000": 2.5684816933837196,
+   "2016-2025": 17.384585500972538,
+   "rapport": 6.76842881370514
+  },
+  "jours30": {
+   "1991-2000": 14.490999679598042,
+   "2016-2025": 27.71990155852667,
+   "rapport": 1.912904711298398
+  },
+  "nuits20": {
+   "1991-2000": 3.1286524889925227,
+   "2016-2025": 6.987431790405095,
+   "rapport": 2.233367820487843
+  },
+  "h_tw24": {
+   "1991-2000": 10.856018466484027,
+   "2016-2025": 15.436896712810656,
+   "rapport": 1.4219666962127278
+  }
+ },
+ "stations_hausse_significative_h30": 330,
+ "stations_hausse_significative_nuits20": 179,
+ "jours_les_plus_chauds": [
+  {
+   "jour": "2026-06-24",
+   "tx_moyen": 37.54,
+   "stations": 396
+  },
+  {
+   "jour": "2026-06-23",
+   "tx_moyen": 37.1,
+   "stations": 396
+  },
+  {
+   "jour": "2026-08-13",
+   "tx_moyen": 37.07,
+   "stations": 396
+  },
+  {
+   "jour": "2003-08-05",
+   "tx_moyen": 36.98,
+   "stations": 395
+  },
+  {
+   "jour": "2026-06-22",
+   "tx_moyen": 36.98,
+   "stations": 396
+  },
+  {
+   "jour": "2003-08-12",
+   "tx_moyen": 36.85,
+   "stations": 392
+  },
+  {
+   "jour": "2026-06-25",
+   "tx_moyen": 36.79,
+   "stations": 396
+  },
+  {
+   "jour": "2022-07-18",
+   "tx_moyen": 36.73,
+   "stations": 397
+  },
+  {
+   "jour": "2003-08-10",
+   "tx_moyen": 36.69,
+   "stations": 393
+  },
+  {
+   "jour": "2003-08-09",
+   "tx_moyen": 36.6,
+   "stations": 394
+  },
+  {
+   "jour": "2019-07-25",
+   "tx_moyen": 36.52,
+   "stations": 396
+  },
+  {
+   "jour": "2003-08-04",
+   "tx_moyen": 36.48,
+   "stations": 394
+  },
+  {
+   "jour": "2003-08-06",
+   "tx_moyen": 36.35,
+   "stations": 395
+  },
+  {
+   "jour": "2026-08-14",
+   "tx_moyen": 36.32,
+   "stations": 396
+  },
+  {
+   "jour": "2019-07-24",
+   "tx_moyen": 36.26,
+   "stations": 397
+  },
+  {
+   "jour": "2003-08-07",
+   "tx_moyen": 36.26,
+   "stations": 394
+  },
+  {
+   "jour": "2019-07-23",
+   "tx_moyen": 36.25,
+   "stations": 397
+  },
+  {
+   "jour": "2003-08-11",
+   "tx_moyen": 36.02,
+   "stations": 394
+  },
+  {
+   "jour": "2026-07-29",
+   "tx_moyen": 35.97,
+   "stations": 396
+  },
+  {
+   "jour": "2003-08-08",
+   "tx_moyen": 35.96,
+   "stations": 394
+  }
+ ],
+ "anomalies": [
+  {
+   "annee": 1950,
+   "anomalie": -1.207,
+   "stations": 1,
+   "rang": 44
+  },
+  {
+   "annee": 1951,
+   "anomalie": -1.813,
+   "stations": 1,
+   "rang": 52
+  },
+  {
+   "annee": 1952,
+   "anomalie": -1.32,
+   "stations": 1,
+   "rang": 47
+  },
+  {
+   "annee": 1953,
+   "anomalie": -1.735,
+   "stations": 1,
+   "rang": 50
+  },
+  {
+   "annee": 1954,
+   "anomalie": -1.976,
+   "stations": 1,
+   "rang": 54
+  },
+  {
+   "annee": 1955,
+   "anomalie": -1.281,
+   "stations": 1,
+   "rang": 46
+  },
+  {
+   "annee": 1956,
+   "anomalie": -2.925,
+   "stations": 1,
+   "rang": 58
+  },
+  {
+   "annee": 1957,
+   "anomalie": -1.764,
+   "stations": 1,
+   "rang": 51
+  },
+  {
+   "annee": 1958,
+   "anomalie": -1.581,
+   "stations": 1,
+   "rang": 49
+  },
+  {
+   "annee": 1959,
+   "anomalie": -0.769,
+   "stations": 1,
+   "rang": 37
+  },
+  {
+   "annee": 1960,
+   "anomalie": -1.562,
+   "stations": 1,
+   "rang": 48
+  },
+  {
+   "annee": 1961,
+   "anomalie": -0.764,
+   "stations": 1,
+   "rang": 36
+  },
+  {
+   "annee": 1962,
+   "anomalie": -2.229,
+   "stations": 1,
+   "rang": 56
+  },
+  {
+   "annee": 1963,
+   "anomalie": -2.657,
+   "stations": 1,
+   "rang": 57
+  },
+  {
+   "annee": 1964,
+   "anomalie": -1.972,
+   "stations": 1,
+   "rang": 53
+  },
+  {
+   "annee": 1965,
+   "anomalie": -1.983,
+   "stations": 1,
+   "rang": 55
+  },
+  {
+   "annee": 1966,
+   "anomalie": -1.229,
+   "stations": 1,
+   "rang": 45
+  },
+  {
+   "annee": 1985,
+   "anomalie": -1.067,
+   "stations": 2,
+   "rang": 41
+  },
+  {
+   "annee": 1986,
+   "anomalie": -0.623,
+   "stations": 1,
+   "rang": 33
+  },
+  {
+   "annee": 1987,
+   "anomalie": -0.834,
+   "stations": 5,
+   "rang": 38
+  },
+  {
+   "annee": 1988,
+   "anomalie": -0.638,
+   "stations": 8,
+   "rang": 34
+  },
+  {
+   "annee": 1989,
+   "anomalie": -0.102,
+   "stations": 9,
+   "rang": 23
+  },
+  {
+   "annee": 1990,
+   "anomalie": -0.064,
+   "stations": 9,
+   "rang": 20
+  },
+  {
+   "annee": 1991,
+   "anomalie": -0.851,
+   "stations": 40,
+   "rang": 39
+  },
+  {
+   "annee": 1992,
+   "anomalie": -0.543,
+   "stations": 69,
+   "rang": 32
+  },
+  {
+   "annee": 1993,
+   "anomalie": -0.882,
+   "stations": 302,
+   "rang": 40
+  },
+  {
+   "annee": 1994,
+   "anomalie": 0.33,
+   "stations": 368,
+   "rang": 12
+  },
+  {
+   "annee": 1995,
+   "anomalie": -0.184,
+   "stations": 391,
+   "rang": 26
+  },
+  {
+   "annee": 1996,
+   "anomalie": -1.163,
+   "stations": 386,
+   "rang": 43
+  },
+  {
+   "annee": 1997,
+   "anomalie": 0.107,
+   "stations": 391,
+   "rang": 16
+  },
+  {
+   "annee": 1998,
+   "anomalie": -0.509,
+   "stations": 393,
+   "rang": 31
+  },
+  {
+   "annee": 1999,
+   "anomalie": -0.079,
+   "stations": 392,
+   "rang": 21
+  },
+  {
+   "annee": 2000,
+   "anomalie": 0.076,
+   "stations": 390,
+   "rang": 17
+  },
+  {
+   "annee": 2001,
+   "anomalie": -0.268,
+   "stations": 390,
+   "rang": 27
+  },
+  {
+   "annee": 2002,
+   "anomalie": 0.151,
+   "stations": 391,
+   "rang": 15
+  },
+  {
+   "annee": 2003,
+   "anomalie": 0.502,
+   "stations": 394,
+   "rang": 11
+  },
+  {
+   "annee": 2004,
+   "anomalie": -0.417,
+   "stations": 394,
+   "rang": 28
+  },
+  {
+   "annee": 2005,
+   "anomalie": -0.448,
+   "stations": 392,
+   "rang": 29
+  },
+  {
+   "annee": 2006,
+   "anomalie": 0.258,
+   "stations": 395,
+   "rang": 14
+  },
+  {
+   "annee": 2007,
+   "anomalie": -0.096,
+   "stations": 394,
+   "rang": 22
+  },
+  {
+   "annee": 2008,
+   "anomalie": -0.481,
+   "stations": 396,
+   "rang": 30
+  },
+  {
+   "annee": 2009,
+   "anomalie": -0.002,
+   "stations": 394,
+   "rang": 19
+  },
+  {
+   "annee": 2010,
+   "anomalie": -1.135,
+   "stations": 392,
+   "rang": 42
+  },
+  {
+   "annee": 2011,
+   "anomalie": 0.627,
+   "stations": 395,
+   "rang": 9
+  },
+  {
+   "annee": 2012,
+   "anomalie": -0.179,
+   "stations": 395,
+   "rang": 25
+  },
+  {
+   "annee": 2013,
+   "anomalie": -0.649,
+   "stations": 394,
+   "rang": 35
+  },
+  {
+   "annee": 2014,
+   "anomalie": 0.685,
+   "stations": 395,
+   "rang": 8
+  },
+  {
+   "annee": 2015,
+   "anomalie": 0.573,
+   "stations": 396,
+   "rang": 10
+  },
+  {
+   "annee": 2016,
+   "anomalie": 0.071,
+   "stations": 395,
+   "rang": 18
+  },
+  {
+   "annee": 2017,
+   "anomalie": 0.324,
+   "stations": 393,
+   "rang": 13
+  },
+  {
+   "annee": 2018,
+   "anomalie": 0.928,
+   "stations": 396,
+   "rang": 5
+  },
+  {
+   "annee": 2019,
+   "anomalie": 0.688,
+   "stations": 395,
+   "rang": 7
+  },
+  {
+   "annee": 2020,
+   "anomalie": 1.127,
+   "stations": 394,
+   "rang": 3
+  },
+  {
+   "annee": 2021,
+   "anomalie": -0.107,
+   "stations": 395,
+   "rang": 24
+  },
+  {
+   "annee": 2022,
+   "anomalie": 1.562,
+   "stations": 397,
+   "rang": 1
+  },
+  {
+   "annee": 2023,
+   "anomalie": 1.359,
+   "stations": 398,
+   "rang": 2
+  },
+  {
+   "annee": 2024,
+   "anomalie": 0.909,
+   "stations": 397,
+   "rang": 6
+  },
+  {
+   "annee": 2025,
+   "anomalie": 1.09,
+   "stations": 397,
+   "rang": 4
+  }
+ ]
+}
