@@ -1,0 +1,139 @@
+{
+  "medecins": 61213,
+  "communes": 34900,
+  "population": 68094280,
+  "densite_nationale": 8.99,
+  "moyenne_ponderee_2sfca": 8.99,
+  "population_par_niveau": {
+    "très sous-dotée": 4054713,
+    "sous-dotée": 15814734,
+    "dans la moyenne": 32214852,
+    "bien dotée": 16009981
+  },
+  "part_population_par_niveau": {
+    "très sous-dotée": 0.0595,
+    "sous-dotée": 0.2322,
+    "dans la moyenne": 0.4731,
+    "bien dotée": 0.2351
+  },
+  "population_a_plus_de_10_km": 162573,
+  "communes_sans_medecin": 26016,
+  "communes_sans_medecin_mais_bien_desservies": 10577,
+  "communes_avec_medecin_mais_sous_dotees": 653,
+  "grandes_villes_les_moins_dotees": [
+    {
+      "nom": "Saint Laurent du Maroni",
+      "dep": "973",
+      "population": 54429,
+      "acces_2sfca": 2.71
+    },
+    {
+      "nom": "Goussainville",
+      "dep": "95",
+      "population": 31301,
+      "acces_2sfca": 3.96
+    },
+    {
+      "nom": "Etampes",
+      "dep": "91",
+      "population": 26857,
+      "acces_2sfca": 4.0
+    },
+    {
+      "nom": "Kourou",
+      "dep": "973",
+      "population": 24824,
+      "acces_2sfca": 4.03
+    },
+    {
+      "nom": "Les Ulis",
+      "dep": "91",
+      "population": 25886,
+      "acces_2sfca": 4.1
+    },
+    {
+      "nom": "Bretigny sur Orge",
+      "dep": "91",
+      "population": 26658,
+      "acces_2sfca": 4.19
+    },
+    {
+      "nom": "Plaisir",
+      "dep": "78",
+      "population": 31811,
+      "acces_2sfca": 4.29
+    },
+    {
+      "nom": "Gif sur Yvette",
+      "dep": "91",
+      "population": 22544,
+      "acces_2sfca": 4.39
+    },
+    {
+      "nom": "Cergy",
+      "dep": "95",
+      "population": 70906,
+      "acces_2sfca": 4.39
+    },
+    {
+      "nom": "Mitry Mory",
+      "dep": "77",
+      "population": 20456,
+      "acces_2sfca": 4.41
+    }
+  ],
+  "departements_les_moins_dotes": [
+    {
+      "dep": "973",
+      "acces_2sfca": 3.6735,
+      "part_tres_sous_dotee": 0.5683
+    },
+    {
+      "dep": "91",
+      "acces_2sfca": 5.1066,
+      "part_tres_sous_dotee": 0.2823
+    },
+    {
+      "dep": "28",
+      "acces_2sfca": 5.1318,
+      "part_tres_sous_dotee": 0.4468
+    },
+    {
+      "dep": "27",
+      "acces_2sfca": 5.3938,
+      "part_tres_sous_dotee": 0.2256
+    },
+    {
+      "dep": "78",
+      "acces_2sfca": 5.4369,
+      "part_tres_sous_dotee": 0.1474
+    }
+  ],
+  "departements_les_mieux_dotes": [
+    {
+      "dep": "13",
+      "acces_2sfca": 12.775,
+      "part_tres_sous_dotee": 0.0041
+    },
+    {
+      "dep": "73",
+      "acces_2sfca": 13.1907,
+      "part_tres_sous_dotee": 0.0011
+    },
+    {
+      "dep": "33",
+      "acces_2sfca": 13.1936,
+      "part_tres_sous_dotee": 0.0069
+    },
+    {
+      "dep": "06",
+      "acces_2sfca": 13.778,
+      "part_tres_sous_dotee": 0.0061
+    },
+    {
+      "dep": "05",
+      "acces_2sfca": 13.8108,
+      "part_tres_sous_dotee": 0.0096
+    }
+  ]
+}
