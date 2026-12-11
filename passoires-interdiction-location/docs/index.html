@@ -60,13 +60,13 @@
     <h2>Les diagnostics s'entassent-ils juste sous les seuils ?</h2>
     <svg id="hist" viewBox="0 0 1000 280" width="100%"></svg>
     <table id="tri"></table>
-    <p class="note">Nombre de DPE par kWh/m²/an d'énergie primaire (logements de plus de 40 m², adresse et valeur dédoublonnées). Le rapport compare la densité juste sous le seuil à celle juste au-dessus (× 1 : pas de rupture). Le rang le situe parmi toutes les valeurs de 120 à 460 kWh : un vrai seuil doit ressortir en tête.</p>
+    <p class="note">Nombre de DPE par kWh/m²/an d'énergie primaire calculée avec le coefficient en vigueur le jour du diagnostic (logements de plus de 40 m², adresse et valeur dédoublonnées). Les deux dernières colonnes de rapport et de rang refont le test sur les valeurs telles que la base les publie : le recalcul à 1,9 étale l'accumulation, qui disparaît avant 2026. Le rapport compare le nombre de DPE dans les 4 kWh sous le seuil et dans les 4 kWh au-dessus (sans tri, il est proche de 1). Le rang le situe parmi toutes les valeurs de 120 à 460 kWh : un vrai seuil doit ressortir en tête.</p>
   </section>
 
   <section class="bloc">
-    <h2>Qui sont les diagnostics accumulés sous le seuil ?</h2>
-    <table id="rupture"></table>
-    <p class="note">Bandes de 5 kWh juste sous et juste au-dessus du seuil choisi plus haut, et bandes de comparaison 15 à 30 kWh plus loin. « Étiquette cohérente » : l'étiquette publiée est celle qu'on recalcule à partir des valeurs publiées. « DPE refaits » : le diagnostic en remplace un autre ; quand l'original est dans la base, on indique s'il était au-dessus du seuil.</p>
+    <h2>Une base recalculée après coup</h2>
+    <table id="coef"></table>
+    <p class="note">Depuis le 1er janvier 2026, le coefficient de l'électricité passe de 2,3 à 1,9. La base publique de l'ADEME présente aussi les diagnostics plus anciens recalculés avec 1,9 : pour un logement chauffé à l'électricité, le rapport entre énergie primaire et énergie finale y vaut 1,9 quelle que soit l'année. Or l'étiquette remise le jour du diagnostic, celle qui comptait pour l'interdiction de louer, reposait sur 2,3. Toutes les analyses de cette page utilisent les valeurs et étiquettes d'origine, reconstituées à partir des énergies primaire et finale publiées.</p>
   </section>
 
   <section class="bloc">
@@ -88,7 +88,7 @@ function init() {
     [fmt(D.ventes_appariees), `ventes reliées à leur DPE, sur ${fmt(D.ventes)} ventes et ${fmt(D.diagnostics / 1e6, 1)} M de diagnostics`],
     [pct(g("2022").decote) + " → " + pct(g("2025+").decote), "écart de prix des logements G par rapport aux D comparables : 2022 → depuis 2025"],
     [pct(Math.expm1(D.triple_difference["2025+"].triple_difference.coef)), "écart supplémentaire des appartements G par rapport aux maisons G depuis 2025 (triple différence)"],
-    [t250 ? "× " + fmt(Math.exp(t250.exces_densite), 1) : "–", `densité de diagnostics juste sous le seuil D/E en ${der}, par rapport à juste au-dessus`],
+    ["× " + fmt(rapportBrut(D.histogrammes["420"], "2025", 420) || 0, 1), "de DPE à 416-419 kWh qu'à 420-423 kWh en 2025, l'année où les G ne peuvent plus être loués (valeurs d'origine)"],
   ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
   document.getElementById("segments").innerHTML = Object.entries(SEGS).filter(([k]) => D.event_study[k]).map(([k, l]) => `<button data-k="${k}" class="${k === seg ? "actif" : ""}">${l}</button>`).join("");
   document.querySelectorAll("#segments button").forEach(b => b.onclick = () => { seg = b.dataset.k; document.querySelectorAll("#segments button").forEach(x => x.classList.toggle("actif", x === b)); eventStudy(); });
@@ -131,25 +131,31 @@ function rd() {
     `<tr><td><strong>Différence 2025+ vs avant</strong></td><td class="n"><strong>${pct(L.diff)}</strong> ± ${fmt(1.96 * L.se_diff * 100, 1)}</td><td></td></tr>` +
     `<tr><td>Placebo : caractéristiques</td><td class="n">${pct(R.placebo_caracteristiques.saut)} ± ${fmt(1.96 * R.placebo_caracteristiques.se * 100, 1)}</td><td></td></tr>`;
 }
+function rapportBrut(H, a, t) {   // DPE dans les 4 kWh sous le seuil / dans les 4 kWh au-dessus
+  const h = H && H[a]; if (!h) return null;
+  let sous = 0, dessus = 0; h.bins.forEach((k, i) => { if (k >= t - 4 && k < t) sous += h.observe[i]; else if (k >= t && k < t + 4) dessus += h.observe[i]; });
+  return dessus ? sous / dessus : null;
+}
 function histo() {
-  // deux courbes lisibles : la dernière année de DPE contre toutes les années précédentes, bins de 2 kWh
-  const Hs = D.histogrammes[seuil], annees = Object.keys(Hs).sort(), der = annees[annees.length - 1], W = 1000, H = 280, g = 50, b = 30;
-  const bins = Hs[annees[0]].bins, k2 = bins.filter((_, i) => i % 2 === 0);
-  const cumul = as => { const t = new Array(bins.length).fill(0); as.forEach(a => Hs[a].observe.forEach((v, i) => t[i] += v)); const p = k2.map((_, j) => t[2 * j] + (t[2 * j + 1] || 0)); const s = p.reduce((u, v) => u + v, 0) || 1; return p.map(v => v / s); };
-  const series = [[annees.slice(0, -1).join(", ").replace(/, (?=[^,]*$)/, " et "), cumul(annees.slice(0, -1)), "#64748b", 1.6], [der, cumul([der]), "#d7221f", 2.6]];
+  // les mêmes DPE de 2025 : valeurs d'origine (coefficient 2,3) contre valeurs publiées (recalculées à 1,9), et les DPE de 2026
+  const Hs = D.histogrammes[seuil], Hp = (D.histogrammes_valeurs_publiees || {})[seuil] || {}, W = 1000, H = 280, g = 50, b = 30;
+  const ref = Hs["2025"] ? "2025" : Object.keys(Hs).filter(a => a < "2026").sort().pop();
+  const bins = Hs[ref].bins, k2 = bins.filter((_, i) => i % 2 === 0);
+  const parts = h => { if (!h) return null; const p = k2.map((_, j) => h.observe[2 * j] + (h.observe[2 * j + 1] || 0)); const s = p.reduce((u, v) => u + v, 0) || 1; return p.map(v => v / s); };
+  const series = [[`DPE de ${ref}, valeurs publiées par l'ADEME (recalculées)`, parts(Hp[ref]), "#94a3b8", 1.8], [`DPE de ${ref}, valeurs d'origine`, parts(Hs[ref]), "#d7221f", 2.8], ["DPE de 2026", parts(Hs["2026"]), "#1d4ed8", 1.4]].filter(s => s[1]);
   const mx = Math.max(...series.flatMap(s => s[1])) * 1.08;
   const x = k => g + (k - bins[0]) / (bins[bins.length - 1] - bins[0]) * (W - g - 10), y = v => H - b - v / mx * (H - b - 10);
   let h = `<line x1="${x(+seuil)}" x2="${x(+seuil)}" y1="0" y2="${H - b}" stroke="#d7221f" stroke-dasharray="4 4"/><text x="${x(+seuil) + 4}" y="14">seuil ${seuil}</text>`;
   for (let k = bins[0]; k <= bins[bins.length - 1]; k += 10) h += `<text x="${x(k)}" y="${H - 10}" text-anchor="middle">${k}</text>`;
-  series.forEach(([nom, v, c, w], i) => { h += `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${v.map((u, j) => x(k2[j] + 1) + "," + y(u)).join(" ")}"/><text x="${W - 14}" y="${16 + i * 16}" text-anchor="end" style="fill:${c}">— DPE de ${nom}</text>`; });
+  series.forEach(([nom, v, c, w], i) => { h += `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${v.map((u, j) => x(k2[j] + 1) + "," + y(u)).join(" ")}"/><text x="${W - 14}" y="${16 + i * 16}" text-anchor="end" style="fill:${c}">— ${nom}</text>`; });
   document.getElementById("hist").innerHTML = h;
-  const R = D.rupture_2026 ? D.rupture_2026.bandes.filter(r => String(r.seuil) === seuil) : [];
-  const v = (x, f) => x === null || x === undefined ? "–" : f(x);
-  document.getElementById("rupture").innerHTML = R.length ? "<tr><th>Année</th><th>Bande</th><th class='n'>DPE</th><th class='n'>Primaire / finale</th><th class='n'>Chauffage électrique</th><th class='n'>Étiquette cohérente</th><th class='n'>DPE refaits</th><th class='n'>Original au-dessus du seuil</th></tr>" +
-    R.map(r => `<tr><td>${r.annee}</td><td>${r.bande}</td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.ratio_ep_ef_median, 2)}</td><td class="n">${pct(r.part_electricite, 0)}</td><td class="n">${pct(r.part_etiquette_coherente, 0)}</td><td class="n">${pct(r.part_dpe_refaits, 1)}</td><td class="n">${v(r.part_original_au_dessus_du_seuil, x => pct(x, 0) + " (" + fmt(r.refaits_original_connu) + ")")}</td></tr>`).join("") : "<tr><td>Calcul en cours dans le CI.</td></tr>";
-  const T = D.tri_aux_seuils.filter(t => String(t.point) === seuil);
-  document.getElementById("tri").innerHTML = "<tr><th>Année du DPE</th><th class='n'>Densité sous / densité au-dessus</th><th class='n'>Rang parmi " + (T[0] ? T[0].valeurs_balayees : "") + " valeurs</th><th class='n'>DPE autour du seuil</th></tr>" +
-    T.map(t => `<tr><td>${t.annee}</td><td class="n">× ${fmt(Math.exp(t.exces_densite), 2)}</td><td class="n">${t.rang_sur_balayage}</td><td class="n">${fmt(t.n_fenetre)}</td></tr>`).join("");
+  const C = D.controle_coefficient || [];
+  document.getElementById("coef").innerHTML = C.length ? "<tr><th>Année du DPE</th><th class='n'>Primaire / finale (électricité, médiane)</th><th class='n'>95e centile</th><th class='n'>Étiquette publiée ≠ étiquette d'origine</th><th class='n'>G d'origine qui ne le sont plus dans la base</th></tr>" +
+    C.map(c => `<tr><td>${c.annee}</td><td class="n">${fmt(c.rapport_mediane, 2)}</td><td class="n">${fmt(c.rapport_p95, 2)}</td><td class="n">${c.annee >= 2026 ? "–" : pct(c.part_etiquette_changee, 1)}</td><td class="n">${c.annee >= 2026 ? "–" : pct(c.part_G_plus_G_dans_la_base, 0)}</td></tr>`).join("") : "<tr><td>Calcul en cours dans le CI.</td></tr>";
+  const T = D.tri_aux_seuils.filter(t => String(t.point) === seuil), P = (D.tri_aux_seuils_valeurs_publiees || []).filter(t => String(t.point) === seuil), t0 = +seuil;
+  const r = (H, a) => { const v = rapportBrut(H, a, t0); return v === null ? "–" : "× " + fmt(v, 1); };
+  document.getElementById("tri").innerHTML = "<tr><th>Année du DPE</th><th class='n'>DPE 4 kWh sous / 4 kWh au-dessus</th><th class='n'>Rang du seuil parmi " + (T[0] ? T[0].valeurs_balayees : "") + " valeurs</th><th class='n'>Même rapport sur les valeurs publiées</th><th class='n'>Rang sur les valeurs publiées</th><th class='n'>DPE autour du seuil</th></tr>" +
+    T.map(t => { const q = P.find(u => u.annee === t.annee); return `<tr><td>${t.annee}</td><td class="n"><b>${r(D.histogrammes[seuil], String(t.annee))}</b></td><td class="n">${t.rang_sur_balayage}</td><td class="n">${r((D.histogrammes_valeurs_publiees || {})[seuil], String(t.annee))}</td><td class="n">${q ? q.rang_sur_balayage : "–"}</td><td class="n">${fmt(t.n_fenetre)}</td></tr>`; }).join("");
 }
 </script>
 </body>

@@ -117,3 +117,12 @@ def test_valeurs_d_origine_avec_le_coefficient_2_3():
     assert r["conso_5_usages_par_m2_ep"].tolist() == [460.0, 300.0, 380.0]
     assert r["etiquette_dpe"].tolist() == ["G", "E", "F"]
     assert r["etiquette_publiee"].tolist() == ["F", "E", "F"]
+
+
+def test_dpe_non_recalcule_garde_tel_quel():
+    from analyses import reconstituer_valeurs_d_origine
+    d = pd.DataFrame({"date_dpe": pd.to_datetime(["2021-09-01"]), "conso_5_usages_par_m2_ep": [460.0],
+                      "conso_5_usages_par_m2_ef": [200.0], "emission_ges_5_usages_par_m2": [10.0],
+                      "surface_habitable_logement": [60], "etiquette_dpe": ["G"]})
+    r = reconstituer_valeurs_d_origine(d)          # rapport 2,3 : déjà calculé avec l'ancien coefficient
+    assert r["conso_5_usages_par_m2_ep"].tolist() == [460.0] and r["etiquette_dpe"].tolist() == ["G"]
