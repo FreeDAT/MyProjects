@@ -142,9 +142,14 @@ def main() -> None:
     carte(n2, f"Indice de végétation (NDVI), été {a2}", OUT / f"ndvi_{a2}.png")
     carte(diff, f"Variation du NDVI entre {a1} et {a2}", OUT / "variation_ndvi.png", cmap="BrBG", vmin=-0.4, vmax=0.4, legende="variation du NDVI")
     # Images brutes pour le comparateur interactif (mêmes dimensions, sans axes)
-    for nom, arr, cmap, lo, hi in ((f"ndvi_{a1}", n1, "RdYlGn", -0.1, 0.8), (f"ndvi_{a2}", n2, "RdYlGn", -0.1, 0.8),
+    from PIL import Image
+    for nom, arr, cmap, lo, hi in (("avant", n1, "RdYlGn", -0.1, 0.8), ("apres", n2, "RdYlGn", -0.1, 0.8),
                                    ("variation", diff, "BrBG", -0.4, 0.4)):
-        plt.imsave(DOCS / f"{nom}.png", np.nan_to_num(arr, nan=lo), cmap=cmap, vmin=lo, vmax=hi)
+        rgba = plt.get_cmap(cmap)(np.clip((arr - lo) / (hi - lo), 0, 1))
+        rgba[np.isnan(arr)] = (0.93, 0.95, 0.97, 1)                # mer et pixels masqués en gris clair
+        img = Image.fromarray((rgba[:, :, :3] * 255).astype("uint8"))
+        img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(DOCS / f"{nom}.jpg", quality=85)
+    (DOCS / "statistiques.json").write_text(json.dumps(stats, ensure_ascii=False, default=str))
     (OUT / "statistiques.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2, default=str))
     print(json.dumps({k: v for k, v in stats.items() if k != "images"}, ensure_ascii=False, indent=2, default=str))
 
