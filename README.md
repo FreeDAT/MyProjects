@@ -6,7 +6,21 @@
 
 J'ai 14 ans d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
-Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle, s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
+Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle (jusqu'à **3,6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
+
+## Données massives : des milliards de lignes avec DuckDB
+
+### [Péage urbain de New York : moins de trajets, plus de vitesse ?](peage-urbain-new-york)
+**3,6 milliards de trajets** en taxi et en VTC depuis 2009 (75 Go de Parquet) lus avec DuckDB dans GitHub Actions en un quart d'heure. Différence de différences quotidienne avec rupture de tendance et placebo : le péage de 1,50 $ par course n'a pas fait baisser les trajets en VTC, mais ils roulent **5 % plus vite dans la zone**, pendant que la circulation ralentit juste au nord. La zone de péage est retrouvée à partir des seules données.
+`DuckDB` `Parquet` `Différence de différences` `Rupture de tendance` `Newey-West` · [Tableau de bord](https://freedat.github.io/MyProjects/peage-urbain-new-york/docs/)
+
+### [Chaleur en France : ce que disent toutes les mesures horaires de Météo-France](chaleur-france)
+**512 millions de mesures horaires** de 5 635 stations depuis 1950 (14,7 Go). Sur un panel fixe de 398 stations, les heures à 35 °C sont **6,8 fois plus fréquentes** en 2016-2025 qu'en 1991-2000, et l'été 2026 dépasse 2003 sur tous les indicateurs. Le classement des années les plus chaudes retrouve celui de Météo-France.
+`DuckDB` `Theil-Sen` `Mann-Kendall` `Température humide` `Cache incrémental` · [Tableau de bord](https://freedat.github.io/MyProjects/chaleur-france/docs/)
+
+### [Survie des entreprises : qui tient 3 ans, 5 ans, 10 ans ?](survie-entreprises)
+Le stock complet du répertoire Sirene : **75 millions de lignes** lues en quelques secondes. Une société commerciale sur deux passe le cap des 10 ans ; à secteur égal, la Seine-Saint-Denis perd 6 points de survie à 3 ans. Confrontée à l'enquête Sine de l'Insee, la survie au répertoire surestime la survie réelle de 9 à 13 points.
+`DuckDB` `Parquet` `Analyse de cohortes` `Standardisation indirecte` `Validation` · [Tableau de bord](https://freedat.github.io/MyProjects/survie-entreprises/docs/)
 
 ## Politiques publiques et inférence causale
 
@@ -80,6 +94,6 @@ Extraction quotidienne des données RTE, chargement idempotent, transformations 
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, séries temporelles) · SQL · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · DuckDB · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com

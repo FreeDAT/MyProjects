@@ -71,7 +71,7 @@ Les départements d'outre-mer sont exclus de la carte : leur survie à 3 ans au 
 | Données | `src/donnees.py` | Derniers fichiers stock Parquet trouvés par l'API de data.gouv.fr, lus par DuckDB ; département de l'établissement siège ; date de cessation = début de la période où l'unité est cessée ; unités purgées écartées ; agrégats par cohorte, forme, secteur et département |
 | Analyses | `src/analyses.py` | Survie à 1, 3, 5 et 10 ans des cohortes entièrement suivies, à partir de 2005 (avant, le répertoire a perdu les unités cessées anciennes et la survie paraît proche de 100 %) ; survie par secteur ; effet territoire par standardisation indirecte avec intervalle binomial ; comparaison avec l'enquête Sine |
 | Restitution | `docs/index.html` | Courbes de survie par cohorte, survie par secteur, carte de l'effet territoire, contrôle, créations et cessations par mois |
-| Qualité | `tests/` | 3 tests : survie calculée sur un petit répertoire fictif, cohortes complètes, standardisation |
+| Qualité | `tests/` | 3 tests : dates de cessation et département du siège sur un petit répertoire fictif, cohortes entièrement suivies, effet territoire nul quand seuls les secteurs diffèrent |
 
 ```bash
 pip install -r requirements.txt
