@@ -2,52 +2,84 @@
 
 [![Tests](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml/badge.svg)](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml)
 
-**Data Scientist · Data Analyst** : Python, SQL, machine learning et données géospatiales.
+**Data Scientist · Data Analyst** : Python, SQL, machine learning, économétrie et données géospatiales.
 
 J'ai 14 ans d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
-Chaque projet contient un **pipeline reproductible**, un **notebook d'exploration**, un **tableau de bord interactif** en ligne et des **tests automatiques**.
+Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle, s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
 
-## Projets
+## Politiques publiques et inférence causale
 
-### [Accessibilité en transports en commun à Marseille](accessibilite-transports-marseille)
-Temps de trajet calculés sur les horaires réels du réseau RTM avec un algorithme de calcul d'itinéraires (*Connection Scan Algorithm*). En 30 minutes, on atteint **près de 5 fois plus de territoire** depuis la gare Saint-Charles que depuis Luminy.
-`Graphes` `GTFS` `Géotraitement` `SciPy` · [Tableau de bord](https://freedat.github.io/MyProjects/accessibilite-transports-marseille/docs/) · [Notebook](accessibilite-transports-marseille/notebooks/exploration.ipynb)
+### [Interdire de louer les passoires énergétiques : quels effets ?](passoires-interdiction-location)
+738 000 ventes reliées à 4,6 millions de diagnostics dans dix départements. Piège découvert en route : la base publique de l'ADEME présente les DPE antérieurs à 2026 **recalculés avec le nouveau coefficient de l'électricité**, ce qui efface toute trace de tri. Sur les valeurs d'origine, reconstituées, les diagnostics s'entassent **exactement sous les trois seuils chaque année**, avec un pic en 2025 (4 fois plus de DPE juste sous le seuil G que juste au-dessus). Côté prix, l'écart des logements G se creuse de 4,5 points entre 2022 et 2025, mais pas là où l'interdiction de louer devait peser le plus.
+`Inférence causale` `Event study` `Triple différence` `Discontinuité de régression` `Test de McCrary` · [Tableau de bord](https://freedat.github.io/MyProjects/passoires-interdiction-location/docs/)
 
-### [Prédire le prix au m² des appartements à Marseille](prix-immobilier-marseille-ml)
-Modèle de machine learning entraîné sur 8 719 ventes réelles (DVF 2024). La Random Forest réduit l'erreur de **37 %** par rapport au prix médian, et l'analyse des erreurs montre où les données manquent.
-`scikit-learn` `Validation croisée` `Ingénierie de variables` `Explicabilité` · [Estimateur en ligne](https://freedat.github.io/MyProjects/prix-immobilier-marseille-ml/docs/) · [Notebook](prix-immobilier-marseille-ml/notebooks/exploration.ipynb)
+### [Commande publique : les montants s'entassent-ils sous les seuils ?](commande-publique-seuils)
+1,18 million de marchés publics (2019-2026). Le seuil européen change tous les deux ans : la part de marchés juste en dessous **double dès qu'un montant devient le seuil**, puis l'excès **suit le seuil** quand il baisse en 2026. Au-dessus du seuil, les marchés reçoivent 0,7 offre de plus.
+`Bunching` `Seuil mobile` `Régression sur discontinuité` `Tests multiples` · [Tableau de bord](https://freedat.github.io/MyProjects/commande-publique-seuils/docs/)
 
-### [Accidents de la route : pipeline, qualité, SQL et machine learning](securite-routiere-pipeline)
-Pipeline de bout en bout sur les 54 402 accidents corporels de 2024 : API open data, base SQL, rapport qualité, requêtes analytiques et modèle de gravité (**ROC-AUC 0,79**).
-`ETL` `SQL` `Qualité des données` `Classification` · [Tableau de bord par département](https://freedat.github.io/MyProjects/securite-routiere-pipeline/docs/) · [Notebook](securite-routiere-pipeline/notebooks/exploration.ipynb)
+### [Prix à la pompe : montent-ils plus vite qu'ils ne baissent ?](prix-carburants-asymetrie)
+Plus de 10 millions de changements de prix de toutes les stations de France (2023-2026), modèle à retards échelonnés asymétrique. Les hausses passent un peu plus vite que les baisses (demi-vie de 5 jours contre 7 pour le gazole), mais l'écart ne coûte que **0,8 centime par litre** en moyenne et n'est net que pour l'essence sur autoroute. Le choix du coût de référence (Brent ou prix de gros) change la conclusion.
+`Économétrie des séries temporelles` `Retards échelonnés` `Newey-West` `Concurrence locale` · [Tableau de bord](https://freedat.github.io/MyProjects/prix-carburants-asymetrie/docs/)
 
 ### [Le DPE fait-il le prix ? La valeur verte dans les Bouches-du-Rhône](dpe-valeur-verte)
-98 073 ventes reliées aux diagnostics énergétiques de l'ADEME sans identifiant commun, puis modèle hédonique : un logement classé B se vend **7,7 % plus cher** qu'un logement D comparable, mais les passoires ne subissent pas de décote nette dans ce département.
-`Appariement de bases` `Économétrie` `Régression hédonique` `Robustesse` · [Simulateur](https://freedat.github.io/MyProjects/dpe-valeur-verte/docs/) · [Notebook](dpe-valeur-verte/notebooks/exploration.ipynb)
+98 073 ventes reliées aux diagnostics de l'ADEME sans identifiant commun, puis modèle hédonique : un logement classé B se vend **7,7 % plus cher** qu'un logement D comparable.
+`Appariement de bases` `Régression hédonique` `Robustesse` · [Simulateur](https://freedat.github.io/MyProjects/dpe-valeur-verte/docs/)
 
-### [Pipeline de données : l'électricité française, de l'API à l'entrepôt](pipeline-energie)
-Pipeline de data engineering industrialisé : extraction quotidienne des données RTE, chargement idempotent, transformations et **tests de qualité dbt**, orchestration **Airflow**, **Docker**, et un job **Spark** sur 3,5 millions de lignes. Tout s'exécute sur GitHub Actions avec les données réelles.
-`dbt` `Airflow` `Spark` `Docker` `DuckDB / BigQuery` `CI`
+## Santé, environnement et territoires
 
-### [Portrait des territoires français : entrepôt INSEE et BI](territoires-insee-bi)
-2,9 millions de valeurs INSEE modélisées **en étoile avec dbt**, testées, exposées à **Power BI** (Parquet, mesures DAX) et à un tableau de bord par département et commune.
-`Modélisation dimensionnelle` `dbt` `Power BI / DAX` `Qualité des données` · [Tableau de bord](https://freedat.github.io/MyProjects/territoires-insee-bi/docs/)
+### [Déserts médicaux : l'accès aux médecins généralistes](acces-medecins-2sfca)
+Accessibilité de 34 900 communes par la méthode E2SFCA, **validée contre l'indicateur officiel de la DREES** (corrélation de 0,27 pour le ratio naïf, 0,59 pour l'E2SFCA). Avec de vrais temps de trajet routiers (serveur OSRM en Docker), la concordance passe de **0,60 à 0,79** en PACA.
+`Analyse spatiale` `2SFCA` `OSRM` `Validation` · [Carte](https://freedat.github.io/MyProjects/acces-medecins-2sfca/docs/)
+
+### [PFAS dans l'eau du robinet : qui est exposé, et à quoi ?](pfas-eau-potable)
+541 207 analyses du contrôle sanitaire (Hub'Eau, 2023-2026) rattachées aux réseaux et aux habitants desservis : **0,5 à 1 million d'habitants** au-dessus de la limite française, 13 à 20 millions avec la limite danoise. Quatre signatures de pollution (NMF) et des foyers de contamination (DBSCAN), autour de Givors ou de Saint-Louis.
+`Santé environnementale` `NMF` `DBSCAN` `API Hub'Eau` · [Carte](https://freedat.github.io/MyProjects/pfas-eau-potable/docs/)
+
+### [Îlots de chaleur : les plus modestes vivent-ils dans les quartiers les plus chauds ?](ilots-de-chaleur-marseille)
+36 images Landsat d'été croisées avec les revenus au carreau de 200 m : les 20 % d'habitants les plus modestes vivent sur des sols plus chauds de **2,5 °C** que les 20 % les plus aisés. **85 557 habitants** dans des carreaux à la fois très chauds et très modestes, cartographiés pour prioriser la végétalisation.
+`Imagerie satellite` `Données carroyées` `Régression spatiale` `Indice de Moran` · [Carte](https://freedat.github.io/MyProjects/ilots-de-chaleur-marseille/docs/)
 
 ### [La végétation de Marseille vue par satellite](vegetation-satellite-marseille)
-Images **Sentinel-2** : indice de végétation NDVI à 10 m, composites médians et détection des changements entre 2017 et 2025. L'incendie de juillet 2025 et la repousse après celui de 2016 apparaissent nettement.
-`Imagerie satellite` `STAC` `rasterio` `Télédétection` · [Comparateur avant / après](https://freedat.github.io/MyProjects/vegetation-satellite-marseille/docs/)
+Images Sentinel-2 : NDVI à 10 m et détection des changements entre 2017 et 2025 ; l'incendie de juillet 2025 et la repousse après celui de 2016 apparaissent nettement.
+`Sentinel-2` `STAC` `rasterio` · [Comparateur](https://freedat.github.io/MyProjects/vegetation-satellite-marseille/docs/)
+
+### [Accessibilité en transports en commun à Marseille](accessibilite-transports-marseille)
+Temps de trajet sur les horaires réels du réseau RTM (*Connection Scan Algorithm*) : en 30 minutes, on atteint **près de 5 fois plus de territoire** depuis la gare Saint-Charles que depuis Luminy.
+`Graphes` `GTFS` · [Tableau de bord](https://freedat.github.io/MyProjects/accessibilite-transports-marseille/docs/)
+
+## Optimisation et opérations
+
+### [Collecte du verre à Paris : jours fixes ou à la demande ?](collecte-verre-paris)
+Huit semaines de collecte simulées sur les 1 277 colonnes à verre de Paris, avec les habitants desservis (INSEE), les vrais temps de trajet (OSRM sur OpenStreetMap) et un solveur de tournées (OR-Tools). Un passage par semaine partout laisse déborder 12 % du verre ; face à des fréquences adaptées à chaque point, les **capteurs de remplissage** économisent 14 % des vidages et 9 % des heures de camion, et divisent les débordements par 2,5.
+`Recherche opérationnelle` `OR-Tools` `OSRM` `Simulation` · [Tableau de bord](https://freedat.github.io/MyProjects/collecte-verre-paris/docs/)
+
+## Machine learning en production
 
 ### [Du modèle à la production : API de prix immobilier (MLOps)](api-prix-immobilier-mlops)
-Modèle de prix au m² entraîné sur 2024 et évalué sur les **24 537 ventes de 2025** (validation temporelle), avec une fourchette de prix par régression quantile. Suivi des expériences **MLflow**, API **FastAPI** dans un conteneur **Docker** testé de bout en bout en CI, et **surveillance de la dérive** (PSI) chaque mois. Erreur réduite de **21 %** par rapport au prix médian de la commune.
-`MLOps` `FastAPI` `MLflow` `Docker` `Data drift` · [Suivi du modèle](https://freedat.github.io/MyProjects/api-prix-immobilier-mlops/docs/)
+API FastAPI conteneurisée, suivi MLflow, contrôle qualité des données. **Rejeu de 36 mois de production** : réentraîner chaque mois ne sert à rien sur un marché stable, et la politique « sur alerte » fait aussi bien face à un choc avec trois fois moins d'entraînements. Le test de charge a révélé un goulot (threads de calcul), corrigé : **débit ×2,1**.
+`MLOps` `FastAPI` `MLflow` `Docker` `Data drift` `Test de charge` · [Suivi du modèle](https://freedat.github.io/MyProjects/api-prix-immobilier-mlops/docs/)
 
-### [Déserts médicaux : l'accès aux médecins généralistes en France](acces-medecins-2sfca)
-Accessibilité aux 61 213 lieux d'exercice de médecins généralistes pour 34 900 communes, par la méthode **E2SFCA** (celle de l'indicateur APL de la DREES). **4,1 millions d'habitants** vivent en zone très sous-dotée, et 10 577 communes sans médecin sont en réalité bien desservies par leurs voisines.
-`Analyse spatiale` `2SFCA` `Arbres k-d` `INSEE` · [Carte interactive](https://freedat.github.io/MyProjects/acces-medecins-2sfca/docs/)
+### [Prédire le prix au m² des appartements à Marseille](prix-immobilier-marseille-ml)
+Random Forest sur 8 719 ventes (DVF 2024) : erreur réduite de **37 %** par rapport au prix médian, analyse des erreurs.
+`scikit-learn` `Validation croisée` `Explicabilité` · [Estimateur](https://freedat.github.io/MyProjects/prix-immobilier-marseille-ml/docs/)
+
+### [Accidents de la route : pipeline, qualité, SQL et machine learning](securite-routiere-pipeline)
+54 402 accidents corporels de 2024 : API open data, base SQL, rapport qualité, modèle de gravité (**ROC-AUC 0,79**).
+`ETL` `SQL` `Classification` · [Tableau de bord](https://freedat.github.io/MyProjects/securite-routiere-pipeline/docs/)
+
+## Data engineering et BI
+
+### [Pipeline de données : l'électricité française, de l'API à l'entrepôt](pipeline-energie)
+Extraction quotidienne des données RTE, chargement idempotent, transformations et tests dbt, orchestration Airflow, Docker, job Spark sur 3,5 millions de lignes.
+`dbt` `Airflow` `Spark` `Docker` `DuckDB` `CI`
+
+### [Portrait des territoires français : entrepôt INSEE et BI](territoires-insee-bi)
+2,9 millions de valeurs INSEE modélisées en étoile avec dbt, testées, exposées à Power BI et à un tableau de bord.
+`Modélisation dimensionnelle` `dbt` `Power BI / DAX` · [Tableau de bord](https://freedat.github.io/MyProjects/territoires-insee-bi/docs/)
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · SQL · FastAPI · MLflow · dbt · Airflow · Spark · Docker · DuckDB / BigQuery · PostgreSQL · MongoDB · FME · Power BI · Superset · QGIS / ArcGIS · pytest · GitHub Actions · AWS & Azure
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, séries temporelles) · SQL · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · DuckDB · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com
