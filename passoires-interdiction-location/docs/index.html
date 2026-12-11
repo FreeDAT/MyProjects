@@ -56,6 +56,12 @@
   </div>
 
   <section class="bloc">
+    <h2>Une base recalculée après coup</h2>
+    <table id="coef"></table>
+    <p class="note">Depuis le 1er janvier 2026, le coefficient de l'électricité passe de 2,3 à 1,9. La base publique de l'ADEME présente aussi les diagnostics plus anciens recalculés avec 1,9 : pour un logement chauffé à l'électricité, le rapport entre énergie primaire et énergie finale y vaut 1,9 quelle que soit l'année. Or l'étiquette remise le jour du diagnostic, celle qui comptait pour l'interdiction de louer, reposait sur 2,3. Toutes les analyses de cette page utilisent les valeurs et étiquettes d'origine, reconstituées à partir des énergies primaire et finale publiées.</p>
+  </section>
+
+  <section class="bloc">
     <div class="outils" id="seuils"></div>
     <h2>Les diagnostics s'entassent-ils juste sous les seuils ?</h2>
     <svg id="hist" viewBox="0 0 1000 280" width="100%"></svg>
@@ -64,14 +70,8 @@
   </section>
 
   <section class="bloc">
-    <h2>Une base recalculée après coup</h2>
-    <table id="coef"></table>
-    <p class="note">Depuis le 1er janvier 2026, le coefficient de l'électricité passe de 2,3 à 1,9. La base publique de l'ADEME présente aussi les diagnostics plus anciens recalculés avec 1,9 : pour un logement chauffé à l'électricité, le rapport entre énergie primaire et énergie finale y vaut 1,9 quelle que soit l'année. Or l'étiquette remise le jour du diagnostic, celle qui comptait pour l'interdiction de louer, reposait sur 2,3. Toutes les analyses de cette page utilisent les valeurs et étiquettes d'origine, reconstituées à partir des énergies primaire et finale publiées.</p>
-  </section>
-
-  <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Appariement sans identifiant commun (moins de 30 m, surface à ±3 %, DPE de moins de 24 mois, un seul candidat). Effets fixes commune × trimestre absorbés, erreurs-types groupées par commune, codées en NumPy. Différence de discontinuités : régression locale linéaire, noyau triangulaire, plusieurs largeurs de fenêtre et une version « donut » qui exclut les valeurs les plus proches du seuil. Tri aux seuils : test de discontinuité de densité de McCrary. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/passoires-interdiction-location">dépôt GitHub</a>.</p>
+    <p class="note">Valeurs et étiquettes d'origine reconstituées pour les DPE antérieurs à 2026 (coefficient 2,3). Appariement sans identifiant commun (moins de 30 m, surface à ±3 %, DPE établi entre 24 mois avant et 1 mois après la vente, un seul candidat). Effets fixes commune × trimestre absorbés, erreurs-types groupées par commune, codées en NumPy. Différence de discontinuités : régression locale linéaire, noyau triangulaire, plusieurs largeurs de fenêtre et une version « donut » qui exclut les valeurs les plus proches du seuil. Tri aux seuils : test de discontinuité de densité de McCrary. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/passoires-interdiction-location">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -151,7 +151,7 @@ function histo() {
   document.getElementById("hist").innerHTML = h;
   const C = D.controle_coefficient || [];
   document.getElementById("coef").innerHTML = C.length ? "<tr><th>Année du DPE</th><th class='n'>Primaire / finale (électricité, médiane)</th><th class='n'>95e centile</th><th class='n'>Étiquette publiée ≠ étiquette d'origine</th><th class='n'>G d'origine qui ne le sont plus dans la base</th></tr>" +
-    C.map(c => `<tr><td>${c.annee}</td><td class="n">${fmt(c.rapport_mediane, 2)}</td><td class="n">${fmt(c.rapport_p95, 2)}</td><td class="n">${c.annee >= 2026 ? "–" : pct(c.part_etiquette_changee, 1)}</td><td class="n">${c.annee >= 2026 ? "–" : pct(c.part_G_plus_G_dans_la_base, 0)}</td></tr>`).join("") : "<tr><td>Calcul en cours dans le CI.</td></tr>";
+    C.map(c => `<tr><td>${c.annee}</td><td class="n">${fmt(c.rapport_mediane, 2)}</td><td class="n">${fmt(c.rapport_p95, 2)}</td><td class="n">${c.annee >= 2026 ? "–" : fmt(c.part_etiquette_changee * 100, 1) + " %"}</td><td class="n">${c.annee >= 2026 ? "–" : fmt(c.part_G_plus_G_dans_la_base * 100, 0) + " %"}</td></tr>`).join("") : "<tr><td>Calcul en cours dans le CI.</td></tr>";
   const T = D.tri_aux_seuils.filter(t => String(t.point) === seuil), P = (D.tri_aux_seuils_valeurs_publiees || []).filter(t => String(t.point) === seuil), t0 = +seuil;
   const r = (H, a) => { const v = rapportBrut(H, a, t0); return v === null ? "–" : "× " + fmt(v, 1); };
   document.getElementById("tri").innerHTML = "<tr><th>Année du DPE</th><th class='n'>DPE 4 kWh sous / 4 kWh au-dessus</th><th class='n'>Rang du seuil parmi " + (T[0] ? T[0].valeurs_balayees : "") + " valeurs</th><th class='n'>Même rapport sur les valeurs publiées</th><th class='n'>Rang sur les valeurs publiées</th><th class='n'>DPE autour du seuil</th></tr>" +

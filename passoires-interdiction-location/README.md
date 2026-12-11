@@ -6,7 +6,7 @@ Depuis 2022, la loi Climat et Résilience durcit pas à pas les règles pour les
 
 ## Un piège dans les données publiques
 
-Au 1er janvier 2026, le coefficient qui convertit l'électricité en énergie primaire est passé de 2,3 à 1,9. La base publique de l'ADEME présente **aussi les DPE antérieurs recalculés avec 1,9** : pour un logement chauffé à l'électricité, le rapport entre énergie primaire et énergie finale y vaut 1,90 quelle que soit l'année du diagnostic (2022 à 2025 ; une petite partie des DPE de 2021 a gardé l'ancien calcul). Les étiquettes publiées ont suivi : 10 à 17 % des DPE antérieurs à 2026 n'ont plus la lettre qu'ils avaient le jour du diagnostic, et **14 à 15 % des logements classés G à l'époque ne sont plus G dans la base**.
+Au 1er janvier 2026, le coefficient qui convertit l'électricité en énergie primaire est passé de 2,3 à 1,9. La base publique de l'ADEME présente **aussi les DPE antérieurs recalculés avec 1,9** : pour un logement chauffé à l'électricité, le rapport entre énergie primaire et énergie finale y vaut 1,90 quelle que soit l'année du diagnostic (2022 à 2025 ; une petite partie des DPE de 2021 a gardé l'ancien calcul). Les étiquettes publiées ont suivi : 10 à 15 % des DPE antérieurs à 2026 n'ont plus la lettre qu'ils avaient le jour du diagnostic, et **13 à 15 % des logements classés G à l'époque ne sont plus G dans la base**.
 
 Pour une vente de 2023 ou une location interdite en 2025, c'est pourtant l'étiquette d'origine qui comptait. Hors électricité, le coefficient vaut 1 ; on retrouve donc la part électrique à partir des énergies primaire et finale publiées, et la valeur d'origine :
 
@@ -25,12 +25,12 @@ Sur les valeurs publiées, rien d'anormal avant 2026, puis un saut brutal en 202
 | Nombre de DPE dans les 4 kWh sous le seuil, pour 1 dans les 4 kWh au-dessus | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
 |---|---:|---:|---:|---:|---:|---:|
 | 250 (D/E, interdiction en 2034) | 1,8 | 2,4 | 2,7 | 2,9 | **4,0** | 3,0 |
-| 330 (E/F, interdiction en 2028) | 2,9 | 3,6 | 4,5 | 4,6 | 3,8 | 3,0 |
-| 420 (F/G, interdiction en 2025) | 2,8 | 3,1 | 3,1 | 3,1 | **4,1** | 3,1 |
+| 330 (E/F, interdiction en 2028) | 3,0 | 3,6 | 4,5 | 4,6 | 3,8 | 3,0 |
+| 420 (F/G, interdiction en 2025) | 2,7 | 3,1 | 3,1 | 3,1 | **4,1** | 3,1 |
 | 420, sur les valeurs publiées | 1,1 | 1,3 | 1,2 | 1,3 | 1,2 | 3,1 |
 
 - **Les seuils ressortent en tête.** Le test de discontinuité de densité (McCrary) est appliqué à chacune des 341 valeurs de 120 à 460 kWh : chaque année, 250, 330 et 420 sont classés entre la 1re et la 7e place. Sur les valeurs publiées, avant 2026, ils sont noyés dans la masse (rangs 21 à 341).
-- **Le tri culmine en 2025**, année où les G ne peuvent plus être loués : excès de 74 % de diagnostics dans les 8 kWh sous 420 par rapport à une distribution lissée, contre 54 % en 2022-2024. Dans ces dix départements, environ 8 800 diagnostics de 2025 (adresses dédoublonnées) se sont placés juste sous l'un des trois seuils.
+- **Le tri culmine en 2025**, année où les G ne peuvent plus être loués : excès de 74 % de diagnostics dans les 8 kWh sous 420 par rapport à une distribution lissée, contre 54 à 56 % en 2022-2024. Dans ces dix départements, environ 8 800 diagnostics de 2025 (adresses dédoublonnées) se sont placés juste sous l'un des trois seuils.
 - **Il recule en 2026** (excès de 39 % sous 420), en même temps que le plafonnement du nombre de DPE par diagnostiqueur (octobre 2025) et l'abaissement du coefficient, qui sort de nombreux logements électriques de la zone des seuils. Les données ne permettent pas de séparer les deux.
 - **Une empreinte dans les valeurs publiées** : on y voit des pics à 272 et 347 kWh, soit 330 et 420 multipliés par 1,9 / 2,3. Ce sont les logements tout électriques triés sous les seuils d'origine, décalés par le recalcul.
 - Le tri est nettement plus marqué pour les logements chauffés à l'électricité.
@@ -41,19 +41,19 @@ Un tri n'est pas une fraude : petits travaux réalisés pour franchir le seuil, 
 
 ![Écart de prix des G par rapport aux D, par trimestre](outputs/event_study.png)
 
-Ventes reliées à leur DPE (logements de plus de 40 m²), comparées aux logements D vendus **dans la même commune et le même trimestre**, à surface, type de bien, époque de construction et nombre de pièces égaux :
+107 431 ventes reliées à leur DPE (logements de plus de 40 m², dont 4 642 classées G à l'époque), comparées aux logements D vendus **dans la même commune et le même trimestre**, à surface, type de bien, époque de construction et nombre de pièces égaux :
 
 | Période | Écart de prix au m² des G | IC à 95 % |
 |---|---:|---|
-| 2022 | −3,0 % | −5,2 % ; −0,7 % |
-| 2023-2024 | −4,4 % | −6,1 % ; −2,7 % |
+| 2022 | −3,2 % | −5,4 % ; −0,9 % |
+| 2023-2024 | −4,5 % | −6,1 % ; −2,7 % |
 | 2025 | −7,5 % | −10,0 % ; −5,0 % |
-| **Variation 2025 par rapport à 2022** | **−4,7 points** | −7,6 ; −1,6 |
+| **Variation 2025 par rapport à 2022** | **−4,5 points** | −7,4 ; −1,4 |
 
 L'écart s'est creusé, mais **pas là où l'interdiction de louer devait peser le plus** :
 
-- **Triple différence** (effets fixes commune × trimestre × type de bien) : les appartements, plus souvent loués, ne décrochent pas plus que les maisons (+3,0 points ± 7,3 en 2025, plutôt l'inverse).
-- **G+ interdits dès 2023** : aucun décrochage supplémentaire en 2023-2024 (+0,9 point ± 5,8), puis le même recul que les autres G en 2025.
+- **Triple différence** (effets fixes commune × trimestre × type de bien) : les appartements, plus souvent loués, ne décrochent pas plus que les maisons (+3,4 points ± 7,3 en 2025, plutôt l'inverse).
+- **G+ interdits dès 2023** : aucun décrochage supplémentaire en 2023-2024 (+1,0 point ± 5,8), puis le même recul que les autres G en 2025.
 - **Au seuil de 420 kWh**, le prix semble sauter (−11 % ± 7 en 2025), mais le prix prédit par les seules caractéristiques saute aussi (+0,8 % ± 0,7) et l'effet diminue de moitié, sans rester significatif, quand on retire les logements à moins de 5 kWh du seuil : c'est la conséquence du tri, pas un effet de l'étiquette.
 
 Lecture : la décote des passoires reflète une réévaluation générale (prix de l'énergie depuis 2022, coût des travaux, anticipation des acheteurs, conditions de financement) plutôt qu'un effet propre de l'interdiction de louer, que ces données ne permettent pas d'isoler.
