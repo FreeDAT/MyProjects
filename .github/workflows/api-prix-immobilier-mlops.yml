@@ -1,0 +1,60 @@
+name: API prix immobilier (MLOps)
+
+on:
+  push:
+    paths: ["api-prix-immobilier-mlops/**", ".github/workflows/api-prix-immobilier-mlops.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 1 * *"   # chaque mois : réentraînement et contrôle de dérive
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: api-prix-immobilier-mlops
+
+jobs:
+  entrainer-servir-surveiller:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api-prix-immobilier-mlops/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests unitaires (modèle, dérive, API)
+        run: pytest -q
+      - name: Entraînement 2024, évaluation sur 2025 (suivi MLflow)
+        run: python training/train.py --annee-train 2024 --annee-test 2025
+      - name: Contrôle de dérive sur 2025
+        run: python monitoring/drift.py --annee 2025
+      - name: Construction de l'image Docker
+        run: docker build -t api-prix-immobilier .
+      - name: Test de bout en bout du conteneur
+        run: |
+          docker run -d --name api -p 8000:8000 api-prix-immobilier
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf -X POST localhost:8000/predict -H "Content-Type: application/json" \
+            -d '{"type_local":"Appartement","code_commune":"13208","surface":65,"pieces":3,"longitude":5.3806,"latitude":43.2540,"terrain":0,"mois":6}' \
+            | python -m json.tool | tee outputs/exemple_prediction.json
+          curl -sf localhost:8000/model-info > /dev/null
+          docker stop api
+      - name: Historique des expériences MLflow
+        run: |
+          python - <<'PY'
+          import mlflow, json
+          mlflow.set_tracking_uri("file:mlruns")
+          runs = mlflow.search_runs(experiment_names=["prix_m2_bouches_du_rhone"])
+          cols = [c for c in runs.columns if c.startswith(("metrics.", "params.annee"))] + ["start_time"]
+          runs[cols].to_csv("outputs/experiences_mlflow.csv", index=False)
+          print(runs[cols].to_string())
+          PY
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs model/metadata.json
+          git diff --cached --quiet || (git commit -m "Résultats MLOps : métriques, dérive, exemple de prédiction" && git pull --rebase && git push)

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi du modèle de prix immobilier — Bouches-du-Rhône</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --accent:#2457c5; --ok:#1f8a4c; --alerte:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1080px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 24px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:760px) { .grille { grid-template-columns:1fr; } }
+  .statut { display:inline-block; padding:3px 10px; border-radius:99px; font-weight:600; font-size:13px; color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow:auto; font-size:13px; }
+  .note { color:var(--doux); font-size:13px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Suivi du modèle de prix immobilier</h1>
+  <p class="sous">API de prédiction du prix au m² dans les Bouches-du-Rhône — entraînée sur les ventes 2024, évaluée et surveillée sur les ventes 2025 (DVF). <span id="version"></span></p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Erreur du modèle mois par mois (2025)</h2>
+      <svg id="mae" viewBox="0 0 480 220" width="100%"></svg>
+      <p class="note">Erreur absolue moyenne en €/m². La ligne pointillée est l'erreur de référence mesurée au test : une hausse durable déclenche le réentraînement.</p>
+    </section>
+    <section class="bloc">
+      <h2>Dérive des données : PSI par variable <span id="statut"></span></h2>
+      <svg id="psi" viewBox="0 0 480 220" width="100%"></svg>
+      <p class="note">Population Stability Index entre 2024 (entraînement) et 2025. Sous 0,1 : stable ; au-delà de 0,2 : alerte.</p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Exemple de prédiction servie par le conteneur</h2>
+      <p class="note">Appartement de 65 m², 3 pièces, Marseille 8<sup>e</sup>. Réponse réelle de l'image Docker, testée à chaque exécution du CI.</p>
+      <pre id="exemple">…</pre>
+    </section>
+    <section class="bloc">
+      <h2>Comparaison avec une référence simple</h2>
+      <table id="comparaison"></table>
+      <p class="note">La référence prédit le prix médian 2024 de la commune. Le modèle ajoute la surface, le type de bien, le terrain et la position exacte.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Appeler l'API</h2>
+<pre>docker build -t api-prix-immobilier .
+docker run -p 8000:8000 api-prix-immobilier
+
+curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
+  "type_local": "Appartement", "code_commune": "13208", "surface": 65, "pieces": 3,
+  "longitude": 5.3806, "latitude": 43.2540, "terrain": 0, "mois": 6 }'</pre>
+    <p class="note">Documentation interactive sur <code>localhost:8000/docs</code>. Code et méthode : <a href="https://github.com/FreeDAT/MyProjects/tree/main/api-prix-immobilier-mlops">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const charger = f => fetch("../outputs/" + f).then(r => r.ok ? r.json() : null).catch(() => null);
+
+Promise.all([charger("metriques.json"), charger("rapport_derive.json"), charger("exemple_prediction.json")]).then(([m, d, ex]) => {
+  if (!m || !d) { document.getElementById("kpis").innerHTML = "<p>Résultats en cours de génération par le CI.</p>"; return; }
+  document.getElementById("version").textContent = "Modèle " + m.version + ".";
+  const kpis = [
+    [fmt(m.mae_eur_m2) + " €/m²", "erreur absolue moyenne (2025)"],
+    [fmt(m.mape * 100, 1) + " %", "erreur relative moyenne"],
+    [fmt(m.couverture_intervalle_80 * 100, 0) + " %", "ventes dans la fourchette à 80 %"],
+    [fmt(m.n_test), "ventes 2025 évaluées"],
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  const s = document.getElementById("statut");
+  s.className = "statut"; s.style.background = d.statut === "OK" ? "var(--ok)" : "var(--alerte)"; s.textContent = d.statut;
+
+  // Erreur mensuelle
+  const svg = document.getElementById("mae"), pm = d.par_mois, W = 480, H = 220, g = 40, b = 30;
+  const max = Math.max(...pm.map(p => p.mae), d.mae_reference) * 1.15, x = i => g + i * (W - g - 10) / (pm.length - 1), y = v => H - b - v / max * (H - b - 10);
+  let h = "";
+  for (let t = 0; t <= max; t += 200) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(d.mae_reference)}" y2="${y(d.mae_reference)}" stroke="#9aa3af" stroke-dasharray="4 4"/>`;
+  h += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pm.map((p, i) => x(i) + "," + y(p.mae)).join(" ")}"/>`;
+  pm.forEach((p, i) => { h += `<circle cx="${x(i)}" cy="${y(p.mae)}" r="3.5" fill="var(--accent)"><title>${p.mois_vente} : ${fmt(p.mae)} €/m², ${fmt(p.ventes)} ventes</title></circle><text x="${x(i)}" y="${H - 10}" text-anchor="middle">${p.mois_vente.slice(5)}</text>`; });
+  svg.innerHTML = h;
+
+  // PSI
+  const ps = document.getElementById("psi"), e = Object.entries(d.psi), mx = Math.max(0.25, ...e.map(([, v]) => v) ) * 1.1, bw = (H - 20) / e.length;
+  const xp = v => 90 + v / mx * (W - 110);
+  let k = `<line x1="${xp(0.2)}" x2="${xp(0.2)}" y1="0" y2="${H - 10}" stroke="var(--alerte)" stroke-dasharray="4 4"/><text x="${xp(0.2) + 4}" y="12">seuil 0,2</text>`;
+  e.forEach(([n, v], i) => { const yy = 10 + i * bw; k += `<text x="84" y="${yy + bw / 2 + 4}" text-anchor="end">${n.replace("_", " ")}</text><rect x="90" y="${yy + 4}" width="${Math.max(2, xp(v) - 90)}" height="${bw - 10}" rx="3" fill="${v > 0.2 ? "var(--alerte)" : v > 0.1 ? "#d97706" : "var(--ok)"}"/><text x="${Math.max(2, xp(v) - 90) + 96}" y="${yy + bw / 2 + 4}">${fmt(v, 3)}</text>`; });
+  ps.innerHTML = k;
+
+  document.getElementById("exemple").textContent = ex ? JSON.stringify(ex, null, 2) : "Généré par le CI.";
+  const gain = 1 - m.mae_eur_m2 / m.mae_reference_mediane_commune;
+  document.getElementById("comparaison").innerHTML = `<tr><th></th><th class="n">Erreur moyenne</th></tr>
+    <tr><td>Prix médian de la commune</td><td class="n">${fmt(m.mae_reference_mediane_commune)} €/m²</td></tr>
+    <tr><td>Modèle (gradient boosting)</td><td class="n">${fmt(m.mae_eur_m2)} €/m²</td></tr>
+    <tr><td><strong>Gain</strong></td><td class="n"><strong>−${fmt(gain * 100, 0)} %</strong></td></tr>
+    <tr><td>R²</td><td class="n">${fmt(m.r2, 2)}</td></tr>
+    <tr><td>Largeur médiane de la fourchette</td><td class="n">${fmt(m.largeur_intervalle_mediane_eur_m2)} €/m²</td></tr>`;
+});
+</script>
+</body>
+</html>

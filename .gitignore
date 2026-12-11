@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 */data/*
 !*/data/.gitkeep
+api-prix-immobilier-mlops/model/*.joblib
+api-prix-immobilier-mlops/mlruns/

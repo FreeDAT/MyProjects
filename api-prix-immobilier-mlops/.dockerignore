@@ -1,0 +1,6 @@
+data/
+mlruns/
+tests/
+docs/
+outputs/
+**/__pycache__
