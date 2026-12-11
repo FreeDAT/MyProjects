@@ -98,7 +98,7 @@ def outre_mer(s: pd.DataFrame, extraction: pd.Timestamp, k: int = 3, fenetre: in
 
 
 # Pérennité à 5 ans mesurée par l'enquête Sine de l'Insee (activité réelle, hors micro-entrepreneurs)
-INSEE_SINE = {"societes_2014_5ans": 0.67, "ensemble_hors_micro_2014_5ans": 0.61, "ensemble_hors_micro_2018_5ans": 0.69,
+INSEE_SINE = {"societes_2014_5ans": 0.67, "societes_2018_5ans": 0.706, "ensemble_hors_micro_2014_5ans": 0.61, "ensemble_hors_micro_2018_5ans": 0.69,
               "micro_entrepreneurs_2018_5ans": 0.28}
 
 

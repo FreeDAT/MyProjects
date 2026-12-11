@@ -134,10 +134,11 @@ function carte() {
   document.getElementById("note_carte").textContent = L.length ? `Survie à 3 ans observée moins survie attendue compte tenu des secteurs et des cohortes du département. Plus faible : ${L[0].departement} (${fmt(L[0].ecart_points, 1)} points) ; plus forte : ${L[L.length - 1].departement} (+${fmt(L[L.length - 1].ecart_points, 1)} points).` : "";
 }
 function controle() {
-  const I = D.insee_sine || {}, s14 = cohorte("société commerciale", 2014), om = D.outre_mer || [];
+  const I = D.insee_sine || {}, om = D.outre_mer || [];
   const met = om.find(o => o.zone === "métropole"), dom = om.find(o => o.zone === "outre-mer");
   document.getElementById("controle").innerHTML = "<tr><th>Mesure</th><th class='n'>Répertoire Sirene</th><th class='n'>Insee, enquête Sine</th></tr>" +
-    (s14 && I.societes_2014_5ans ? `<tr><td>Sociétés créées en 2014, encore là 5 ans après</td><td class="n">${p100(s14.survie_5)}</td><td class="n">${p100(I.societes_2014_5ans)} encore actives</td></tr>` : "") +
+    [[2014, I.societes_2014_5ans], [2018, I.societes_2018_5ans]].map(([a, v]) => { const c = cohorte("société commerciale", a);
+      return c && v && c.survie_5 != null ? `<tr><td>Sociétés créées en ${a}, encore là 5 ans après</td><td class="n">${p100(c.survie_5, 1)} inscrites</td><td class="n">${p100(v, 1)} actives</td></tr>` : ""; }).join("") +
     (met && dom ? `<tr><td>Sociétés, survie à 3 ans : métropole / outre-mer</td><td class="n">${p100(met.survie_3, 1)} / ${p100(dom.survie_3, 1)}</td><td class="n">–</td></tr>` : "");
 }
 function flux() {
