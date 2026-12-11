@@ -6,3 +6,5 @@ __pycache__/
 !*/data/.gitkeep
 api-prix-immobilier-mlops/model/*.joblib
 api-prix-immobilier-mlops/mlruns/
+api-prix-immobilier-mlops/mlflow.db
+api-prix-immobilier-mlops/mlartifacts/

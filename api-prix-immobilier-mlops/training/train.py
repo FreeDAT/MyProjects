@@ -93,7 +93,7 @@ def main() -> None:
     import mlflow.sklearn
     MODEL.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
     train, test = preparer(telecharger(a.annee_train)), preparer(telecharger(a.annee_test))
-    mlflow.set_tracking_uri(f"file:{ROOT / 'mlruns'}")
+    mlflow.set_tracking_uri(f"sqlite:///{ROOT / 'mlflow.db'}")
     mlflow.set_experiment("prix_m2_bouches_du_rhone")
     with mlflow.start_run(run_name=f"train_{a.annee_train}_test_{a.annee_test}") as run:
         mlflow.log_params({"departement": DEP, "annee_train": a.annee_train, "annee_test": a.annee_test,

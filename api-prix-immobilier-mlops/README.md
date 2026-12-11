@@ -52,8 +52,8 @@ model/ (3 modèles : quantiles 10 %, 50 %, 90 % + métadonnées et profil de ré
 
 ```bash
 pip install -r requirements.txt
-python training/train.py --annee-train 2024 --annee-test 2025   # télécharge DVF, entraîne, trace dans mlruns/
-mlflow ui --backend-store-uri mlruns                              # compare les expériences
+python training/train.py --annee-train 2024 --annee-test 2025   # télécharge DVF, entraîne, trace dans mlflow.db
+mlflow ui --backend-store-uri sqlite:///mlflow.db                #  compare les expériences
 python monitoring/drift.py --annee 2025                           # rapport de dérive
 uvicorn app.main:app --reload                                     # API sur http://localhost:8000/docs
 pytest -q                                                         # 14 tests (modèle, dérive, API)

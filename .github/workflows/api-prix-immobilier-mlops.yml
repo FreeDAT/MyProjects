@@ -46,7 +46,7 @@ jobs:
         run: |
           python - <<'PY'
           import mlflow, json
-          mlflow.set_tracking_uri("file:mlruns")
+          mlflow.set_tracking_uri("sqlite:///mlflow.db")
           runs = mlflow.search_runs(experiment_names=["prix_m2_bouches_du_rhone"])
           cols = [c for c in runs.columns if c.startswith(("metrics.", "params.annee"))] + ["start_time"]
           runs[cols].to_csv("outputs/experiences_mlflow.csv", index=False)
