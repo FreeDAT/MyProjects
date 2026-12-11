@@ -5,6 +5,10 @@ on:
     paths: ["acces-medecins-2sfca/**", ".github/workflows/acces-medecins-2sfca.yml"]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -51,4 +55,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add outputs docs
           docker stop osrm || true
-          git diff --cached --quiet || (git commit -m "Résultats accès aux médecins" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "Résultats accès aux médecins" && for i in 1 2 3 4 5; do git pull --rebase && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
