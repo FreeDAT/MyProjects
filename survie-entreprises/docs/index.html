@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survie des entreprises françaises : qui tient 3 ans, 5 ans, 10 ans ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --soc:#2457c5; --ei:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .barre { height:10px; background:var(--soc); border-radius:2px; display:inline-block; vertical-align:middle; }
+  .legende { display:flex; gap:10px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; }
+  .legende i { display:inline-block; width:22px; height:10px; border-radius:2px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Survie des entreprises françaises : qui tient 3 ans, 5 ans, 10 ans ?</h1>
+  <p class="sous" id="sous">Toutes les entreprises du répertoire Sirene de l'Insee, lues avec DuckDB.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="horizons"></div>
+    <h2 id="titre_survie"></h2>
+    <svg id="survie" viewBox="0 0 1000 300" width="100%"></svg>
+    <div class="legende"><span><i style="background:var(--soc)"></i> sociétés commerciales</span><span><i style="background:var(--ei)"></i> entrepreneurs individuels (dont micro-entrepreneurs)</span></div>
+    <p class="note">Part des entreprises créées une année donnée qui ne sont pas cessées k ans après leur création. Seules les cohortes entièrement suivies sur k ans sont tracées.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <div class="outils" id="formes"></div>
+      <h2 id="titre_sections"></h2>
+      <table id="sections"></table>
+    </section>
+    <section class="bloc">
+      <h2>Effet territoire : à secteur égal, survit-on mieux ici ?</h2>
+      <svg id="carte" viewBox="0 0 520 540" width="100%"></svg>
+      <div class="legende" id="legende"></div>
+      <p class="note" id="note_carte"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Créations et cessations par mois</h2>
+    <svg id="flux" viewBox="0 0 1000 280" width="100%"></svg>
+    <p class="note">Les cessations des entrepreneurs individuels sont souvent enregistrées avec retard (radiation d'un micro-entrepreneur après deux ans sans chiffre d'affaires), d'où des pics administratifs.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Fichiers stock Sirene au format Parquet (unités légales et établissements), lus par DuckDB. Pour une unité légale cessée, la période en cours commence à la date de cessation. Département : celui de l'établissement siège. Effet territoire : standardisation indirecte, en appliquant aux créations du département les taux nationaux de chaque cohorte et de chaque secteur. Unités purgées écartées. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/survie-entreprises">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const p100 = (x, d = 0) => fmt(x * 100, d) + " %";
+let D, k = 3, forme = "société commerciale";
+const COUL = { "société commerciale": "#2457c5", "entrepreneur individuel": "#c2410c" };
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; return fetch("departements.geojson").then(r => r.ok ? r.json() : null).catch(() => null); })
+  .then(g => { D.geo = g; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+const cohorte = (f, c) => D.survie_par_cohorte.find(r => r.forme === f && r.cohorte === c);
+function init() {
+  const m = D.meta, c3 = D.derniere_cohorte_3ans, c5 = D.derniere_cohorte_5ans;
+  document.getElementById("sous").textContent = `${fmt(m.lignes.unites / 1e6, 1)} millions d'unités légales et ${fmt(m.lignes.etablissements / 1e6, 1)} millions d'établissements du répertoire Sirene (extraction du ${new Date(m.extraction).toLocaleDateString("fr-FR")}, ${fmt(m.octets / 1e9, 1)} Go de Parquet), lus avec DuckDB en ${fmt(m.secondes)} secondes.`;
+  const s3 = cohorte("société commerciale", c3), e3 = cohorte("entrepreneur individuel", c3), s5 = cohorte("société commerciale", c5), s10 = cohorte("société commerciale", c5 - 5);
+  document.getElementById("kpis").innerHTML = [
+    [fmt((m.lignes.unites + m.lignes.etablissements) / 1e6) + " M", "lignes lues (unités légales et établissements)"],
+    [s3 ? p100(s3.survie_3) : "–", `des sociétés commerciales créées en ${c3} sont encore actives 3 ans après (${s3 ? fmt(s3.creees) : ""} créations)`],
+    [e3 ? p100(e3.survie_3) : "–", `des entrepreneurs individuels créés en ${c3} sont encore actifs 3 ans après`],
+    [s10 && s10.survie_10 ? p100(s10.survie_10) : (s5 ? p100(s5.survie_5) : "–"), s10 && s10.survie_10 ? `des sociétés commerciales créées en ${c5 - 5} ont passé le cap des 10 ans` : `des sociétés créées en ${c5} ont passé 5 ans`],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  document.getElementById("horizons").innerHTML = [1, 2, 3, 5, 10].map(h => `<button data-k="${h}" class="${h === k ? "actif" : ""}">${h} an${h > 1 ? "s" : ""}</button>`).join("");
+  document.querySelectorAll("#horizons button").forEach(b => b.onclick = () => { k = +b.dataset.k; document.querySelectorAll("#horizons button").forEach(x => x.classList.toggle("actif", x === b)); survie(); });
+  document.getElementById("formes").innerHTML = Object.keys(COUL).map(f => `<button data-k="${f}" class="${f === forme ? "actif" : ""}">${f === "société commerciale" ? "Sociétés commerciales" : "Entrepreneurs individuels"}</button>`).join("");
+  document.querySelectorAll("#formes button").forEach(b => b.onclick = () => { forme = b.dataset.k; document.querySelectorAll("#formes button").forEach(x => x.classList.toggle("actif", x === b)); sections(); carte(); });
+  survie(); sections(); carte(); flux();
+}
+function survie() {
+  const W = 1000, H = 300, g = 50, b = 30, cle = "survie_" + k;
+  const R = D.survie_par_cohorte.filter(r => r.cohorte >= 1995 && r[cle] !== null && r[cle] !== undefined);
+  document.getElementById("titre_survie").textContent = `Part des entreprises encore actives ${k} an${k > 1 ? "s" : ""} après leur création, par année de création`;
+  const ans = [...new Set(R.map(r => r.cohorte))].sort(), x = a => g + (a - ans[0]) / Math.max(1, ans[ans.length - 1] - ans[0]) * (W - g - 20), y = v => H - b - v * (H - b - 10);
+  let h = "";
+  for (let v = 0; v <= 1; v += 0.2) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${p100(v)}</text>`;
+  ans.forEach(a => { if (a % 5 === 0) h += `<text x="${x(a)}" y="${H - 10}" text-anchor="middle">${a}</text>`; });
+  Object.entries(COUL).forEach(([f, c]) => {
+    const pts = R.filter(r => r.forme === f).map(r => [x(r.cohorte), y(r[cle]), r]);
+    h += `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
+    pts.forEach(([px, py, r]) => h += `<circle cx="${px}" cy="${py}" r="3" fill="${c}"><title>${r.cohorte} : ${p100(r[cle], 1)} (${fmt(r.creees)} créations)</title></circle>`);
+  });
+  document.getElementById("survie").innerHTML = h;
+}
+function sections() {
+  const S = D.sections[forme] || [];
+  document.getElementById("titre_sections").textContent = `Survie à 3 ans par secteur (cohortes ${S[0] ? S[0].cohortes : ""})`;
+  document.getElementById("sections").innerHTML = "<tr><th>Secteur</th><th class='n'>Créations</th><th>Survie à 3 ans</th></tr>" +
+    [...S].reverse().map(s => `<tr><td>${s.libelle}</td><td class="n">${fmt(s.creees)}</td><td><span class="barre" style="width:${(s.survie_3 * 140).toFixed(0)}px;background:${COUL[forme]}"></span> ${p100(s.survie_3)}</td></tr>`).join("");
+}
+function carte() {
+  const svg = document.getElementById("carte"), T = new Map((D.territoires[forme] || []).map(t => [t.departement, t]));
+  if (!D.geo) { svg.innerHTML = "<text x='10' y='20'>Carte indisponible</text>"; return; }
+  const W = 520, H = 540, lo0 = -5.2, lo1 = 9.7, la0 = 41.3, la1 = 51.2, kk = Math.cos(46.5 * Math.PI / 180), s = Math.min((W - 10) / ((lo1 - lo0) * kk), (H - 10) / (la1 - la0));
+  const px = lo => 5 + (lo - lo0) * kk * s, py = la => 5 + (la1 - la) * s;
+  const couleur = v => { if (v === undefined) return "#eef0f3"; const t = Math.max(-1, Math.min(1, v / 5)); return t < 0 ? `rgb(${215 + 40 * (1 + t)},${80 + 175 * (1 + t)},${60 + 195 * (1 + t)})` : `rgb(${255 - 200 * t},${255 - 120 * t},${255 - 60 * t})`; };
+  const anneaux = f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+  svg.innerHTML = D.geo.features.map(f => { const t = T.get(f.properties.code);
+    const d = anneaux(f).map(p => p.map(r => "M" + r.map(([lo, la]) => px(lo).toFixed(1) + "," + py(la).toFixed(1)).join("L") + "Z").join("")).join("");
+    return `<path d="${d}" fill="${couleur(t ? t.ecart_points : undefined)}" stroke="#fff" stroke-width=".6"><title>${f.properties.nom} : ${t ? (t.ecart_points > 0 ? "+" : "") + fmt(t.ecart_points, 1) + " points (survie " + p100(t.survie_observee, 1) + ", attendue " + p100(t.survie_attendue, 1) + ")" : "–"}</title></path>`; }).join("");
+  document.getElementById("legende").innerHTML = [-5, 0, 5].map(v => `<span><i style="background:${couleur(v)}"></i> ${v > 0 ? "+" : ""}${v} points</span>`).join("");
+  const L = D.territoires[forme] || [];
+  document.getElementById("note_carte").textContent = L.length ? `Survie à 3 ans observée moins survie attendue compte tenu des secteurs et des cohortes du département. Plus faible : ${L[0].departement} (${fmt(L[0].ecart_points, 1)} points) ; plus forte : ${L[L.length - 1].departement} (+${fmt(L[L.length - 1].ecart_points, 1)} points).` : "";
+}
+function flux() {
+  const F = D.flux_mensuels, W = 1000, H = 280, g = 60, b = 30, mois = [...new Set(F.map(f => f.mois))].sort();
+  const serie = (fo, c) => mois.map(m => (F.find(f => f.mois === m && f.forme === fo) || {})[c] || 0);
+  const series = [["société commerciale", "creations", "#2457c5", 2], ["société commerciale", "cessations", "#2457c5", 1.2], ["entrepreneur individuel", "creations", "#c2410c", 2], ["entrepreneur individuel", "cessations", "#c2410c", 1.2]];
+  const vals = series.map(([fo, c]) => serie(fo, c)), mx = Math.max(...vals.flat()) * 1.05, x = i => g + i * (W - g - 10) / (mois.length - 1), y = v => H - b - v / mx * (H - b - 10);
+  let h = "";
+  const pas = [5e3, 1e4, 2e4, 5e4, 1e5].find(p => mx / p <= 7);
+  for (let v = 0; v <= mx; v += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v / 1000)} k</text>`;
+  mois.forEach((m, i) => { if (m.endsWith("-01")) h += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${m.slice(0, 4)}</text>`; });
+  series.forEach(([fo, c, col, w], j) => { h += `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${c === "cessations" ? 'stroke-dasharray="4 3"' : ""} points="${vals[j].map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}"/>`;
+    h += `<text x="${W - 14}" y="${16 + j * 15}" text-anchor="end" style="fill:${col}">${c === "creations" ? "— créations" : "- - cessations"}, ${fo === "société commerciale" ? "sociétés" : "entrepreneurs individuels"}</text>`; });
+  document.getElementById("flux").innerHTML = h;
+}
+</script>
+</body>
+</html>
