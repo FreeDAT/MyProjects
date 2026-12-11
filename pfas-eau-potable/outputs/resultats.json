@@ -1,0 +1,492 @@
+{
+  "periode": [
+    "2023-01-09",
+    "2026-09-30"
+  ],
+  "periode_recente_depuis": "2025-01-01",
+  "resultats": 541207,
+  "prelevements_somme_20": 32628,
+  "part_prelevements_somme_20_quantifiee": 0.38872185193751185,
+  "part_prelevements_somme_20_au_dessus_0_1": 0.019070246630642752,
+  "exposition": {
+    "somme_20 > 0,1 µg/L (France, UE)": {
+      "reseaux_mesures": 17686,
+      "reseaux_en_depassement": 83,
+      "communes_couvertes": 32403,
+      "communes_au_moins_un_reseau": 180,
+      "habitants_borne_basse": 505122,
+      "habitants_borne_haute": 1016625,
+      "habitants_couverts": 66154794
+    },
+    "somme_4 > 0,02 µg/L (Allemagne 2028)": {
+      "reseaux_mesures": 8839,
+      "reseaux_en_depassement": 264,
+      "communes_couvertes": 16751,
+      "communes_au_moins_un_reseau": 857,
+      "habitants_borne_basse": 2676953,
+      "habitants_borne_haute": 3736688,
+      "habitants_couverts": 39587527
+    },
+    "somme_4 > 0,002 µg/L (Danemark)": {
+      "reseaux_mesures": 8839,
+      "reseaux_en_depassement": 1498,
+      "communes_couvertes": 16751,
+      "communes_au_moins_un_reseau": 3773,
+      "habitants_borne_basse": 13312184,
+      "habitants_borne_haute": 19528870,
+      "habitants_couverts": 39587527
+    }
+  },
+  "evolution_reseaux_en_depassement": [
+    {
+      "date": "2023Q1",
+      "mediane": 0.1275,
+      "prelevements": 18,
+      "part_au_dessus": 0.9444
+    },
+    {
+      "date": "2023Q2",
+      "mediane": 0.1295,
+      "prelevements": 14,
+      "part_au_dessus": 0.6429
+    },
+    {
+      "date": "2023Q3",
+      "mediane": 0.1557,
+      "prelevements": 13,
+      "part_au_dessus": 0.6923
+    },
+    {
+      "date": "2023Q4",
+      "mediane": 0.0942,
+      "prelevements": 16,
+      "part_au_dessus": 0.25
+    },
+    {
+      "date": "2024Q1",
+      "mediane": 0.127,
+      "prelevements": 60,
+      "part_au_dessus": 0.75
+    },
+    {
+      "date": "2024Q2",
+      "mediane": 0.0889,
+      "prelevements": 77,
+      "part_au_dessus": 0.4416
+    },
+    {
+      "date": "2024Q3",
+      "mediane": 0.102,
+      "prelevements": 80,
+      "part_au_dessus": 0.5375
+    },
+    {
+      "date": "2024Q4",
+      "mediane": 0.1225,
+      "prelevements": 94,
+      "part_au_dessus": 0.6809
+    },
+    {
+      "date": "2025Q1",
+      "mediane": 0.135,
+      "prelevements": 147,
+      "part_au_dessus": 0.7075
+    },
+    {
+      "date": "2025Q2",
+      "mediane": 0.126,
+      "prelevements": 227,
+      "part_au_dessus": 0.5859
+    },
+    {
+      "date": "2025Q3",
+      "mediane": 0.0945,
+      "prelevements": 316,
+      "part_au_dessus": 0.4873
+    },
+    {
+      "date": "2025Q4",
+      "mediane": 0.0635,
+      "prelevements": 274,
+      "part_au_dessus": 0.354
+    },
+    {
+      "date": "2026Q1",
+      "mediane": 0.049,
+      "prelevements": 217,
+      "part_au_dessus": 0.2258
+    },
+    {
+      "date": "2026Q2",
+      "mediane": 0.035,
+      "prelevements": 181,
+      "part_au_dessus": 0.1547
+    },
+    {
+      "date": "2026Q3",
+      "mediane": 0.032,
+      "prelevements": 189,
+      "part_au_dessus": 0.1534
+    }
+  ],
+  "signatures": {
+    "PFHxA + PFPeA": {
+      "PFBA": 0.0,
+      "PFPeA": 0.384,
+      "PFHxA": 0.424,
+      "PFHpA": 0.122,
+      "PFOA": 0.0,
+      "PFNA": 0.014,
+      "PFDA": 0.0,
+      "PFBS": 0.016,
+      "PFHxS": 0.04,
+      "PFOS": 0.0
+    },
+    "PFOS + PFHxS": {
+      "PFBA": 0.0,
+      "PFPeA": 0.0,
+      "PFHxA": 0.0,
+      "PFHpA": 0.0,
+      "PFOA": 0.0,
+      "PFNA": 0.006,
+      "PFDA": 0.0,
+      "PFBS": 0.055,
+      "PFHxS": 0.301,
+      "PFOS": 0.639
+    },
+    "PFOA + PFHpA": {
+      "PFBA": 0.003,
+      "PFPeA": 0.0,
+      "PFHxA": 0.023,
+      "PFHpA": 0.097,
+      "PFOA": 0.829,
+      "PFNA": 0.014,
+      "PFDA": 0.011,
+      "PFBS": 0.013,
+      "PFHxS": 0.0,
+      "PFOS": 0.009
+    },
+    "PFBA + PFPeA": {
+      "PFBA": 0.853,
+      "PFPeA": 0.087,
+      "PFHxA": 0.0,
+      "PFHpA": 0.0,
+      "PFOA": 0.0,
+      "PFNA": 0.006,
+      "PFDA": 0.0,
+      "PFBS": 0.034,
+      "PFHxS": 0.02,
+      "PFOS": 0.0
+    }
+  },
+  "signatures_part_prelevements": {
+    "PFOS + PFHxS": 0.332,
+    "PFBA + PFPeA": 0.247,
+    "PFOA + PFHpA": 0.219,
+    "PFHxA + PFPeA": 0.203
+  },
+  "foyers": [
+    {
+      "communes": 33,
+      "habitants": 160022.0,
+      "maximum": 0.216,
+      "departements": "38, 69",
+      "commune_principale": "Givors",
+      "lon": 4.7302,
+      "lat": 45.6626
+    },
+    {
+      "communes": 4,
+      "habitants": 74366.0,
+      "maximum": 0.104,
+      "departements": "73",
+      "commune_principale": "Chambery",
+      "lon": 5.9225,
+      "lat": 45.5542
+    },
+    {
+      "communes": 11,
+      "habitants": 60678.0,
+      "maximum": 0.72,
+      "departements": "68",
+      "commune_principale": "68297",
+      "lon": 7.5285,
+      "lat": 47.5959
+    },
+    {
+      "communes": 7,
+      "habitants": 57612.0,
+      "maximum": 0.107,
+      "departements": "38",
+      "commune_principale": "Villefontaine",
+      "lon": 5.1601,
+      "lat": 45.6259
+    },
+    {
+      "communes": 7,
+      "habitants": 51402.0,
+      "maximum": 0.139,
+      "departements": "59",
+      "commune_principale": "Maubeuge",
+      "lon": 4.0019,
+      "lat": 50.2751
+    },
+    {
+      "communes": 5,
+      "habitants": 40230.0,
+      "maximum": 0.28,
+      "departements": "57",
+      "commune_principale": "57480",
+      "lon": 6.1252,
+      "lat": 49.0718
+    },
+    {
+      "communes": 6,
+      "habitants": 29631.0,
+      "maximum": 0.135,
+      "departements": "39",
+      "commune_principale": "Dole",
+      "lon": 5.4802,
+      "lat": 47.0627
+    },
+    {
+      "communes": 3,
+      "habitants": 28920.0,
+      "maximum": 0.102,
+      "departements": "77",
+      "commune_principale": "Montereau Fault Yonne",
+      "lon": 2.931,
+      "lat": 48.3813
+    },
+    {
+      "communes": 4,
+      "habitants": 24779.0,
+      "maximum": 0.165,
+      "departements": "16",
+      "commune_principale": "Cognac",
+      "lon": -0.304,
+      "lat": 45.6928
+    },
+    {
+      "communes": 4,
+      "habitants": 21151.0,
+      "maximum": 0.428,
+      "departements": "22",
+      "commune_principale": "Plerin",
+      "lon": -2.8585,
+      "lat": 48.5328
+    },
+    {
+      "communes": 32,
+      "habitants": 13732.0,
+      "maximum": 0.513,
+      "departements": "70",
+      "commune_principale": "Port-sur-Saone",
+      "lon": 6.1699,
+      "lat": 47.7131
+    },
+    {
+      "communes": 11,
+      "habitants": 12998.0,
+      "maximum": 0.153,
+      "departements": "01",
+      "commune_principale": "Montmerle-sur-Saone",
+      "lon": 4.8083,
+      "lat": 46.094
+    },
+    {
+      "communes": 3,
+      "habitants": 8563.0,
+      "maximum": 0.16,
+      "departements": "38",
+      "commune_principale": "Saint-Etienne-de-Saint-Geoirs",
+      "lon": 5.4347,
+      "lat": 45.3377
+    },
+    {
+      "communes": 3,
+      "habitants": 8425.0,
+      "maximum": 0.175,
+      "departements": "34",
+      "commune_principale": "Lunel-Viel",
+      "lon": 4.108,
+      "lat": 43.6593
+    },
+    {
+      "communes": 4,
+      "habitants": 6485.0,
+      "maximum": 0.101,
+      "departements": "28",
+      "commune_principale": "Brou",
+      "lon": 1.2122,
+      "lat": 48.199
+    }
+  ],
+  "reseaux_les_plus_touches": [
+    {
+      "reseau": "055000702",
+      "parametre": "somme_20",
+      "maximum": 4.1,
+      "derniere": 2.8,
+      "prelevements": 17,
+      "date_derniere": "2026-09-10",
+      "nom_reseau": "JUVIGNY SUR LOISON",
+      "distributeur": "MAIRIE DE JUVIGNY-SUR-LOISON",
+      "commune_prelevement": "55262"
+    },
+    {
+      "reseau": "055000741",
+      "parametre": "somme_20",
+      "maximum": 3.5,
+      "derniere": 3.5,
+      "prelevements": 17,
+      "date_derniere": "2026-09-10",
+      "nom_reseau": "LOUPPY SUR LOISON",
+      "distributeur": "MAIRIE DE LOUPPY-SUR-LOISON",
+      "commune_prelevement": "55306"
+    },
+    {
+      "reseau": "008000855",
+      "parametre": "somme_20",
+      "maximum": 2.729,
+      "derniere": 2.099,
+      "prelevements": 16,
+      "date_derniere": "2026-01-12",
+      "nom_reseau": "VILLY",
+      "distributeur": "MAIRIE DE VILLY",
+      "commune_prelevement": "08485"
+    },
+    {
+      "reseau": "055000677",
+      "parametre": "somme_20",
+      "maximum": 2.0,
+      "derniere": 2.0,
+      "prelevements": 17,
+      "date_derniere": "2026-09-10",
+      "nom_reseau": "HAN LES JUVIGNY",
+      "distributeur": "MAIRIE DE HAN-LES-JUVIGNY",
+      "commune_prelevement": "55226"
+    },
+    {
+      "reseau": "007001560",
+      "parametre": "somme_20",
+      "maximum": 1.207,
+      "derniere": 0.086,
+      "prelevements": 24,
+      "date_derniere": "2026-09-29",
+      "nom_reseau": "MARIAC TRAPAYAC",
+      "distributeur": "SAUR ANNONAY",
+      "commune_prelevement": "07150"
+    },
+    {
+      "reseau": "008000668",
+      "parametre": "somme_20",
+      "maximum": 1.19,
+      "derniere": 0.0,
+      "prelevements": 18,
+      "date_derniere": "2026-07-24",
+      "nom_reseau": "HARAUCOURT",
+      "distributeur": "MAIRIE DE HARAUCOURT",
+      "commune_prelevement": "08211"
+    },
+    {
+      "reseau": "088001192",
+      "parametre": "somme_20",
+      "maximum": 1.1,
+      "derniere": 0.0,
+      "prelevements": 15,
+      "date_derniere": "2026-07-31",
+      "nom_reseau": "ARRENTES-DE-CORCIEUX",
+      "distributeur": "COMMUNAUTE D'AGGLOMERATION DE SAINT-DIE-DES-VOSGES",
+      "commune_prelevement": "88014"
+    },
+    {
+      "reseau": "068006583",
+      "parametre": "somme_20",
+      "maximum": 0.72,
+      "derniere": 0.055,
+      "prelevements": 25,
+      "date_derniere": "2026-09-29",
+      "nom_reseau": "BLOTZHEIM",
+      "distributeur": "VEOLIA EAU",
+      "commune_prelevement": "68042"
+    },
+    {
+      "reseau": "008000714",
+      "parametre": "somme_20",
+      "maximum": 0.706,
+      "derniere": 0.706,
+      "prelevements": 5,
+      "date_derniere": "2026-01-14",
+      "nom_reseau": "MALANDRY",
+      "distributeur": "MAIRIE DE MALANDRY",
+      "commune_prelevement": "08269"
+    },
+    {
+      "reseau": "008000627",
+      "parametre": "somme_20",
+      "maximum": 0.648,
+      "derniere": 0.0,
+      "prelevements": 11,
+      "date_derniere": "2026-06-03",
+      "nom_reseau": "LA FERTE SUR CHIERS",
+      "distributeur": "MAIRIE DE LA FERTE-SUR-CHIERS",
+      "commune_prelevement": "08168"
+    },
+    {
+      "reseau": "008000994",
+      "parametre": "somme_20",
+      "maximum": 0.623,
+      "derniere": 0.623,
+      "prelevements": 11,
+      "date_derniere": "2026-05-20",
+      "nom_reseau": "S20 VALLEE DE LA CHIERS",
+      "distributeur": "SIAEP DE LA VALLÉE DE LA CHIERS",
+      "commune_prelevement": "08067"
+    },
+    {
+      "reseau": "013001457",
+      "parametre": "somme_20",
+      "maximum": 0.585,
+      "derniere": 0.0,
+      "prelevements": 74,
+      "date_derniere": "2026-04-16",
+      "nom_reseau": "RESEAU GRAND PORT MARITIME DE MARSEILLE - RESEAU ZIF",
+      "distributeur": "GD PORT MARITIME DE MARSEILLE OUEST",
+      "commune_prelevement": "13039"
+    },
+    {
+      "reseau": "057000138",
+      "parametre": "somme_20",
+      "maximum": 0.58,
+      "derniere": 0.015,
+      "prelevements": 6,
+      "date_derniere": "2025-09-29",
+      "nom_reseau": "BOUST",
+      "distributeur": "VEOLIA EAU REGION EST",
+      "commune_prelevement": "57104"
+    },
+    {
+      "reseau": "068001081",
+      "parametre": "somme_20",
+      "maximum": 0.56,
+      "derniere": 0.017,
+      "prelevements": 24,
+      "date_derniere": "2026-09-11",
+      "nom_reseau": "NEUWILLER",
+      "distributeur": "SAINT LOUIS AGGLOMERATION - AEP",
+      "commune_prelevement": "68232"
+    },
+    {
+      "reseau": "070000832",
+      "parametre": "somme_20",
+      "maximum": 0.513,
+      "derniere": 0.074,
+      "prelevements": 6,
+      "date_derniere": "2026-08-12",
+      "nom_reseau": "SIAEP DE BREUCHES",
+      "distributeur": "GAZ ET EAUX",
+      "commune_prelevement": "70213"
+    }
+  ]
+}
