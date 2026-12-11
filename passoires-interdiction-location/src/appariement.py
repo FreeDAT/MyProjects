@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 DISTANCE, ECART_SURFACE, JOURS_AVANT, JOURS_APRES = 30.0, 0.03, 730, 31
 COLONNES_DPE = ["numero_dpe", "etiquette_dpe", "etiquette_ges", "periode_construction", "conso_5_usages_par_m2_ep",
                 "conso_5_usages_par_m2_ef", "emission_ges_5_usages_par_m2", "type_energie_principale_chauffage",
-                "surface_habitable_logement", "date_dpe", "version_dpe"]
+                "surface_habitable_logement", "date_dpe", "version_dpe", "etiquette_publiee"]
 
 
 def projeter(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:

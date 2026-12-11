@@ -41,6 +41,44 @@ PERIODES = {"2022": "avant interdiction", "2023-2024": "G+ interdits", "2025+": 
 TRIMESTRE_REF = "2022Q1"
 
 
+# ---------- 0. Valeurs d'origine (coefficient de l'électricité en vigueur le jour du diagnostic) ----------
+COEF_AVANT, COEF_APRES, DATE_REFORME = 2.3, 1.9, pd.Timestamp("2026-01-01")
+
+
+def reconstituer_valeurs_d_origine(dpe: pd.DataFrame) -> pd.DataFrame:
+    """La base de l'ADEME publie les DPE antérieurs à 2026 recalculés avec le nouveau coefficient de l'électricité
+    (1,9) : le rapport énergie primaire / énergie finale des logements tout électriques y vaut 1,90 dès 2022, et
+    l'étiquette publiée est celle qu'on obtient avec ce coefficient. Or l'étiquette remise le jour du diagnostic, celle
+    qui décidait de l'interdiction de louer, reposait sur 2,3. Hors électricité le coefficient vaut 1 :
+    ep = ef_autres + 1,9 × ef_élec et ef = ef_autres + ef_élec, d'où ef_élec = (ep − ef) / 0,9 et
+    ep d'origine = ep + 0,4 × ef_élec. Au-delà de 40 m², l'étiquette d'origine est recalculée (la plus mauvaise des
+    lettres énergie et climat ; les émissions ne dépendent pas du coefficient). En dessous, les seuils ont changé en
+    juillet 2024 : on garde l'étiquette publiée."""
+    d = dpe.copy()
+    d["conso_ep_publiee"], d["etiquette_publiee"] = d["conso_5_usages_par_m2_ep"], d["etiquette_dpe"]
+    ep, ef = d["conso_5_usages_par_m2_ep"], d["conso_5_usages_par_m2_ef"]
+    elec = ((ep - ef) / (COEF_APRES - 1)).clip(lower=0).clip(upper=ef)
+    ok = (d["date_dpe"] < DATE_REFORME) & elec.notna()
+    d.loc[ok, "conso_5_usages_par_m2_ep"] = (ep + (COEF_AVANT - COEF_APRES) * elec)[ok].round(1)
+    grand = ok & (d["surface_habitable_logement"] > 40) & d["emission_ges_5_usages_par_m2"].notna()
+    d.loc[grand, "etiquette_dpe"] = etiquette_attendue(d.loc[grand, "conso_5_usages_par_m2_ep"], d.loc[grand, "emission_ges_5_usages_par_m2"])
+    return d
+
+
+def controle_coefficient(dpe: pd.DataFrame) -> list[dict]:
+    """Rapport énergie primaire / finale des logements chauffés à l'électricité, par année de diagnostic :
+    s'il reste à 1,9 avant 2026, la base a été recalculée avec le nouveau coefficient."""
+    e = dpe[dpe["type_energie_principale_chauffage"].eq("Électricité") & (dpe["conso_5_usages_par_m2_ef"] > 0)]
+    r = (e["conso_ep_publiee"] / e["conso_5_usages_par_m2_ef"]).groupby(e["date_dpe"].dt.year)
+    a = dpe[dpe["date_dpe"] < DATE_REFORME]
+    change = a["etiquette_publiee"].ne(a["etiquette_dpe"]).groupby(a["date_dpe"].dt.year).mean()
+    g = a[a["etiquette_dpe"].eq("G")]
+    plus_g = g["etiquette_publiee"].ne("G").groupby(g["date_dpe"].dt.year).mean()
+    return [{"annee": int(y), "rapport_mediane": float(v.median()), "rapport_p95": float(v.quantile(0.95)),
+             "part_etiquette_changee": float(change.get(y, np.nan)), "part_G_plus_G_dans_la_base": float(plus_g.get(y, np.nan))}
+            for y, v in r]
+
+
 # ---------- Préparation de l'échantillon apparié ----------
 def periode(d: pd.Series) -> pd.Series:
     a = d.dt.year
@@ -321,7 +359,9 @@ def volumes(m: pd.DataFrame, dpe: pd.DataFrame) -> dict:
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    dpe, ventes = charger_dpe(), charger_ventes()
+    dpe_publie, ventes = charger_dpe(), charger_ventes()
+    dpe = reconstituer_valeurs_d_origine(dpe_publie)
+    dpe_publie = dpe.assign(conso_5_usages_par_m2_ep=dpe["conso_ep_publiee"], etiquette_dpe=dpe["etiquette_publiee"])
     m = preparer(apparier(ventes, dpe))
     m = m[m["date"] >= "2022-01-01"]
     print(f"{len(ventes):,} ventes, {len(dpe):,} DPE, {len(m):,} ventes appariées, dont {int(m['eti_G'].sum()):,} classées G")
@@ -331,7 +371,9 @@ def main() -> None:
         "ventes": int(len(ventes)), "diagnostics": int(len(dpe)), "ventes_appariees": int(len(m)),
         "ventes_appariees_plus_40m2": int(len(principal)),
         "ventes_par_etiquette": principal["etiquette_dpe"].value_counts().sort_index().to_dict(),
+        "ventes_par_etiquette_publiee": principal["etiquette_publiee"].value_counts().sort_index().to_dict() if "etiquette_publiee" in principal else {},
         "periode_ventes": [str(m["date"].min().date()), str(m["date"].max().date())],
+        "controle_coefficient": controle_coefficient(dpe),
     }
     es = event_study(principal)
     es.to_csv(OUT / "event_study_G.csv", index=False)
@@ -351,6 +393,7 @@ def main() -> None:
     tri = synthese_tri(b)
     tri.to_csv(OUT / "tri_aux_seuils.csv", index=False)
     res["tri_aux_seuils"] = tri.to_dict("records")
+    res["tri_aux_seuils_valeurs_publiees"] = synthese_tri(balayage(dpe_publie)).to_dict("records")
     dpe["mois"] = dpe["date_dpe"].dt.to_period("M").astype(str)
     dpe["chauffage"] = np.where(dpe["type_energie_principale_chauffage"].eq("Électricité"), "électricité", "autres énergies")
     dpe["annee_dpe"] = dpe["date_dpe"].dt.year
@@ -359,7 +402,8 @@ def main() -> None:
     if "version_dpe" in dpe:
         res["tri_par_version"] = tri_par_sous_groupe(dpe[dpe["date_dpe"] >= "2025-01-01"], "version_dpe").to_dict("records")
     res["histogrammes"] = {str(s): histogrammes(dpe, s) for s in (250, 330, 420)}
-    res["rupture_2026"] = rupture_2026(dpe)
+    res["histogrammes_valeurs_publiees"] = {str(s): histogrammes(dpe_publie, s) for s in (250, 330, 420)}
+    res["rupture_2026"] = rupture_2026(dpe_publie)
     res["volumes"] = volumes(principal, dpe)
     res["prix_median_G"] = float(principal.loc[principal["eti_G"] == 1, "valeur_fonciere"].median())
     (OUT / "resultats.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float))

@@ -104,3 +104,16 @@ def test_etiquette_attendue_prend_la_plus_mauvaise_des_deux():
     ep = pd.Series([69, 70, 249, 250, 419, 420])
     ges = pd.Series([5, 5, 5, 60, 101, 5])
     assert etiquette_attendue(ep, ges).tolist() == ["A", "B", "D", "E", "G", "G"]
+
+
+def test_valeurs_d_origine_avec_le_coefficient_2_3():
+    from analyses import reconstituer_valeurs_d_origine
+    d = pd.DataFrame({"date_dpe": pd.to_datetime(["2024-05-01", "2024-05-01", "2026-03-01"]),
+                      "conso_5_usages_par_m2_ep": [380.0, 300.0, 380.0], "conso_5_usages_par_m2_ef": [200.0, 300.0, 200.0],
+                      "emission_ges_5_usages_par_m2": [10.0, 60.0, 10.0], "surface_habitable_logement": [60, 60, 60],
+                      "etiquette_dpe": ["F", "E", "F"]})
+    r = reconstituer_valeurs_d_origine(d)
+    # tout électrique en 2024 : 380 / 1,9 × 2,3 = 460 → G le jour du diagnostic
+    assert r["conso_5_usages_par_m2_ep"].tolist() == [460.0, 300.0, 380.0]
+    assert r["etiquette_dpe"].tolist() == ["G", "E", "F"]
+    assert r["etiquette_publiee"].tolist() == ["F", "E", "F"]
