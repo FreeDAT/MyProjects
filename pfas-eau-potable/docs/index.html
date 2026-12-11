@@ -60,7 +60,7 @@
     <section class="bloc">
       <h2>Les réseaux en dépassement s'améliorent-ils ?</h2>
       <svg id="evolution" viewBox="0 0 520 250" width="100%"></svg>
-      <p class="note">Part des prélèvements au-dessus de 0,1 µg/L, par trimestre, dans les réseaux qui ont dépassé la limite depuis 2025 et qui ont été mesurés en 2025 comme en 2026 (à réseaux constants).</p>
+      <p class="note">Part des prélèvements au-dessus de 0,1 µg/L, par trimestre, dans les réseaux qui ont dépassé la limite depuis 2025 et qui ont été mesurés en 2025 comme en 2026 (à réseaux constants). Barres claires : moins de 30 prélèvements dans le trimestre. Ces réseaux ont été choisis parce qu'ils ont dépassé : une partie de la baisse est un simple retour vers la moyenne.</p>
     </section>
   </div>
 
@@ -116,7 +116,7 @@ function evolution(E) {
   const x = i => g + (i + 0.5) * (W - g - 10) / n, y = v => H - b - v / mx * (H - b - 10);
   let h = "";
   for (let t = 0; t <= mx; t += 0.2) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t * 100)} %</text>`;
-  E.forEach((e, i) => { h += `<rect x="${x(i) - 12}" y="${y(e.part_au_dessus)}" width="24" height="${H - b - y(e.part_au_dessus)}" fill="#b91c1c" rx="3"><title>${e.date} : ${fmt(e.part_au_dessus * 100)} % de ${e.prelevements} prélèvements</title></rect><text x="${x(i)}" y="${H - 14}" text-anchor="middle">${e.date.replace("Q", " T")}</text>`; });
+  E.forEach((e, i) => { h += `<rect x="${x(i) - 12}" y="${y(e.part_au_dessus)}" width="24" height="${H - b - y(e.part_au_dessus)}" fill="${e.prelevements < 30 ? "#e7a3a3" : "#b91c1c"}" rx="3"><title>${e.date} : ${fmt(e.part_au_dessus * 100)} % de ${e.prelevements} prélèvements</title></rect>` + (e.date.endsWith("Q1") ? `<text x="${x(i) - 14}" y="${H - 14}">${e.date.slice(0, 4)}</text><line x1="${x(i) - 16}" x2="${x(i) - 16}" y1="${H - b}" y2="${H - b + 6}" stroke="#9aa3af"/>` : ""); });
   document.getElementById("evolution").innerHTML = h;
 }
 </script>
