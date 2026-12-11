@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prix à la pompe : la fusée et la plume</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --hausse:#c2410c; --baisse:#2457c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:860px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .kpi { margin-bottom:0; } .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .outils { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  select { font:inherit; padding:6px 10px; border:1px solid var(--ligne); border-radius:6px; background:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  a { color:var(--baisse); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prix à la pompe : montent-ils plus vite qu'ils ne baissent ?</h1>
+  <p class="sous">Chaque changement de prix de chaque station-service de France depuis 2023, comparé au prix de gros des carburants. Économistes et automobilistes appellent cela l'effet « fusée et plume » : les prix montent comme une fusée et redescendent comme une plume.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils">
+      <select id="carburant"><option value="gazole">Gazole</option><option value="sp95_e10">SP95-E10</option></select>
+      <select id="groupe"><option value="toutes">Toutes les stations</option><option value="isolees">Stations isolées</option><option value="concurrence_forte">Stations très concurrencées</option><option value="autoroute">Autoroutes</option></select>
+      <select id="cout"><option value="produit">Coût : prix de gros du carburant</option><option value="brent">Coût : pétrole brut (Brent)</option></select>
+    </div>
+    <h2>Part d'une variation de coût répercutée à la pompe, jour après jour</h2>
+    <svg id="cpf" viewBox="0 0 1000 330" width="100%"></svg>
+    <p class="note">Une hausse (ou une baisse) de 1 centime du coût de gros, combien de centimes à la pompe au bout de n jours ? Prix hors TVA, intervalles de confiance à 95 % (Newey-West).</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Marge brute (prix hors TVA moins coût de gros), en centimes par litre</h2>
+    <svg id="marge" viewBox="0 0 1000 260" width="100%"></svg>
+    <p class="note">Moyennes hebdomadaires. La marge brute inclut les taxes fixes (TICPE), le transport, le stockage et la marge de distribution : on lit ici ses variations, pas son niveau.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Concurrence locale et asymétrie</h2>
+    <table id="groupes"></table>
+    <p class="note">Concurrentes : autres stations à moins de 3 km à vol d'oiseau.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Pour chaque jour, prix médian des stations (prix mis à jour depuis moins de 7 jours). Modèle à retards échelonnés sur 42 jours, séparant les hausses et les baisses du coût : Δp<sub>t</sub> = Σ β⁺<sub>i</sub> Δc⁺<sub>t−i</sub> + Σ β⁻<sub>i</sub> Δc⁻<sub>t−i</sub>. Coût de gros : diesel et essence au port de New York (FRED), convertis en euros par litre ; le marché de référence européen (Rotterdam) n'est pas en accès libre. Période : à partir de 2023, après la fin des remises carburant de 2022. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/prix-carburants-asymetrie">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+let D;
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+const cle = () => { const c = document.getElementById("carburant").value, g = document.getElementById("groupe").value, k = document.getElementById("cout").value;
+  return `${c}|${g}|${k === "brent" ? "brent" : (c === "gazole" ? "gros_gazole" : "gros_essence")}`; };
+function modele(c, g, cout) { return D.resultats.modeles.find(m => m.carburant === c && m.groupe === g && m.cout === cout); }
+function init() {
+  const g = modele("gazole", "toutes", "gros_gazole") || D.resultats.modeles[0], e = modele("sp95_e10", "toutes", "gros_essence");
+  document.getElementById("kpis").innerHTML = [
+    [`${g.demi_vie_hausse_jours} j / ${g.demi_vie_baisse_jours} j`, "pour répercuter la moitié d'une hausse / d'une baisse du gazole"],
+    [`${fmt(g.transmission_hausse_7j * 100)} % / ${fmt(g.transmission_baisse_7j * 100)} %`, "d'une hausse / d'une baisse transmise en une semaine (gazole)"],
+    [`${fmt(g.surcout_moyen_c_par_litre_ttc, 1)} c€/L`, "payés en moyenne en plus à cause de la lenteur des baisses (gazole)"],
+    [e ? `${fmt(e.surcout_moyen_c_par_litre_ttc, 1)} c€/L` : "–", "idem pour le SP95-E10"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  ["carburant", "groupe", "cout"].forEach(id => document.getElementById(id).onchange = courbe);
+  courbe(); marge(); groupes();
+}
+function courbe() {
+  let k = cle(); if (!D.courbes[k]) { document.getElementById("cout").value = "produit"; k = cle(); }
+  const c = D.courbes[k], W = 1000, H = 330, g = 50, b = 30, n = c.jour.length;
+  const vals = [...c.hausse_haut, ...c.baisse_haut, ...c.hausse_bas, ...c.baisse_bas], mn = Math.min(0, ...vals), mx = Math.max(1.1, ...vals);
+  const x = j => g + j / (n - 1) * (W - g - 20), y = v => H - b - (v - mn) / (mx - mn) * (H - b - 10);
+  let h = "";
+  for (let t = Math.ceil(mn * 4) / 4; t <= mx; t += 0.25) h += `<line x1="${g}" x2="${W - 20}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t * 100)} %</text>`;
+  for (let j = 0; j < n; j += 7) h += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${j} j</text>`;
+  const bande = (bas, haut, col) => `<polygon fill="${col}" fill-opacity="0.12" points="${c.jour.map((j, i) => x(j) + "," + y(haut[i])).join(" ")} ${[...c.jour].reverse().map((j, i) => x(j) + "," + y(bas[n - 1 - i])).join(" ")}"/>`;
+  const ligne = (v, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${c.jour.map((j, i) => x(j) + "," + y(v[i])).join(" ")}"/>`;
+  h += bande(c.hausse_bas, c.hausse_haut, "#c2410c") + bande(c.baisse_bas, c.baisse_haut, "#2457c5") + ligne(c.hausse, "#c2410c") + ligne(c.baisse, "#2457c5");
+  h += `<text x="${W - 160}" y="${y(c.hausse[n - 1]) - 8}" style="fill:#c2410c">hausses du coût</text><text x="${W - 160}" y="${y(c.baisse[n - 1]) + 18}" style="fill:#2457c5">baisses du coût</text>`;
+  document.getElementById("cpf").innerHTML = h;
+}
+function marge() {
+  const s = D.series[document.getElementById("carburant").value] || Object.values(D.series)[0], W = 1000, H = 260, g = 50, b = 30, n = s.semaine.length;
+  const v = s.marge_brute, mn = Math.min(...v) - 2, mx = Math.max(...v) + 2;
+  const x = i => g + i / (n - 1) * (W - g - 20), y = u => H - b - (u - mn) / (mx - mn) * (H - b - 10);
+  let h = "";
+  for (let t = Math.ceil(mn / 5) * 5; t <= mx; t += 5) h += `<line x1="${g}" x2="${W - 20}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  s.semaine.forEach((d, i) => { if (d.endsWith("-01") || i % 13 === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${d.slice(0, 7)}</text>`; });
+  h += `<polyline fill="none" stroke="#1d2433" stroke-width="2" points="${v.map((u, i) => x(i) + "," + y(u)).join(" ")}"/>`;
+  document.getElementById("marge").innerHTML = h;
+}
+function groupes() {
+  const rows = D.resultats.modeles.filter(m => m.cout !== "brent");
+  document.getElementById("groupes").innerHTML = "<tr><th>Carburant</th><th>Groupe</th><th class='n'>Stations</th><th class='n'>Demi-vie hausse</th><th class='n'>Demi-vie baisse</th><th class='n'>Écart maximal</th></tr>" +
+    rows.map(m => `<tr><td>${D.libelles[m.carburant]}</td><td>${D.libelles[m.groupe]}</td><td class="n">${fmt(m.stations_medianes)}</td><td class="n">${m.demi_vie_hausse_jours} j</td><td class="n">${m.demi_vie_baisse_jours} j</td><td class="n">${fmt(m.ecart_max * 100)} pts (jour ${m.jour_ecart_max})</td></tr>`).join("");
+  document.getElementById("carburant").addEventListener("change", marge);
+}
+</script>
+</body>
+</html>
