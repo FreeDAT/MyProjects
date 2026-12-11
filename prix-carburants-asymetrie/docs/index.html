@@ -53,7 +53,7 @@
 
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Pour chaque jour, prix médian des stations (prix mis à jour depuis moins de 7 jours). Modèle à retards échelonnés sur 42 jours, séparant les hausses et les baisses du coût : Δp<sub>t</sub> = Σ β⁺<sub>i</sub> Δc⁺<sub>t−i</sub> + Σ β⁻<sub>i</sub> Δc⁻<sub>t−i</sub>. Coût de gros : diesel et essence au port de New York (FRED), convertis en euros par litre ; le marché de référence européen (Rotterdam) n'est pas en accès libre. Période : à partir de 2023, après la fin des remises carburant de 2022. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/prix-carburants-asymetrie">dépôt GitHub</a>.</p>
+    <p class="note">Pour chaque jour, prix médian des stations (prix mis à jour depuis moins de 7 jours). Modèle à retards échelonnés sur 42 jours, séparant les hausses et les baisses du coût : Δp<sub>t</sub> = Σ β⁺<sub>i</sub> Δc⁺<sub>t−i</sub> + Σ β⁻<sub>i</sub> Δc⁻<sub>t−i</sub>. Coût de gros : diesel et essence au port de New York (FRED, ou à défaut l'EIA américaine), convertis en euros par litre au taux de change de la BCE ; le marché de référence européen (Rotterdam) n'est pas en accès libre. Période : à partir de 2023, après la fin des remises carburant de 2022. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/prix-carburants-asymetrie">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -80,12 +80,12 @@ function courbe() {
   const vals = [...c.hausse_haut, ...c.baisse_haut, ...c.hausse_bas, ...c.baisse_bas], mn = Math.min(0, ...vals), mx = Math.max(1.1, ...vals);
   const x = j => g + j / (n - 1) * (W - g - 20), y = v => H - b - (v - mn) / (mx - mn) * (H - b - 10);
   let h = "";
-  for (let t = Math.ceil(mn * 4) / 4; t <= mx; t += 0.25) h += `<line x1="${g}" x2="${W - 20}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t * 100)} %</text>`;
+  for (let t = Math.ceil(mn * 4) / 4; t <= mx; t += 0.25) h += `<line x1="${g}" x2="${W - 20}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Math.round(t * 100) || 0)} %</text>`;
   for (let j = 0; j < n; j += 7) h += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${j} j</text>`;
   const bande = (bas, haut, col) => `<polygon fill="${col}" fill-opacity="0.12" points="${c.jour.map((j, i) => x(j) + "," + y(haut[i])).join(" ")} ${[...c.jour].reverse().map((j, i) => x(j) + "," + y(bas[n - 1 - i])).join(" ")}"/>`;
   const ligne = (v, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${c.jour.map((j, i) => x(j) + "," + y(v[i])).join(" ")}"/>`;
   h += bande(c.hausse_bas, c.hausse_haut, "#c2410c") + bande(c.baisse_bas, c.baisse_haut, "#2457c5") + ligne(c.hausse, "#c2410c") + ligne(c.baisse, "#2457c5");
-  h += `<text x="${W - 160}" y="${y(c.hausse[n - 1]) - 8}" style="fill:#c2410c">hausses du coût</text><text x="${W - 160}" y="${y(c.baisse[n - 1]) + 18}" style="fill:#2457c5">baisses du coût</text>`;
+  h += `<text x="${W - 14}" y="18" text-anchor="end" style="fill:#c2410c">— hausses du coût</text><text x="${W - 14}" y="36" text-anchor="end" style="fill:#2457c5">— baisses du coût</text>`;
   document.getElementById("cpf").innerHTML = h;
 }
 function marge() {
@@ -94,7 +94,8 @@ function marge() {
   const x = i => g + i / (n - 1) * (W - g - 20), y = u => H - b - (u - mn) / (mx - mn) * (H - b - 10);
   let h = "";
   for (let t = Math.ceil(mn / 5) * 5; t <= mx; t += 5) h += `<line x1="${g}" x2="${W - 20}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
-  s.semaine.forEach((d, i) => { if (d.endsWith("-01") || i % 13 === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${d.slice(0, 7)}</text>`; });
+  let dernier = "";      // une étiquette par trimestre (janvier, avril, juillet, octobre), jamais deux fois le même mois
+  s.semaine.forEach((d, i) => { const mois = d.slice(0, 7); if (["01", "04", "07", "10"].includes(d.slice(5, 7)) && mois !== dernier) { dernier = mois; h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${mois}</text>`; } });
   h += `<polyline fill="none" stroke="#1d2433" stroke-width="2" points="${v.map((u, i) => x(i) + "," + y(u)).join(" ")}"/>`;
   document.getElementById("marge").innerHTML = h;
 }
