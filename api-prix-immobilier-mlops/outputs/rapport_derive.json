@@ -1,0 +1,91 @@
+{
+  "psi": {
+    "surface": 0.0035,
+    "pieces": 0.0015,
+    "longitude": 0.0019,
+    "latitude": 0.001,
+    "terrain": 0.0,
+    "prix_m2": 0.0044
+  },
+  "seuil_psi": 0.2,
+  "part_maisons": 0.302,
+  "part_maisons_reference": 0.3,
+  "mae_reference": 808.1,
+  "mae_3_derniers_mois": 812.5,
+  "par_mois": [
+    {
+      "mois_vente": "2025-01",
+      "ventes": 1653,
+      "mae": 821.7,
+      "prix_m2_median": 3505.4
+    },
+    {
+      "mois_vente": "2025-02",
+      "ventes": 1738,
+      "mae": 796.8,
+      "prix_m2_median": 3454.5
+    },
+    {
+      "mois_vente": "2025-03",
+      "ventes": 2012,
+      "mae": 822.5,
+      "prix_m2_median": 3557.9
+    },
+    {
+      "mois_vente": "2025-04",
+      "ventes": 2505,
+      "mae": 816.2,
+      "prix_m2_median": 3466.7
+    },
+    {
+      "mois_vente": "2025-05",
+      "ventes": 1494,
+      "mae": 758.0,
+      "prix_m2_median": 3364.3
+    },
+    {
+      "mois_vente": "2025-06",
+      "ventes": 2337,
+      "mae": 799.8,
+      "prix_m2_median": 3621.3
+    },
+    {
+      "mois_vente": "2025-07",
+      "ventes": 2789,
+      "mae": 811.2,
+      "prix_m2_median": 3636.4
+    },
+    {
+      "mois_vente": "2025-08",
+      "ventes": 1567,
+      "mae": 794.7,
+      "prix_m2_median": 3617.6
+    },
+    {
+      "mois_vente": "2025-09",
+      "ventes": 2328,
+      "mae": 816.5,
+      "prix_m2_median": 3631.6
+    },
+    {
+      "mois_vente": "2025-10",
+      "ventes": 2149,
+      "mae": 812.8,
+      "prix_m2_median": 3666.7
+    },
+    {
+      "mois_vente": "2025-11",
+      "ventes": 1689,
+      "mae": 797.9,
+      "prix_m2_median": 3571.4
+    },
+    {
+      "mois_vente": "2025-12",
+      "ventes": 2276,
+      "mae": 826.8,
+      "prix_m2_median": 3519.5
+    }
+  ],
+  "alertes": [],
+  "statut": "OK"
+}

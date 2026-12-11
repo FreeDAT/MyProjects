@@ -1,0 +1,11 @@
+{
+  "version": "202612111216",
+  "mae_eur_m2": 808.1133118018045,
+  "mape": 0.2556499611290797,
+  "r2": 0.5308736677627197,
+  "couverture_intervalle_80": 0.7581203896156824,
+  "largeur_intervalle_mediane_eur_m2": 2186.2283286681377,
+  "mae_reference_mediane_commune": 1025.5303841509958,
+  "n_train": 20668,
+  "n_test": 24537
+}
