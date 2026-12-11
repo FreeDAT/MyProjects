@@ -38,8 +38,16 @@ Pipeline de data engineering industrialisé : extraction quotidienne des donnée
 Images **Sentinel-2** : indice de végétation NDVI à 10 m, composites médians et détection des changements entre 2017 et 2025. L'incendie de juillet 2025 et la repousse après celui de 2016 apparaissent nettement.
 `Imagerie satellite` `STAC` `rasterio` `Télédétection` · [Comparateur avant / après](https://freedat.github.io/MyProjects/vegetation-satellite-marseille/docs/)
 
+### [Du modèle à la production : API de prix immobilier (MLOps)](api-prix-immobilier-mlops)
+Modèle de prix au m² entraîné sur 2024 et évalué sur les **24 537 ventes de 2025** (validation temporelle), avec une fourchette de prix par régression quantile. Suivi des expériences **MLflow**, API **FastAPI** dans un conteneur **Docker** testé de bout en bout en CI, et **surveillance de la dérive** (PSI) chaque mois. Erreur réduite de **21 %** par rapport au prix médian de la commune.
+`MLOps` `FastAPI` `MLflow` `Docker` `Data drift` · [Suivi du modèle](https://freedat.github.io/MyProjects/api-prix-immobilier-mlops/docs/)
+
+### [Déserts médicaux : l'accès aux médecins généralistes en France](acces-medecins-2sfca)
+Accessibilité aux 61 213 lieux d'exercice de médecins généralistes pour 34 900 communes, par la méthode **E2SFCA** (celle de l'indicateur APL de la DREES). **4,1 millions d'habitants** vivent en zone très sous-dotée, et 10 577 communes sans médecin sont en réalité bien desservies par leurs voisines.
+`Analyse spatiale` `2SFCA` `Arbres k-d` `INSEE` · [Carte interactive](https://freedat.github.io/MyProjects/acces-medecins-2sfca/docs/)
+
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · SQL · dbt · Airflow · Spark · Docker · DuckDB / BigQuery · PostgreSQL · MongoDB · FME · Power BI · Superset · QGIS / ArcGIS · pytest · GitHub Actions · AWS & Azure
+Python (pandas, NumPy, SciPy, scikit-learn) · SQL · FastAPI · MLflow · dbt · Airflow · Spark · Docker · DuckDB / BigQuery · PostgreSQL · MongoDB · FME · Power BI · Superset · QGIS / ArcGIS · pytest · GitHub Actions · AWS & Azure
 
 📫 benraislnd@gmail.com
