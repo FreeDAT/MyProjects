@@ -97,3 +97,10 @@ def test_preparer_ventes_garde_les_ventes_d_un_seul_logement():
                       "longitude": 5.37, "latitude": 43.29})
     v = preparer_ventes(d)
     assert v["id_mutation"].tolist() == ["1"]
+
+
+def test_etiquette_attendue_prend_la_plus_mauvaise_des_deux():
+    from analyses import etiquette_attendue
+    ep = pd.Series([69, 70, 249, 250, 419, 420])
+    ges = pd.Series([5, 5, 5, 60, 101, 5])
+    assert etiquette_attendue(ep, ges).tolist() == ["A", "B", "D", "E", "G", "G"]

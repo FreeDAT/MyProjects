@@ -258,6 +258,56 @@ def histogrammes(dpe: pd.DataFrame, seuil: int = 420) -> dict:
     return {str(a): bunching(g["conso_5_usages_par_m2_ep"].to_numpy(float), seuil) for a, g in p.groupby("annee")}
 
 
+# ---------- 4 bis. Rupture de 2026 : ce qui distingue les diagnostics accumulés sous les seuils ----------
+ETIQUETTES_EP = [(70, "A"), (110, "B"), (180, "C"), (250, "D"), (330, "E"), (420, "F")]
+ETIQUETTES_GES = [(6, "A"), (11, "B"), (30, "C"), (50, "D"), (70, "E"), (100, "F")]
+
+
+def etiquette_attendue(ep: pd.Series, ges: pd.Series) -> pd.Series:
+    """Étiquette recalculée à partir des deux valeurs publiées (la plus mauvaise des deux), au-delà de 40 m²."""
+    def lettre(v, bornes):
+        return np.select([v < b for b, _ in bornes], [l for _, l in bornes], "G")
+    a, b = lettre(ep.to_numpy(float), ETIQUETTES_EP), lettre(ges.to_numpy(float), ETIQUETTES_GES)
+    return pd.Series(np.where(a >= b, a, b), index=ep.index)       # « G » > « A » : la plus mauvaise lettre
+
+
+def rupture_2026(dpe: pd.DataFrame, points=(250, 330, 420)) -> dict:
+    """Compare, de part et d'autre de chaque seuil, les diagnostics de 2025 et de 2026 :
+    - rapport énergie primaire / énergie finale (si seule la valeur primaire était « plafonnée », le rapport
+      chuterait juste sous le seuil) ;
+    - part de chauffage électrique (seul usage touché par le coefficient 1,9) ;
+    - cohérence entre l'étiquette publiée et celle qu'on recalcule à partir des valeurs publiées ;
+    - part des DPE qui en remplacent un autre (diagnostic refait), et pour ceux dont l'original est dans la
+      base, la consommation de l'original."""
+    p = dedoublonner(dpe[dpe["surface_habitable_logement"] > 40]).copy()
+    p["annee"] = p["date_dpe"].dt.year
+    p["ratio_ep_ef"] = p["conso_5_usages_par_m2_ep"] / p["conso_5_usages_par_m2_ef"].where(p["conso_5_usages_par_m2_ef"] > 0)
+    p["coherente"] = etiquette_attendue(p["conso_5_usages_par_m2_ep"], p["emission_ges_5_usages_par_m2"]).eq(p["etiquette_dpe"])
+    rempl = p["numero_dpe_remplace"].fillna("").astype(str).str.strip() if "numero_dpe_remplace" in p else pd.Series("", index=p.index)
+    p["refait"] = rempl.ne("") & rempl.ne("nan")
+    origine = dpe.drop_duplicates("numero_dpe").set_index("numero_dpe")["conso_5_usages_par_m2_ep"]
+    p["ep_original"] = rempl.map(origine)
+    bandes = {"loin dessous": (-30, -15), "juste dessous": (-5, 0), "juste dessus": (0, 5), "loin dessus": (15, 30)}
+    lignes = []
+    for c in points:
+        q = p[p["emission_ges_5_usages_par_m2"] <= SEUILS[c]]
+        for a in (2024, 2025, 2026):
+            for nom, (g, d) in bandes.items():
+                b = q[(q["annee"] == a) & (q["conso_5_usages_par_m2_ep"] >= c + g) & (q["conso_5_usages_par_m2_ep"] < c + d)]
+                if len(b) == 0:
+                    continue
+                orig = b["ep_original"].dropna()
+                lignes.append({"seuil": c, "annee": a, "bande": nom, "n": len(b),
+                               "ratio_ep_ef_median": float(b["ratio_ep_ef"].median()),
+                               "part_electricite": float(b["type_energie_principale_chauffage"].eq("Électricité").mean()),
+                               "part_etiquette_coherente": float(b["coherente"].mean()),
+                               "part_dpe_refaits": float(b["refait"].mean()),
+                               "refaits_original_connu": int(len(orig)),
+                               "part_original_au_dessus_du_seuil": float((orig >= c).mean()) if len(orig) else None,
+                               "ecart_median_avec_original": float((b.loc[orig.index, "conso_5_usages_par_m2_ep"] - orig).median()) if len(orig) else None})
+    return {"bandes": lignes}
+
+
 # ---------- 5. Volumes ----------
 def volumes(m: pd.DataFrame, dpe: pd.DataFrame) -> dict:
     v = m.groupby(["trimestre", "type_local"]).agg(ventes=("eti_G", "size"), part_G=("eti_G", "mean"),
@@ -309,6 +359,7 @@ def main() -> None:
     if "version_dpe" in dpe:
         res["tri_par_version"] = tri_par_sous_groupe(dpe[dpe["date_dpe"] >= "2025-01-01"], "version_dpe").to_dict("records")
     res["histogrammes"] = {str(s): histogrammes(dpe, s) for s in (250, 330, 420)}
+    res["rupture_2026"] = rupture_2026(dpe)
     res["volumes"] = volumes(principal, dpe)
     res["prix_median_G"] = float(principal.loc[principal["eti_G"] == 1, "valeur_fonciere"].median())
     (OUT / "resultats.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float))

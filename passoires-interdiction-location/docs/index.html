@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interdire de louer les passoires énergétiques : quels effets ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --G:#d7221f; --F:#eb8235; --app:#c2410c; --mai:#2563eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:880px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Interdire de louer les passoires énergétiques : quels effets sur les prix et sur les diagnostics ?</h1>
+  <p class="sous">Ventes de logements (DVF) reliées à leur diagnostic de performance énergétique (ADEME), dans dix départements. Calendrier : gel des loyers des logements F et G en août 2022, interdiction de louer les « G+ » (plus de 450 kWh d'énergie finale) en 2023, puis tous les G en 2025.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="segments"></div>
+    <h2>Écart de prix au m² d'un logement G par rapport à un D comparable, trimestre par trimestre</h2>
+    <svg id="es" viewBox="0 0 1000 320" width="100%"></svg>
+    <p class="note">Même commune, même trimestre, même surface, même époque de construction, même nombre de pièces. Logements de plus de 40 m² (seuils d'étiquette inchangés par la réforme de juillet 2024). Intervalles à 95 %, erreurs groupées par commune.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Écart de prix des G par rapport aux D, par période</h2>
+      <table id="periodes"></table>
+      <h2 style="margin-top:16px">Triple différence : appartements (souvent loués) contre maisons</h2>
+      <table id="ddd"></table>
+      <p class="note">La hausse des prix de l'énergie touche tous les propriétaires ; l'interdiction de louer touche surtout les biens mis en location, plus souvent des appartements.</p>
+    </section>
+    <section class="bloc">
+      <h2>Au seuil de 420 kWh/m² : un logement à 419 contre un logement à 421</h2>
+      <svg id="rd" viewBox="0 0 520 260" width="100%"></svg>
+      <table id="rdtab"></table>
+      <p class="note">Prix net des effets de commune, trimestre et caractéristiques. Test placebo : le prix « prédit par les caractéristiques » ne doit pas sauter au seuil.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <div class="outils" id="seuils"></div>
+    <h2>Les diagnostics s'entassent-ils juste sous les seuils ?</h2>
+    <svg id="hist" viewBox="0 0 1000 280" width="100%"></svg>
+    <table id="tri"></table>
+    <p class="note">Nombre de DPE par kWh/m²/an d'énergie primaire (logements de plus de 40 m², adresse et valeur dédoublonnées). Le rapport compare la densité juste sous le seuil à celle juste au-dessus (× 1 : pas de rupture). Le rang le situe parmi toutes les valeurs de 120 à 460 kWh : un vrai seuil doit ressortir en tête.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Qui sont les diagnostics accumulés sous le seuil ?</h2>
+    <table id="rupture"></table>
+    <p class="note">Bandes de 5 kWh juste sous et juste au-dessus du seuil choisi plus haut, et bandes de comparaison 15 à 30 kWh plus loin. « Étiquette cohérente » : l'étiquette publiée est celle qu'on recalcule à partir des valeurs publiées. « DPE refaits » : le diagnostic en remplace un autre ; quand l'original est dans la base, on indique s'il était au-dessus du seuil.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Appariement sans identifiant commun (moins de 30 m, surface à ±3 %, DPE de moins de 24 mois, un seul candidat). Effets fixes commune × trimestre absorbés, erreurs-types groupées par commune, codées en NumPy. Différence de discontinuités : régression locale linéaire, noyau triangulaire, plusieurs largeurs de fenêtre et une version « donut » qui exclut les valeurs les plus proches du seuil. Tri aux seuils : test de discontinuité de densité de McCrary. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/passoires-interdiction-location">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => { const v = +(x * 100).toFixed(d) || 0; return (v > 0 ? "+" : "") + fmt(v, d) + " %"; };
+let D, seg = "ensemble", seuil = "420";
+const SEGS = { ensemble: "Ensemble", appartements: "Appartements", maisons: "Maisons", F: "Logements F" };
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function init() {
+  const per = D.decote_par_periode, g = p => per.find(r => r.groupe === "G" && r.periode === p);
+  const tri = D.tri_aux_seuils.filter(t => t.point === 420 || t.point === 330 || t.point === 250), der = Math.max(...tri.map(t => t.annee));
+  const t250 = tri.find(t => t.point === 250 && t.annee === der);
+  document.getElementById("kpis").innerHTML = [
+    [fmt(D.ventes_appariees), `ventes reliées à leur DPE, sur ${fmt(D.ventes)} ventes et ${fmt(D.diagnostics / 1e6, 1)} M de diagnostics`],
+    [pct(g("2022").decote) + " → " + pct(g("2025+").decote), "écart de prix des logements G par rapport aux D comparables : 2022 → depuis 2025"],
+    [pct(Math.expm1(D.triple_difference["2025+"].triple_difference.coef)), "écart supplémentaire des appartements G par rapport aux maisons G depuis 2025 (triple différence)"],
+    [t250 ? "× " + fmt(Math.exp(t250.exces_densite), 1) : "–", `densité de diagnostics juste sous le seuil D/E en ${der}, par rapport à juste au-dessus`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("segments").innerHTML = Object.entries(SEGS).filter(([k]) => D.event_study[k]).map(([k, l]) => `<button data-k="${k}" class="${k === seg ? "actif" : ""}">${l}</button>`).join("");
+  document.querySelectorAll("#segments button").forEach(b => b.onclick = () => { seg = b.dataset.k; document.querySelectorAll("#segments button").forEach(x => x.classList.toggle("actif", x === b)); eventStudy(); });
+  document.getElementById("seuils").innerHTML = ["250", "330", "420"].map(s => `<button data-k="${s}" class="${s === seuil ? "actif" : ""}">Seuil ${s} kWh</button>`).join("");
+  document.querySelectorAll("#seuils button").forEach(b => b.onclick = () => { seuil = b.dataset.k; document.querySelectorAll("#seuils button").forEach(x => x.classList.toggle("actif", x === b)); histo(); });
+  eventStudy(); tables(); rd(); histo();
+}
+function eventStudy() {
+  const e = D.event_study[seg].filter(r => r.coef !== null && !isNaN(r.coef)), W = 1000, H = 320, g = 60, b = 50, n = e.length;
+  const vals = e.flatMap(r => [r.ic_bas, r.ic_haut]), mn = Math.min(...vals, 0), mx = Math.max(...vals, 0);
+  const x = i => g + (i + 0.5) * (W - g - 10) / n, y = v => H - b - (v - mn) / (mx - mn) * (H - b - 20);
+  let h = `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
+  const pas = (mx - mn) > 0.3 ? 0.1 : 0.05;
+  for (let t = Math.ceil(mn / pas) * pas; t <= mx; t += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${pct(t, 0)}</text>`;
+  [["2022Q3", "gel des loyers"], ["2023Q1", "G+ interdits"], ["2025Q1", "G interdits"]].forEach(([q, l]) => { const i = e.findIndex(r => r.trimestre === q); if (i >= 0) h += `<line x1="${x(i) - (W - g) / n / 2}" x2="${x(i) - (W - g) / n / 2}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="4 4"/><text x="${x(i) - (W - g) / n / 2 + 4}" y="20">${l}</text>`; });
+  const c = seg === "F" ? "#eb8235" : seg === "appartements" ? "#c2410c" : seg === "maisons" ? "#2563eb" : "#d7221f";
+  e.forEach((r, i) => { h += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(r.ic_bas)}" y2="${y(r.ic_haut)}" stroke="${c}" stroke-opacity="0.4" stroke-width="3"/><circle cx="${x(i)}" cy="${y(r.decote)}" r="4.5" fill="${c}"><title>${r.trimestre} : ${pct(r.decote)} (${r.ventes} ventes)</title></circle>`; if (i % 2 === 0) h += `<text x="${x(i)}" y="${H - b + 18}" text-anchor="middle">${r.trimestre}</text>`; });
+  document.getElementById("es").innerHTML = h;
+}
+function tables() {
+  const per = D.decote_par_periode.filter(r => r.groupe === "G");
+  document.getElementById("periodes").innerHTML = "<tr><th>Période</th><th class='n'>Écart vs D</th><th class='n'>IC 95 %</th><th class='n'>Ventes G</th></tr>" +
+    per.map(r => `<tr><td>${r.periode}</td><td class="n">${pct(r.decote)}</td><td class="n">${pct(Math.expm1(r.coef - 1.96 * r.se))} ; ${pct(Math.expm1(r.coef + 1.96 * r.se))}</td><td class="n">${r.ventes === null ? "" : fmt(r.ventes)}</td></tr>`).join("");
+  const T = D.triple_difference;
+  document.getElementById("ddd").innerHTML = "<tr><th>Variation de l'écart G vs 2022</th><th class='n'>Maisons</th><th class='n'>Appartements</th><th class='n'>Différence</th></tr>" +
+    ["2023-2024", "2025+"].map(p => `<tr><td>${p}</td><td class="n">${pct(T[p].maisons.coef)}</td><td class="n">${pct(T[p].appartements.coef)}</td><td class="n"><strong>${pct(T[p].triple_difference.coef)}</strong> ± ${fmt(1.96 * T[p].triple_difference.se * 100, 1)}</td></tr>`).join("");
+}
+function rd() {
+  const R = D.discontinuite_420, nu = R.nuage, W = 520, H = 260, g = 50, b = 30;
+  const vals = nu.map(p => p.mean), mn = Math.min(...vals) - 0.02, mx = Math.max(...vals) + 0.02;
+  const x = v => g + (v + 100) / 200 * (W - g - 10), y = v => H - b - (v - mn) / (mx - mn) * (H - b - 20);
+  let h = `<line x1="${x(0)}" x2="${x(0)}" y1="10" y2="${H - b}" stroke="#d7221f" stroke-dasharray="4 4"/><text x="${x(0) + 4}" y="20">seuil G</text>`;
+  for (let t = -100; t <= 100; t += 50) h += `<text x="${x(t)}" y="${H - 10}" text-anchor="middle">${420 + t}</text>`;
+  [["2022-2024", "#9aa3af"], ["2025+", "#d7221f"]].forEach(([p, c]) => nu.filter(r => r.apres === p).forEach(r => h += `<circle cx="${x(r.bin)}" cy="${y(r.mean)}" r="${Math.min(7, 2 + Math.sqrt(r.size) / 6)}" fill="${c}" fill-opacity="0.7"><title>${p}, ${420 + r.bin - 5} à ${420 + r.bin + 5} kWh : ${r.size} ventes</title></circle>`));
+  h += `<text x="${W - 10}" y="20" text-anchor="end" style="fill:#d7221f">● ventes depuis 2025</text><text x="${W - 10}" y="36" text-anchor="end">● 2022-2024</text>`;
+  document.getElementById("rd").innerHTML = h;
+  const P = R.par_periode, L = R.par_largeur.find(r => r.largeur === 80 && r.donut === 0);
+  document.getElementById("rdtab").innerHTML = "<tr><th>Saut de prix au seuil</th><th class='n'>Estimation</th><th class='n'>Ventes</th></tr>" +
+    Object.entries(P).map(([p, r]) => `<tr><td>${p}</td><td class="n">${pct(Math.expm1(r.saut))} ± ${fmt(1.96 * r.se * 100, 1)}</td><td class="n">${fmt(r.n)}</td></tr>`).join("") +
+    `<tr><td><strong>Différence 2025+ vs avant</strong></td><td class="n"><strong>${pct(L.diff)}</strong> ± ${fmt(1.96 * L.se_diff * 100, 1)}</td><td></td></tr>` +
+    `<tr><td>Placebo : caractéristiques</td><td class="n">${pct(R.placebo_caracteristiques.saut)} ± ${fmt(1.96 * R.placebo_caracteristiques.se * 100, 1)}</td><td></td></tr>`;
+}
+function histo() {
+  // deux courbes lisibles : la dernière année de DPE contre toutes les années précédentes, bins de 2 kWh
+  const Hs = D.histogrammes[seuil], annees = Object.keys(Hs).sort(), der = annees[annees.length - 1], W = 1000, H = 280, g = 50, b = 30;
+  const bins = Hs[annees[0]].bins, k2 = bins.filter((_, i) => i % 2 === 0);
+  const cumul = as => { const t = new Array(bins.length).fill(0); as.forEach(a => Hs[a].observe.forEach((v, i) => t[i] += v)); const p = k2.map((_, j) => t[2 * j] + (t[2 * j + 1] || 0)); const s = p.reduce((u, v) => u + v, 0) || 1; return p.map(v => v / s); };
+  const series = [[annees.slice(0, -1).join(", ").replace(/, (?=[^,]*$)/, " et "), cumul(annees.slice(0, -1)), "#64748b", 1.6], [der, cumul([der]), "#d7221f", 2.6]];
+  const mx = Math.max(...series.flatMap(s => s[1])) * 1.08;
+  const x = k => g + (k - bins[0]) / (bins[bins.length - 1] - bins[0]) * (W - g - 10), y = v => H - b - v / mx * (H - b - 10);
+  let h = `<line x1="${x(+seuil)}" x2="${x(+seuil)}" y1="0" y2="${H - b}" stroke="#d7221f" stroke-dasharray="4 4"/><text x="${x(+seuil) + 4}" y="14">seuil ${seuil}</text>`;
+  for (let k = bins[0]; k <= bins[bins.length - 1]; k += 10) h += `<text x="${x(k)}" y="${H - 10}" text-anchor="middle">${k}</text>`;
+  series.forEach(([nom, v, c, w], i) => { h += `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${v.map((u, j) => x(k2[j] + 1) + "," + y(u)).join(" ")}"/><text x="${W - 14}" y="${16 + i * 16}" text-anchor="end" style="fill:${c}">— DPE de ${nom}</text>`; });
+  document.getElementById("hist").innerHTML = h;
+  const R = D.rupture_2026 ? D.rupture_2026.bandes.filter(r => String(r.seuil) === seuil) : [];
+  const v = (x, f) => x === null || x === undefined ? "–" : f(x);
+  document.getElementById("rupture").innerHTML = R.length ? "<tr><th>Année</th><th>Bande</th><th class='n'>DPE</th><th class='n'>Primaire / finale</th><th class='n'>Chauffage électrique</th><th class='n'>Étiquette cohérente</th><th class='n'>DPE refaits</th><th class='n'>Original au-dessus du seuil</th></tr>" +
+    R.map(r => `<tr><td>${r.annee}</td><td>${r.bande}</td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.ratio_ep_ef_median, 2)}</td><td class="n">${pct(r.part_electricite, 0)}</td><td class="n">${pct(r.part_etiquette_coherente, 0)}</td><td class="n">${pct(r.part_dpe_refaits, 1)}</td><td class="n">${v(r.part_original_au_dessus_du_seuil, x => pct(x, 0) + " (" + fmt(r.refaits_original_connu) + ")")}</td></tr>`).join("") : "<tr><td>Calcul en cours dans le CI.</td></tr>";
+  const T = D.tri_aux_seuils.filter(t => String(t.point) === seuil);
+  document.getElementById("tri").innerHTML = "<tr><th>Année du DPE</th><th class='n'>Densité sous / densité au-dessus</th><th class='n'>Rang parmi " + (T[0] ? T[0].valeurs_balayees : "") + " valeurs</th><th class='n'>DPE autour du seuil</th></tr>" +
+    T.map(t => `<tr><td>${t.annee}</td><td class="n">× ${fmt(Math.exp(t.exces_densite), 2)}</td><td class="n">${t.rang_sur_balayage}</td><td class="n">${fmt(t.n_fenetre)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

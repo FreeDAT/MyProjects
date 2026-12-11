@@ -5,6 +5,7 @@ Usage : python src/tableau_de_bord.py
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -70,7 +71,8 @@ def main() -> None:
     page["balayage"] = b[["annee", "point", "seuil", "saut_log"]].round(4).to_dict("records")
     page["histogrammes"] = {s: {a: {k: h[k] for k in ("bins", "observe")} for a, h in v.items()} for s, v in r["histogrammes"].items()}
     DOCS.mkdir(exist_ok=True)
-    (DOCS / "donnees.json").write_text(json.dumps(page, ensure_ascii=False, separators=(",", ":"), default=float))
+    texte = json.dumps(page, ensure_ascii=False, separators=(",", ":"), default=float)
+    (DOCS / "donnees.json").write_text(re.sub(r"\b(NaN|-?Infinity)\b", "null", texte))       # JSON strict pour le navigateur
 
 
 if __name__ == "__main__":
