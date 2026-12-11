@@ -26,8 +26,23 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Tests
         run: pytest -q
+      - name: Semaine en cours (clé du cache)
+        id: semaine
+        run: echo "s=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Prix déjà calculés cette semaine
+        uses: actions/cache/restore@v4
+        with:
+          path: prix-carburants-asymetrie/data
+          key: carburants-prix-${{ steps.semaine.outputs.s }}
       - name: Prix de toutes les stations (2023-2026) et coûts de gros
         run: python src/donnees.py
+      - name: Mettre les prix en cache
+        if: always() && hashFiles('prix-carburants-asymetrie/data/prix_journaliers.csv.gz') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: prix-carburants-asymetrie/data
+          key: carburants-prix-${{ steps.semaine.outputs.s }}
       - name: Transmission des hausses et des baisses
         run: python src/analyses.py
       - name: Publier les résultats

@@ -32,7 +32,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
           mkdir -p "$RUNNER_TEMP/osrm" && cd "$RUNNER_TEMP/osrm"
-          curl -sSfL -o idf.osm.pbf https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf
+          curl -sSfL --retry 8 --retry-all-errors --retry-delay 20 -o idf.osm.pbf https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf
           osmium extract -b 2.20,48.79,2.50,48.93 idf.osm.pbf -o paris.osm.pbf
           IMG=ghcr.io/project-osrm/osrm-backend
           docker run --rm -v "$PWD:/data" $IMG osrm-extract -p /opt/car.lua /data/paris.osm.pbf

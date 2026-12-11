@@ -1,8 +1,9 @@
 """Prix à la pompe de toutes les stations-service de France et coûts du pétrole.
 
 - Archives annuelles du site prix-carburants.gouv.fr : chaque changement de prix de chaque station (XML)
-- Brent et taux de change euro-dollar (FRED, Banque fédérale de Saint-Louis), prix de gros du gazole et de
-  l'essence au port de New York (FRED), convertis en centimes d'euro par litre
+- Brent et prix de gros du gazole et de l'essence au port de New York (FRED, Banque fédérale de Saint-Louis ;
+  à défaut, mêmes séries téléchargées chez l'EIA américaine), taux de change euro-dollar (FRED ; à défaut, BCE),
+  convertis en centimes d'euro par litre
 
 Sorties dans data/ :
 - prix_journaliers.csv.gz : prix médian par jour, carburant et groupe de stations (toutes, isolées, très
@@ -29,14 +30,17 @@ DATA = ROOT / "data"
 ANNEES = [2023, 2024, 2025, 2026]
 ARCHIVE = "https://donnees.roulez-eco.fr/opendata/annee/{annee}"
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}"
+EIA = "https://www.eia.gov/dnav/pet/hist_xls/{code}d.xls"           # mêmes séries que FRED, source d'origine
+EIA_CODES = {"DCOILBRENTEU": "RBRTE", "DDFUELNYH": "EER_EPD2DXL0_PF4_Y35NY_DPG", "DGASNYH": "EER_EPMRU_PF4_Y35NY_DPG"}
+BCE = "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&startPeriod=2022-06-01"
 CARBURANTS = {"Gazole": "gazole", "E10": "sp95_e10"}
 LITRES_PAR_BARIL, LITRES_PAR_GALLON = 158.987, 3.78541
 FRAICHEUR_JOURS = 7            # un prix non mis à jour depuis plus de 7 jours n'est plus utilisé
 RAYON_CONCURRENCE_KM = 3.0
 
 
-def _get(url: str) -> bytes:
-    r = requests.get(url, timeout=600, headers={"User-Agent": "Mozilla/5.0 (projet data open source)"})
+def _get(url: str, timeout: int = 600) -> bytes:
+    r = requests.get(url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0 (projet data open source)"})
     r.raise_for_status()
     return r.content
 
@@ -90,20 +94,47 @@ def groupes(stations: pd.DataFrame) -> dict[str, set]:
             "concurrence_forte": set(s.index[s["concurrentes_3km"] >= 5]), "autoroute": set(s.index[s["route"] == "A"])}
 
 
+def _fred(serie: str) -> pd.Series:
+    d = pd.read_csv(io.BytesIO(_get(FRED.format(serie=serie), timeout=90)), na_values=".")
+    d.columns = ["date", serie]
+    return d.set_index(pd.to_datetime(d["date"]))[serie]
+
+
+def _eia(serie: str) -> pd.Series:
+    d = pd.read_excel(io.BytesIO(_get(EIA.format(code=EIA_CODES[serie]), timeout=120)), sheet_name="Data 1", skiprows=2)
+    d.columns = ["date", serie]
+    return d.set_index(pd.to_datetime(d["date"]))[serie].astype(float)
+
+
+def _bce(serie: str) -> pd.Series:
+    d = pd.read_csv(io.BytesIO(_get(BCE, timeout=120)))
+    return d.set_index(pd.to_datetime(d["TIME_PERIOD"]))["OBS_VALUE"].astype(float).rename(serie)
+
+
+def serie_cout(serie: str) -> pd.Series | None:
+    """FRED d'abord (deux essais), puis la source d'origine : EIA pour les prix, BCE pour le change."""
+    secours = [_eia] if serie in EIA_CODES else [_bce]
+    for source in [_fred, _fred] + secours:
+        try:
+            s = source(serie).dropna()
+            if len(s):
+                print(f"{serie} : {len(s)} jours ({source.__name__.strip('_').upper()})")
+                return s
+        except Exception as e:
+            print(f"{serie} indisponible via {source.__name__.strip('_').upper()} : {str(e)[:120]}")
+    return None
+
+
 def couts() -> pd.DataFrame:
     """Coûts amont en centimes d'euro par litre, jours calendaires (valeur du dernier jour ouvré)."""
-    series = {}
-    for serie in ("DCOILBRENTEU", "DEXUSEU", "DDFUELNYH", "DGASNYH"):
-        try:
-            d = pd.read_csv(io.BytesIO(_get(FRED.format(serie=serie))), na_values=".")
-            d.columns = ["date", serie]
-            series[serie] = d.set_index(pd.to_datetime(d["date"]))[serie]
-        except Exception as e:                                  # une série indisponible ne bloque pas le reste
-            print(f"Série {serie} indisponible : {e}")
+    series = {k: s for k in ("DCOILBRENTEU", "DEXUSEU", "DDFUELNYH", "DGASNYH") if (s := serie_cout(k)) is not None}
+    if "DEXUSEU" not in series or not ({"DCOILBRENTEU", "DDFUELNYH", "DGASNYH"} & series.keys()):
+        raise RuntimeError("Coûts amont indisponibles : ni FRED, ni l'EIA, ni la BCE n'ont répondu")
     d = pd.DataFrame(series)
     d = d.reindex(pd.date_range(d.index.min(), d.index.max())).ffill()
     out = pd.DataFrame(index=d.index)
-    out["brent"] = d["DCOILBRENTEU"] / d["DEXUSEU"] / LITRES_PAR_BARIL * 100
+    if "DCOILBRENTEU" in d:
+        out["brent"] = d["DCOILBRENTEU"] / d["DEXUSEU"] / LITRES_PAR_BARIL * 100
     if "DDFUELNYH" in d:
         out["gros_gazole"] = d["DDFUELNYH"] / d["DEXUSEU"] / LITRES_PAR_GALLON * 100
     if "DGASNYH" in d:
@@ -113,6 +144,10 @@ def couts() -> pd.DataFrame:
 
 def main() -> None:
     DATA.mkdir(exist_ok=True)
+    if (DATA / "prix_journaliers.csv.gz").exists() and (DATA / "stations.csv").exists():
+        print("Prix déjà calculés (cache de la semaine) : seuls les coûts amont sont retéléchargés")
+        couts().to_csv(DATA / "couts.csv")
+        return
     tous_changements, toutes_stations = [], []
     for a in ANNEES:
         try:
