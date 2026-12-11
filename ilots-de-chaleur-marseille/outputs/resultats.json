@@ -187,6 +187,37 @@
       "r2": 0.419726948628267,
       "moran_residus": 0.6417370912762751
     },
+    "+ comparaison dans la même commune": {
+      "coefficients": {
+        "revenu_z": {
+          "coef": -0.2405075460335731,
+          "se": 0.04394899288904372
+        },
+        "ndvi": {
+          "coef": -6.578331570060763,
+          "se": 1.635289744876497
+        },
+        "ndbi": {
+          "coef": 8.020834786590926,
+          "se": 2.3037907560395814
+        },
+        "altitude": {
+          "coef": -0.009849436163161607,
+          "se": 0.001993616555848138
+        },
+        "distance_eau_km": {
+          "coef": 0.3274541270835808,
+          "se": 0.11604183993427242
+        },
+        "log_densite": {
+          "coef": -0.04256031712003466,
+          "se": 0.06800890038409431
+        }
+      },
+      "r2_intra": 0.47500774102134813,
+      "moran_residus": 0.46828413426059184,
+      "communes": 50
+    },
     "moran_temperature": 0.6722309570307635,
     "n_carreaux": 6067,
     "note": "revenu_z : +1 écart-type de log(niveau de vie) ; ndvi : +1 point d'indice (0 à 1)"
