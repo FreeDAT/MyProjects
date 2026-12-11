@@ -87,7 +87,7 @@ function init() {
   document.getElementById("kpis").innerHTML = [
     [fmt(D.ventes_appariees), `ventes reliées à leur DPE, sur ${fmt(D.ventes)} ventes et ${fmt(D.diagnostics / 1e6, 1)} M de diagnostics`],
     [pct(g("2022").decote) + " → " + pct(g("2025+").decote), "écart de prix des logements G par rapport aux D comparables : 2022 → depuis 2025"],
-    [pct(Math.expm1(D.triple_difference["2025+"].triple_difference.coef)), "écart supplémentaire des appartements G par rapport aux maisons G depuis 2025 (triple différence)"],
+    [(() => { const c = (D.controle_coefficient || []).find(r => r.annee === 2025); return c ? fmt(c.part_G_plus_G_dans_la_base * 100, 0) + " %" : "–"; })(), "des logements classés G le jour du diagnostic (2025) ne sont plus G dans la base publique, recalculée avec le coefficient de 2026"],
     ["× " + fmt(rapportBrut(D.histogrammes["420"], "2025", 420) || 0, 1), "de DPE à 416-419 kWh qu'à 420-423 kWh en 2025, l'année où les G ne peuvent plus être loués (valeurs d'origine)"],
   ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
   document.getElementById("segments").innerHTML = Object.entries(SEGS).filter(([k]) => D.event_study[k]).map(([k, l]) => `<button data-k="${k}" class="${k === seg ? "actif" : ""}">${l}</button>`).join("");
