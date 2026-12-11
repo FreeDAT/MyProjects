@@ -32,6 +32,9 @@ SECTIONS = {"A": "Agriculture", "B": "Industries extractives", "C": "Industrie m
             "O": "Administration publique", "P": "Enseignement", "Q": "Santé et action sociale", "R": "Arts et spectacles",
             "S": "Autres services", "T": "Ménages employeurs", "U": "Extraterritorial"}
 FORMES = ["société commerciale", "entrepreneur individuel"]
+# Le répertoire ne garde pas les unités cessées depuis longtemps (unités purgées) : pour les cohortes des années 1990,
+# les entreprises disparues manquent et la survie paraît proche de 100 %. Le biais disparaît au début des années 2000.
+PREMIERE_COHORTE = 2005
 
 
 def cohortes_completes(extraction: pd.Timestamp, k: int) -> int:
@@ -44,7 +47,7 @@ def taux(d: pd.DataFrame, k: int) -> pd.Series:
 
 
 def par_cohorte(s: pd.DataFrame, extraction: pd.Timestamp) -> pd.DataFrame:
-    g = s.groupby(["cohorte", "forme"])[["creees"] + list(HORIZONS.values())].sum().reset_index()
+    g = s[s["cohorte"] >= PREMIERE_COHORTE].groupby(["cohorte", "forme"])[["creees"] + list(HORIZONS.values())].sum().reset_index()
     for k in HORIZONS:
         g[f"survie_{k}"] = taux(g, k).where(g["cohorte"] <= cohortes_completes(extraction, k))
     return g
@@ -99,8 +102,9 @@ INSEE_SINE = {"societes_2014_5ans": 0.67, "ensemble_hors_micro_2014_5ans": 0.61,
               "micro_entrepreneurs_2018_5ans": 0.28}
 
 
-def flux_annuels(f: pd.DataFrame) -> pd.DataFrame:
+def flux_annuels(f: pd.DataFrame, fin: int) -> pd.DataFrame:
     f = f.assign(annee=f["mois"].str[:4].astype(int)).fillna({"creations": 0, "cessations": 0})
+    f = f[f["annee"].between(PREMIERE_COHORTE, fin)]
     return f.groupby(["annee", "forme"])[["creations", "cessations"]].sum().reset_index()
 
 
@@ -114,7 +118,7 @@ def main() -> None:
     coh = par_cohorte(s, extraction)
     sections = {forme: par_section(s, extraction, forme).to_dict("records") for forme in FORMES}
     territoires = {forme: effet_territoire(s, extraction, forme).to_dict("records") for forme in FORMES}
-    fa = flux_annuels(f)
+    fa = flux_annuels(f, extraction.year)
     recent = coh[coh["forme"].isin(FORMES)]
     res = {"meta": meta, "derniere_cohorte_3ans": cohortes_completes(extraction, 3), "derniere_cohorte_5ans": cohortes_completes(extraction, 5),
            "survie_par_cohorte": recent.round(4).to_dict("records"), "sections": sections, "territoires": territoires,
@@ -122,7 +126,8 @@ def main() -> None:
     texte = json.dumps(res, ensure_ascii=False, default=float)
     texte = re.sub(r"\b(NaN|-?Infinity)\b", "null", texte)
     (OUT / "resultats.json").write_text(texte)
-    mensuel = f[f["mois"] >= "2015-01"].fillna({"creations": 0, "cessations": 0})
+    # Dates de création erronées (années 2106, 4015…) : on s'arrête au mois de l'extraction
+    mensuel = f[(f["mois"] >= "2015-01") & (f["mois"] <= extraction.strftime("%Y-%m"))].fillna({"creations": 0, "cessations": 0})
     page = json.loads(texte) | {"flux_mensuels": mensuel.to_dict("records")}
     (DOCS / "donnees.json").write_text(re.sub(r"\b(NaN|-?Infinity)\b", "null", json.dumps(page, ensure_ascii=False, separators=(",", ":"), default=float)))
     print(json.dumps(meta))

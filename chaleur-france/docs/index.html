@@ -107,7 +107,7 @@ function serie() {
   });
   if (t.pente_par_decennie !== undefined) {
     const i0 = S.findIndex(r => r.annee === 1991), i1 = S.findIndex(r => r.annee === 2025);
-    if (i0 >= 0 && i1 >= 0) h += `<line x1="${x(i0)}" x2="${x(i1)}" y1="${y(t.valeur_debut)}" y2="${y(t.valeur_fin)}" stroke="#1d2433" stroke-width="2" stroke-dasharray="6 4"/>`;
+    if (i0 >= 0 && i1 >= 0) h += `<line x1="${x(i0)}" x2="${x(i1)}" y1="${y(Math.max(0, t.valeur_debut))}" y2="${y(Math.max(0, t.valeur_fin))}" stroke="#1d2433" stroke-width="2" stroke-dasharray="6 4"/>`;
   }
   document.getElementById("serie").innerHTML = h;
   document.getElementById("note_serie").textContent = t.pente_par_decennie !== undefined ? `Tendance 1991-2025 (Theil-Sen) : ${t.pente_par_decennie > 0 ? "+" : ""}${fmt(t.pente_par_decennie, 1)} ${UNITE[ind]} par décennie (intervalle à 95 % : ${fmt(t.ic_bas, 1)} à ${fmt(t.ic_haut, 1)}), test de Mann-Kendall p ${t.p_mann_kendall < 0.001 ? "< 0,001" : "= " + fmt(t.p_mann_kendall, 3)}. En orange : ${D.series.some(r => r.annee > 2025) ? "2026, été complet" : ""}.` : "";

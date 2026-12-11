@@ -101,7 +101,7 @@ function init() {
 function survie() {
   const W = 1000, H = 300, g = 50, b = 30, cle = "survie_" + k;
   const R = D.survie_par_cohorte.filter(r => r.cohorte >= 1995 && r[cle] !== null && r[cle] !== undefined);
-  document.getElementById("titre_survie").textContent = `Part des entreprises encore actives ${k} an${k > 1 ? "s" : ""} après leur création, par année de création`;
+  document.getElementById("titre_survie").textContent = `Part des entreprises encore inscrites ${k} an${k > 1 ? "s" : ""} après leur création, par année de création`;
   const ans = [...new Set(R.map(r => r.cohorte))].sort(), x = a => g + (a - ans[0]) / Math.max(1, ans[ans.length - 1] - ans[0]) * (W - g - 20), y = v => H - b - v * (H - b - 10);
   let h = "";
   for (let v = 0; v <= 1; v += 0.2) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${p100(v)}</text>`;
@@ -117,7 +117,7 @@ function sections() {
   const S = D.sections[forme] || [];
   document.getElementById("titre_sections").textContent = `Survie à 3 ans par secteur (cohortes ${S[0] ? S[0].cohortes : ""})`;
   document.getElementById("sections").innerHTML = "<tr><th>Secteur</th><th class='n'>Créations</th><th>Survie à 3 ans</th></tr>" +
-    [...S].reverse().map(s => `<tr><td>${s.libelle}</td><td class="n">${fmt(s.creees)}</td><td><span class="barre" style="width:${(s.survie_3 * 140).toFixed(0)}px;background:${COUL[forme]}"></span> ${p100(s.survie_3)}</td></tr>`).join("");
+    [...S].reverse().map(s => `<tr><td>${s.libelle}</td><td class="n">${fmt(s.creees)}</td><td style="white-space:nowrap"><span class="barre" style="width:${(s.survie_3 * 100).toFixed(0)}px;background:${COUL[forme]}"></span> ${p100(s.survie_3)}</td></tr>`).join("");
 }
 function carte() {
   const svg = document.getElementById("carte"), T = new Map((D.territoires[forme] || []).map(t => [t.departement, t]));

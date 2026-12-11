@@ -123,6 +123,8 @@ def anomalies_annuelles(annees: pd.DataFrame, stations: pd.Index) -> pd.DataFram
     normale = a[a["annee"].between(1991, 2020)].groupby("poste")["t_moy"].mean()
     a["anomalie"] = a["t_moy"] - a["poste"].map(normale)
     g = a.groupby("annee").agg(anomalie=("anomalie", "mean"), stations=("poste", "nunique")).reset_index()
+    # Classement seulement sur les années où au moins la moitié du panel a une année complète
+    g = g[g["stations"] >= 0.5 * len(stations)].copy()
     g["rang"] = g["anomalie"].rank(ascending=False).astype(int)
     return g
 
