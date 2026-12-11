@@ -88,13 +88,13 @@ function init() {
     [`${fmt(C.nombre_offres.sous_le_seuil, 1)} → ${fmt(C.nombre_offres.sous_le_seuil + C.nombre_offres.saut, 1)}`, "offres reçues en moyenne juste sous / juste au-dessus du seuil européen"],
     [fmt(D.marches), "marchés analysés"],
   ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
-  const E = D.seuil_mobile_exces, cands = Object.keys(E[Object.keys(E)[0]]);
+  const E = D.seuil_mobile_exces, ordre = Object.keys(E).sort(), cands = Object.keys(E[ordre[0]]).sort();
   const fond = v => v === null ? "#f3f4f6" : `rgba(124,58,237,${Math.min(0.85, Math.max(0, v) / 2.5)})`;
   document.getElementById("matrice").innerHTML = "<tr><th>Période (seuil en vigueur)</th>" + cands.map(c => `<th class="n">sous ${fmt(+c)} €</th>`).join("") + "</tr>" +
-    Object.entries(E).map(([p, ligne]) => `<tr><td>${p} (${fmt(D.periodes[p].seuil)} €, ${fmt(D.periodes[p].marches)} marchés)</td>` + cands.map(c => {
+    ordre.map(p => [p, E[p]]).map(([p, ligne]) => `<tr><td>${p} (${fmt(D.periodes[p].seuil)} €, ${fmt(D.periodes[p].marches)} marchés)</td>` + cands.map(c => {
       const v = ligne[c], vig = D.periodes[p].seuil === +c;
       return `<td class="case" style="background:${fond(v)};color:${v > 1.2 ? "#fff" : "#1d2433"};${vig ? "outline:2px solid #1d2433;outline-offset:-2px" : ""}">${v === null ? "–" : pct(v)}${vig && diag[p] ? `<br><span style="font-weight:400;font-size:11px">IC ${pct(diag[p].ic_bas)} ; ${pct(diag[p].ic_haut)}</span>` : ""}</td>`; }).join("") + "</tr>").join("");
-  document.getElementById("periodes").innerHTML = Object.keys(D.histogramme_180_250k.periodes).map(p => `<button data-k="${p}" class="${p === per ? "actif" : ""}">${p}</button>`).join("");
+  document.getElementById("periodes").innerHTML = Object.keys(D.histogramme_180_250k.periodes).sort().map(p => `<button data-k="${p}" class="${p === per ? "actif" : ""}">${p}</button>`).join("");
   document.querySelectorAll("#periodes button").forEach(b => b.onclick = () => { per = b.dataset.k; document.querySelectorAll("#periodes button").forEach(x => x.classList.toggle("actif", x === b)); histo(); });
   histo();
   document.getElementById("concurrence").innerHTML = "<tr><th></th><th class='n'>Juste sous le seuil</th><th class='n'>Saut au seuil</th></tr>" +
@@ -116,15 +116,15 @@ function histo() {
   document.getElementById("histo").innerHTML = h;
 }
 function dispense(R) {
-  const S = R.serie, mois = S.mois, W = 520, H = 230, g = 44, b = 30, a = S["40-60 k€"] || [], t = S["60-80 k€"] || [], mx = Math.max(...a, ...t) * 1.1;
+  const S = R.serie, mois = S.mois, W = 520, H = 230, g = 44, b = 48, a = S["40-60 k€"] || [], t = S["60-80 k€"] || [], mx = Math.max(...a, ...t) * 1.1;
   const x = i => g + i / (mois.length - 1) * (W - g - 10), y = v => H - b - v / mx * (H - b - 10);
   let h = "";
   const i0 = mois.indexOf("2026-04"); if (i0 >= 0) h += `<line x1="${x(i0)}" x2="${x(i0)}" y1="0" y2="${H - b}" stroke="#7c3aed" stroke-dasharray="4 4"/><text x="${x(i0) + 4}" y="12">60 000 €</text>`;
   h += `<polyline fill="none" stroke="#7c3aed" stroke-width="2.5" points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}"/><polyline fill="none" stroke="#9aa3af" stroke-width="2" points="${t.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>`;
-  mois.forEach((m, i) => { if (i % 3 === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
-  h += `<text x="${W - 10}" y="14" text-anchor="end" style="fill:#7c3aed">marchés de 40 à 60 k€</text><text x="${W - 10}" y="30" text-anchor="end">témoin : 60 à 80 k€</text>`;
+  mois.forEach((m, i) => { if (i % 3 === 0) h += `<text x="${x(i)}" y="${H - b + 12}" text-anchor="middle">${m}</text>`; });
+  h += `<text x="${g}" y="${H - b + 26}" style="fill:#7c3aed">— marchés de 40 à 60 k€</text><text x="${g + 190}" y="${H - b + 26}">— témoin : 60 à 80 k€</text>`;
   document.getElementById("dispense").innerHTML = h;
-  document.getElementById("dispense-note").textContent = `Marchés publiés par mois. Après le relèvement : ${pct(R.variation_40_60)} dans la tranche 40-60 k€, ${pct(R.variation_60_80_temoin)} dans la tranche témoin, soit ${pct(R.difference_de_differences)} de différence. Ces marchés sont désormais passés sans publicité ni mise en concurrence et n'ont plus à être publiés.`;
+  document.getElementById("dispense-note").textContent = `Marchés publiés par mois. Après le relèvement : ${pct(R.variation_40_60)} dans la tranche 40-60 k€, ${pct(R.variation_60_80_temoin)} dans la tranche témoin, soit ${pct(R.difference_de_differences)} de différence relative : pas de disparition visible des marchés de 40 à 60 k€. Les deux tranches baissent en fin de période car les derniers marchés ne sont pas encore tous publiés.`;
 }
 </script>
 </body>
