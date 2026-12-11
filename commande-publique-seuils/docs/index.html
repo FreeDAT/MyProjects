@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commande publique : les marchés s'entassent-ils sous les seuils ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --accent:#7c3aed; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1120px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:880px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:7px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  td.case { text-align:center; font-variant-numeric:tabular-nums; font-weight:600; border-radius:4px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Commande publique : les montants des marchés s'entassent-ils juste sous les seuils ?</h1>
+  <p class="sous">Données essentielles de la commande publique (DECP), marchés notifiés de 2020 à 2026. Sous le seuil européen, un acheteur public peut passer une procédure adaptée, plus souple qu'un appel d'offres. Ce seuil change tous les deux ans : c'est ce qui permet de mesurer son effet.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>Le test du seuil mobile</h2>
+    <table id="matrice"></table>
+    <p class="note">Excès de marchés de fournitures et services dans les 3 000 € sous chaque montant, par rapport aux périodes où ce montant n'était pas un seuil. Les cases encadrées sont les seuils en vigueur : si les acheteurs ajustent leurs montants au seuil, c'est là que l'excès doit apparaître, et il doit suivre le seuil quand celui-ci change. Les montants ronds (220 000 €…) attirent les marchés toutes les années : la comparaison entre périodes neutralise cet effet.</p>
+  </section>
+
+  <section class="bloc">
+    <div class="outils" id="periodes"></div>
+    <h2>Nombre de marchés par tranche de 1 000 €, entre 180 000 et 250 000 €</h2>
+    <svg id="histo" viewBox="0 0 1000 280" width="100%"></svg>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Concurrence de part et d'autre du seuil européen</h2>
+      <table id="concurrence"></table>
+      <p class="note">Régression sur discontinuité (montant moins seuil en vigueur, fenêtre de 60 000 €). L'appel d'offres attire-t-il plus de candidats ?</p>
+    </section>
+    <section class="bloc">
+      <h2>Seuil de dispense relevé à 60 000 € le 1er avril 2026</h2>
+      <svg id="dispense" viewBox="0 0 520 230" width="100%"></svg>
+      <p class="note" id="dispense-note"></p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Seuil de publicité de 90 000 €</h2>
+      <table id="pub"></table>
+      <p class="note">Au-delà de 90 000 €, l'avis de marché doit paraître au BOAMP ou dans un journal d'annonces légales. Rapport entre les marchés des 3 000 € sous le montant et ceux des 3 000 € au-dessus, comparé aux montants ronds voisins.</p>
+    </section>
+    <section class="bloc">
+      <h2>Acheteurs</h2>
+      <div id="acheteurs" class="note"></div>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode et prudence</h2>
+    <p class="note">Les marchés de moins de 40 000 € n'ont pas à être publiés : on ne peut rien conclure sous ce montant. Un excès de marchés sous un seuil n'est pas en soi une irrégularité : l'acheteur peut avoir calibré son besoin, négocié un prix, ou simplement découpé un projet en lots légitimes. Ces indicateurs servent à orienter un contrôle, pas à juger un acheteur. Sources : ministère de l'Économie (DECP), seuils publiés par la Direction des affaires juridiques. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/commande-publique-seuils">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || isNaN(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 0) => x === null || isNaN(x) ? "–" : (x > 0 ? "+" : "") + fmt(x * 100, d) + " %";
+let D, per = "2024-2025";
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function init() {
+  const diag = D.seuil_mobile_diagonale, C = D.concurrence, A = D.acheteurs, R = D.releve_dispense_2026;
+  document.getElementById("kpis").innerHTML = [
+    [pct(diag["2024-2025"].exces), "de marchés juste sous le seuil de 221 000 € en 2024-2025, par rapport aux années où ce n'était pas le seuil"],
+    [pct(diag["2026"] ? diag["2026"].exces : NaN), "juste sous 216 000 € en 2026 : l'excès a suivi le seuil"],
+    [`${fmt(C.nombre_offres.sous_le_seuil, 1)} → ${fmt(C.nombre_offres.sous_le_seuil + C.nombre_offres.saut, 1)}`, "offres reçues en moyenne juste sous / juste au-dessus du seuil européen"],
+    [fmt(D.marches), "marchés analysés"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const E = D.seuil_mobile_exces, cands = Object.keys(E[Object.keys(E)[0]]);
+  const fond = v => v === null ? "#f3f4f6" : `rgba(124,58,237,${Math.min(0.85, Math.max(0, v) / 2.5)})`;
+  document.getElementById("matrice").innerHTML = "<tr><th>Période (seuil en vigueur)</th>" + cands.map(c => `<th class="n">sous ${fmt(+c)} €</th>`).join("") + "</tr>" +
+    Object.entries(E).map(([p, ligne]) => `<tr><td>${p} (${fmt(D.periodes[p].seuil)} €, ${fmt(D.periodes[p].marches)} marchés)</td>` + cands.map(c => {
+      const v = ligne[c], vig = D.periodes[p].seuil === +c;
+      return `<td class="case" style="background:${fond(v)};color:${v > 1.2 ? "#fff" : "#1d2433"};${vig ? "outline:2px solid #1d2433;outline-offset:-2px" : ""}">${v === null ? "–" : pct(v)}${vig && diag[p] ? `<br><span style="font-weight:400;font-size:11px">IC ${pct(diag[p].ic_bas)} ; ${pct(diag[p].ic_haut)}</span>` : ""}</td>`; }).join("") + "</tr>").join("");
+  document.getElementById("periodes").innerHTML = Object.keys(D.histogramme_180_250k.periodes).map(p => `<button data-k="${p}" class="${p === per ? "actif" : ""}">${p}</button>`).join("");
+  document.querySelectorAll("#periodes button").forEach(b => b.onclick = () => { per = b.dataset.k; document.querySelectorAll("#periodes button").forEach(x => x.classList.toggle("actif", x === b)); histo(); });
+  histo();
+  document.getElementById("concurrence").innerHTML = "<tr><th></th><th class='n'>Juste sous le seuil</th><th class='n'>Saut au seuil</th></tr>" +
+    `<tr><td>Offres reçues</td><td class="n">${fmt(C.nombre_offres.sous_le_seuil, 1)}</td><td class="n">${C.nombre_offres.saut > 0 ? "+" : ""}${fmt(C.nombre_offres.saut, 2)} ± ${fmt(1.96 * C.nombre_offres.se, 2)}</td></tr>` +
+    `<tr><td>Marchés à offre unique</td><td class="n">${fmt(C.offre_unique.sous_le_seuil * 100)} %</td><td class="n">${fmt(C.offre_unique.saut * 100, 1)} pts ± ${fmt(1.96 * C.offre_unique.se * 100, 1)}</td></tr>` +
+    `<tr><td colspan="3" class="note">${fmt(C.nombre_offres.n)} marchés dans la fenêtre</td></tr>`;
+  document.getElementById("pub").innerHTML = "<tr><th>Montant</th><th class='n'>3 000 € sous</th><th class='n'>3 000 € au-dessus</th><th class='n'>Rapport</th></tr>" +
+    D.publicite_90k.map(r => `<tr><td>${fmt(r.seuil)} €${r.seuil === 90000 ? " (seuil)" : ""}</td><td class="n">${fmt(r.sous)}</td><td class="n">${fmt(r.dessus)}</td><td class="n"><strong>${fmt(r.ratio, 2)}</strong></td></tr>`).join("");
+  document.getElementById("acheteurs").innerHTML = `<p style="margin-top:0">${fmt(A.acheteurs_testes)} acheteurs ont au moins 15 marchés de fournitures et services à moins de 40 000 € du seuil européen. Après correction pour tests multiples (Benjamini-Hochberg, 5 %), <strong>${fmt(A.acheteurs_signales)}</strong> présentent une part de marchés juste sous le seuil significativement supérieure à l'attendu (${fmt(A.part_attendue_sous_le_seuil * 100, 1)} %)${A.part_moyenne_sous_seuil_signales ? ` : ${fmt(A.part_moyenne_sous_seuil_signales * 100)} % en moyenne chez eux` : ""}.</p><p>Ils représentent ${fmt(A.part_marches_des_signales * 100, 1)} % des marchés de cette fenêtre. Ce signal statistique invite à regarder de plus près, il ne prouve aucune irrégularité ; c'est pourquoi aucun nom n'est publié ici.</p>`;
+  dispense(R);
+}
+function histo() {
+  const H = D.histogramme_180_250k, v = H.periodes[per], b0 = H.bornes, W = 1000, Hh = 280, g = 50, b = 30, mx = Math.max(...v) * 1.08, s = D.periodes[per].seuil;
+  const x = k => g + (k - 180000) / 70000 * (W - g - 10), y = n => Hh - b - n / mx * (Hh - b - 10);
+  let h = "";
+  b0.forEach((k, i) => { const sous = k >= s - 3000 && k < s; h += `<rect x="${x(k) + 1}" y="${y(v[i])}" width="${x(k + 1000) - x(k) - 2}" height="${Hh - b - y(v[i])}" fill="${sous ? "#7c3aed" : "#cbd5e1"}"><title>${fmt(k)} – ${fmt(k + 1000)} € : ${v[i]} marchés</title></rect>`; });
+  h += `<line x1="${x(s)}" x2="${x(s)}" y1="0" y2="${Hh - b}" stroke="#1d2433" stroke-dasharray="4 4"/><text x="${x(s) + 4}" y="14">seuil ${fmt(s)} €</text>`;
+  for (let k = 180000; k <= 250000; k += 10000) h += `<text x="${x(k)}" y="${Hh - 10}" text-anchor="middle">${k / 1000} k€</text>`;
+  document.getElementById("histo").innerHTML = h;
+}
+function dispense(R) {
+  const S = R.serie, mois = S.mois, W = 520, H = 230, g = 44, b = 30, a = S["40-60 k€"] || [], t = S["60-80 k€"] || [], mx = Math.max(...a, ...t) * 1.1;
+  const x = i => g + i / (mois.length - 1) * (W - g - 10), y = v => H - b - v / mx * (H - b - 10);
+  let h = "";
+  const i0 = mois.indexOf("2026-04"); if (i0 >= 0) h += `<line x1="${x(i0)}" x2="${x(i0)}" y1="0" y2="${H - b}" stroke="#7c3aed" stroke-dasharray="4 4"/><text x="${x(i0) + 4}" y="12">60 000 €</text>`;
+  h += `<polyline fill="none" stroke="#7c3aed" stroke-width="2.5" points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}"/><polyline fill="none" stroke="#9aa3af" stroke-width="2" points="${t.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>`;
+  mois.forEach((m, i) => { if (i % 3 === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+  h += `<text x="${W - 10}" y="14" text-anchor="end" style="fill:#7c3aed">marchés de 40 à 60 k€</text><text x="${W - 10}" y="30" text-anchor="end">témoin : 60 à 80 k€</text>`;
+  document.getElementById("dispense").innerHTML = h;
+  document.getElementById("dispense-note").textContent = `Marchés publiés par mois. Après le relèvement : ${pct(R.variation_40_60)} dans la tranche 40-60 k€, ${pct(R.variation_60_80_temoin)} dans la tranche témoin, soit ${pct(R.difference_de_differences)} de différence. Ces marchés sont désormais passés sans publicité ni mise en concurrence et n'ont plus à être publiés.`;
+}
+</script>
+</body>
+</html>
