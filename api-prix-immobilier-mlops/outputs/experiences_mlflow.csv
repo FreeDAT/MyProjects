@@ -1,2 +1,2 @@
-metrics.mape,metrics.couverture_intervalle_80,metrics.mae_reference_mediane_commune,metrics.r2,metrics.largeur_intervalle_mediane_eur_m2,metrics.mae_eur_m2,params.annee_train,params.annee_test,start_time
-0.2556499611290797,0.7581203896156824,1025.5303841509958,0.5308736677627197,2186.2283286681377,808.1133118018045,2024,2025,2026-12-11 13:04:52.642+00:00
+metrics.mae_eur_m2,metrics.largeur_intervalle_mediane_eur_m2,metrics.couverture_intervalle_80,metrics.mae_reference_mediane_commune,metrics.r2,metrics.mape,params.annee_test,params.annee_train,start_time
+808.1133118018045,2186.2283286681377,0.7581203896156824,1025.5303841509958,0.5308736677627197,0.2556499611290797,2025,2024,2026-12-11 13:14:12.306+00:00

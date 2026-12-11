@@ -12,7 +12,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.018311761638021336,
       "reentrainements": 0,
       "deploiements": 0,
-      "secondes_de_calcul": 0.6,
+      "secondes_de_calcul": 0.9,
       "scenario": "marche_reel"
     },
     {
@@ -22,7 +22,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.020104828938040376,
       "reentrainements": 2,
       "deploiements": 2,
-      "secondes_de_calcul": 3.6,
+      "secondes_de_calcul": 4.3,
       "scenario": "marche_reel"
     },
     {
@@ -32,7 +32,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.01773776843166359,
       "reentrainements": 34,
       "deploiements": 18,
-      "secondes_de_calcul": 48.0,
+      "secondes_de_calcul": 58.1,
       "scenario": "marche_reel"
     },
     {
@@ -42,7 +42,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.01939385231736841,
       "reentrainements": 1,
       "deploiements": 1,
-      "secondes_de_calcul": 2.6,
+      "secondes_de_calcul": 3.3,
       "scenario": "marche_reel"
     },
     {
@@ -52,7 +52,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.12029426081966187,
       "reentrainements": 0,
       "deploiements": 0,
-      "secondes_de_calcul": 0.6,
+      "secondes_de_calcul": 0.8,
       "scenario": "choc_de_prix_juin_2024"
     },
     {
@@ -62,7 +62,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.08574181585473699,
       "reentrainements": 2,
       "deploiements": 2,
-      "secondes_de_calcul": 3.6,
+      "secondes_de_calcul": 4.3,
       "scenario": "choc_de_prix_juin_2024"
     },
     {
@@ -72,7 +72,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.07735690134717015,
       "reentrainements": 34,
       "deploiements": 20,
-      "secondes_de_calcul": 48.5,
+      "secondes_de_calcul": 59.1,
       "scenario": "choc_de_prix_juin_2024"
     },
     {
@@ -82,7 +82,7 @@
       "biais_absolu_moyen_depuis_juin_2024": 0.07613426551137889,
       "reentrainements": 13,
       "deploiements": 10,
-      "secondes_de_calcul": 18.9,
+      "secondes_de_calcul": 23.1,
       "scenario": "choc_de_prix_juin_2024"
     }
   ],
