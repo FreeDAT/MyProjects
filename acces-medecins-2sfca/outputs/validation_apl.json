@@ -1,0 +1,157 @@
+{
+  "communes_comparees": 34890,
+  "population_comparee": 68093549,
+  "annee_apl": 2024,
+  "indicateurs": {
+    "densite_commune": {
+      "libelle": "Densité dans la commune (naïve)",
+      "spearman": 0.27466094309227534,
+      "spearman_communes_2000_hab": 0.29982422017801763,
+      "part_population_sous_dotee_apl": 0.18238623456092734,
+      "seuil_cale": 2.226179875333927,
+      "rappel": 0.387141943129603,
+      "precision": 0.387694984764075,
+      "accord_global": 0.7767064248626547
+    },
+    "acces_2sfca": {
+      "libelle": "E2SFCA, vol d'oiseau",
+      "spearman": 0.5785656877939037,
+      "spearman_communes_2000_hab": 0.6975897915504712,
+      "part_population_sous_dotee_apl": 0.18238623456092734,
+      "seuil_cale": 5.836,
+      "rappel": 0.5905049114581581,
+      "precision": 0.5903873029673639,
+      "accord_global": 0.8505911330895677
+    },
+    "acces_2sfca_age": {
+      "libelle": "E2SFCA, demande pondérée par l'âge",
+      "spearman": 0.5891537778374771,
+      "spearman_communes_2000_hab": 0.6991539651020523,
+      "part_population_sous_dotee_apl": 0.18238623456092734,
+      "seuil_cale": 5.795,
+      "rappel": 0.5830164213420277,
+      "precision": 0.5829687767831817,
+      "accord_global": 0.8478809644655179
+    }
+  },
+  "indicateur_retenu": "acces_2sfca_age",
+  "plus_forts_desaccords": {
+    "nous_plus_optimistes": [
+      {
+        "nom": "Cachan",
+        "dep": "94",
+        "population": 31103,
+        "apl": 1.96,
+        "acces_2sfca_age": 9.69
+      },
+      {
+        "nom": "L'Hay-les-Roses",
+        "dep": "94",
+        "population": 31188,
+        "apl": 1.82,
+        "acces_2sfca_age": 8.65
+      },
+      {
+        "nom": "Villejuif",
+        "dep": "94",
+        "population": 60183,
+        "apl": 2.07,
+        "acces_2sfca_age": 9.54
+      },
+      {
+        "nom": "Leognan",
+        "dep": "33",
+        "population": 10670,
+        "apl": 2.31,
+        "acces_2sfca_age": 11.62
+      },
+      {
+        "nom": "Sevres",
+        "dep": "92",
+        "population": 22303,
+        "apl": 1.85,
+        "acces_2sfca_age": 8.43
+      },
+      {
+        "nom": "Berre L'Etang",
+        "dep": "13",
+        "population": 13832,
+        "apl": 2.12,
+        "acces_2sfca_age": 9.25
+      },
+      {
+        "nom": "Carrieres sur Seine",
+        "dep": "78",
+        "population": 14791,
+        "apl": 1.28,
+        "acces_2sfca_age": 7.4
+      },
+      {
+        "nom": "Le Bouscat",
+        "dep": "33",
+        "population": 25081,
+        "apl": 2.57,
+        "acces_2sfca_age": 17.82
+      }
+    ],
+    "nous_plus_pessimistes": [
+      {
+        "nom": "Bois D Arcy",
+        "dep": "78",
+        "population": 16586,
+        "apl": 5.05,
+        "acces_2sfca_age": 5.5
+      },
+      {
+        "nom": "Pierrelaye",
+        "dep": "95",
+        "population": 10130,
+        "apl": 4.22,
+        "acces_2sfca_age": 5.4
+      },
+      {
+        "nom": "Mantes-la-Ville",
+        "dep": "78",
+        "population": 22332,
+        "apl": 3.68,
+        "acces_2sfca_age": 5.05
+      },
+      {
+        "nom": "Issoudun",
+        "dep": "36",
+        "population": 11159,
+        "apl": 3.04,
+        "acces_2sfca_age": 3.55
+      },
+      {
+        "nom": "St Ouen L Aumone",
+        "dep": "95",
+        "population": 25578,
+        "apl": 3.36,
+        "acces_2sfca_age": 4.8
+      },
+      {
+        "nom": "Montigny les Cormeilles",
+        "dep": "95",
+        "population": 22457,
+        "apl": 4.27,
+        "acces_2sfca_age": 5.93
+      },
+      {
+        "nom": "Aubergenville",
+        "dep": "78",
+        "population": 12723,
+        "apl": 3.1,
+        "acces_2sfca_age": 4.5
+      },
+      {
+        "nom": "Voisins-le-Bretonneux",
+        "dep": "78",
+        "population": 10624,
+        "apl": 3.48,
+        "acces_2sfca_age": 5.29
+      }
+    ]
+  },
+  "consultations_par_medecin_pour_10000": 0.4137150272195575
+}

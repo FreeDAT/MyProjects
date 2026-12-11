@@ -1,0 +1,85 @@
+{
+  "communes": 961,
+  "paires_calculees": 120423,
+  "communes_en_bordure": 162,
+  "ecart_par_departement": [
+    {
+      "dep": "04",
+      "communes": 189,
+      "ecart_median": -0.074,
+      "temps_median_medecin": 8.682,
+      "minutes_par_km": 1.837
+    },
+    {
+      "dep": "05",
+      "communes": 111,
+      "ecart_median": -0.121,
+      "temps_median_medecin": 7.633,
+      "minutes_par_km": 2.089
+    },
+    {
+      "dep": "06",
+      "communes": 163,
+      "ecart_median": -0.189,
+      "temps_median_medecin": 6.97,
+      "minutes_par_km": 2.836
+    },
+    {
+      "dep": "13",
+      "communes": 112,
+      "ecart_median": -0.057,
+      "temps_median_medecin": 1.344,
+      "minutes_par_km": 2.477
+    },
+    {
+      "dep": "83",
+      "communes": 153,
+      "ecart_median": 0.003,
+      "temps_median_medecin": 2.213,
+      "minutes_par_km": 2.163
+    },
+    {
+      "dep": "84",
+      "communes": 71,
+      "ecart_median": -0.052,
+      "temps_median_medecin": 3.43,
+      "minutes_par_km": 1.933
+    }
+  ],
+  "population_a_plus_de_15_min": 18232,
+  "spearman_apl": {
+    "vol_oiseau": 0.598380795284999,
+    "routier": 0.7906596842032761,
+    "communes": 799,
+    "04": {
+      "vol_oiseau": 0.6315888438580688,
+      "routier": 0.8225341934026826,
+      "communes": 189
+    },
+    "05": {
+      "vol_oiseau": 0.5097750566052027,
+      "routier": 0.8184369128812321,
+      "communes": 111
+    },
+    "06": {
+      "vol_oiseau": 0.5417502437061645,
+      "routier": 0.7861642042069769,
+      "communes": 163
+    },
+    "13": {
+      "vol_oiseau": 0.5936904057706626,
+      "routier": 0.6732426308712667,
+      "communes": 112
+    },
+    "83": {
+      "vol_oiseau": 0.4084754920406779,
+      "routier": 0.6495972497867407,
+      "communes": 153
+    },
+    "84": {
+      "vol_oiseau": 0.5751486038523672,
+      "routier": 0.7812067710411298,
+      "communes": 71
+    }
+  }
+}
