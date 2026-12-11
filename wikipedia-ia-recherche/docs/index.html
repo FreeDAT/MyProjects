@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les réponses IA de Google envoient-elles moins de lecteurs à Wikipédia ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  select { font:inherit; font-size:14px; padding:5px 10px; border:1px solid var(--ligne); border-radius:8px; background:#fff; max-width:100%; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Les réponses IA de Google envoient-elles moins de lecteurs à Wikipédia ?</h1>
+  <p class="sous" id="sous">Google a lancé ses aperçus IA en mai 2024 aux États-Unis, le 25 mars 2025 en Allemagne, en Espagne, en Italie et en Pologne, et le 22 juillet 2026 en France : une expérience naturelle, mesurée sur le clickstream de Wikipédia dans sept langues.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <select id="choix"></select>
+    <h2 style="margin-top:10px" id="titre"></h2>
+    <svg id="serie" viewBox="0 0 1000 320" width="100%"></svg>
+    <p class="note">Chaque point : écart de croissance sur un an des pages vues arrivées par un moteur de recherche, entre les langues traitées et les langues témoins (0 : même évolution). Ligne bleue : moyenne des 12 mois avant le lancement (tendance). L'effet du lancement se lit comme un décrochage par rapport à cette tendance.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Toutes les comparaisons</h2>
+    <table id="tableau"></table>
+    <p class="note">Rupture = écart sur un an après le lancement moins le même écart les 12 mois précédents ; placebo = même calcul un an plus tôt, sans lancement, qui doit être nul. Intervalles à 95 % (Newey-West).</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Part des lecteurs arrivés par un moteur de recherche</h2>
+      <svg id="parts" viewBox="0 0 520 320" width="100%"></svg>
+      <div class="note" id="legende_parts"></div>
+    </section>
+    <section class="bloc">
+      <h2 id="titre_top">Ce que les moteurs de recherche envoient vers Wikipédia en français</h2>
+      <table id="top"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Clickstream mensuel de Wikimedia : pour chaque paire (provenance, article) vue au moins 10 fois dans le mois, le nombre de pages vues ; un fichier par langue et par mois, résumé par DuckDB puis supprimé. Différence de différences sur séries mensuelles en écart sur un an, rupture de tendance, placebo, erreurs-types de Newey-West. Limites : « moteurs de recherche » regroupe Google et les autres ; en 2025, Wikimedia a revu sa détection des robots qui se faisaient passer pour des humains, ce qui peut affecter certains mois. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/wikipedia-ia-recherche">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => { if (x === null || x === undefined || isNaN(x)) return "–"; const v = +(x * 100).toFixed(d) || 0; return (v > 0 ? "+" : "") + fmt(v, d) + " %"; };
+const COUL = { frwiki: "#1d4ed8", dewiki: "#111827", eswiki: "#c2410c", itwiki: "#15803d", plwiki: "#be185d", ruwiki: "#9aa3af", enwiki: "#d99a00" };
+let D, choix = 0;
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function init() {
+  const v = D.volumes, C = D.comparaisons, g = C[0] || {}, plc = C.find(c => c.comparaison.startsWith("Placebo")), fr = C.find(c => c.comparaison.startsWith("Français (juillet 2026) contre russe"));
+  const pf = D.parts.filter(p => p.wiki === "frwiki").sort((a, b) => a.mois.localeCompare(b.mois)).pop();
+  document.getElementById("kpis").innerHTML = [
+    [fmt(v.lignes / 1e9, 2) + " Md", `lignes lues dans ${fmt(v.fichiers)} fichiers mensuels (${fmt(v.octets / 1e9)} Go), sept langues`],
+    [g.rupture ? pct(g.rupture.effet) : "–", `lecteurs envoyés par les moteurs de recherche vers les wikipédias allemande, espagnole, italienne et polonaise dans l'année suivant le lancement, par rapport à la française${g.rupture ? ` (de ${pct(g.rupture.ic_bas)} à ${pct(g.rupture.ic_haut)})` : ""}`],
+    [fr && fr.rupture ? pct(fr.rupture.effet) : "–", `pour la Wikipédia en français depuis le lancement de juillet 2026, par rapport à la russe (${fr ? fr.mois_apres : 0} mois de recul)`],
+    [pf ? fmt(pf["part_other-search"] * 100) + " %" : "–", `des pages vues de la Wikipédia en français arrivent par un moteur de recherche (${pf ? pf.mois : ""})`],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  const sel = document.getElementById("choix");
+  sel.innerHTML = C.map((c, i) => `<option value="${i}">${c.comparaison}</option>`).join("");
+  sel.onchange = () => { choix = +sel.value; serie(); };
+  serie(); tableau(); parts(); articlesTop();
+}
+function serie() {
+  const c = D.comparaisons[choix], S = D.series[c.comparaison] || [], W = 1000, H = 320, g = 55, b = 30;
+  document.getElementById("titre").textContent = c.comparaison + " — lancement : " + c.lancement;
+  const vals = S.map(s => s.delta), mn = Math.min(...vals, -0.1), mx = Math.max(...vals, 0.1), n = S.length;
+  const x = i => g + (i + 0.5) * (W - g - 10) / n, y = v => H - b - (v - mn) / (mx - mn) * (H - b - 14);
+  let h = "";
+  const pas = (mx - mn) > 0.6 ? 0.2 : (mx - mn) > 0.25 ? 0.1 : 0.05;
+  for (let t = Math.ceil(mn / pas) * pas; t <= mx; t += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(t) + 4}" text-anchor="end">${pct(Math.expm1(t), 0)}</text>`;
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
+  const iL = S.findIndex(s => s.mois > c.lancement);
+  if (iL >= 0) h += `<line x1="${x(iL) - (W - g) / n / 2}" x2="${x(iL) - (W - g) / n / 2}" y1="10" y2="${H - b}" stroke="#c2410c" stroke-dasharray="4 4"/><text x="${x(iL) - (W - g) / n / 2 + 4}" y="20" style="fill:#c2410c">lancement</text>`;
+  if (c.tendance_avant && c.tendance_avant.log !== null) h += `<line x1="${g}" x2="${W - 10}" y1="${y(c.tendance_avant.log)}" y2="${y(c.tendance_avant.log)}" stroke="#2457c5" stroke-dasharray="6 4"/>`;
+  S.forEach((s, i) => { h += `<circle cx="${x(i)}" cy="${y(s.delta)}" r="3.2" fill="${s.mois > c.lancement ? "#c2410c" : "#9aa3af"}"><title>${s.mois} : ${pct(Math.expm1(s.delta))}</title></circle>`;
+    if (s.mois.endsWith("-01")) h += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${s.mois.slice(0, 4)}</text>`; });
+  document.getElementById("serie").innerHTML = h;
+}
+function tableau() {
+  const f = (o, gras) => o && o.effet !== null ? (gras ? "<b>" + pct(o.effet) + "</b>" : pct(o.effet)) + (o.se ? ` <span class="note">± ${fmt(1.96 * o.se * 100, 1)}</span>` : "") : "–";
+  document.getElementById("tableau").innerHTML = "<tr><th>Comparaison</th><th class='n'>Lancement</th><th class='n'>Après</th><th class='n'>Tendance avant</th><th class='n'>Rupture</th><th class='n'>Placebo</th><th class='n'>Mois</th></tr>" +
+    D.comparaisons.map(c => `<tr><td>${c.comparaison}</td><td class="n">${c.lancement}</td><td class="n">${f(c.apres)}</td><td class="n">${f(c.tendance_avant)}</td><td class="n">${f(c.rupture, true)}</td><td class="n">${f(c.placebo)}</td><td class="n">${c.mois_apres}</td></tr>`).join("");
+}
+function parts() {
+  const P = D.parts.filter(p => p["part_other-search"] !== null), W = 520, H = 320, g = 40, b = 28, mois = [...new Set(P.map(p => p.mois))].sort();
+  const x = i => g + i * (W - g - 10) / (mois.length - 1), y = v => H - b - v * (H - b - 10);
+  let h = "";
+  for (let v = 0; v <= 1; v += 0.2) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 4}" y="${y(v) + 4}" text-anchor="end">${fmt(v * 100)} %</text>`;
+  mois.forEach((m, i) => { if (m.endsWith("-01") && +m.slice(0, 4) % 2 === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m.slice(0, 4)}</text>`; });
+  Object.keys(COUL).forEach(w => { const pts = mois.map((m, i) => { const r = P.find(p => p.wiki === w && p.mois === m); return r ? x(i).toFixed(1) + "," + y(r["part_other-search"]).toFixed(1) : null; }).filter(Boolean);
+    if (pts.length) h += `<polyline fill="none" stroke="${COUL[w]}" stroke-width="${w === "frwiki" ? 2.5 : 1.3}" points="${pts.join(" ")}"/>`; });
+  document.getElementById("parts").innerHTML = h;
+  document.getElementById("legende_parts").innerHTML = Object.entries(COUL).map(([w, c]) => `<span style="color:${c}">■ ${D.noms[w]}</span>`).join(" &nbsp; ");
+}
+function articlesTop() {
+  document.getElementById("titre_top").textContent = `Les articles les plus atteints depuis un moteur de recherche (${D.dernier_mois}, Wikipédia en français)`;
+  document.getElementById("top").innerHTML = "<tr><th>Article</th><th class='n'>Pages vues</th></tr>" +
+    D.top_fr.slice(0, 15).map(t => `<tr><td>${t.article.replaceAll("_", " ")}</td><td class="n">${fmt(t.vues)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
