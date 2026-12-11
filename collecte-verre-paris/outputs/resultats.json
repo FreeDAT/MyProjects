@@ -13,37 +13,42 @@
   "strategies": {
     "A": {
       "nom": "Jours fixes par secteur",
-      "km_par_semaine": 2106.55075,
-      "heures_par_semaine": 163.0584375,
+      "km_par_semaine": 2117.05435,
+      "heures_par_semaine": 163.6176388888889,
       "vidages_par_semaine": 1277.0,
       "tournees_par_semaine": 101.625,
       "remplissage_moyen_au_vidage": 0.6365899031973318,
       "verre_deborde_kg_par_semaine": 295652.1470611518,
-      "points_jours_pleins_par_semaine": 1139.375
+      "points_jours_pleins_par_semaine": 1139.375,
+      "part_du_verre_qui_deborde": 0.2273873939630377
     },
     "B": {
       "nom": "Fréquence adaptée à chaque point",
-      "km_par_semaine": 3211.082575,
-      "heures_par_semaine": 235.72145833333332,
+      "km_par_semaine": 3226.429975,
+      "heures_par_semaine": 236.29875,
       "vidages_par_semaine": 1661.0,
-      "tournees_par_semaine": 129.375,
-      "remplissage_moyen_au_vidage": 0.6274769738689014,
-      "verre_deborde_kg_par_semaine": 27666.558145813535,
-      "points_jours_pleins_par_semaine": 178.375,
-      "gain_km_vs_A": -0.5243319321881992,
-      "gain_heures_vs_A": -0.4456256416251585
+      "tournees_par_semaine": 128.875,
+      "remplissage_moyen_au_vidage": 0.6270988337756217,
+      "verre_deborde_kg_par_semaine": 28165.181383972093,
+      "points_jours_pleins_par_semaine": 177.25,
+      "part_du_verre_qui_deborde": 0.02166196748124075
     },
     "C": {
       "nom": "À la demande (capteurs)",
-      "km_par_semaine": 3029.70895,
-      "heures_par_semaine": 203.014375,
+      "km_par_semaine": 3043.7508749999997,
+      "heures_par_semaine": 203.64958333333334,
       "vidages_par_semaine": 1325.125,
       "tournees_par_semaine": 131.875,
       "remplissage_moyen_au_vidage": 0.7922630378523345,
       "verre_deborde_kg_par_semaine": 15249.110234735826,
       "points_jours_pleins_par_semaine": 95.625,
-      "gain_km_vs_A": -0.4382321194967651,
-      "gain_heures_vs_A": -0.24504060085820467
+      "part_du_verre_qui_deborde": 0.011728159159332835
+    },
+    "C_vs_B": {
+      "km_par_semaine": 0.05661957687459196,
+      "heures_par_semaine": 0.13816901979662044,
+      "vidages_par_semaine": 0.20221252257676103,
+      "verre_deborde_kg_par_semaine": 0.4585829209886214
     }
   }
 }
