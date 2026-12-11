@@ -126,8 +126,8 @@ def main() -> None:
     texte = json.dumps(res, ensure_ascii=False, default=float)
     texte = re.sub(r"\b(NaN|-?Infinity)\b", "null", texte)
     (OUT / "resultats.json").write_text(texte)
-    # Dates de création erronées (années 2106, 4015…) : on s'arrête au mois de l'extraction
-    mensuel = f[(f["mois"] >= "2015-01") & (f["mois"] <= extraction.strftime("%Y-%m"))].fillna({"creations": 0, "cessations": 0})
+    # Dates de création erronées (années 2106, 4015…) : on s'arrête au dernier mois complet avant l'extraction
+    mensuel = f[(f["mois"] >= "2015-01") & (f["mois"] < extraction.strftime("%Y-%m"))].fillna({"creations": 0, "cessations": 0})
     page = json.loads(texte) | {"flux_mensuels": mensuel.to_dict("records")}
     (DOCS / "donnees.json").write_text(re.sub(r"\b(NaN|-?Infinity)\b", "null", json.dumps(page, ensure_ascii=False, separators=(",", ":"), default=float)))
     print(json.dumps(meta))

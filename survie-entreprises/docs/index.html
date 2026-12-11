@@ -151,7 +151,7 @@ function flux() {
   for (let v = 0; v <= mx; v += pas) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v / 1000)} k</text>`;
   mois.forEach((m, i) => { if (m.endsWith("-01")) h += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${m.slice(0, 4)}</text>`; });
   series.forEach(([fo, c, col, w], j) => { h += `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${c === "cessations" ? 'stroke-dasharray="4 3"' : ""} points="${vals[j].map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}"/>`;
-    h += `<text x="${W - 14}" y="${16 + j * 15}" text-anchor="end" style="fill:${col}">${c === "creations" ? "— créations" : "- - cessations"}, ${fo === "société commerciale" ? "sociétés" : "entrepreneurs individuels"}</text>`; });
+    h += `<text x="${g + 10}" y="${16 + j * 15}" text-anchor="start" style="fill:${col}">${c === "creations" ? "— créations" : "- - cessations"}, ${fo === "société commerciale" ? "sociétés" : "entrepreneurs individuels"}</text>`; });
   document.getElementById("flux").innerHTML = h;
 }
 </script>
