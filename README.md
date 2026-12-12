@@ -100,6 +100,10 @@ Accessibilité de 34 900 communes par la méthode E2SFCA, **validée contre l'in
 541 207 analyses du contrôle sanitaire (Hub'Eau, 2023-2026) rattachées aux réseaux et aux habitants desservis : **0,5 à 1 million d'habitants** au-dessus de la limite française, 13 à 20 millions avec la limite danoise. Quatre signatures de pollution (NMF) et des foyers de contamination (DBSCAN), autour de Givors ou de Saint-Louis.
 `Santé environnementale` `NMF` `DBSCAN` `API Hub'Eau` · [Carte](https://freedat.github.io/MyProjects/pfas-eau-potable/docs/)
 
+### [Ombre et chaleur à Marseille : le LiDAR croisé avec les carreaux de l'Insee](canopee-lidar-marseille)
+**213 millions de pixels LiDAR** d'un mètre classés en arbres, bâti et sol libre, rattachés aux 3 166 carreaux habités de 200 m. Hauteurs validées contre la BD TOPO (corrélation 0,93 sur 186 507 bâtiments). Les 10 % d'habitants les plus modestes ont **13 m² d'arbres chacun, les plus aisés 126 m²**. Dix points de canopée en plus vont avec −0,7 °C de surface. Un plan de plantation ciblé double le bénéfice pour les enfants et les personnes âgées.
+`LiDAR HD` `BD TOPO` `Filosofi` `Effets fixes` `K-moyennes` · [Tableau de bord](https://freedat.github.io/MyProjects/canopee-lidar-marseille/docs/)
+
 ### [Îlots de chaleur : les plus modestes vivent-ils dans les quartiers les plus chauds ?](ilots-de-chaleur-marseille)
 36 images Landsat d'été croisées avec les revenus au carreau de 200 m : les 20 % d'habitants les plus modestes vivent sur des sols plus chauds de **2,5 °C** que les 20 % les plus aisés. **85 557 habitants** dans des carreaux à la fois très chauds et très modestes, cartographiés pour prioriser la végétalisation.
 `Imagerie satellite` `Données carroyées` `Régression spatiale` `Indice de Moran` · [Carte](https://freedat.github.io/MyProjects/ilots-de-chaleur-marseille/docs/)
