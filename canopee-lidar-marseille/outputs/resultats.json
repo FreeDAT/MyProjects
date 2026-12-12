@@ -5,7 +5,7 @@
   "canopee": 0.2583784841764152,
   "arbres_m2_hab": 42.40246574012652,
   "emprise": 0.20510330635042073,
-  "libre": 1.0000482761042783e-05,
+  "libre": 0.40048847830975076,
   "hauteur_bati": 9.882557031496333,
   "canopee_mediane_carreau": 0.23993307479132558,
   "habitants_canopee_moins_10": 39887.0,
@@ -30,49 +30,49 @@
  },
  "chaleur": {
   "complet": {
-   "canopee_10pt": 0.14531586529896962,
-   "bas": -0.06150952690201711,
-   "haut": 0.35214125749995634,
-   "r2": 0.7084526872005057,
+   "canopee_10pt": -0.6844372650418591,
+   "bas": -0.8004143779241415,
+   "haut": -0.5684601521595767,
+   "r2": 0.7084526872005058,
    "n": 2660
   },
   "coefficients": {
    "canopee10": {
-    "valeur": 0.14531586529896962,
-    "bas": -0.06150952690201711,
-    "haut": 0.35214125749995634
+    "valeur": -0.6844372650418591,
+    "bas": -0.8004143779241415,
+    "haut": -0.5684601521595767
    },
    "emprise10": {
-    "valeur": 1.1861584776635958,
-    "bas": 0.9836263331683346,
-    "haut": 1.388690622158857
+    "valeur": 0.3564053473227597,
+    "bas": 0.2149632638086468,
+    "haut": 0.49784743083687255
    },
-   "libre10": {
-    "valeur": 0.8297531303408284,
-    "bas": 0.5963512062171215,
-    "haut": 1.0631550544645354
+   "bas10": {
+    "valeur": -0.8297531303408279,
+    "bas": -1.0631550544644668,
+    "haut": -0.5963512062171891
    },
    "hauteur_bati": {
-    "valeur": -0.019441115658281966,
-    "bas": -0.04105918235003475,
-    "haut": 0.0021769510334708163
+    "valeur": -0.019441115658281122,
+    "bas": -0.041059182350033654,
+    "haut": 0.002176951033471413
    },
    "altitude100": {
-    "valeur": -1.8282464009862485,
-    "bas": -2.1548723895808695,
-    "haut": -1.5016204123916275
+    "valeur": -1.8282464009862467,
+    "bas": -2.154872389580862,
+    "haut": -1.5016204123916315
    },
    "mer": {
-    "valeur": 2.4741848138428852,
-    "bas": 2.0045984891402586,
-    "haut": 2.943771138545512
+    "valeur": 2.4741848138428884,
+    "bas": 2.004598489140267,
+    "haut": 2.9437711385455096
    }
   },
   "sans_arrondissement": {
-   "canopee_10pt": 0.1887774337616765,
-   "bas": -0.08039295118033207,
-   "haut": 0.45794781870368506,
-   "r2": 0.5031982427734538,
+   "canopee_10pt": -0.9999897898057248,
+   "bas": -1.1284503040382132,
+   "haut": -0.8715292755732365,
+   "r2": 0.503198242773454,
    "n": 2660
   },
   "canopee_seule": {
@@ -152,36 +152,36 @@
    "carreaux": 514,
    "habitants_concernes": 320424.0,
    "vulnerables_concernes": 79951.0,
-   "baisse_moyenne": -0.052927576148248626,
-   "vulnerables_degres": -4222.1987243530875,
-   "habitants_degres": -16959.265659726418
+   "baisse_moyenne": 0.2492887159270068,
+   "vulnerables_degres": 19886.542611255703,
+   "habitants_degres": 79878.08751219523
   },
   "chaleur": {
    "arbres_plantes": 20000,
    "carreaux": 442,
    "habitants_concernes": 133749.5,
    "vulnerables_concernes": 32587.399999999998,
-   "baisse_moyenne": -0.06045162057835126,
-   "vulnerables_degres": -1952.8572343808792,
-   "habitants_degres": -8085.374026544191
+   "baisse_moyenne": 0.2847269413485595,
+   "vulnerables_degres": 9197.951385190803,
+   "habitants_degres": 38082.086041899165
   },
   "espace": {
    "arbres_plantes": 20000,
    "carreaux": 331,
    "habitants_concernes": 68459.0,
    "vulnerables_concernes": 16804.3,
-   "baisse_moyenne": -0.08692725165633908,
-   "vulnerables_degres": -1463.8642276919427,
-   "habitants_degres": -5950.952721141317
+   "baisse_moyenne": 0.40942707982272875,
+   "vulnerables_degres": 6894.795873339446,
+   "habitants_degres": 28028.96845758419
   },
   "hasard": {
    "arbres_plantes": 20000,
    "carreaux": 547,
    "habitants_concernes": 150464.5,
    "vulnerables_concernes": 40356.0,
-   "baisse_moyenne": -0.050367240617656996,
-   "vulnerables_degres": -2012.7311088842955,
-   "habitants_degres": -7578.481675915453
+   "baisse_moyenne": 0.2372295436918052,
+   "vulnerables_degres": 9479.957144357337,
+   "habitants_degres": 35694.62467681563
   }
  },
  "plan_priorite": {
@@ -189,13 +189,14 @@
   "carreaux": 514,
   "habitants_concernes": 320424.0,
   "vulnerables_concernes": 79951.0,
-  "baisse_moyenne": -0.052927576148248626,
-  "vulnerables_degres": -4222.1987243530875,
-  "habitants_degres": -16959.265659726418
+  "baisse_moyenne": 0.2492887159270068,
+  "vulnerables_degres": 19886.542611255703,
+  "habitants_degres": 79878.08751219523
  },
  "types": [
   {
    "type": 1,
+   "nom": "Collines et pavillons arborés",
    "description": "très arboré, maisons individuelles, peu peuplé",
    "carreaux": 601,
    "habitants": 26826.0,
@@ -227,6 +228,7 @@
   },
   {
    "type": 2,
+   "nom": "Noyaux villageois et maisons anciennes",
    "description": "bâti ancien, peu de bâti récent, maisons individuelles",
    "carreaux": 589,
    "habitants": 74139.5,
@@ -258,6 +260,7 @@
   },
   {
    "type": 3,
+   "nom": "Quartiers récents",
    "description": "construit après 1990, peu de bâti ancien, peu de bâti 1946-1990",
    "carreaux": 578,
    "habitants": 128665.0,
@@ -289,6 +292,7 @@
   },
   {
    "type": 4,
+   "nom": "Grands ensembles et résidences de 1946 à 1990",
    "description": "construit de 1946 à 1990, logements collectifs, peu de bâti ancien",
    "carreaux": 574,
    "habitants": 279532.0,
@@ -320,6 +324,7 @@
   },
   {
    "type": 5,
+   "nom": "Espaces ouverts et zones d'activité",
    "description": "beaucoup d'espace ouvert, peu peuplé, bâti espacé",
    "carreaux": 432,
    "habitants": 9882.5,
@@ -351,6 +356,7 @@
   },
   {
    "type": 6,
+   "nom": "Centre dense et faubourgs",
    "description": "bâti serré, très peuplé, logements collectifs",
    "carreaux": 392,
    "habitants": 253542.5,
