@@ -610,12 +610,12 @@
    "atc5": "L01XE18",
    "nom": "Ruxolitinib",
    "classe": "L01",
-   "rem": NaN,
-   "part": NaN,
+   "rem": null,
+   "part": null,
    "rem_debut": 124361580.02,
    "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
+   "consommants": null,
+   "rem_par_boite": null,
    "variation": -124361580.02
   },
   {
@@ -646,12 +646,12 @@
    "atc5": "L01XE10",
    "nom": "Everolimus",
    "classe": "L01",
-   "rem": NaN,
-   "part": NaN,
+   "rem": null,
+   "part": null,
    "rem_debut": 86284630.2,
    "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
+   "consommants": null,
+   "rem_par_boite": null,
    "variation": -86284630.2
   },
   {
