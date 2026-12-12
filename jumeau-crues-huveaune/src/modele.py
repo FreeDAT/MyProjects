@@ -44,7 +44,7 @@ PERIODES = [2, 10, 30, 100]
 # amont de Roquevaire, entrée de Marseille, avant le débouché en mer (m³/s)
 REFERENCE = {"frequent": (110, 140, 220), "moyen": (297, 374, 460), "extreme": (540, 665, 960)}
 N_LITTERATURE = 0.05                              # rivière urbaine avec lit majeur bâti (ordre de grandeur classique)
-N_CHENAL = 0.03                                   # repli pour le lit mineur si aucune station ne se prête au calage
+N_CHENAL = 0.03                                   # lit mineur : rivière chenalisée, valeur usuelle (Chow)
 
 
 # ---------- Rivière ----------
@@ -237,8 +237,8 @@ def hauteur(q_tab: np.ndarray, q) -> np.ndarray:
 
 
 def calibrer_chenal(st: pd.DataFrame, qc: np.ndarray, biefs_st: dict) -> dict:
-    """Rugosité effective du lit mineur à chaque station : médiane de Qc1(ΔH) / Q observé sur les crues contenues
-    dans le lit (débit de 5 à 60 m³/s). Elle compense aussi la partie du lit sous l'eau, invisible au LiDAR."""
+    """Diagnostic : rugosité du lit mineur qu'impliqueraient les hauteurs et débits mesurés à chaque station pour les
+    crues contenues dans le lit (5 à 60 m³/s), si l'écoulement y suivait la formule de Manning."""
     out = {}
     for _, x in st.iterrows():
         code = x["code_station"]
@@ -364,10 +364,11 @@ def main() -> None:
     for _, x in st.iterrows():
         k = int(np.argmin(np.linalg.norm(xy_lit - [x["x"], x["y"]], axis=1)))
         s_st[x["code_station"]], biefs_st[x["code_station"]] = float(s[k]), int(s[k] // BIEF)
+    # Les stations sont installées sur des seuils : la relation hauteur-débit y dépend du seuil, pas de Manning. Les
+    # rugosités qu'elles impliquent (diagnostic ci-dessous) sont irréalistes ; on retient une valeur usuelle pour le lit mineur.
     cal = calibrer_chenal(st, qc, biefs_st)
-    bons = [v["n_chenal"] for v in cal.values() if v["n_chenal"] and v["r2"] is not None and v["r2"] >= 0.5]
-    n_c = float(np.median(bons)) if bons else N_CHENAL
-    print("rugosité du lit mineur :", json.dumps(cal), "retenue :", round(n_c, 4))
+    n_c = N_CHENAL
+    print("rugosité implicite aux stations :", json.dumps(cal), "lit mineur retenu :", n_c)
     s_fin = float(s[-1])
     s_entree = entree_marseille(xy_lit, s)
     milieu = infos["s_debut"].to_numpy() + infos["longueur"].to_numpy() / 2
@@ -393,7 +394,7 @@ def main() -> None:
         h = hauteurs(q_b, n)[b_phe]
         return z_lit[k_phe] + h - phe["cote"].to_numpy(), seuil[pr_, pc_] < h
 
-    grille_n = np.geomspace(0.015, 0.25, 60)
+    grille_n = np.geomspace(0.02, 0.6, 70)
     med = np.array([np.nanmedian(erreurs(q_moyen_b, n)[0]) for n in grille_n])
     v = np.isfinite(med)
     n_cal = float(np.interp(0, med[v], grille_n[v])) if v.any() and med[v].min() < 0 < med[v].max() else N_LITTERATURE
@@ -415,6 +416,8 @@ def main() -> None:
     ids, br, bc = cellules_batiments(g, feats)
     ok = np.isfinite(seuil[br, bc])
     ids, br, bc = ids[ok], br[ok], bc[ok]
+    sur_le_lit = np.zeros(len(feats), bool)
+    sur_le_lit[np.unique(ids[lit[br, bc]])] = True            # ponts, parties couvertes : le terrain y est celui du lit
     hc = np.maximum(seuil[br, bc], rem[br, bc] + 0.2)
     kb = bief[br, bc]
     qa = np.full(len(ids), np.inf)
@@ -423,6 +426,8 @@ def main() -> None:
         qa[m] = np.interp(hc[m], HAUTEURS, debit_bief(qc[k], qf[k], n_c, n_cal), right=np.inf) / f_b[k]
     q_crit = np.full(len(feats), np.inf)
     np.minimum.at(q_crit, ids, qa)
+    q_crit[sur_le_lit] = np.inf
+    print(f"{sur_le_lit.sum()} bâtiments posés sur le lit écartés")
     hab = habitants(feats)
     props = pd.DataFrame([f["properties"] for f in feats])
     logements = pd.to_numeric(props["nombre_de_logements"], errors="coerce").fillna(0).to_numpy()
@@ -451,7 +456,7 @@ def main() -> None:
                          "s": s_st[x["code_station"]], "bief": biefs_st[x["code_station"]], **cal[x["code_station"]]}
                         for _, x in st.iterrows()],
            "periodes_de_retour": pr, "validation": validation, "scenarios": scen,
-           "batiments": {"total_couloir": len(feats), "jamais_touches_2000": int((~np.isfinite(q_crit) | (q_crit > 2000)).sum())}}
+           "batiments": {"total_couloir": len(feats), "sur_le_lit": int(sur_le_lit.sum()), "jamais_touches_2000": int((~np.isfinite(q_crit) | (q_crit > 2000)).sum())}}
     page = dict(res)
     page["biefs"] = {"s": infos["s_debut"].round(0).tolist(), "f": np.round(f_b, 4).tolist(), "n_c": n_c, "n_f": n_cal,
                      "qc": np.round(qc, 3).tolist(), "qf": np.round(qf, 3).tolist()}
