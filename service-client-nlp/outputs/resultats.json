@@ -25,22 +25,22 @@
    "exactitude_equipe": 0.9720779220779221
   },
   "plongements": {
-   "exactitude": 0.9334415584415584,
-   "f1_macro": 0.9333029457085184,
-   "exactitude_equipe": 0.9788961038961039
+   "exactitude": 0.9337662337662338,
+   "f1_macro": 0.933612356931024,
+   "exactitude_equipe": 0.9785714285714285
   },
   "combine": {
    "exactitude": 0.9418831168831169,
-   "f1_macro": 0.9418359908010535,
-   "exactitude_equipe": 0.9824675324675325
+   "f1_macro": 0.941854373346524,
+   "exactitude_equipe": 0.9821428571428571
   }
  },
  "meilleur": "combine",
  "plongements": "BAAI/bge-small-en-v1.5",
  "seuil_98": {
-  "seuil": 0.55,
-  "couverture": 0.8818181818181818,
-  "exactitude": 0.9801178203240059
+  "seuil": 0.56,
+  "couverture": 0.8785714285714286,
+  "exactitude": 0.9804138950480414
  },
  "confusions": [
   {
@@ -111,7 +111,7 @@
   },
   {
    "motif": "balance_not_updated_after_bank_transfer",
-   "exactitude": 0.8
+   "exactitude": 0.825
   },
   {
    "motif": "fiat_currency_support",
@@ -162,16 +162,16 @@
  ],
  "par_equipe": [
   {
+   "equipe": "Virements",
+   "messages": 440.0,
+   "routage": 0.9704545454545455,
+   "motif": 0.8886363636363637
+  },
+  {
    "equipe": "Paiements par carte",
    "messages": 360.0,
    "routage": 0.9722222222222222,
    "motif": 0.9527777777777777
-  },
-  {
-   "equipe": "Virements",
-   "messages": 440.0,
-   "routage": 0.9727272727272728,
-   "motif": 0.8886363636363637
   },
   {
    "equipe": "Espèces et distributeurs",
@@ -212,7 +212,17 @@
  ],
  "navigateur": {
   "exactitude": 0.888961038961039,
-  "mots": 5000
+  "mots": 5000,
+  "temperature": 0.6523104165738517,
+  "confiance_moyenne_brute": 0.795180777855787,
+  "confiance_moyenne": 0.9025022483259815,
+  "ece_brute": 0.09382237288628749,
+  "ece": 0.019140044007710768,
+  "seuil_98": {
+   "seuil": 0.9,
+   "couverture": 0.7577922077922078,
+   "exactitude": 0.980719794344473
+  }
  },
  "longueur_mediane_mots": 10.0
 }
