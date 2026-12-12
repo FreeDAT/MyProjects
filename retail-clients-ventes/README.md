@@ -34,7 +34,7 @@ La prévision se place au 19 février 2019 et porte sur les 28 jours suivants. P
 | Chiffre d'affaires des 28 jours suivants | Total | Écart total | Erreur client par client |
 |---|---:|---:|---:|
 | Réalité | 956,8 M ₽ | | |
-| Somme des prévisions du modèle (LightGBM) | 950,7 M ₽ | **−0,6 %** | **46 %** |
+| Somme des prévisions du modèle (LightGBM) | 950,2 M ₽ | **−0,7 %** | **46 %** |
 | Mois précédent reconduit | 828,7 M ₽ | −13,4 % | 53 % |
 
 - **16 % des clients actifs divisent leurs achats au moins par deux** le mois suivant. Le modèle les repère avec une AUC de **0,71**, contre 0,58 pour une régression logistique sur la récence, le nombre de tickets récents et la tendance.
