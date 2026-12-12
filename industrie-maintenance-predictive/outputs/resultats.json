@@ -33,56 +33,56 @@
    "jeu": "FD001",
    "moteurs": 100,
    "rmse_gbm": 13.541730985903389,
-   "rmse_lineaire": 18.92725076319029,
+   "rmse_lineaire": 18.927250763190195,
    "score_gbm": 309.32762378671435,
-   "score_lineaire": 726.755071242886,
+   "score_lineaire": 726.7550712428899,
    "en_retard_20": 0.09
   },
   {
    "jeu": "FD002",
    "moteurs": 259,
    "rmse_gbm": 14.33403349422697,
-   "rmse_lineaire": 19.026686606546694,
+   "rmse_lineaire": 19.026686606546615,
    "score_gbm": 939.0213010371781,
-   "score_lineaire": 1613.2118711308422,
+   "score_lineaire": 1613.2118711308212,
    "en_retard_20": 0.09652509652509653
   },
   {
    "jeu": "FD003",
    "moteurs": 100,
    "rmse_gbm": 12.719408394682112,
-   "rmse_lineaire": 20.60727602500576,
+   "rmse_lineaire": 20.607276025005707,
    "score_gbm": 319.5966462527413,
-   "score_lineaire": 1308.2221039775925,
+   "score_lineaire": 1308.2221039776496,
    "en_retard_20": 0.09
   },
   {
    "jeu": "FD004",
    "moteurs": 248,
    "rmse_gbm": 14.7473849664238,
-   "rmse_lineaire": 22.073140638384217,
+   "rmse_lineaire": 22.07314063838436,
    "score_gbm": 1018.4165158215673,
-   "score_lineaire": 2493.87862741954,
+   "score_lineaire": 2493.8786274196023,
    "en_retard_20": 0.09274193548387097
   },
   {
    "jeu": "ensemble",
    "moteurs": 707,
    "rmse_gbm": 14.155524439247099,
-   "rmse_lineaire": 20.35343077511791,
+   "rmse_lineaire": 20.353430775117918,
    "score_gbm": 2586.362086898201,
-   "score_lineaire": 6142.067673770861,
+   "score_lineaire": 6142.067673770964,
    "en_retard_20": 0.09335219236209336
   }
  ],
  "validation_croisee": {
   "rmse": {
    "gbm": 13.868313424858629,
-   "lineaire": 19.468490720985965
+   "lineaire": 19.468490720985958
   },
   "rmse_moins_50_cycles": {
    "gbm": 10.50782961839903,
-   "lineaire": 20.60983034340246
+   "lineaire": 20.609830343402464
   }
  },
  "politiques": {
