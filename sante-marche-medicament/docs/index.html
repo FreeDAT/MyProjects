@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le marché du médicament de ville en France</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --a:#2457c5; --b:#e07b39; --c:#9aa3ae; --vert:#1e7a3a; --rouge:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  input[type=search] { width:100%; font:inherit; padding:7px 10px; border:1px solid var(--ligne); border-radius:8px; }
+  .legende { display:flex; gap:12px; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:4px; }
+  .legende i { display:inline-block; width:12px; height:10px; vertical-align:-1px; margin-right:4px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le marché du médicament de ville en France</h1>
+  <p class="sous" id="intro">Tous les médicaments délivrés en pharmacie de ville et remboursés par l'Assurance maladie, substance par substance, année après année : montants remboursés, boîtes, nombre de patients, âge et sexe des patients. Ce que suivent les équipes d'analyse de marché de l'industrie pharmaceutique, à partir des données ouvertes Open Medic.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Le marché année après année</h2>
+      <svg id="g_marche" viewBox="0 0 520 280"></svg>
+      <p class="note" id="note_marche"></p>
+    </section>
+    <section class="bloc">
+      <h2>D'où vient la croissance ? Volume, prix, nouveautés</h2>
+      <svg id="g_pv" viewBox="0 0 520 280"></svg>
+      <p class="note" id="note_pv"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Les grandes familles thérapeutiques</h2>
+    <svg id="g_atc1" viewBox="0 0 1100 300"></svg>
+    <div class="legende" id="leg_atc1"></div>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Les substances qui pèsent le plus</h2>
+      <div style="max-height:520px;overflow:auto"><table id="top"></table></div>
+    </section>
+    <section class="bloc">
+      <h2>Les plus fortes hausses et baisses</h2>
+      <table id="hausses"></table>
+      <table id="baisses" style="margin-top:12px"></table>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Le phénomène des analogues du GLP-1</h2>
+      <svg id="g_glp1" viewBox="0 0 520 280"></svg>
+      <div class="legende" id="leg_glp1"></div>
+      <p class="note" id="note_glp1"></p>
+    </section>
+    <section class="bloc">
+      <h2>Classes thérapeutiques et projection</h2>
+      <div style="max-height:420px;overflow:auto"><table id="classes"></table></div>
+      <p class="note">Projection : tendance des quatre dernières années prolongée d'un an, avec une fourchette tirée de l'écart à cette tendance. C'est une extrapolation, qui ignore les baisses de prix, les arrivées de génériques et les pénuries.</p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Qui sont les patients ?</h2>
+      <table id="profils"></table>
+    </section>
+    <section class="bloc">
+      <h2>Chercher une substance</h2>
+      <input type="search" id="recherche" placeholder="ex. apixaban, paracétamol, adalimumab…" list="noms">
+      <datalist id="noms"></datalist>
+      <svg id="g_sub" viewBox="0 0 520 240"></svg>
+      <p class="note" id="note_sub"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Données : Open Medic, bases complémentaires par substance (code ATC de niveau 5), Caisse nationale de l'Assurance maladie, tous régimes : médicaments délivrés en ville, hors hôpital. Montant remboursé (REM), base de remboursement (BSE), boîtes, nombre de consommants. Les consommants ne s'additionnent pas entre substances, un patient pouvant en prendre plusieurs. Décomposition de la variation des remboursements : effet volume (boîtes supplémentaires au remboursement par boîte de départ), effet prix et gamme (variation du remboursement par boîte, qui mêle baisses de prix, génériques et changements de dosage), entrées et sorties de substances. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/sante-marche-medicament">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => x === null || x === undefined ? "–" : fmt(100 * x, d) + " %";
+const meur = x => Math.abs(x) >= 1e9 ? fmt(x / 1e9, 2) + " Md€" : fmt(x / 1e6, Math.abs(x) < 1e7 ? 1 : 0) + " M€";
+let D;
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+const COUL = ["#2457c5", "#e07b39", "#1e7a3a", "#8e44ad", "#b3261e", "#16a085", "#c0a000", "#5f6b7a", "#d35400", "#2c3e50", "#7f8c8d", "#e84393", "#00838f", "#6d4c41"];
+function kpis() {
+  const M = D.marche, f = M[M.length - 1], C = D.concentration;
+  document.getElementById("kpis").innerHTML = [
+    [meur(f.rem), "remboursés en " + f.annee + " (" + fmt(f.boites / 1e9, 2) + " milliard de boîtes)"],
+    [(D.croissance_annuelle_marche >= 0 ? "+" : "") + pct(D.croissance_annuelle_marche, 1), "par an depuis " + M[0].annee],
+    [pct(C.top10, 0), "des remboursements pour 10 substances sur " + fmt(C.substances)],
+    [D.top[0].nom, "premier poste de remboursement : " + meur(D.top[0].rem)],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function marche() {
+  const M = D.marche, P = D.projection_marche, W = 520, H = 280, g = 56, b = 36, d = 12, n = M.length + (P ? 1 : 0), bw = (W - g - 20) / n;
+  const mx = Math.max(...M.map(m => m.rem), P ? P.haut : 0) * 1.1; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v / 1e9, 0) + " Md€");
+  M.forEach((m, i) => { const x = g + i * bw; h += `<rect x="${x + 6}" y="${y(m.rem)}" width="${bw - 12}" height="${H - b - y(m.rem)}" fill="var(--a)" opacity=".85"/><text x="${x + bw / 2}" y="${H - b + 15}" text-anchor="middle">${m.annee}</text><text x="${x + bw / 2}" y="${y(m.rem) - 4}" text-anchor="middle">${fmt(m.rem / 1e9, 1)}</text>`; });
+  if (P) { const x = g + M.length * bw; h += `<rect x="${x + 6}" y="${y(P.valeur)}" width="${bw - 12}" height="${H - b - y(P.valeur)}" fill="none" stroke="var(--a)" stroke-dasharray="4 3"/><line x1="${x + bw / 2}" x2="${x + bw / 2}" y1="${y(P.haut)}" y2="${y(P.bas)}" stroke="var(--a)"/><text x="${x + bw / 2}" y="${H - b + 15}" text-anchor="middle">${P.annee} ?</text>`; }
+  document.getElementById("g_marche").innerHTML = h;
+  document.getElementById("note_marche").innerHTML = `Montants remboursés par l'Assurance maladie, en milliards d'euros.` + (P ? ` En pointillés, la tendance prolongée à ${P.annee} : ${meur(P.valeur)} (fourchette ${meur(P.bas)} – ${meur(P.haut)}).` : "");
+}
+function pv() {
+  const P = D.prix_volume, etapes = [["Départ " + P.debut, P.rem_debut, "base"], ["Volume", P.volume], ["Prix et gamme", P.prix], ["Nouvelles substances", P.entrees], ["Sorties", P.sorties], ["Arrivée " + P.fin, P.rem_fin, "base"]];
+  const W = 520, H = 280, g = 56, b = 50, d = 12, bw = (W - g - 20) / etapes.length; let cum = 0, vals = [];
+  etapes.forEach(([l, v, t]) => { if (t) { vals.push([0, v]); cum = v; } else { vals.push([cum, cum + v]); cum += v; } });
+  const mn = Math.min(...vals.flat()) * 0.9, mx = Math.max(...vals.flat()) * 1.05; let [y, h] = axes(W, H, g, b, d, mn, mx, v => fmt(v / 1e9, 1) + " Md€");
+  etapes.forEach(([l, v, t], i) => { const [a, c] = vals[i], x = g + i * bw, col = t ? "var(--c)" : v >= 0 ? "var(--rouge)" : "var(--vert)";
+    h += `<rect x="${x + 6}" y="${y(Math.max(a, c))}" width="${bw - 12}" height="${Math.max(1, Math.abs(y(a) - y(c)))}" fill="${col}" opacity=".85"/><text x="${x + bw / 2}" y="${y(Math.max(a, c)) - 4}" text-anchor="middle">${t ? fmt(v / 1e9, 1) : (v >= 0 ? "+" : "−") + fmt(Math.abs(v) / 1e9, 2)}</text>`;
+    h += `<text x="${x + bw / 2}" y="${H - b + 14}" text-anchor="middle">${l.split(" ")[0]}</text><text x="${x + bw / 2}" y="${H - b + 27}" text-anchor="middle">${l.split(" ").slice(1).join(" ")}</text>`; });
+  document.getElementById("g_pv").innerHTML = h;
+  const R = D.prix_volume_recent;
+  document.getElementById("note_pv").innerHTML = `Entre ${P.debut} et ${P.fin}, les remboursements passent de ${meur(P.rem_debut)} à ${meur(P.rem_fin)}. Le volume (plus de boîtes) y contribue pour ${meur(P.volume)}, le prix et la gamme pour ${meur(P.prix)}, les ${P.substances_entrees} nouvelles substances pour ${meur(P.entrees)}. Sur la dernière année (${R.debut}–${R.fin}) : volume ${meur(R.volume)}, prix et gamme ${meur(R.prix)}.`;
+}
+function atc1() {
+  const A = D.atc1, ans = D.annees, W = 1100, H = 300, g = 56, b = 30, d = 12, bw = (W - g - 20) / ans.length;
+  const tot = ans.map(a => A.reduce((s, x) => s + (x.rem[a] || 0), 0)); let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v, 0));
+  const ordre = A.slice().sort((p, q) => (q.rem[ans[ans.length - 1]] || 0) - (p.rem[ans[ans.length - 1]] || 0));
+  ans.forEach((a, i) => { let cum = 0; const x = g + i * bw; ordre.forEach((s, k) => { const v = (s.rem[a] || 0) / tot[i]; h += `<rect x="${x + 8}" y="${y(cum + v)}" width="${bw - 16}" height="${y(cum) - y(cum + v)}" fill="${COUL[k % COUL.length]}" opacity=".85"><title>${s.nom} : ${pct(v, 1)}</title></rect>`; if (v > 0.06) h += `<text x="${x + bw / 2}" y="${y(cum + v / 2) + 4}" text-anchor="middle" style="fill:#fff">${pct(v, 0)}</text>`; cum += v; }); h += `<text x="${x + bw / 2}" y="${H - b + 15}" text-anchor="middle">${a}</text>`; });
+  document.getElementById("g_atc1").innerHTML = h;
+  document.getElementById("leg_atc1").innerHTML = ordre.map((s, k) => `<span><i style="background:${COUL[k % COUL.length]}"></i>${s.atc1} ${s.nom}</span>`).join("");
+}
+function tables() {
+  const T = D.top;
+  document.getElementById("top").innerHTML = "<tr><th>Substance</th><th class='n'>Remboursé</th><th class='n'>Part</th><th class='n'>Croissance annuelle</th><th class='n'>Patients</th></tr>" +
+    T.map(t => `<tr><td>${t.nom}<br><span class="note">${t.atc5}</span></td><td class="n">${meur(t.rem)}</td><td class="n">${pct(t.part, 1)}</td><td class="n" style="color:${(t.croissance_annuelle || 0) > 0.1 ? "var(--rouge)" : "inherit"}">${t.croissance_annuelle === null ? "nouveau" : (t.croissance_annuelle >= 0 ? "+" : "") + pct(t.croissance_annuelle, 0)}</td><td class="n">${fmt(t.consommants)}</td></tr>`).join("");
+  const a0 = D.annees[0], a1 = D.annees[D.annees.length - 1];
+  document.getElementById("hausses").innerHTML = `<tr><th>Hausse ${a0} → ${a1}</th><th class='n'>Variation</th><th class='n'>Remboursé ${a1}</th></tr>` + D.hausses.slice(0, 10).map(t => `<tr><td>${t.nom}</td><td class="n" style="color:var(--rouge)">+${meur(t.variation)}</td><td class="n">${meur(t.rem)}</td></tr>`).join("");
+  document.getElementById("baisses").innerHTML = `<tr><th>Baisse ${a0} → ${a1}</th><th class='n'>Variation</th><th class='n'>Remboursé ${a1}</th></tr>` + D.baisses.slice(0, 8).map(t => `<tr><td>${t.nom}</td><td class="n" style="color:var(--vert)">−${meur(-t.variation)}</td><td class="n">${meur(t.rem || 0)}</td></tr>`).join("");
+  document.getElementById("classes").innerHTML = `<tr><th>Classe (ATC 2)</th><th class='n'>Remboursé ${a1}</th><th class='n'>Croissance annuelle</th><th class='n'>Projection ${a1 + 1}</th></tr>` +
+    D.classes.map(c => `<tr><td>${c.nom}<br><span class="note">${c.atc2}</span></td><td class="n">${meur(c.rem)}</td><td class="n">${c.croissance_annuelle === null ? "–" : (c.croissance_annuelle >= 0 ? "+" : "") + pct(c.croissance_annuelle, 0)}</td><td class="n">${c.projection ? meur(c.projection.valeur) + "<br><span class='note'>" + meur(c.projection.bas) + " – " + meur(c.projection.haut) + "</span>" : "–"}</td></tr>`).join("");
+  document.getElementById("profils").innerHTML = "<tr><th>Substance</th><th class='n'>Moins de 20 ans</th><th class='n'>20 à 59 ans</th><th class='n'>60 ans et plus</th><th class='n'>Femmes</th></tr>" +
+    D.profils.map(p => `<tr><td>${p.nom}</td><td class="n">${pct(p.age["moins de 20 ans"], 0)}</td><td class="n">${pct(p.age["20 à 59 ans"], 0)}</td><td class="n">${pct(p.age["60 ans et plus"], 0)}</td><td class="n">${pct(p.femmes, 0)}</td></tr>`).join("");
+}
+function glp1() {
+  const G = D.glp1, ans = D.annees, W = 520, H = 280, g = 56, b = 36, d = 12, x = i => g + 20 + i * (W - g - 50) / (ans.length - 1);
+  const mx = Math.max(1, ...G.flatMap(s => Object.values(s.rem))) * 1.1; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v / 1e6) + " M€");
+  ans.forEach((a, i) => h += `<text x="${x(i)}" y="${H - b + 15}" text-anchor="middle">${a}</text>`);
+  G.forEach((s, k) => h += `<polyline fill="none" stroke="${COUL[k]}" stroke-width="2" points="${ans.map((a, i) => s.rem[a] !== undefined ? `${x(i)},${y(s.rem[a])}` : "").filter(Boolean).join(" ")}"/>`);
+  document.getElementById("g_glp1").innerHTML = h;
+  document.getElementById("leg_glp1").innerHTML = G.map((s, k) => `<span><i style="background:${COUL[k]}"></i>${s.nom}</span>`).join("");
+  const sem = G.find(s => s.nom.toLowerCase().startsWith("s")), a1 = ans[ans.length - 1];
+  document.getElementById("note_glp1").innerHTML = sem ? `Analogues du GLP-1 (classe A10BJ), traitements du diabète de type 2. Le sémaglutide passe de ${meur(Object.values(sem.rem)[0])} en ${Object.keys(sem.rem)[0]} à ${meur(sem.rem[a1])} en ${a1}, pour ${fmt(sem.consommants[a1])} patients.` : "";
+}
+function substance(code) {
+  const S = D.series[code]; if (!S) return; const ans = D.annees, W = 520, H = 240, g = 56, b = 30, d = 12, x = i => g + 20 + i * (W - g - 50) / (ans.length - 1);
+  const mx = Math.max(...S.r.filter(v => v !== null)) * 1.15; let [y, h] = axes(W, H, g, b, d, 0, mx, v => meur(v));
+  ans.forEach((a, i) => { h += `<text x="${x(i)}" y="${H - b + 15}" text-anchor="middle">${a}</text>`; if (S.r[i] !== null) h += `<rect x="${x(i) - 14}" y="${y(S.r[i])}" width="28" height="${H - b - y(S.r[i])}" fill="var(--a)" opacity=".8"/>`; });
+  document.getElementById("g_sub").innerHTML = h;
+  const i1 = ans.length - 1;
+  document.getElementById("note_sub").innerHTML = `${S.n} (${code}) : ${meur(S.r[i1])} remboursés en ${ans[i1]}, ${fmt(S.c[i1])} patients.`;
+}
+fetch("donnees.json").then(r => r.json()).then(d => {
+  D = d; kpis(); marche(); pv(); atc1(); tables(); glp1();
+  const entrees = Object.entries(D.series).sort((a, b) => a[1].n.localeCompare(b[1].n));
+  document.getElementById("noms").innerHTML = entrees.map(([c, s]) => `<option value="${s.n} — ${c}">`).join("");
+  document.getElementById("recherche").addEventListener("change", e => { const c = e.target.value.split(" — ").pop().trim(); substance(c); });
+  substance(D.top[0].atc5);
+});
+</script>
+</body>
+</html>

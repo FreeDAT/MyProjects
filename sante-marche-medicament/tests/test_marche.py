@@ -1,0 +1,38 @@
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import donnees as D   # noqa: E402
+import faux           # noqa: E402
+import marche as M    # noqa: E402
+
+
+def test_lecture_du_format_francais():
+    txt = "ATC5;l_atc5;nbc;REM;BSE;BOITES\nN02BE01;PARACÉTAMOL;1.234.567;1.000.000,50;2,00;3.000.000\n".encode("latin-1")
+    d = D.lire_csv(txt)
+    assert d.loc[0, "nbc"] == 1_234_567 and d.loc[0, "REM"] == pytest.approx(1_000_000.5) and d.loc[0, "l_atc5"] == "PARACÉTAMOL"
+
+
+def test_decomposition_prix_volume():
+    s, _, _ = faux.jeu()
+    s["ATC1"], s["ATC2"] = s.ATC5.str[0], s.ATC5.str[:3]
+    pv = M.prix_volume(s, 2019, 2025)
+    assert pv["rem_debut"] + pv["volume"] + pv["prix"] + pv["entrees"] + pv["sorties"] == pytest.approx(pv["rem_fin"], rel=1e-9)
+    assert pv["substances_entrees"] == 1 and pv["entrees"] > 0   # le sémaglutide apparaît en 2020
+    assert pv["prix"] < 0                                       # baisse de prix de l'adalimumab
+
+
+def test_croissance_et_projection():
+    assert M.croissance_annuelle(100, 121, 2) == pytest.approx(0.1)
+    p = M.projeter(pd.Series({2021: 100.0, 2022: 110.0, 2023: 121.0, 2024: 133.1}))
+    assert p["annee"] == 2025 and p["valeur"] == pytest.approx(146.41, rel=1e-3) and p["bas"] < p["valeur"] < p["haut"]
+
+
+def test_liens_de_telechargement(monkeypatch):
+    page = '<a href="./download_file.php?token=abc&amp;file=Open_MEDIC_Bases_Complementaires/2024_ATC5/NB_2024_atc5.CSV.gz">x</a>'
+    monkeypatch.setattr(D, "obtenir", lambda url: type("R", (), {"text": page})())
+    assert D.liens(2024, "ATC5") == {"NB_2024_atc5.CSV.gz": D.BASE + "download_file.php?token=abc&file=Open_MEDIC_Bases_Complementaires/2024_ATC5/NB_2024_atc5.CSV.gz"}
