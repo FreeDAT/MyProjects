@@ -36,3 +36,17 @@ def test_liens_de_telechargement(monkeypatch):
     page = '<a href="./download_file.php?token=abc&amp;file=Open_MEDIC_Bases_Complementaires/2024_ATC5/NB_2024_atc5.CSV.gz">x</a>'
     monkeypatch.setattr(D, "obtenir", lambda url: type("R", (), {"text": page})())
     assert D.liens(2024, "ATC5") == {"NB_2024_atc5.CSV.gz": D.BASE + "download_file.php?token=abc&file=Open_MEDIC_Bases_Complementaires/2024_ATC5/NB_2024_atc5.CSV.gz"}
+
+
+def test_harmonisation_des_codes_atc():
+    s = pd.DataFrame({"ATC5": ["A10BX07", "A10BJ02", "A10BJ02", "N02BE01"], "l_atc5": ["LIRAGLUTIDE", "Liraglutide", "LIRAGLUTIDE", "PARACÉTAMOL"],
+                      "nbc": [1, 2, 3, 4], "REM": [10.0, 20.0, 30.0, 40.0], "BSE": [1.0] * 4, "BOITES": [1, 1, 1, 1], "annee": [2019, 2020, 2021, 2021]})
+    h, ch = M.harmoniser(s)
+    assert set(h.ATC5) == {"A10BJ02", "N02BE01"} and h[h.ATC5 == "A10BJ02"].set_index("annee").REM.to_dict() == {2019: 10.0, 2020: 20.0, 2021: 30.0}
+    assert ch == [{"ancien": "A10BX07", "nouveau": "A10BJ02", "nom": "Liraglutide"}]
+
+
+def test_entetes_en_majuscules():
+    txt = "ATC5;L_ATC5;NBC;REM;BSE;BOITES\nA01AA01;SODIUM FLUORURE;7042;8.735,78;26.031,27;20113\n".encode("latin-1")
+    d = D.lire_csv(txt)
+    assert list(d.columns) == ["ATC5", "l_atc5", "nbc", "REM", "BSE", "BOITES"] and d.REM[0] == pytest.approx(8735.78)

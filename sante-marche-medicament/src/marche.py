@@ -18,9 +18,31 @@ ATC1 = {"A": "Appareil digestif et métabolisme", "B": "Sang et organes hématop
 AGES = {0: "moins de 20 ans", 20: "20 à 59 ans", 60: "60 ans et plus"}
 
 
+def normaliser_nom(x: pd.Series) -> pd.Series:
+    return (x.fillna("").str.upper().str.normalize("NFKD").str.encode("ascii", "ignore").str.decode("ascii")
+            .str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip())
+
+
+def harmoniser(s: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+    """La classification ATC change (2020 : analogues du GLP-1 de A10BX vers A10BJ ; 2022 : inhibiteurs de protéines
+    kinases de L01XE vers L01E…). Une même substance, reconnue à son nom, est ramenée à son code le plus récent."""
+    s = s.copy()
+    s["cle"] = normaliser_nom(s.l_atc5)
+    recent = s[s.cle != ""].sort_values("annee").groupby("cle").ATC5.last()
+    nouveau = s.cle.map(recent).where(s.cle != "", s.ATC5)
+    changes = s.loc[nouveau != s.ATC5, ["ATC5", "l_atc5"]].assign(vers=nouveau[nouveau != s.ATC5]).drop_duplicates("ATC5")
+    s["ATC5"] = nouveau
+    noms = s.sort_values("annee").groupby("ATC5").l_atc5.last()
+    s = s.groupby(["ATC5", "annee"], as_index=False)[["nbc", "REM", "BSE", "BOITES"]].sum()
+    s["l_atc5"] = s.ATC5.map(noms)
+    return s, [{"ancien": a, "nouveau": v, "nom": str(n).capitalize()} for a, n, v in changes.itertuples(index=False)]
+
+
 def charger() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     s = pd.read_parquet(DATA / "atc5.parquet")
     s = s[s.ATC5.notna() & (s.ATC5.str.len() == 7)].copy()
+    s, changements = harmoniser(s)
+    charger.changements = changements
     s["ATC1"], s["ATC2"] = s.ATC5.str[0], s.ATC5.str[:3]
     labels2 = {}
     if (DATA / "atc2.parquet").exists():
@@ -82,7 +104,7 @@ def main() -> None:
     piv = s.pivot_table(index="ATC5", columns="annee", values="REM", aggfunc="sum")
     boites = s.pivot_table(index="ATC5", columns="annee", values="BOITES", aggfunc="sum")
     conso = s.pivot_table(index="ATC5", columns="annee", values="nbc", aggfunc="sum")
-    noms = s.sort_values("annee").groupby("ATC5").l_atc5.last()
+    noms = s.sort_values("annee").groupby("ATC5").l_atc5.last().fillna(pd.Series(s.ATC5.unique(), index=s.ATC5.unique()))
     tot1 = piv[a1].sum()
 
     def ligne(code: str) -> dict:
@@ -134,7 +156,8 @@ def main() -> None:
                  "concentration": {"top10": float(piv[a1].sort_values(ascending=False).head(10).sum() / tot1),
                                    "top50": float(piv[a1].sort_values(ascending=False).head(50).sum() / tot1), "substances": int(piv[a1].notna().sum())},
                  "prix_volume": pv, "prix_volume_recent": pv_recent, "top": top, "hausses": hausses, "baisses": baisses,
-                 "classes": classes, "atc1": atc1, "glp1": focus, "profils": profils}
+                 "classes": classes, "atc1": atc1, "glp1": focus, "profils": profils,
+                 "codes_harmonises": getattr(charger, "changements", [])}
     OUT.mkdir(exist_ok=True)
     (OUT / "resultats.json").write_text(json.dumps({k: v for k, v in resultats.items() if k not in ("atc1",)}, ensure_ascii=False, indent=1))
     DOCS.mkdir(exist_ok=True)

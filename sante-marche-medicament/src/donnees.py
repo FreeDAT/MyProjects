@@ -45,9 +45,13 @@ def liens(annee: int, niveau: str) -> dict[str, str]:
 
 def lire_csv(contenu: bytes) -> pd.DataFrame:
     """CSV au format français : point-virgule, virgule décimale, point des milliers, encodage Latin-1."""
-    df = pd.read_csv(io.BytesIO(contenu), sep=";", decimal=",", thousands=".", encoding="latin-1", compression="infer",
-                     dtype={"ATC5": str, "ATC2": str, "CIP13": str})
-    df.columns = [c.strip() for c in df.columns]
+    df = pd.read_csv(io.BytesIO(contenu), sep=";", encoding="latin-1", compression="infer",
+                     dtype=str)
+    for c in df.columns:
+        if c.strip().lower() in ("nbc", "rem", "bse", "boites", "age", "sexe"):
+            df[c] = pd.to_numeric(df[c].str.replace(".", "", regex=False).str.replace(",", ".", regex=False), errors="coerce")
+    noms = {"atc5": "ATC5", "atc2": "ATC2", "cip13": "CIP13", "rem": "REM", "bse": "BSE", "boites": "BOITES"}
+    df.columns = [noms.get(c.strip().lower(), c.strip().lower()) for c in df.columns]      # les en-têtes changent de casse selon les années
     return df
 
 
