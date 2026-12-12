@@ -44,6 +44,7 @@ PERIODES = [2, 10, 30, 100]
 # amont de Roquevaire, entrée de Marseille, avant le débouché en mer (m³/s)
 REFERENCE = {"frequent": (110, 140, 220), "moyen": (297, 374, 460), "extreme": (540, 665, 960)}
 N_LITTERATURE = 0.05                              # rivière urbaine avec lit majeur bâti (ordre de grandeur classique)
+N_CHENAL = 0.03                                   # repli pour le lit mineur si aucune station ne se prête au calage
 
 
 # ---------- Rivière ----------
@@ -187,8 +188,9 @@ def seuil_connexion(rem: np.ndarray, lit: np.ndarray) -> np.ndarray:
 
 
 # ---------- Hydraulique ----------
-def courbes_de_tarage(g: Grille, rem, seuil, proche, s, z_lit):
-    """Débit (pour n = 1) de chaque bief en fonction de la hauteur d'eau, par Manning sur la géométrie du terrain."""
+def courbes_de_tarage(g: Grille, rem, seuil, proche, s, z_lit, lit):
+    """Débit (pour n = 1) de chaque bief en fonction de la hauteur d'eau, par Manning sur la géométrie du terrain,
+    en séparant le lit mineur (cellules en eau à l'étiage) et le lit majeur : chacun aura sa rugosité."""
     bief_pt = (s // BIEF).astype(int)
     nb = int(bief_pt.max()) + 1
     gy, gx = np.gradient(np.nan_to_num(g.z), RES)
@@ -196,9 +198,19 @@ def courbes_de_tarage(g: Grille, rem, seuil, proche, s, z_lit):
     del gx, gy
     bief = bief_pt[proche]
     ok = np.isfinite(seuil) & (seuil < HAUTEURS[-1])
-    b, t, re_, pc = bief[ok], seuil[ok], rem[ok], pente_cell[ok]
+    b, t, re_, pc, ch = bief[ok], seuil[ok], rem[ok], pente_cell[ok], lit[ok]
     a = RES * RES
-    q1 = np.zeros((nb, len(HAUTEURS)))
+    qc, qf = np.zeros((nb, len(HAUTEURS))), np.zeros((nb, len(HAUTEURS)))
+
+    def manning(ts, rs, ps, longueur, pente):
+        o = np.argsort(ts)
+        ts, rs, ps = ts[o], np.maximum(rs[o], 0), ps[o]
+        cr, cp = np.r_[0, np.cumsum(rs)], np.r_[0, np.cumsum(ps)]
+        nn = np.searchsorted(ts, HAUTEURS)
+        aire = (HAUTEURS * nn - cr[nn]) * a / longueur
+        perim = np.maximum(cp[nn] * a / longueur, 1e-6)
+        return np.maximum.accumulate(aire * (aire / perim) ** (2 / 3) * np.sqrt(pente))
+
     infos = []
     for k in range(nb):
         m = b == k
@@ -208,22 +220,45 @@ def courbes_de_tarage(g: Grille, rem, seuil, proche, s, z_lit):
         centre = (s[pts[0]] + s[pts[-1]]) / 2 if len(pts) else (k + 0.5) * BIEF
         autour = (s >= centre - 1000) & (s <= centre + 1000)
         pente = max(-np.polyfit(s[autour], z_lit[autour], 1)[0], 5e-4) if autour.sum() > 10 else 5e-4
-        o = np.argsort(t[m])
-        ts, rs, ps = t[m][o], np.maximum(re_[m][o], 0), pc[m][o]
-        cr, cp = np.r_[0, np.cumsum(rs)], np.r_[0, np.cumsum(ps)]
-        nn = np.searchsorted(ts, HAUTEURS)
-        volume = (HAUTEURS * nn - cr[nn]) * a
-        surface = cp[nn] * a
-        aire, perim = volume / longueur, np.maximum(surface / longueur, 1e-6)
-        q1[k] = aire * (aire / perim) ** (2 / 3) * np.sqrt(pente)
-        q1[k] = np.maximum.accumulate(q1[k])
+        mc, mf = m & ch, m & ~ch
+        qc[k] = manning(t[mc], re_[mc], pc[mc], longueur, pente)
+        qf[k] = manning(t[mf], re_[mf], pc[mf], longueur, pente)
         infos.append({"bief": k, "s_debut": float(s[pts[0]]) if len(pts) else k * BIEF, "longueur": float(longueur), "pente": float(pente),
                       "z_lit": float(z_lit[pts[0]]) if len(pts) else np.nan})
-    return q1, pd.DataFrame(infos), bief
+    return qc, qf, pd.DataFrame(infos), bief
 
 
-def hauteur(q1_bief: np.ndarray, n: float, q: np.ndarray) -> np.ndarray:
-    return np.interp(np.asarray(q, float) * n, q1_bief, HAUTEURS, right=np.nan)
+def debit_bief(qc_k: np.ndarray, qf_k: np.ndarray, n_c: float, n_f: float) -> np.ndarray:
+    return qc_k / n_c + qf_k / n_f
+
+
+def hauteur(q_tab: np.ndarray, q) -> np.ndarray:
+    return np.interp(np.asarray(q, float), q_tab, HAUTEURS, right=np.nan)
+
+
+def calibrer_chenal(st: pd.DataFrame, qc: np.ndarray, biefs_st: dict) -> dict:
+    """Rugosité effective du lit mineur à chaque station : médiane de Qc1(ΔH) / Q observé sur les crues contenues
+    dans le lit (débit de 5 à 60 m³/s). Elle compense aussi la partie du lit sous l'eau, invisible au LiDAR."""
+    out = {}
+    for _, x in st.iterrows():
+        code = x["code_station"]
+        j = pd.read_csv(DATA / f"journalier_{code}.csv", index_col=0)
+        rc = pd.read_csv(DATA / f"recent_{code}.csv", index_col=0)
+        paires = pd.concat([j[["HIXnJ", "QIXnJ"]].set_axis(["H", "Q"], axis=1), rc[["H", "Q"]]]).dropna()
+        paires = paires[paires.index >= "2015-01-01"]
+        base = paires.loc[paires["Q"] <= paires["Q"].quantile(0.3), "H"].median() if len(paires) else np.nan
+        dh, q = (paires["H"] - base) / 1000, paires["Q"] / 1000
+        m = (q > 5) & (q < 60) & (dh > 0.2)
+        q1h = np.interp(dh[m], HAUTEURS, qc[biefs_st[code]])
+        v = q1h > 0
+        if v.sum() < 8:
+            out[code] = {"n_chenal": None, "paires": int(v.sum()), "r2": None}
+            continue
+        n = float(np.exp(np.median(np.log(q1h[v]) - np.log(q[m][v]))))
+        obs, pred = np.log(q[m][v].to_numpy()), np.log(q1h[v] / n)
+        r2 = 1 - ((obs - pred) ** 2).sum() / ((obs - obs.mean()) ** 2).sum()
+        out[code] = {"n_chenal": n, "paires": int(v.sum()), "r2": float(r2)}
+    return out
 
 
 def debit_reference(scenario: str, s_m: np.ndarray, s_entree: float, s_fin: float) -> np.ndarray:
@@ -322,13 +357,17 @@ def main() -> None:
     pd.DataFrame({"s_m": s[pas].round(0), "fond_brut": np.where(np.isfinite(brut[pas]), brut[pas], np.nan).round(2), "fond": z_lit[pas].round(2)}).to_csv(OUT / "profil.csv", index=False)
     rem, proche, dist, lit = terrain_relatif(g, r, c, z_lit)
     seuil = seuil_connexion(rem, lit)
-    q1, infos, bief = courbes_de_tarage(g, rem, seuil, proche, s, z_lit)
+    qc, qf, infos, bief = courbes_de_tarage(g, rem, seuil, proche, s, z_lit, lit)
     st = pd.read_csv(DATA / "stations.csv")
     xy_lit = np.c_[g.x0 + (c + 0.5) * RES, g.y_haut - (r + 0.5) * RES]
     s_st, biefs_st = {}, {}
     for _, x in st.iterrows():
         k = int(np.argmin(np.linalg.norm(xy_lit - [x["x"], x["y"]], axis=1)))
         s_st[x["code_station"]], biefs_st[x["code_station"]] = float(s[k]), int(s[k] // BIEF)
+    cal = calibrer_chenal(st, qc, biefs_st)
+    bons = [v["n_chenal"] for v in cal.values() if v["n_chenal"] and v["r2"] is not None and v["r2"] >= 0.5]
+    n_c = float(np.median(bons)) if bons else N_CHENAL
+    print("rugosité du lit mineur :", json.dumps(cal), "retenue :", round(n_c, 4))
     s_fin = float(s[-1])
     s_entree = entree_marseille(xy_lit, s)
     milieu = infos["s_debut"].to_numpy() + infos["longueur"].to_numpy() / 2
@@ -348,7 +387,7 @@ def main() -> None:
     b_phe = (s[k_phe] // BIEF).astype(int)
 
     def hauteurs(q_b: np.ndarray, n: float) -> np.ndarray:
-        return np.array([hauteur(q1[k], n, q_b[k]) for k in range(len(infos))]).ravel()
+        return np.array([hauteur(debit_bief(qc[k], qf[k], n_c, n), q_b[k]) for k in range(len(infos))]).ravel()
 
     def erreurs(q_b: np.ndarray, n: float):
         h = hauteurs(q_b, n)[b_phe]
@@ -360,15 +399,13 @@ def main() -> None:
     n_cal = float(np.interp(0, med[v], grille_n[v])) if v.any() and med[v].min() < 0 < med[v].max() else N_LITTERATURE
     e_cal, in_cal = erreurs(q_moyen_b, n_cal)
     e_lit, in_lit = erreurs(q_moyen_b, N_LITTERATURE)
-    validation = {"points": int(len(phe)), "n_cale": n_cal, "n_litterature": N_LITTERATURE,
+    validation = {"points": int(len(phe)), "n_cale": n_cal, "n_litterature": N_LITTERATURE, "n_chenal": n_c, "calage_chenal": cal,
                   "ecart_absolu_median": float(np.nanmedian(np.abs(e_cal))), "part_a_50cm": float(np.nanmean(np.abs(e_cal) <= 0.5)),
                   "part_a_1m": float(np.nanmean(np.abs(e_cal) <= 1.0)), "dans_zone": float(np.nanmean(in_cal)),
                   "erreur_mediane_litterature": float(np.nanmedian(e_lit)), "ecart_absolu_median_litterature": float(np.nanmedian(np.abs(e_lit))),
                   "dans_zone_litterature": float(np.nanmean(in_lit)), "s_entree_marseille": s_entree,
                   "q_reference_aubagne": {k: float(debit_reference(k, np.array([s_aub]), s_entree, s_fin)[0]) for k in REFERENCE}}
     print(json.dumps(validation, indent=1))
-    n_b = np.full(len(infos), n_cal)
-    cal = {code: {} for code in s_st}
 
     def hauteurs_biefs(q_aubagne: float) -> np.ndarray:
         return hauteurs(f_b * q_aubagne, n_cal)
@@ -383,7 +420,7 @@ def main() -> None:
     qa = np.full(len(ids), np.inf)
     for k in np.unique(kb):
         m = kb == k
-        qa[m] = np.interp(hc[m], HAUTEURS, q1[k], right=np.inf) / n_b[k] / f_b[k]
+        qa[m] = np.interp(hc[m], HAUTEURS, debit_bief(qc[k], qf[k], n_c, n_cal), right=np.inf) / f_b[k]
     q_crit = np.full(len(feats), np.inf)
     np.minimum.at(q_crit, ids, qa)
     hab = habitants(feats)
@@ -411,13 +448,13 @@ def main() -> None:
     res = {"grille": {"lignes": g.ny, "colonnes": g.nx, "resolution_m": RES, "riviere_km": float(LineString(chemin).length / 1000),
                       "cellules": int(np.isfinite(rem).sum())},
            "stations": [{"code": x["code_station"], "nom": x["nom"], "lon": float(x["longitude_station"]), "lat": float(x["latitude_station"]),
-                         "s": s_st[x["code_station"]], "bief": biefs_st[x["code_station"]]}
+                         "s": s_st[x["code_station"]], "bief": biefs_st[x["code_station"]], **cal[x["code_station"]]}
                         for _, x in st.iterrows()],
            "periodes_de_retour": pr, "validation": validation, "scenarios": scen,
            "batiments": {"total_couloir": len(feats), "jamais_touches_2000": int((~np.isfinite(q_crit) | (q_crit > 2000)).sum())}}
     page = dict(res)
-    page["biefs"] = {"s": infos["s_debut"].round(0).tolist(), "n": np.round(n_b, 4).tolist(), "f": np.round(f_b, 4).tolist(),
-                     "q1": np.round(q1, 2).tolist()}
+    page["biefs"] = {"s": infos["s_debut"].round(0).tolist(), "f": np.round(f_b, 4).tolist(), "n_c": n_c, "n_f": n_cal,
+                     "qc": np.round(qc, 3).tolist(), "qf": np.round(qf, 3).tolist()}
     page["hauteurs"] = HAUTEURS.tolist()
     page["exposition"] = expo.round(1).to_dict("records")
     page["recent"] = {x["code_station"]: recent_page(x["code_station"]) for _, x in st.iterrows()}

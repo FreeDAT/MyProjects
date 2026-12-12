@@ -76,7 +76,7 @@
 
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Terrain : MNT LiDAR HD de l'IGN à 3 m (Géoplateforme), RGE ALTI là où il manque. Rivière : tracé de l'Huveaune de la BD TOPO, de la station de Roquevaire à la plage du Prado ; fond du lit pris au point bas du LiDAR, jamais croissant vers l'aval. Terrain relatif : altitude de chaque point au-dessus du fond le plus proche ; seuil de connexion : hauteur d'eau minimale pour que l'eau atteigne le point depuis le lit (reconstruction morphologique), ce qui laisse au sec les creux protégés par une digue ou un remblai. Courbes de tarage synthétiques par bief de 500 m : formule de Manning sur la section mouillée tirée du terrain, pente moyenne sur 2 km, un coefficient de rugosité unique calé sur les cotes des plus hautes eaux de la crue centennale du PPRI. Les stations, installées sur des seuils, ne se prêtent pas à ce calage. Débit le long de la rivière : forme de la crue centennale de l'étude de référence ; en direct, interpolation entre les trois stations. Périodes de retour : loi de Gumbel (L-moments) sur les maximums annuels d'Aubagne. Habitants : carreaux de 200 m de l'Insee (Filosofi 2021) répartis entre les bâtiments résidentiels de la BD TOPO selon leurs logements. Le modèle est statique : il donne l'enveloppe d'une crue à son maximum, sans le temps de propagation ni les débordements des affluents. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-crues-huveaune">dépôt GitHub</a>.</p>
+    <p class="note">Terrain : MNT LiDAR HD de l'IGN à 3 m (Géoplateforme), RGE ALTI là où il manque. Rivière : tracé de l'Huveaune de la BD TOPO, de la station de Roquevaire à la plage du Prado ; fond du lit pris au point bas du LiDAR, jamais croissant vers l'aval. Terrain relatif : altitude de chaque point au-dessus du fond le plus proche ; seuil de connexion : hauteur d'eau minimale pour que l'eau atteigne le point depuis le lit (reconstruction morphologique), ce qui laisse au sec les creux protégés par une digue ou un remblai. Courbes de tarage synthétiques par bief de 500 m : formule de Manning sur la section mouillée tirée du terrain, pente moyenne sur 2 km, lit mineur (cellules en eau à l'étiage) et lit majeur séparés : rugosité effective du lit mineur calée sur les hauteurs et débits mesurés aux stations pour les crues contenues dans le lit (elle compense la partie du lit sous l'eau, invisible au LiDAR), rugosité du lit majeur calée sur les cotes des plus hautes eaux de la crue centennale du PPRI. Débit le long de la rivière : forme de la crue centennale de l'étude de référence ; en direct, interpolation entre les trois stations. Périodes de retour : loi de Gumbel (L-moments) sur les maximums annuels d'Aubagne. Habitants : carreaux de 200 m de l'Insee (Filosofi 2021) répartis entre les bâtiments résidentiels de la BD TOPO selon leurs logements. Le modèle est statique : il donne l'enveloppe d'une crue à son maximum, sans le temps de propagation ni les débordements des affluents. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-crues-huveaune">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -90,9 +90,10 @@ function interp(x, xs, ys) {
   for (let i = 1; i < xs.length; i++) if (x <= xs[i]) { const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1] || 1); return ys[i - 1] + t * (ys[i] - ys[i - 1]); }
   return NaN;
 }
-function hauteursBiefs(debits) {   // débit de chaque bief -> hauteur d'eau (m)
+function hauteursBiefs(debits) {   // débit de chaque bief -> hauteur d'eau (m), lit mineur et lit majeur avec leur rugosité
   const B = D.biefs, H = D.hauteurs;
-  return B.q1.map((q1, k) => { const x = debits[k] * B.n[k]; if (x <= 0) return 0; return x > q1[q1.length - 1] ? H[H.length - 1] : interp(x, q1, H); });
+  return B.qc.map((qc, k) => { const tab = qc.map((v, i) => v / B.n_c + B.qf[k][i] / B.n_f), x = debits[k];
+    if (x <= 0) return 0; return x > tab[tab.length - 1] ? H[H.length - 1] : interp(x, tab, H); });
 }
 function debitsScenario(qA) { return D.biefs.f.map(f => f * qA); }
 function debitsDirect() {
@@ -209,14 +210,15 @@ function validation() {
   document.getElementById("validation").innerHTML = [
     ["Points de cote des plus hautes eaux comparés (à moins de 300 m du lit)", fmt(V.points)],
     ["Débit de la crue centennale de référence à Aubagne", fmt(Q.moyen) + " m³/s"],
-    ["Coefficient de Manning qui reproduit ces cotes", fmt(V.n_cale, 3)],
+    ["Rugosité du lit majeur qui reproduit ces cotes (Manning)", fmt(V.n_cale, 3)],
+    ["Rugosité effective du lit mineur, calée sur les stations", fmt(V.n_chenal, 3)],
     ["Écart absolu médian aux cotes, après ce calage", fmt(V.ecart_absolu_median * 100) + " cm"],
     ["Points à moins de 50 cm / 1 m", fmt(V.part_a_50cm * 100) + " % / " + fmt(V.part_a_1m * 100) + " %"],
     ["Points situés dans la zone inondée simulée", fmt(V.dans_zone * 100) + " %"],
     ["Sans calage (n = " + fmt(V.n_litterature, 2) + ", valeur usuelle)", "écart médian " + (V.erreur_mediane_litterature >= 0 ? "+" : "") + fmt(V.erreur_mediane_litterature, 2) + " m"],
     ["Habitants touchés par la crue centennale (jumeau, Huveaune seule)", fmt(M.habitants)],
   ].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("");
-  document.getElementById("note_validation").textContent = "La DDTM des Bouches-du-Rhône publie, pour le plan de prévention du risque d'inondation, la cote atteinte par l'eau lors de la crue centennale de référence en des centaines de points. Le jumeau reçoit les débits de cette crue (297 m³/s en amont de Roquevaire, 374 à l'entrée de Marseille, 460 avant la mer, étude de référence du TRI Marseille-Aubagne) ; un seul paramètre, le coefficient de rugosité, est calé pour que la surface de l'eau simulée passe au mieux par ces cotes. Pour comparaison, la cartographie officielle du TRI compte 31 324 habitants en zone inondable pour la crue moyenne, Jarret et Aygalades compris.";
+  document.getElementById("note_validation").textContent = "La DDTM des Bouches-du-Rhône publie, pour le plan de prévention du risque d'inondation, la cote atteinte par l'eau lors de la crue centennale de référence en des centaines de points. Le jumeau reçoit les débits de cette crue (297 m³/s en amont de Roquevaire, 374 à l'entrée de Marseille, 460 avant la mer, étude de référence du TRI Marseille-Aubagne) ; la rugosité du lit majeur est calée pour que la surface de l'eau simulée passe au mieux par ces cotes. Celle du lit mineur l'est sur les hauteurs et débits mesurés aux stations pendant les crues restées dans le lit. Pour comparaison, la cartographie officielle du TRI compte 31 324 habitants en zone inondable pour la crue moyenne, Jarret et Aygalades compris.";
 }
 function kpis() {
   const S = D.scenarios, V = D.validation, t100 = S.moyen || {};

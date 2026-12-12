@@ -57,13 +57,14 @@ def test_courbe_de_tarage_canal_rectangulaire():
     r, c, s, z_lit = modele.profil(g, chemin)
     rem, proche, dist, lit = modele.terrain_relatif(g, r, c, z_lit)
     seuil = modele.seuil_connexion(rem, lit)
-    q1, infos, bief = modele.courbes_de_tarage(g, rem, seuil, proche, s, z_lit)
+    qc, qf, infos, bief = modele.courbes_de_tarage(g, rem, seuil, proche, s, z_lit, lit)
+    q1 = qc + qf
     k = int(np.argmin(np.abs(modele.HAUTEURS - 1.0)))
     largeur = 3 * RES                              # le lit couvre 3 cellules de 3 m
     attendu = largeur * 1.0 * 1.0 ** (2 / 3) * np.sqrt(infos.loc[0, "pente"])
     assert abs(q1[0, k] / attendu - 1) < 0.15
     assert np.all(np.diff(q1[0]) >= 0)
-    h = modele.hauteur(q1[0], 0.05, [q1[0, k] / 0.05])
+    h = modele.hauteur(modele.debit_bief(qc[0], qf[0], 0.05, 0.05), [q1[0, k] / 0.05])
     assert abs(h[0] - 1.0) < 0.06
 
 
