@@ -33,7 +33,7 @@ Hypothèses : 5 € par alerte examinée par un analyste, 2 € de gêne pour un
 
 - **Le modèle divise par 3,5 le coût de la fraude**, soit environ 23 000 € d'économie par jour sur ce flux.
 - Avec ces coûts, les trois règles se tiennent à 5 % près. La règle de la perte attendue arrête deux fois moins de fraudes en nombre, mais autant en euros : la moitié des fraudes sont des paiements de moins de 10 €, qu'elle laisse passer pour examiner les gros paiements, même peu suspects. Plus l'examen d'une alerte coûte cher, plus cette règle prend l'avantage.
-- Dans les 12 heures d'évaluation, les fraudes sont plus fréquentes la nuit : plus de 1 % des paiements à certaines heures, contre 0,17 % en moyenne.
+- Sur les deux jours, la fraude se concentre la nuit : elle dépasse 1 % des paiements vers 2 h et 4 h du matin, contre 0,17 % en moyenne.
 
 ### Surveillance
 
