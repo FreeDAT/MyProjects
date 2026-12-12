@@ -33,6 +33,8 @@ Où manque-t-on d'arbres à Marseille, qui en manque, et où planter d'abord ? C
 
 Les parts du sol (arbres, bâti, végétation basse, sol libre) font 100 % : le sol libre sert de référence. Le coefficient se lit donc comme 10 points de sol libre remplacés par des arbres, le cas d'une plantation. Une première version prenait la végétation basse pour référence : l'effet de la canopée y semblait nul, parce que la végétation basse rafraîchit presque autant vue du satellite (−0,83 °C). Le choix de la référence change la question posée, pas les données. L'altitude (−1,8 °C par 100 m) et l'éloignement de la mer comptent autant que la végétation.
 
+Validation hors échantillon, par blocs d'un kilomètre (le modèle prévoit des quartiers entiers qu'il n'a jamais vus) : il explique **49 %** des écarts de température, contre 29 % sans la canopée.
+
 ### Où planter : cibler double le bénéfice
 
 L'indice de priorité combine la chaleur (35 %), le manque d'ombre (20 %), les enfants de moins de 6 ans et personnes de 65 ans et plus par hectare (30 %) et la part de ménages pauvres (15 %). Les poids se règlent dans le tableau de bord. Pour 20 000 arbres de 40 m² de couronne, en plantant au plus 10 % du sol libre de chaque carreau :
@@ -45,6 +47,8 @@ L'indice de priorité combine la chaleur (35 %), le manque d'ombre (20 %), les e
 | Là où il y a le plus de place | 331 | 16 800 | 35 |
 
 Planter là où il fait le plus chaud ne suffit pas : les carreaux les plus chauds sont souvent peu habités (zones d'activité). L'indice place les arbres là où chaleur et habitants fragiles se cumulent, et **double le bénéfice** pour eux.
+
+Le plan ne tient pas à mes poids : sur 300 jeux de poids tirés au hasard, **79 % des carreaux du plan restent dans le plan** en médiane, et le gain pour les personnes fragiles reste à 93 % de celui du plan par défaut.
 
 ### Six tissus urbains
 
@@ -65,7 +69,7 @@ Une typologie par k-moyennes (forme du bâti, âge des logements, densité) déc
 | Classes de sol | `src/donnees.py` | Bâti si le pixel tombe dans une emprise ; hors bâti, arbre au-dessus de 3 m, végétation basse ou objet entre 0,5 et 3 m, sol libre en dessous. Rattachement au carreau par projection Lambert-93 vers LAEA. |
 | Indicateurs et modèle | `src/canopee.py` | Canopée, emprise, hauteur du bâti, m² d'arbres par habitant. Moindres carrés avec effets fixes d'arrondissement, erreurs types groupées par carré d'un kilomètre (les carreaux voisins se ressemblent). |
 | Plan et typologie | `src/canopee.py` | Indice en rangs centiles, allocation gloutonne sous capacité, quatre stratégies comparées. K-moyennes sur neuf variables centrées réduites, groupes nommés par le profil type le plus proche. |
-| Qualité | `tests/` | 9 tests : rastérisation et cours intérieures, classes de pixels, grille Insee, couverture des tuiles, hauteur par bâtiment, capacité et ordre du plan, indice, déciles, JSON. |
+| Qualité | `tests/` | 10 tests : rastérisation et cours intérieures, classes de pixels, grille Insee, couverture des tuiles, hauteur par bâtiment, capacité et ordre du plan, indice, sensibilité aux poids, déciles, JSON. |
 
 La température vient du projet [îlots de chaleur](../ilots-de-chaleur-marseille), calculée sur la même grille. Tout tourne dans GitHub Actions en une demi-heure.
 
