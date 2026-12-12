@@ -76,10 +76,10 @@ def paginer(url: str, params: dict) -> list[dict]:
             return out
 
 
-def historique(site: str, grandeur: str) -> pd.Series:
+def historique(site: str, grandeur: str, depuis: int = 1990) -> pd.Series:
     """Série journalière élaborée (QIXnJ : débit maximal du jour en l/s ; HIXnJ : hauteur maximale en mm), année par année."""
     lignes = []
-    for annee in range(1990, pd.Timestamp.now().year + 1):
+    for annee in range(depuis, pd.Timestamp.now().year + 1):
         lignes += paginer(f"{HUBEAU}/obs_elab", {"code_entite": site, "grandeur_hydro_elab": grandeur, "size": 20000,
                                                  "date_debut_obs_elab": f"{annee}-01-01", "date_fin_obs_elab": f"{annee}-12-31"})
     if not lignes:
@@ -100,8 +100,13 @@ def hydrometrie() -> None:
     st = stations()
     st.to_csv(DATA / "stations.csv", index=False)
     for _, s in st.iterrows():
-        h = pd.concat([historique(s["code_site"], g) for g in ("QIXnJ", "HIXnJ", "QmnJ")], axis=1)
-        h.to_csv(DATA / f"journalier_{s['code_station']}.csv")
+        f = DATA / f"journalier_{s['code_station']}.csv"
+        depuis = pd.Timestamp.now().year - 1 if f.exists() else 1990     # déjà en cache : on ne relit que les deux dernières années
+        h = pd.concat([historique(s["code_site"], g, depuis) for g in ("QIXnJ", "HIXnJ", "QmnJ")], axis=1)
+        if f.exists():
+            ancien = pd.read_csv(f, index_col=0)
+            h = pd.concat([ancien[ancien.index < f"{depuis}-01-01"], h])
+        h.to_csv(f)
         r = pd.concat([recentes(s["code_station"], g) for g in ("Q", "H")], axis=1)
         r.to_csv(DATA / f"recent_{s['code_station']}.csv")
         print(f"{s['nom']} : {h['QIXnJ'].notna().sum()} jours de débit maximal, {len(r)} mesures récentes")
@@ -212,9 +217,16 @@ def carreaux() -> None:
     pd.concat(morceaux, ignore_index=True).dropna().to_csv(cible, index=False)
 
 
+def commune_marseille() -> None:
+    f = DATA / "marseille.geojson"
+    if not f.exists():
+        f.write_text(obtenir("https://geo.api.gouv.fr/communes/13055", {"geometry": "contour", "format": "geojson"}).text)
+
+
 def main() -> None:
     DATA.mkdir(exist_ok=True)
     hydrometrie()
+    commune_marseille()
     riviere()
     from modele import couloir_riviere
     couloir = couloir_riviere()

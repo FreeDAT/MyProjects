@@ -40,6 +40,10 @@ VERS_WGS = Transformer.from_crs("EPSG:2154", "EPSG:4326", always_xy=True)
 VERS_LAEA = Transformer.from_crs("EPSG:2154", "EPSG:3035", always_xy=True)
 TAILLE_MENAGE = 2.0                               # repli si un carreau n'a aucun logement recensé
 PERIODES = [2, 10, 30, 100]
+# Débits de pointe de l'Huveaune retenus pour la cartographie du TRI Marseille-Aubagne (étude EGIS 2014) :
+# amont de Roquevaire, entrée de Marseille, avant le débouché en mer (m³/s)
+REFERENCE = {"frequent": (110, 140, 220), "moyen": (297, 374, 460), "extreme": (540, 665, 960)}
+N_LITTERATURE = 0.05                              # rivière urbaine avec lit majeur bâti (ordre de grandeur classique)
 
 
 # ---------- Rivière ----------
@@ -222,64 +226,11 @@ def hauteur(q1_bief: np.ndarray, n: float, q: np.ndarray) -> np.ndarray:
     return np.interp(np.asarray(q, float) * n, q1_bief, HAUTEURS, right=np.nan)
 
 
-def calibrer(st: pd.DataFrame, q1: np.ndarray, biefs_st: dict) -> dict:
-    """Coefficient de Manning de chaque station : log n = moyenne(log Q1(ΔH) − log Q observé), sur les crues."""
-    out = {}
-    for _, x in st.iterrows():
-        code = x["code_station"]
-        j = pd.read_csv(DATA / f"journalier_{code}.csv", index_col=0)
-        rc = pd.read_csv(DATA / f"recent_{code}.csv", index_col=0)
-        paires = pd.concat([j[["HIXnJ", "QIXnJ"]].set_axis(["H", "Q"], axis=1), rc[["H", "Q"]]]).dropna()
-        paires = paires[paires.index >= "2015-01-01"]
-        if len(paires) < 30:
-            out[code] = {"n": N_DEFAUT, "paires": int(len(paires)), "r2": None}
-            continue
-        base = paires.loc[paires["Q"] <= paires["Q"].quantile(0.3), "H"].median()
-        dh, q = (paires["H"] - base) / 1000, paires["Q"] / 1000
-        m = (q > 5) & (dh > 0.2)
-        k = biefs_st[code]
-        q1h = np.interp(dh[m], HAUTEURS, q1[k])
-        v = q1h > 0
-        if v.sum() < 8:
-            out[code] = {"n": N_DEFAUT, "paires": int(v.sum()), "r2": None}
-            continue
-        ln = np.log(q1h[v]) - np.log(q[m][v])
-        n_brut = float(np.exp(np.median(ln)))
-        n = float(np.clip(n_brut, 0.02, 0.2))
-        pred = np.log(q1h[v] / n)
-        obs = np.log(q[m][v].to_numpy())
-        r2 = 1 - ((obs - pred) ** 2).sum() / ((obs - obs.mean()) ** 2).sum()
-        out[code] = {"n": n, "n_brut": n_brut, "paires": int(v.sum()), "r2": float(r2), "q_max_cale": float(q[m].max()),
-                     "erreur_mediane_debit": float(np.median(np.abs(np.exp(pred - obs) - 1)))}
-    return out
-
-
-def rapports_de_debit(st: pd.DataFrame) -> dict:
-    """Débit de chaque station rapporté à Aubagne, médiane sur les jours de crue (Aubagne > 10 m³/s)."""
-    q = {x["code_station"]: pd.read_csv(DATA / f"journalier_{x['code_station']}.csv", index_col=0)["QIXnJ"] / 1000 for _, x in st.iterrows()}
-    ref = q["Y442404001"]
-    out = {"Y442404001": 1.0}
-    for code, serie in q.items():
-        if code == "Y442404001":
-            continue
-        d = pd.concat([serie, ref], axis=1, keys=["s", "a"]).dropna()
-        d = d[d["a"] > 10]
-        out[code] = float((d["s"] / d["a"]).median()) if len(d) >= 5 else 1.0
-    return out
-
-
-def facteurs_biefs(infos: pd.DataFrame, s_st: dict, rapports: dict) -> np.ndarray:
-    codes = sorted(s_st, key=s_st.get)
-    xs = np.array([s_st[c] for c in codes])
-    ys = np.log([rapports[c] for c in codes])
-    milieu = infos["s_debut"].to_numpy() + infos["longueur"].to_numpy() / 2
-    return np.exp(np.interp(milieu, xs, ys))
-
-
-def n_biefs(infos: pd.DataFrame, s_st: dict, cal: dict) -> np.ndarray:
-    codes = sorted(s_st, key=s_st.get)
-    milieu = infos["s_debut"].to_numpy() + infos["longueur"].to_numpy() / 2
-    return np.exp(np.interp(milieu, [s_st[c] for c in codes], np.log([cal[c]["n"] for c in codes])))
+def debit_reference(scenario: str, s_m: np.ndarray, s_entree: float, s_fin: float) -> np.ndarray:
+    """Débit de pointe de l'étude de référence du PPRI le long de la rivière, interpolé en logarithme entre
+    Roquevaire, l'entrée de Marseille et la mer."""
+    q = np.log(REFERENCE[scenario])
+    return np.exp(np.interp(s_m, [0.0, s_entree, s_fin], q))
 
 
 def gumbel(maxima: np.ndarray) -> tuple[float, float]:
@@ -378,42 +329,49 @@ def main() -> None:
     for _, x in st.iterrows():
         k = int(np.argmin(np.linalg.norm(xy_lit - [x["x"], x["y"]], axis=1)))
         s_st[x["code_station"]], biefs_st[x["code_station"]] = float(s[k]), int(s[k] // BIEF)
-    cal = calibrer(st, q1, biefs_st)
-    rap = rapports_de_debit(st)
-    f_b, n_b = facteurs_biefs(infos, s_st, rap), n_biefs(infos, s_st, cal)
+    s_fin = float(s[-1])
+    s_entree = entree_marseille(xy_lit, s)
+    milieu = infos["s_debut"].to_numpy() + infos["longueur"].to_numpy() / 2
+    s_aub = s_st["Y442404001"]
+    q_moyen_b = debit_reference("moyen", milieu, s_entree, s_fin)
+    f_b = q_moyen_b / debit_reference("moyen", np.array([s_aub]), s_entree, s_fin)[0]   # forme du débit le long de la rivière
     pr = periodes_de_retour()
-    print(json.dumps({"calage": cal, "rapports": rap, "gumbel": pr["quantiles"], "q100_ic": pr["q100_ic"]}, indent=1))
 
-    def hauteurs_biefs(q_aubagne: float) -> np.ndarray:
-        return np.array([hauteur(q1[k], n_b[k], f_b[k] * q_aubagne) for k in range(len(infos))]).ravel()
-
-    # Validation : cotes des plus hautes eaux de la crue centennale
+    # Validation et calage : cotes des plus hautes eaux (PHE) de la crue centennale du PPRI
     phe = pd.read_csv(DATA / "phe_q100.csv")
     pr_, pc_ = g.indices(phe["x"], phe["y"])
     ok = g.dedans(pr_, pc_)
     phe, pr_, pc_ = phe[ok], pr_[ok], pc_[ok]
-    d_phe = dist[pr_, pc_]
-    garde = (d_phe <= 300) & np.isfinite(seuil[pr_, pc_])
+    garde = (dist[pr_, pc_] <= 300) & np.isfinite(seuil[pr_, pc_])
     phe, pr_, pc_ = phe[garde].reset_index(drop=True), pr_[garde], pc_[garde]
     k_phe = proche[pr_, pc_]
     b_phe = (s[k_phe] // BIEF).astype(int)
 
-    def erreurs(q_a: float):
-        h = hauteurs_biefs(q_a)[b_phe]
+    def hauteurs(q_b: np.ndarray, n: float) -> np.ndarray:
+        return np.array([hauteur(q1[k], n, q_b[k]) for k in range(len(infos))]).ravel()
+
+    def erreurs(q_b: np.ndarray, n: float):
+        h = hauteurs(q_b, n)[b_phe]
         return z_lit[k_phe] + h - phe["cote"].to_numpy(), seuil[pr_, pc_] < h
 
-    grille_q = np.unique(np.r_[np.geomspace(5, 5000, 200), list(pr["quantiles"].values())])
-    med = np.array([np.nanmedian(erreurs(q)[0]) if np.isfinite(erreurs(q)[0]).mean() > 0.5 else np.nan for q in grille_q])
+    grille_n = np.geomspace(0.015, 0.25, 60)
+    med = np.array([np.nanmedian(erreurs(q_moyen_b, n)[0]) for n in grille_n])
     v = np.isfinite(med)
-    q_phe = float(np.interp(0, med[v], grille_q[v])) if v.any() and med[v].min() < 0 < med[v].max() else float("nan")
-    e100, dedans100 = erreurs(pr["quantiles"]["100"])
-    e_phe, dedans_phe = erreurs(q_phe) if np.isfinite(q_phe) else (e100, dedans100)
-    validation = {"points": int(len(phe)), "q100_gumbel": pr["quantiles"]["100"],
-                  "erreur_mediane_q100": float(np.nanmedian(e100)), "ecart_absolu_median_q100": float(np.nanmedian(np.abs(e100))),
-                  "dans_zone_q100": float(np.nanmean(dedans100)), "q_reproduisant_phe": q_phe,
-                  "ecart_absolu_median_phe": float(np.nanmedian(np.abs(e_phe))), "part_a_50cm_phe": float(np.nanmean(np.abs(e_phe) <= 0.5)),
-                  "part_a_1m_phe": float(np.nanmean(np.abs(e_phe) <= 1.0)), "dans_zone_phe": float(np.nanmean(dedans_phe))}
+    n_cal = float(np.interp(0, med[v], grille_n[v])) if v.any() and med[v].min() < 0 < med[v].max() else N_LITTERATURE
+    e_cal, in_cal = erreurs(q_moyen_b, n_cal)
+    e_lit, in_lit = erreurs(q_moyen_b, N_LITTERATURE)
+    validation = {"points": int(len(phe)), "n_cale": n_cal, "n_litterature": N_LITTERATURE,
+                  "ecart_absolu_median": float(np.nanmedian(np.abs(e_cal))), "part_a_50cm": float(np.nanmean(np.abs(e_cal) <= 0.5)),
+                  "part_a_1m": float(np.nanmean(np.abs(e_cal) <= 1.0)), "dans_zone": float(np.nanmean(in_cal)),
+                  "erreur_mediane_litterature": float(np.nanmedian(e_lit)), "ecart_absolu_median_litterature": float(np.nanmedian(np.abs(e_lit))),
+                  "dans_zone_litterature": float(np.nanmean(in_lit)), "s_entree_marseille": s_entree,
+                  "q_reference_aubagne": {k: float(debit_reference(k, np.array([s_aub]), s_entree, s_fin)[0]) for k in REFERENCE}}
     print(json.dumps(validation, indent=1))
+    n_b = np.full(len(infos), n_cal)
+    cal = {code: {} for code in s_st}
+
+    def hauteurs_biefs(q_aubagne: float) -> np.ndarray:
+        return hauteurs(f_b * q_aubagne, n_cal)
 
     # Bâtiments : débit à Aubagne à partir duquel chacun a 20 cm d'eau
     feats = json.loads((DATA / "batiments.geojson").read_text())["features"]
@@ -432,16 +390,17 @@ def main() -> None:
     props = pd.DataFrame([f["properties"] for f in feats])
     logements = pd.to_numeric(props["nombre_de_logements"], errors="coerce").fillna(0).to_numpy()
     expo = []
-    for q in np.geomspace(5, 1500, 120):
+    for q in np.geomspace(5, 2000, 140):
         m = q_crit <= q
         expo.append({"q": float(q), "batiments": int(m.sum()), "logements": float(logements[m].sum()), "habitants": float(hab[m].sum())})
     expo = pd.DataFrame(expo)
     scen = {}
-    for nom, q in [(f"T{t}", pr["quantiles"][str(t)]) for t in PERIODES] + [("PHE", q_phe), ("record", max(m["q"] for m in pr["maxima"]))]:
-        if not np.isfinite(q):
-            continue
+    q_ref_a = validation["q_reference_aubagne"]
+    candidats = [("frequent", q_ref_a["frequent"]), ("moyen", q_ref_a["moyen"]), ("extreme", q_ref_a["extreme"])] + \
+                [(f"T{t}", pr["quantiles"][str(t)]) for t in (10, 100)] + [("record", max(m["q"] for m in pr["maxima"]))]
+    for nom, q in candidats:
         m = q_crit <= q
-        h = hauteurs_biefs(q)
+        h = hauteurs(debit_reference(nom, milieu, s_entree, s_fin), n_cal) if nom in REFERENCE else hauteurs_biefs(q)
         inonde = np.isfinite(seuil) & (seuil < h[bief])
         scen[nom] = {"q_aubagne": float(q), "batiments": int(m.sum()), "logements": float(logements[m].sum()),
                      "habitants": float(hab[m].sum()), "surface_km2": float(inonde.sum() * RES * RES / 1e6)}
@@ -452,10 +411,10 @@ def main() -> None:
     res = {"grille": {"lignes": g.ny, "colonnes": g.nx, "resolution_m": RES, "riviere_km": float(LineString(chemin).length / 1000),
                       "cellules": int(np.isfinite(rem).sum())},
            "stations": [{"code": x["code_station"], "nom": x["nom"], "lon": float(x["longitude_station"]), "lat": float(x["latitude_station"]),
-                         "s": s_st[x["code_station"]], "bief": biefs_st[x["code_station"]], **cal[x["code_station"]], "rapport": rap[x["code_station"]]}
+                         "s": s_st[x["code_station"]], "bief": biefs_st[x["code_station"]]}
                         for _, x in st.iterrows()],
            "periodes_de_retour": pr, "validation": validation, "scenarios": scen,
-           "batiments": {"total_couloir": len(feats), "jamais_touches_1500": int((~np.isfinite(q_crit) | (q_crit > 1500)).sum())}}
+           "batiments": {"total_couloir": len(feats), "jamais_touches_2000": int((~np.isfinite(q_crit) | (q_crit > 2000)).sum())}}
     page = dict(res)
     page["biefs"] = {"s": infos["s_debut"].round(0).tolist(), "n": np.round(n_b, 4).tolist(), "f": np.round(f_b, 4).tolist(),
                      "q1": np.round(q1, 2).tolist()}
@@ -466,6 +425,20 @@ def main() -> None:
     (OUT / "resultats.json").write_text(texte(res, indent=1))
     expo.to_csv(OUT / "exposition.csv", index=False)
     (DOCS / "donnees.json").write_text(texte(page, separators=(",", ":")))
+
+
+def entree_marseille(xy_lit: np.ndarray, s: np.ndarray) -> float:
+    """Abscisse où la rivière entre dans la commune de Marseille (contour de la commune, API Géo)."""
+    from shapely.geometry import Point
+    f = DATA / "marseille.geojson"
+    if not f.exists():
+        return float(s[-1]) * 0.62
+    geo = shape(json.loads(f.read_text())["geometry"])
+    from shapely.ops import transform
+    vers_l93 = Transformer.from_crs("EPSG:4326", "EPSG:2154", always_xy=True)
+    geo = transform(lambda x, y, z=None: vers_l93.transform(x, y), geo)
+    dedans = np.array([geo.contains(Point(p)) for p in xy_lit[::20]])
+    return float(s[::20][np.argmax(dedans)]) if dedans.any() else float(s[-1]) * 0.62
 
 
 def recent_page(code: str) -> list:
@@ -498,7 +471,7 @@ def exporter(g: Grille, seuil, rem, bief, chemin, feats, q_crit, hab, logements)
         "type": "LineString", "coordinates": [[round(a, 6), round(b_, 6)] for a, b_ in zip(lo, la)][::3]}}))
     sortie = []
     for k, ft in enumerate(feats):
-        if not np.isfinite(q_crit[k]) or q_crit[k] > 1500:
+        if not np.isfinite(q_crit[k]) or q_crit[k] > 2000:
             continue
         geo = shape(ft["geometry"]).simplify(0.5)
         polys = geo.geoms if geo.geom_type.startswith("Multi") else [geo]

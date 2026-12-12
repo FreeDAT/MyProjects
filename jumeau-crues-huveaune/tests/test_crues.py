@@ -87,7 +87,7 @@ def test_habitants_repartis_selon_les_logements(tmp_path, monkeypatch):
     assert np.allclose(hab, [10, 30, 0])
 
 
-def test_rapports_et_facteurs():
-    infos = pd.DataFrame({"s_debut": [0.0, 500.0, 1000.0], "longueur": [500.0, 500.0, 500.0]})
-    f = modele.facteurs_biefs(infos, {"A": 0.0, "B": 1500.0}, {"A": 0.5, "B": 2.0})
-    assert f[0] < f[1] < f[2] and abs(f[1] - 1.0) < 1e-9
+def test_debit_de_reference_le_long_de_la_riviere():
+    q = modele.debit_reference("moyen", np.array([0.0, 5000.0, 10000.0, 20000.0]), 10000.0, 20000.0)
+    assert np.allclose(q[[0, 2, 3]], [297, 374, 460])
+    assert 297 < q[1] < 374 and abs(q[1] - np.sqrt(297 * 374)) < 1e-6

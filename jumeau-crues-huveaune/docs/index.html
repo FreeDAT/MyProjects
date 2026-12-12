@@ -57,7 +57,7 @@
     <section class="bloc">
       <h2>Habitants touchés selon le débit</h2>
       <svg id="expo" viewBox="0 0 520 300" width="100%"></svg>
-      <p class="note">Habitants des bâtiments qui reçoivent au moins 20 cm d'eau, selon le débit à Aubagne (échelle logarithmique). Repères : crues de 2, 10, 30 et 100 ans.</p>
+      <p class="note">Habitants des bâtiments qui reçoivent au moins 20 cm d'eau, selon le débit à Aubagne (échelle logarithmique). Repères : crues fréquente, centennale et extrême de l'étude de référence du PPRI.</p>
     </section>
   </div>
 
@@ -76,7 +76,7 @@
 
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Terrain : MNT LiDAR HD de l'IGN à 3 m (Géoplateforme), RGE ALTI là où il manque. Rivière : tracé de l'Huveaune de la BD TOPO, de la station de Roquevaire à la plage du Prado ; fond du lit pris au point bas du LiDAR, jamais croissant vers l'aval. Terrain relatif : altitude de chaque point au-dessus du fond le plus proche ; seuil de connexion : hauteur d'eau minimale pour que l'eau atteigne le point depuis le lit (reconstruction morphologique), ce qui laisse au sec les creux protégés par une digue ou un remblai. Courbes de tarage synthétiques par bief de 500 m : formule de Manning sur la section mouillée tirée du terrain, coefficient calé à chaque station sur les hauteurs et débits maximaux journaliers mesurés depuis 2015. Débit le long de la rivière : rapports entre stations médians pendant les crues. Périodes de retour : loi de Gumbel (L-moments) sur les maximums annuels d'Aubagne. Habitants : carreaux de 200 m de l'Insee (Filosofi 2021) répartis entre les bâtiments résidentiels de la BD TOPO selon leurs logements. Le modèle est statique : il donne l'enveloppe d'une crue à son maximum, sans le temps de propagation ni les débordements des affluents. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-crues-huveaune">dépôt GitHub</a>.</p>
+    <p class="note">Terrain : MNT LiDAR HD de l'IGN à 3 m (Géoplateforme), RGE ALTI là où il manque. Rivière : tracé de l'Huveaune de la BD TOPO, de la station de Roquevaire à la plage du Prado ; fond du lit pris au point bas du LiDAR, jamais croissant vers l'aval. Terrain relatif : altitude de chaque point au-dessus du fond le plus proche ; seuil de connexion : hauteur d'eau minimale pour que l'eau atteigne le point depuis le lit (reconstruction morphologique), ce qui laisse au sec les creux protégés par une digue ou un remblai. Courbes de tarage synthétiques par bief de 500 m : formule de Manning sur la section mouillée tirée du terrain, pente moyenne sur 2 km, un coefficient de rugosité unique calé sur les cotes des plus hautes eaux de la crue centennale du PPRI. Les stations, installées sur des seuils, ne se prêtent pas à ce calage. Débit le long de la rivière : forme de la crue centennale de l'étude de référence ; en direct, interpolation entre les trois stations. Périodes de retour : loi de Gumbel (L-moments) sur les maximums annuels d'Aubagne. Habitants : carreaux de 200 m de l'Insee (Filosofi 2021) répartis entre les bâtiments résidentiels de la BD TOPO selon leurs logements. Le modèle est statique : il donne l'enveloppe d'une crue à son maximum, sans le temps de propagation ni les débordements des affluents. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-crues-huveaune">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -143,7 +143,7 @@ function appliquer(qA, mode) {
   }, 60);
 }
 function scenarios() {
-  const S = D.scenarios, lib = { T2: "Crue de 2 ans", T10: "10 ans", T30: "30 ans", T100: "100 ans", PHE: "Crue de référence du PPRI", record: "Plus forte crue mesurée" };
+  const S = D.scenarios, lib = { frequent: "Crue fréquente (PPRI)", moyen: "Crue centennale (PPRI)", extreme: "Crue extrême (PPRI)", record: "Plus forte crue mesurée (2008)", T100: "Crue de 100 ans selon les mesures" };
   const bt = [`<button data-k="direct" class="actif">En direct</button>`].concat(Object.keys(lib).filter(k => S[k]).map(k => `<button data-k="${k}">${lib[k]}</button>`));
   document.getElementById("scenarios").innerHTML = bt.join("");
   document.querySelectorAll("#scenarios button").forEach(b => b.onclick = () => b.dataset.k === "direct" ? appliquer(direct.Y442404001 ? direct.Y442404001.q : 1, "direct") : appliquer(S[b.dataset.k].q_aubagne, b.dataset.k));
@@ -187,7 +187,8 @@ function courbeExposition() {
   let h = "";
   for (let k = 0; k <= 4; k++) { const v = mx * k / 4; h += `<line x1="${g}" x2="${W - 14}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 4}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
   for (const q of [5, 10, 20, 50, 100, 200, 500, 1000]) if (q <= E[E.length - 1].q) h += `<text x="${x(q)}" y="${H - 8}" text-anchor="middle">${q}</text>`;
-  for (const [k, t] of Object.entries(D.periodes_de_retour.quantiles)) h += `<line x1="${x(t)}" x2="${x(t)}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="3 3"/><text x="${x(t) + 3}" y="20">${k} ans</text>`;
+  const NOMS = { frequent: "fréquente", moyen: "centennale", extreme: "extrême" };
+  for (const [k, t] of Object.entries(D.validation.q_reference_aubagne)) if (t <= E[E.length - 1].q) h += `<line x1="${x(t)}" x2="${x(t)}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="3 3"/><text x="${x(t) + 3}" y="20">${NOMS[k]}</text>`;
   h += `<polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="${E.map(e => x(e.q).toFixed(1) + "," + y(e.habitants).toFixed(1)).join(" ")}"/>`;
   document.getElementById("expo").innerHTML = h;
 }
@@ -201,27 +202,28 @@ function maxima() {
   for (const [k, t] of Object.entries(P.quantiles)) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#dc2626" stroke-dasharray="4 3"/><text x="${W - 12}" y="${y(t) - 3}" text-anchor="end" style="fill:#dc2626">${k} ans : ${fmt(t)} m³/s</text>`;
   document.getElementById("maxima").innerHTML = h;
   const top = [...M].sort((a, b) => b.q - a.q).slice(0, 3);
-  document.getElementById("note_maxima").textContent = `Débit maximal de chaque année (m³/s), ${P.annees} années complètes depuis 1997. Plus fortes crues : ${top.map(m => `${new Date(m.jour).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} (${fmt(m.q)} m³/s)`).join(", ")}. Lignes rouges : débits de crue de 2, 10, 30 et 100 ans selon la loi de Gumbel (crue de 100 ans : ${fmt(P.q100_ic[0])} à ${fmt(P.q100_ic[1])} m³/s, intervalle à 90 %).`;
+  document.getElementById("note_maxima").textContent = `Débit maximal de chaque année (m³/s), ${P.annees} années complètes depuis 1997. Plus fortes crues : ${top.map(m => `${new Date(m.jour).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} (${fmt(m.q)} m³/s)`).join(", ")}. Lignes rouges : crues de 2, 10, 30 et 100 ans selon la loi de Gumbel ajustée sur ces seules années (crue de 100 ans : ${fmt(P.q100_ic[0])} à ${fmt(P.q100_ic[1])} m³/s). C'est bien moins que la crue centennale de l'étude de référence (${fmt(D.validation.q_reference_aubagne.moyen)} m³/s à Aubagne) : depuis 1997, l'Huveaune n'a connu aucune grande crue, et ${P.annees} années de mesures ne suffisent pas à estimer un événement centennal.`;
 }
 function validation() {
-  const V = D.validation, C = Object.fromEntries(D.stations.map(s => [s.nom, s]));
+  const V = D.validation, Q = V.q_reference_aubagne, M = D.scenarios.moyen || {};
   document.getElementById("validation").innerHTML = [
-    ["Points de cote des plus hautes eaux comparés", fmt(V.points)],
-    ["Débit à Aubagne qui reproduit le mieux ces cotes", fmt(V.q_reproduisant_phe) + " m³/s"],
-    ["Écart absolu médian à ces cotes", fmt(V.ecart_absolu_median_phe * 100) + " cm"],
-    ["Points à moins de 50 cm / 1 m", fmt(V.part_a_50cm_phe * 100) + " % / " + fmt(V.part_a_1m_phe * 100) + " %"],
-    ["Points situés dans la zone inondée simulée", fmt(V.dans_zone_phe * 100) + " %"],
-    ["Avec la crue de 100 ans de la loi de Gumbel (" + fmt(V.q100_gumbel) + " m³/s)", "écart médian " + (V.erreur_mediane_q100 >= 0 ? "+" : "") + fmt(V.erreur_mediane_q100, 2) + " m"],
-  ].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("") +
-    D.stations.map(s => `<tr><td>Calage à ${s.nom} : coefficient de Manning, ${fmt(s.paires)} crues</td><td class="n">${fmt(s.n, 3)}${s.r2 !== null && s.r2 !== undefined ? ` (R² ${fmt(s.r2, 2)})` : ""}</td></tr>`).join("");
-  document.getElementById("note_validation").textContent = "La DDTM des Bouches-du-Rhône publie, pour le plan de prévention du risque d'inondation, la cote atteinte par l'eau lors de la crue centennale de référence en des centaines de points. On compare la surface de l'eau simulée à ces cotes, pour les points à moins de 300 m de l'Huveaune.";
+    ["Points de cote des plus hautes eaux comparés (à moins de 300 m du lit)", fmt(V.points)],
+    ["Débit de la crue centennale de référence à Aubagne", fmt(Q.moyen) + " m³/s"],
+    ["Coefficient de Manning qui reproduit ces cotes", fmt(V.n_cale, 3)],
+    ["Écart absolu médian aux cotes, après ce calage", fmt(V.ecart_absolu_median * 100) + " cm"],
+    ["Points à moins de 50 cm / 1 m", fmt(V.part_a_50cm * 100) + " % / " + fmt(V.part_a_1m * 100) + " %"],
+    ["Points situés dans la zone inondée simulée", fmt(V.dans_zone * 100) + " %"],
+    ["Sans calage (n = " + fmt(V.n_litterature, 2) + ", valeur usuelle)", "écart médian " + (V.erreur_mediane_litterature >= 0 ? "+" : "") + fmt(V.erreur_mediane_litterature, 2) + " m"],
+    ["Habitants touchés par la crue centennale (jumeau, Huveaune seule)", fmt(M.habitants)],
+  ].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("");
+  document.getElementById("note_validation").textContent = "La DDTM des Bouches-du-Rhône publie, pour le plan de prévention du risque d'inondation, la cote atteinte par l'eau lors de la crue centennale de référence en des centaines de points. Le jumeau reçoit les débits de cette crue (297 m³/s en amont de Roquevaire, 374 à l'entrée de Marseille, 460 avant la mer, étude de référence du TRI Marseille-Aubagne) ; un seul paramètre, le coefficient de rugosité, est calé pour que la surface de l'eau simulée passe au mieux par ces cotes. Pour comparaison, la cartographie officielle du TRI compte 31 324 habitants en zone inondable pour la crue moyenne, Jarret et Aygalades compris.";
 }
 function kpis() {
-  const S = D.scenarios, V = D.validation, t100 = S.T100 || {};
+  const S = D.scenarios, V = D.validation, t100 = S.moyen || {};
   document.getElementById("kpis").innerHTML = [
     [`<span id="kpi_direct">…</span>`, `<span id="kpi_direct_l">débit à Aubagne en ce moment</span>`],
-    [fmt(t100.habitants), `habitants dans des bâtiments touchés par une crue de 100 ans (${fmt(t100.q_aubagne)} m³/s à Aubagne), ${fmt(t100.batiments)} bâtiments`],
-    [fmt(V.ecart_absolu_median_phe * 100) + " cm", `d'écart médian avec les cotes officielles de la crue de référence du PPRI, sur ${fmt(V.points)} points`],
+    [fmt(t100.habitants), `habitants dans des bâtiments touchés par la crue centennale du PPRI (${fmt(t100.q_aubagne)} m³/s à Aubagne), ${fmt(t100.batiments)} bâtiments`],
+    [fmt(V.ecart_absolu_median * 100) + " cm", `d'écart absolu médian avec les cotes officielles de cette crue, sur ${fmt(V.points)} points, ${fmt(V.dans_zone * 100)} % d'entre eux dans la zone simulée`],
     [fmt(D.grille.cellules / 1e6, 1) + " M", `de cellules de terrain LiDAR à 3 m sur ${fmt(D.grille.riviere_km, 1)} km de rivière`],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
 }
