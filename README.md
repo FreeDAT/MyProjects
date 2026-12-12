@@ -2,11 +2,25 @@
 
 [![Tests](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml/badge.svg)](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml)
 
-**Data Scientist · Data Analyst** : Python, SQL, machine learning, économétrie et données géospatiales.
+**Data Scientist · Data Analyst** : Python, SQL, machine learning, économétrie, données géospatiales et jumeaux numériques.
 
 J'ai 14 ans d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
 Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle (jusqu'à **6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
+
+## Jumeaux numériques
+
+### [Jumeau des crues de l'Huveaune](jumeau-crues-huveaune)
+La vallée de l'Huveaune, de Roquevaire à la mer, reconstruite à 3 m à partir du LiDAR HD de l'IGN (**9,6 millions de cellules**) et reliée en direct aux débits mesurés par Hub'Eau. Courbes de tarage synthétiques tirées du terrain, rugosité calée sur les cotes officielles de la crue centennale du PPRI : **76 cm d'écart médian, 71 % des points dans la zone simulée**. La crue centennale toucherait 8 700 bâtiments et 31 000 habitants. La carte 3D recalcule les hauteurs d'eau dans le navigateur pour n'importe quel débit, ou pour celui du moment.
+`LiDAR HD` `Hydraulique` `Hub'Eau temps réel` `MapLibre 3D` `Validation PPRI` · [Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-crues-huveaune/docs/)
+
+### [Jumeau soleil et chaleur d'un quartier de Marseille](jumeau-soleil-chaleur-marseille)
+Saint-Mauront et la Belle de Mai reconstruits mètre par mètre (**2,6 millions de cellules LiDAR**), puis le soleil d'une année type rejoué heure par heure : ombres portées, énergie reçue par chaque toit (**65 GWh** solaires possibles par an), rues au soleil près de 6 heures par jour en juillet, que 600 arbres ne réduisent que de 20 minutes. Le calcul du soleil retrouve PVGIS à 1,8 % près.
+`LiDAR HD` `Numba` `Ombres portées` `PVGIS` `Landsat` `MapLibre 3D` · [Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-soleil-chaleur-marseille/docs/)
+
+### [Jumeau du réseau TBM en temps réel](jumeau-transport-bordeaux)
+Les trams et bus de Bordeaux Métropole : horaires théoriques (GTFS) et flux temps réel (GTFS-RT) lus toutes les 30 secondes dans GitHub Actions. Ponctualité, propagation des retards, régularité des trams, réseau prévu contre réseau réel (Connection Scan Algorithm) et coupure du tram A sur le pont de Pierre. La carte décode elle-même les flux protobuf pour suivre les véhicules en direct.
+`GTFS-RT` `Protobuf` `Connection Scan Algorithm` `Simulation` · [Tableau de bord](https://freedat.github.io/MyProjects/jumeau-transport-bordeaux/docs/)
 
 ## Données massives : des milliards de lignes avec DuckDB
 
@@ -98,6 +112,6 @@ Extraction quotidienne des données RTE, chargement idempotent, transformations 
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com
