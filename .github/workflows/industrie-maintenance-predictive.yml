@@ -1,0 +1,42 @@
+name: Maintenance prédictive (NASA C-MAPSS)
+
+on:
+  push:
+    paths: ["industrie-maintenance-predictive/**", ".github/workflows/industrie-maintenance-predictive.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: industrie-maintenance-predictive
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: industrie-maintenance-predictive/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q -p no:warnings
+      - name: Données NASA et contrôles
+        run: python src/donnees.py
+      - name: Durée de vie restante, banc d'essai, politiques de maintenance
+        run: python src/maintenance.py
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats maintenance prédictive" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

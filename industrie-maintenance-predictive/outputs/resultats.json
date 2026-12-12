@@ -1,0 +1,233 @@
+{
+ "controles": {
+  "cycles_apprentissage": 160359,
+  "cycles_test": 104897,
+  "moteurs_apprentissage": 709,
+  "moteurs_test": 707,
+  "valeurs_manquantes": 0,
+  "cycles_non_consecutifs": 0,
+  "duree_de_vie_min": 128,
+  "duree_de_vie_max": 543
+ },
+ "capteurs_utiles": [
+  "s2",
+  "s3",
+  "s4",
+  "s6",
+  "s7",
+  "s8",
+  "s9",
+  "s10",
+  "s11",
+  "s12",
+  "s13",
+  "s14",
+  "s15",
+  "s17",
+  "s20",
+  "s21"
+ ],
+ "regimes": 6,
+ "banc_essai": [
+  {
+   "jeu": "FD001",
+   "moteurs": 100,
+   "rmse_gbm": 13.541730985903389,
+   "rmse_lineaire": 18.92725076319029,
+   "score_gbm": 309.32762378671435,
+   "score_lineaire": 726.755071242886,
+   "en_retard_20": 0.09
+  },
+  {
+   "jeu": "FD002",
+   "moteurs": 259,
+   "rmse_gbm": 14.33403349422697,
+   "rmse_lineaire": 19.026686606546694,
+   "score_gbm": 939.0213010371781,
+   "score_lineaire": 1613.2118711308422,
+   "en_retard_20": 0.09652509652509653
+  },
+  {
+   "jeu": "FD003",
+   "moteurs": 100,
+   "rmse_gbm": 12.719408394682112,
+   "rmse_lineaire": 20.60727602500576,
+   "score_gbm": 319.5966462527413,
+   "score_lineaire": 1308.2221039775925,
+   "en_retard_20": 0.09
+  },
+  {
+   "jeu": "FD004",
+   "moteurs": 248,
+   "rmse_gbm": 14.7473849664238,
+   "rmse_lineaire": 22.073140638384217,
+   "score_gbm": 1018.4165158215673,
+   "score_lineaire": 2493.87862741954,
+   "en_retard_20": 0.09274193548387097
+  },
+  {
+   "jeu": "ensemble",
+   "moteurs": 707,
+   "rmse_gbm": 14.155524439247099,
+   "rmse_lineaire": 20.35343077511791,
+   "score_gbm": 2586.362086898201,
+   "score_lineaire": 6142.067673770861,
+   "en_retard_20": 0.09335219236209336
+  }
+ ],
+ "validation_croisee": {
+  "rmse": {
+   "gbm": 13.868313424858629,
+   "lineaire": 19.468490720985965
+  },
+  "rmse_moins_50_cycles": {
+   "gbm": 10.50782961839903,
+   "lineaire": 20.60983034340246
+  }
+ },
+ "politiques": {
+  "corrective": {
+   "pannes": 709,
+   "entretiens": 0,
+   "cycles": 160359.0,
+   "cout_par_cycle": 442.13296416166224
+  },
+  "intervalle": {
+   "intervalle": 140,
+   "pannes": 14,
+   "entretiens": 695,
+   "cycles": 99170.0,
+   "cout_par_cycle": 154.2805283856005
+  },
+  "predictive": {
+   "seuil": 18,
+   "pannes": 2,
+   "entretiens": 707,
+   "cycles": 147215.0,
+   "vie_perdue_moyenne": 18.59123055162659,
+   "cout_par_cycle": 97.40855211765106
+  }
+ },
+ "hypotheses": {
+  "cout_panne": 100000,
+  "cout_entretien": 20000,
+  "plafond": 125
+ },
+ "importance": [
+  {
+   "variable": "indice_sante",
+   "valeur": 0.45807935773301633
+  },
+  {
+   "variable": "s11_m5",
+   "valeur": 0.18186352087788293
+  },
+  {
+   "variable": "cycle",
+   "valeur": 0.0745735384630395
+  },
+  {
+   "variable": "s4_m5",
+   "valeur": 0.05437349867906938
+  },
+  {
+   "variable": "s11_m20",
+   "valeur": 0.034949160791820755
+  },
+  {
+   "variable": "s17_m5",
+   "valeur": 0.02269547242273805
+  },
+  {
+   "variable": "s14_m5",
+   "valeur": 0.017639146160972043
+  },
+  {
+   "variable": "s3_m5",
+   "valeur": 0.017152731994230144
+  },
+  {
+   "variable": "s9_m5",
+   "valeur": 0.016559117110677698
+  },
+  {
+   "variable": "s14_p20",
+   "valeur": 0.01458961521015344
+  },
+  {
+   "variable": "s11_p20",
+   "valeur": 0.01336869911960598
+  },
+  {
+   "variable": "s9_p20",
+   "valeur": 0.008491663147561047
+  }
+ ],
+ "erreur_par_rul": [
+  {
+   "rul": 0,
+   "erreur_moyenne": 1.8062255235442557,
+   "erreur_absolue": 2.8051195150241917
+  },
+  {
+   "rul": 10,
+   "erreur_moyenne": 1.9052911667885064,
+   "erreur_absolue": 4.297645993035921
+  },
+  {
+   "rul": 20,
+   "erreur_moyenne": 3.230919910317863,
+   "erreur_absolue": 6.156926584298189
+  },
+  {
+   "rul": 30,
+   "erreur_moyenne": 5.605449852542507,
+   "erreur_absolue": 9.051044732404275
+  },
+  {
+   "rul": 40,
+   "erreur_moyenne": 7.545590861460915,
+   "erreur_absolue": 12.040863900787611
+  },
+  {
+   "rul": 50,
+   "erreur_moyenne": 9.967055134739802,
+   "erreur_absolue": 15.135251163348034
+  },
+  {
+   "rul": 60,
+   "erreur_moyenne": 11.08653304673568,
+   "erreur_absolue": 17.008794201928925
+  },
+  {
+   "rul": 70,
+   "erreur_moyenne": 10.747885609974198,
+   "erreur_absolue": 17.134164510063304
+  },
+  {
+   "rul": 80,
+   "erreur_moyenne": 8.143935926394112,
+   "erreur_absolue": 15.883456485645782
+  },
+  {
+   "rul": 90,
+   "erreur_moyenne": 4.792486829413372,
+   "erreur_absolue": 13.951303111799207
+  },
+  {
+   "rul": 100,
+   "erreur_moyenne": -0.2706619271805044,
+   "erreur_absolue": 12.469711785989272
+  },
+  {
+   "rul": 110,
+   "erreur_moyenne": -5.914306390182483,
+   "erreur_absolue": 11.100200520086817
+  },
+  {
+   "rul": 120,
+   "erreur_moyenne": -5.89800124123765,
+   "erreur_absolue": 6.317708054202416
+  }
+ ]
+}

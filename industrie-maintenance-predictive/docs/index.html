@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance prédictive de turboréacteurs</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --a:#2457c5; --b:#e07b39; --c:#9aa3ae; --rouge:#b3261e; --vert:#1e7a3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  .legende { display:flex; gap:14px; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:4px; }
+  .legende i { display:inline-block; width:16px; height:3px; vertical-align:3px; margin-right:5px; }
+  .curseurs { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px 18px; margin-bottom:12px; }
+  .curseurs label { font-size:13px; color:var(--doux); } .curseurs input { width:100%; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Maintenance prédictive de turboréacteurs</h1>
+  <p class="sous">La NASA a simulé la dégradation de 1 416 turboréacteurs, cycle de vol après cycle de vol, avec 21 capteurs, plusieurs régimes de vol et deux modes de panne. Pour 709 d'entre eux, les données vont jusqu'à la panne. Le modèle prévoit combien de cycles il reste à chaque moteur. On en tire une règle d'entretien, comparée en euros à la réparation après panne et à l'entretien à intervalle fixe.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>Un moteur qui s'use</h2>
+    <div class="outils" id="choix"></div>
+    <div class="grille">
+      <div><svg id="g_rul" viewBox="0 0 520 280"></svg>
+        <div class="legende"><span><i style="background:var(--texte)"></i>durée de vie restante réelle (plafonnée à 125 cycles)</span><span><i style="background:var(--a)"></i>prévue par le modèle</span></div></div>
+      <div><svg id="g_sante" viewBox="0 0 520 280"></svg><p class="note">Indice de santé : moyenne des capteurs centrés-réduits dans leur régime de vol, orientés pour monter avec l'usure, sur les 20 derniers cycles. Le modèle de chaque moteur ne l'a pas vu pendant son apprentissage.</p></div>
+    </div>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Banc d'essai de la NASA</h2>
+      <table id="banc"></table>
+      <p class="note">707 moteurs de test, interrompus avant la panne, jugés sur leur dernier cycle observé. Erreur quadratique moyenne en cycles. Le score du concours PHM 2008 pénalise davantage les prévisions trop tardives (plus bas = mieux).</p>
+    </section>
+    <section class="bloc">
+      <h2>Prévu contre réel sur les moteurs de test</h2>
+      <svg id="g_test" viewBox="0 0 520 320"></svg>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Quand entretenir ? Le calcul en euros</h2>
+    <div class="curseurs">
+      <label>Coût d'une panne (remplacement en urgence, immobilisation) : <b id="v_panne"></b><input type="range" id="c_panne" min="20" max="500" step="10" value="100"></label>
+      <label>Coût d'un entretien programmé : <b id="v_entr"></b><input type="range" id="c_entr" min="5" max="100" step="5" value="20"></label>
+    </div>
+    <div class="grille">
+      <div><table id="politiques"></table><p class="note" id="note_pol"></p></div>
+      <div><svg id="g_pol" viewBox="0 0 520 280"></svg>
+        <div class="legende"><span><i style="background:var(--a)"></i>entretien quand la durée de vie prévue passe sous le seuil (axe du bas)</span></div></div>
+    </div>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>L'erreur diminue à l'approche de la panne</h2>
+      <svg id="g_err" viewBox="0 0 520 260"></svg>
+      <p class="note">Erreur absolue moyenne des prévisions hors échantillon selon la durée de vie restante réelle (validation croisée sur les 709 vies complètes). C'est près de la panne que la précision compte.</p>
+    </section>
+    <section class="bloc">
+      <h2>Ce que regarde le modèle</h2>
+      <table id="importance"></table>
+      <p class="note">Part du gain des arbres. « m5 » : moyenne sur 5 cycles ; « m20 » : sur 20 cycles ; « p20 » : pente sur 20 cycles.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Données : NASA C-MAPSS (Saxena, Goebel, Simon et Eklund, 2008), jeux FD001 à FD004. Contrôles : cycles consécutifs, valeurs manquantes. Capteurs centrés-réduits dans chacun des régimes de vol identifiés par les réglages ; les capteurs qui ne varient pas sont écartés. Variables : valeurs, moyennes glissantes sur 5 et 20 cycles, pente sur 20 cycles, indice de santé, numéro de cycle, jeu. Cible : durée de vie restante plafonnée à 125 cycles. LightGBM comparé à une régression ridge. Prévisions hors échantillon par validation croisée en 5 plis groupés par moteur ; politiques de maintenance simulées sur ces prévisions, sur les 709 vies complètes. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/industrie-maintenance-predictive">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 0) => fmt(100 * x, d) + " %";
+const keur = x => fmt(x / 1000) + " k€";
+let D;
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+function cout(r, panne, entr) { return (r.pannes * panne + r.entretiens * entr) / r.cycles; }
+function kpis() {
+  const E = D.banc_essai.find(b => b.jeu === "ensemble"), P = D.politiques, C = D.controles;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(C.moteurs_apprentissage + C.moteurs_test), "moteurs simulés, " + fmt((C.cycles_apprentissage + C.cycles_test) / 1000) + " k cycles de vol"],
+    [fmt(E.rmse_gbm, 1) + " cycles", "erreur sur les moteurs de test (" + fmt(E.rmse_lineaire, 1) + " pour une régression linéaire)"],
+    ["−" + pct(1 - P.predictive.cout_par_cycle / P.intervalle.cout_par_cycle), "de coût de maintenance par cycle de vol, face au meilleur entretien à intervalle fixe"],
+    [fmt(P.predictive.pannes) + " / " + fmt(P.predictive.pannes + P.predictive.entretiens), "moteurs tombés en panne avec la règle prédictive"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function exemple(i) {
+  document.querySelectorAll("#choix button").forEach((b, k) => b.classList.toggle("actif", k === i));
+  const E = D.exemples[i], W = 520, H = 280, g = 46, b = 36, d = 12, n = E.cycle.length, x = k => g + k * (W - g - 14) / (n - 1);
+  let [y, h] = axes(W, H, g, b, d, 0, 140, v => fmt(v));
+  for (let k = 0; k <= 4; k++) { const c = Math.round(k * (n - 1) / 4); h += `<text x="${x(c)}" y="${H - b + 15}" text-anchor="middle">${E.cycle[c]}</text>`; }
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">cycle de vol</text>`;
+  h += `<polyline fill="none" stroke="var(--texte)" stroke-width="2" points="${E.rul.map((v, k) => `${x(k)},${y(v)}`).join(" ")}"/>`;
+  h += `<polyline fill="none" stroke="var(--a)" stroke-width="1.6" points="${E.prevu.map((v, k) => `${x(k)},${y(Math.min(v, 140))}`).join(" ")}"/>`;
+  document.getElementById("g_rul").innerHTML = h;
+  const mn = Math.min(...E.indice_sante), mx = Math.max(...E.indice_sante); let [y2, h2] = axes(W, H, g, b, d, mn - 0.1 * (mx - mn), mx + 0.1 * (mx - mn), v => fmt(v, 1));
+  for (let k = 0; k <= 4; k++) { const c = Math.round(k * (n - 1) / 4); h2 += `<text x="${x(c)}" y="${H - b + 15}" text-anchor="middle">${E.cycle[c]}</text>`; }
+  h2 += `<polyline fill="none" stroke="var(--b)" stroke-width="2" points="${E.indice_sante.map((v, k) => `${x(k)},${y2(v)}`).join(" ")}"/><text x="${g + 4}" y="${d + 4}">indice de santé — moteur ${E.moteur} de ${E.jeu}</text>`;
+  document.getElementById("g_sante").innerHTML = h2;
+}
+function banc() {
+  const lib = { FD001: "FD001 (1 régime, 1 panne)", FD002: "FD002 (6 régimes, 1 panne)", FD003: "FD003 (1 régime, 2 pannes)", FD004: "FD004 (6 régimes, 2 pannes)", ensemble: "<b>Ensemble</b>" };
+  document.getElementById("banc").innerHTML = "<tr><th>Jeu</th><th class='n'>Moteurs</th><th class='n'>Erreur, linéaire</th><th class='n'>Erreur, LightGBM</th><th class='n'>Score PHM, LightGBM</th></tr>" +
+    D.banc_essai.map(b => `<tr><td>${lib[b.jeu]}</td><td class="n">${fmt(b.moteurs)}</td><td class="n">${fmt(b.rmse_lineaire, 1)}</td><td class="n"><b>${fmt(b.rmse_gbm, 1)}</b></td><td class="n">${fmt(b.score_gbm)}</td></tr>`).join("");
+  const T = D.test, W = 520, H = 320, g = 46, b = 36, d = 12, s = v => g + v / 140 * (W - g - 14);
+  let [y, h] = axes(W, H, g, b, d, 0, 140, v => fmt(v));
+  for (let k = 0; k <= 4; k++) h += `<text x="${s(k * 35)}" y="${H - b + 15}" text-anchor="middle">${k * 35}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">durée de vie restante réelle (cycles)</text><line x1="${s(0)}" y1="${y(0)}" x2="${s(140)}" y2="${y(140)}" stroke="#9aa3ae" stroke-dasharray="4 3"/>`;
+  const C = { FD001: "#2457c5", FD002: "#e07b39", FD003: "#1e7a3a", FD004: "#8e44ad" };
+  h += T.map(t => `<circle cx="${s(t.vrai)}" cy="${y(Math.min(t.prevu, 140))}" r="2.6" fill="${C[t.jeu]}" opacity=".6"/>`).join("");
+  h += Object.entries(C).map(([j, c], i) => `<circle cx="${g + 10 + i * 80}" cy="${d + 4}" r="4" fill="${c}"/><text x="${g + 18 + i * 80}" y="${d + 8}">${j}</text>`).join("");
+  document.getElementById("g_test").innerHTML = h;
+}
+function politiques() {
+  const panne = +c_panne.value * 1000, entr = +c_entr.value * 1000;
+  v_panne.textContent = keur(panne); v_entr.textContent = keur(entr);
+  const S = D.seuils.map(r => ({ ...r, c: cout(r, panne, entr) })), I = D.intervalles.map(r => ({ ...r, c: cout(r, panne, entr) }));
+  const bs = S.reduce((a, b) => b.c < a.c ? b : a), bi = I.reduce((a, b) => b.c < a.c ? b : a), corr = D.politiques.corrective, cc = cout(corr, panne, entr);
+  document.getElementById("politiques").innerHTML = "<tr><th>Politique</th><th class='n'>Pannes</th><th class='n'>Cycles de vie perdus</th><th class='n'>Coût par cycle de vol</th></tr>" +
+    `<tr><td>Réparer après la panne</td><td class="n">${fmt(corr.pannes)}</td><td class="n">0 %</td><td class="n">${fmt(cc)} €</td></tr>` +
+    `<tr><td>Entretien tous les ${bi.intervalle} cycles</td><td class="n">${fmt(bi.pannes)}</td><td class="n">${pct(1 - bi.cycles / corr.cycles)}</td><td class="n">${fmt(bi.c)} €</td></tr>` +
+    `<tr><td><b>Entretien quand la prévision passe sous ${bs.seuil} cycles</b></td><td class="n">${fmt(bs.pannes)}</td><td class="n">${pct(1 - bs.cycles / corr.cycles)}</td><td class="n"><b style="color:var(--vert)">${fmt(bs.c)} €</b></td></tr>`;
+  document.getElementById("note_pol").innerHTML = `Simulation sur les 709 vies complètes, avec des prévisions faites par des modèles qui n'avaient pas vu le moteur. La règle prédictive coûte ${pct(1 - bs.c / bi.c)} de moins par cycle de vol que le meilleur intervalle fixe : elle laisse voler longtemps les moteurs robustes et arrête tôt les fragiles. Les durées de vie vont de ${D.controles.duree_de_vie_min} à ${D.controles.duree_de_vie_max} cycles, ce qui rend tout intervalle fixe soit risqué, soit gaspilleur.`;
+  const W = 520, H = 280, g = 56, b = 36, d = 12, mx = Math.min(Math.max(...S.map(r => r.c)), cc) * 1.05, x = v => g + v / 100 * (W - g - 14);
+  let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v) + " €");
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k * 25)}" y="${H - b + 15}" text-anchor="middle">${k * 25}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">seuil de durée de vie prévue (cycles)</text>`;
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(bi.c)}" y2="${y(bi.c)}" stroke="var(--b)" stroke-dasharray="5 3"/><text x="${W - 12}" y="${y(bi.c) - 5}" text-anchor="end" style="fill:var(--b)">meilleur intervalle fixe</text>`;
+  h += `<polyline fill="none" stroke="var(--a)" stroke-width="2" points="${S.map(r => `${x(r.seuil)},${y(Math.min(r.c, mx))}`).join(" ")}"/><circle cx="${x(bs.seuil)}" cy="${y(bs.c)}" r="4" fill="var(--vert)"/>`;
+  document.getElementById("g_pol").innerHTML = h;
+}
+function erreur() {
+  const E = D.erreur_par_rul, W = 520, H = 260, g = 46, b = 36, d = 12, mx = Math.max(...E.map(e => e.erreur_absolue)) * 1.15, bw = (W - g - 20) / E.length;
+  let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v));
+  E.forEach((e, i) => { const x = g + i * bw; h += `<rect x="${x + 3}" y="${y(e.erreur_absolue)}" width="${bw - 6}" height="${H - b - y(e.erreur_absolue)}" fill="var(--a)" opacity=".8"/><text x="${x + bw / 2}" y="${H - b + 15}" text-anchor="middle">${e.rul}</text>`; });
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">durée de vie restante réelle (cycles)</text>`;
+  document.getElementById("g_err").innerHTML = h;
+  const imax = D.importance[0].valeur;
+  document.getElementById("importance").innerHTML = D.importance.map(r => `<tr><td style="width:35%">${r.variable}</td><td><div style="background:var(--a);opacity:.8;height:10px;border-radius:3px;width:${100 * r.valeur / imax}%"></div></td><td class="n">${pct(r.valeur, 1)}</td></tr>`).join("");
+}
+fetch("donnees.json").then(r => r.json()).then(d => {
+  D = d; kpis(); banc(); erreur();
+  document.getElementById("choix").innerHTML = D.exemples.map((e, i) => `<button>${e.jeu}, moteur ${e.moteur}</button>`).join("");
+  document.querySelectorAll("#choix button").forEach((b, i) => b.onclick = () => exemple(i)); exemple(0);
+  ["c_panne", "c_entr"].forEach(id => document.getElementById(id).addEventListener("input", politiques)); politiques();
+});
+</script>
+</body>
+</html>

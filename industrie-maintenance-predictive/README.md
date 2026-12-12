@@ -1,0 +1,61 @@
+# Maintenance prédictive de turboréacteurs
+
+Un turboréacteur s'use. Si on le répare après la panne, l'immobilisation coûte cher ; si on l'entretient trop tôt, on jette des heures de vol encore utiles. Ce projet prévoit, cycle de vol après cycle de vol, **combien de cycles il reste à chaque moteur avant la panne**, puis en tire une règle d'entretien chiffrée en euros. Il s'appuie sur la simulation C-MAPSS de la NASA, le jeu de référence du domaine :
+- 1 416 moteurs, 265 000 cycles de vol, 21 capteurs ;
+- 6 régimes de vol et 2 modes de panne.
+
+**[Tableau de bord](https://freedat.github.io/MyProjects/industrie-maintenance-predictive/docs/)**
+
+## Résultats
+
+### Prévoir la durée de vie restante
+
+Le banc d'essai officiel porte sur 707 moteurs de test, interrompus avant la panne. Chacun est jugé sur son dernier cycle observé, et sa vraie durée de vie restante est publiée par la NASA.
+
+| Jeu | Moteurs | Erreur, régression linéaire | Erreur, LightGBM | Score PHM, LightGBM |
+|---|---:|---:|---:|---:|
+| FD001 (1 régime, 1 mode de panne) | 100 | 18,9 | **13,5** | 309 |
+| FD002 (6 régimes, 1 mode de panne) | 259 | 19,0 | **14,3** | 939 |
+| FD003 (1 régime, 2 modes de panne) | 100 | 20,6 | **12,7** | 320 |
+| FD004 (6 régimes, 2 modes de panne) | 248 | 22,1 | **14,7** | 1 018 |
+| **Ensemble** | 707 | 20,4 | **14,2** | 2 586 |
+
+L'erreur est une erreur quadratique moyenne, en cycles. Un seul modèle traite les quatre jeux, grâce à une normalisation des capteurs dans chaque régime de vol. Le score du concours PHM 2008 pénalise surtout les prévisions trop tardives. Près de la panne, là où la décision se prend, l'erreur absolue moyenne tombe à **3 cycles** dans les 10 derniers cycles et à 4 cycles dans les 10 précédents (validation croisée).
+
+### Quand entretenir
+
+Les trois politiques sont simulées sur les 709 vies complètes. Pour chaque moteur, les prévisions viennent de modèles qui ne l'avaient pas vu. Hypothèses : 100 000 € par panne (remplacement en urgence, immobilisation) et 20 000 € par entretien programmé ; elles sont réglables dans le tableau de bord.
+
+| Politique | Pannes | Cycles de vie perdus | Coût par cycle de vol |
+|---|---:|---:|---:|
+| Réparer après la panne | 709 | 0 % | 442 € |
+| Entretien à intervalle fixe (le meilleur : tous les 140 cycles) | 14 | 38 % | 154 € |
+| **Entretien quand la durée de vie prévue passe sous 18 cycles** | **2** | 8 % | **97 €** |
+
+- **La règle prédictive coûte 37 % de moins par cycle de vol que le meilleur intervalle fixe**, et 78 % de moins que la réparation après panne. Elle n'a laissé tomber en panne que 2 moteurs sur 709.
+- Les durées de vie vont de 128 à 543 cycles. Un intervalle fixe est donc soit risqué, soit gaspilleur : à 140 cycles, il jette 38 % de la vie des moteurs et laisse encore 14 pannes. La règle prédictive laisse voler les moteurs robustes et arrête tôt les fragiles, en moyenne 19 cycles avant la panne.
+- Ce que le modèle regarde le plus : un indice de santé qui combine les capteurs orientés dans le sens de l'usure, la moyenne sur 5 cycles des capteurs s11 et s4, et le nombre de cycles déjà effectués.
+
+## Méthode
+
+| Étape | Fichier | Détail |
+|---|---|---|
+| Données et contrôles | `src/donnees.py` | Douze fichiers NASA (apprentissage, test, durées de vie restantes réelles des quatre jeux). Contrôles : cycles consécutifs, valeurs manquantes, durées de vie. |
+| Variables | `src/maintenance.py` | Régime de vol déduit des réglages. Capteurs centrés-réduits dans chaque régime : les 6 régimes décalent tous les capteurs. Les capteurs qui ne varient pas sont écartés. Moyennes glissantes sur 5 et 20 cycles, pente sur 20 cycles, indice de santé. |
+| Modèle | `src/maintenance.py` | Durée de vie restante plafonnée à 125 cycles, la convention du domaine : en début de vie, rien ne distingue un moteur d'un autre. LightGBM comparé à une régression ridge. Validation croisée en 5 plis groupés par moteur, puis banc d'essai NASA. |
+| Politiques | `src/maintenance.py`, `docs/` | Réparation après panne, intervalle fixe de 100 à 400 cycles, seuil de durée de vie prévue de 0 à 100 cycles. Pour chacune : pannes, entretiens, cycles volés, coût par cycle de vol. |
+| Qualité | `tests/` | 6 tests : normalisation par régime, pente glissante, apprentissage sur une fausse flotte, score asymétrique, simulation des politiques, lecture des fichiers NASA. |
+
+```bash
+pip install -r requirements.txt
+python src/donnees.py && python src/maintenance.py
+pytest -q
+```
+
+## Limites
+
+- C-MAPSS est une simulation : les vrais moteurs ont des capteurs qui tombent en panne, des maintenances partielles et des historiques incomplets.
+- Les coûts sont des hypothèses. La politique optimale change avec le rapport entre le coût d'une panne et celui d'un entretien.
+- La simulation suppose une prévision à chaque cycle et un entretien immédiat. En pratique, les entretiens se planifient par créneaux.
+
+Données : NASA Prognostics Center of Excellence, *Turbofan Engine Degradation Simulation Data Set* (Saxena, Goebel, Simon et Eklund, 2008).
