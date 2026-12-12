@@ -82,7 +82,7 @@
    "rem": 27349536019.62,
    "bse": 31282451111.81,
    "boites": 2296104875.0,
-   "substances": 1145.0
+   "substances": 1144.0
   }
  ],
  "projection_marche": {
@@ -96,30 +96,30 @@
  "concentration": {
   "top10": 0.19943877299296822,
   "top50": 0.47846532630105726,
-  "substances": 1145
+  "substances": 1144
  },
  "prix_volume": {
   "debut": 2018,
   "fin": 2025,
-  "rem_debut": 19090778492.190002,
+  "rem_debut": 19090778492.19,
   "rem_fin": 27349536019.62,
-  "volume": 7621199395.199982,
-  "prix": -6675140678.899982,
-  "entrees": 7736170949.57,
-  "sorties": -423472138.44000006,
-  "substances_entrees": 178,
-  "substances_sorties": 139
+  "volume": 7835480430.0638075,
+  "prix": -7007474655.603807,
+  "entrees": 7641849247.549999,
+  "sorties": -211097494.58000004,
+  "substances_entrees": 173,
+  "substances_sorties": 135
  },
  "prix_volume_recent": {
   "debut": 2024,
   "fin": 2025,
   "rem_debut": 25950373223.78,
   "rem_fin": 27349536019.62,
-  "volume": 2502057715.364587,
-  "prix": -1189887150.1545873,
-  "entrees": 95966666.64000002,
+  "volume": 2502058056.224594,
+  "prix": -1189886909.114594,
+  "entrees": 95966084.74000001,
   "sorties": -8974436.01,
-  "substances_entrees": 23,
+  "substances_entrees": 22,
   "substances_sorties": 23
  },
  "top": [
@@ -607,18 +607,6 @@
    "variation": -124779606.07
   },
   {
-   "atc5": "L01XE18",
-   "nom": "Ruxolitinib",
-   "classe": "L01",
-   "rem": null,
-   "part": null,
-   "rem_debut": 124361580.02,
-   "croissance_annuelle": null,
-   "consommants": null,
-   "rem_par_boite": null,
-   "variation": -124361580.02
-  },
-  {
    "atc5": "J05AR13",
    "nom": "Lamivudine, abacavir et dolutegravir",
    "classe": "J05",
@@ -643,18 +631,6 @@
    "variation": -99483946.22999999
   },
   {
-   "atc5": "L01XE10",
-   "nom": "Everolimus",
-   "classe": "L01",
-   "rem": null,
-   "part": null,
-   "rem_debut": 86284630.2,
-   "croissance_annuelle": null,
-   "consommants": null,
-   "rem_par_boite": null,
-   "variation": -86284630.2
-  },
-  {
    "atc5": "A10BD07",
    "nom": "Metformine et sitagliptine",
    "classe": "A10",
@@ -665,6 +641,30 @@
    "consommants": 504832.0,
    "rem_par_boite": 10.295033999893084,
    "variation": -84664884.48
+  },
+  {
+   "atc5": "L04AB01",
+   "nom": "Etanercept",
+   "classe": "L04",
+   "rem": 131357017.52,
+   "part": 0.004802897476058356,
+   "rem_debut": 206702569.04,
+   "croissance_annuelle": -0.0627132311037305,
+   "consommants": 37205.0,
+   "rem_par_boite": 452.92399668988344,
+   "variation": -75345551.52
+  },
+  {
+   "atc5": "A10BH01",
+   "nom": "Sitagliptine",
+   "classe": "A10",
+   "rem": 37675669.17,
+   "part": 0.0013775615477707645,
+   "rem_debut": 110092338.82,
+   "croissance_annuelle": -0.142030237227593,
+   "consommants": 563490.0,
+   "rem_par_boite": 8.948269628960386,
+   "variation": -72416669.64999999
   }
  ],
  "classes": [
@@ -673,11 +673,11 @@
    "nom": "Antineoplasiques",
    "rem": 3308411795.14,
    "part": 0.12096774851195329,
-   "croissance_annuelle": 0.12291002475177137,
+   "croissance_annuelle": 0.13718358198243163,
    "serie": {
-    "2018": 1469619302.35,
-    "2019": 1754458370.79,
-    "2020": 2016321676.06,
+    "2018": 1345257722.33,
+    "2019": 1623082776.8799999,
+    "2020": 1876894921.6000001,
     "2021": 2276779085.74,
     "2022": 2497956072.19,
     "2023": 2853669688.42,
@@ -815,25 +815,25 @@
   {
    "atc2": "S01",
    "nom": "Medicaments ophtalmologiques",
-   "rem": 1214229925.86,
-   "part": 0.0443967285217905,
-   "croissance_annuelle": 0.018606135497956755,
+   "rem": 1252930510.04,
+   "part": 0.04581176474588721,
+   "croissance_annuelle": 0.01791199218112527,
    "serie": {
-    "2018": 1067227279.49,
-    "2019": 1085216138.33,
-    "2020": 1049248369.55,
-    "2021": 1161963744.91,
-    "2022": 1234691016.3600001,
-    "2023": 1231614348.6000001,
-    "2024": 1236812214.52,
-    "2025": 1214229925.86
+    "2018": 1106510064.86,
+    "2019": 1121470455.02,
+    "2020": 1073924325.12,
+    "2021": 1191895723.6499999,
+    "2022": 1271515275.93,
+    "2023": 1268900290.4,
+    "2024": 1278229011.81,
+    "2025": 1252930510.04
    },
    "projection": {
     "annee": 2026,
-    "valeur": 1215272501.2778146,
-    "bas": 1168555455.4462607,
-    "haut": 1263857222.589429,
-    "croissance_tendance": -0.004581527787320239
+    "valeur": 1256233958.3112886,
+    "bas": 1207942287.6416445,
+    "haut": 1306456255.5348046,
+    "croissance_tendance": -0.003677958690589289
    }
   },
   {
@@ -1009,11 +1009,11 @@
    "nom": "Autres preparations dermatologiques",
    "rem": 526828517.40999997,
    "part": 0.019262795428487852,
-   "croissance_annuelle": 0.9097556873278732,
+   "croissance_annuelle": 0.22122356228810403,
    "serie": {
-    "2018": 5686232.21,
-    "2019": 23957987.419999998,
-    "2020": 46053303.23,
+    "2018": 130047812.22999999,
+    "2019": 155333581.32999998,
+    "2020": 185480057.69,
     "2021": 100186867.03,
     "2022": 172368285.86999997,
     "2023": 267412208.82,
@@ -1295,6 +1295,21 @@
    "nom": "Magnesium sulfate"
   },
   {
+   "ancien": "G03DA02",
+   "nouveau": "G03AC06",
+   "nom": "Medroxyprogesterone"
+  },
+  {
+   "ancien": "H02AB06",
+   "nouveau": "S01BA04",
+   "nom": "Prednisolone"
+  },
+  {
+   "ancien": "J02AB02",
+   "nouveau": "H02CA03",
+   "nom": "Ketoconazole"
+  },
+  {
    "ancien": "J05AB04",
    "nouveau": "J05AP01",
    "nom": "Ribavirine"
@@ -1355,6 +1370,11 @@
    "nom": "Nilotinib"
   },
   {
+   "ancien": "L01XE10",
+   "nouveau": "L01EG02",
+   "nom": "Everolimus"
+  },
+  {
    "ancien": "L01XE11",
    "nouveau": "L01EX03",
    "nom": "Pazopanib"
@@ -1388,6 +1408,11 @@
    "ancien": "L01XE17",
    "nouveau": "L01EK01",
    "nom": "Axitinib"
+  },
+  {
+   "ancien": "L01XE18",
+   "nouveau": "D11AH09",
+   "nom": "Ruxolitinib"
   },
   {
    "ancien": "L01XE21",
