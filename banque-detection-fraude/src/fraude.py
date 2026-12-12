@@ -48,12 +48,13 @@ def ajuster_lineaire(app: pd.DataFrame):
 
 
 def ajuster_gbm(app: pd.DataFrame, val: pd.DataFrame, max_arbres: int = 2000) -> lgb.Booster:
-    params = {"objective": "binary", "learning_rate": 0.02, "num_leaves": 15, "min_child_samples": 40, "feature_fraction": 0.7,
-              "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 10.0, "scale_pos_weight": 5.0, "metric": "average_precision",
+    # arrêt précoce sur la perte logarithmique, plus stable que la précision moyenne avec 44 fraudes de réglage
+    params = {"objective": "binary", "learning_rate": 0.05, "num_leaves": 15, "min_child_samples": 40, "feature_fraction": 0.7,
+              "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 10.0, "metric": "binary_logloss",
               "verbose": -1, "seed": GRAINE, "num_threads": 0}
     d_app = lgb.Dataset(app[VARIABLES], app.Class)
     d_val = lgb.Dataset(val[VARIABLES], val.Class, reference=d_app)
-    return lgb.train(params, d_app, max_arbres, valid_sets=[d_val], callbacks=[lgb.early_stopping(200, verbose=False)])
+    return lgb.train(params, d_app, max_arbres, valid_sets=[d_val], callbacks=[lgb.early_stopping(150, verbose=False)])
 
 
 def calibrer(score_val: np.ndarray, y_val: np.ndarray) -> tuple[float, float]:
