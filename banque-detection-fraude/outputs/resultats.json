@@ -33,15 +33,15 @@
    "precision_moyenne_reglage": 0.68645500081146
   },
   "gbm": {
-   "auc_roc": 0.9770811852183781,
-   "precision_moyenne": 0.7965414430831446,
-   "precision_moyenne_reglage": 0.7857013449124429
+   "auc_roc": 0.9765890716104366,
+   "precision_moyenne": 0.7968403439858479,
+   "precision_moyenne_reglage": 0.7882904175282022
   }
  },
- "arbres": 551,
+ "arbres": 566,
  "calibration": [
-  0.8397838605541795,
-  -0.9034812310074194
+  0.832718281228465,
+  -0.9335745417587323
  ],
  "regles": {
   "seuil": {
@@ -58,37 +58,37 @@
    "cout_total": 4741.959999999999,
    "cout_par_jour": 9485.676606779032,
    "economie_par_jour": 23343.682904241527,
-   "seuil": 0.19426525252934473
+   "seuil": 0.2250263899764473
   },
   "capacite": {
    "alertes": 100,
    "alertes_par_jour": 200.03704389701798,
-   "fraudes_detectees": 85,
+   "fraudes_detectees": 86,
    "fraudes": 114,
-   "rappel": 0.7456140350877193,
-   "precision": 0.85,
-   "montant_detecte": 12150.68,
+   "rappel": 0.7543859649122807,
+   "precision": 0.86,
+   "montant_detecte": 12151.449999999999,
    "montant_fraude": 16411.64,
-   "part_montant_detecte": 0.7403696400847204,
-   "fraude_manquee": 4260.959999999999,
-   "cout_total": 4790.959999999999,
-   "cout_par_jour": 9583.694758288571,
-   "economie_par_jour": 23245.664752731987
+   "part_montant_detecte": 0.7404165580039532,
+   "fraude_manquee": 4260.19,
+   "cout_total": 4788.19,
+   "cout_par_jour": 9578.153732172625,
+   "economie_par_jour": 23251.20577884794
   },
   "perte_attendue": {
-   "alertes": 104,
-   "alertes_par_jour": 208.0385256528987,
+   "alertes": 102,
+   "alertes_par_jour": 204.03778477495834,
    "fraudes_detectees": 40,
    "fraudes": 114,
    "rappel": 0.3508771929824561,
-   "precision": 0.38461538461538464,
+   "precision": 0.39215686274509803,
    "montant_detecte": 12096.580000000002,
    "montant_fraude": 16411.64,
    "part_montant_detecte": 0.737073199265887,
    "fraude_manquee": 4315.06,
-   "cout_total": 4963.06,
-   "cout_par_jour": 9927.95851083534,
-   "economie_par_jour": 22901.401000185215
+   "cout_total": 4949.06,
+   "cout_par_jour": 9899.953324689757,
+   "economie_par_jour": 22929.406186330798
   },
   "aucune": {
    "alertes": 0,
@@ -105,6 +105,39 @@
    "cout_par_jour": 32829.35951102056,
    "economie_par_jour": 0.0
   }
+ },
+ "incertitude": {
+  "ap_lineaire": {
+   "bas": 0.4611464250904726,
+   "haut": 0.7171662564450297
+  },
+  "ap_gbm": {
+   "bas": 0.7335610402959705,
+   "haut": 0.8433188095060816
+  },
+  "cout_seuil": {
+   "bas": 3363.8879422115206,
+   "haut": 15318.422744952768
+  },
+  "cout_capacite": {
+   "bas": 3473.9653269123914,
+   "haut": 15393.456640118538
+  },
+  "cout_perte_attendue": {
+   "bas": 3868.660418596037,
+   "haut": 15725.8061863308
+  },
+  "ecart_ap": {
+   "bas": 0.10591897366980124,
+   "haut": 0.282628641370212
+  },
+  "ecart_seuil_perte": {
+   "bas": 217.762326356733,
+   "haut": 618.3845156510465
+  },
+  "part_ecart_ap_positif": 1.0,
+  "part_seuil_meilleur": 1.0,
+  "tirages": 1000
  },
  "hypotheses": {
   "cout_examen": 5.0,
@@ -145,47 +178,47 @@
    "psi": 0.3008103576963329
   }
  ],
- "derive_score": 0.14763664244619917,
+ "derive_score": 0.11935652226647236,
  "importance": [
   {
    "variable": "V14",
-   "valeur": 0.6238010401215787
+   "valeur": 0.6217384224011901
   },
   {
    "variable": "V4",
-   "valeur": 0.4529856993316549
+   "valeur": 0.44501710647496046
   },
   {
    "variable": "V22",
-   "valeur": 0.4123292829953523
+   "valeur": 0.435570828666066
   },
   {
    "variable": "V8",
-   "valeur": 0.3907888538886492
+   "valeur": 0.40070040978277466
   },
   {
    "variable": "V12",
-   "valeur": 0.29153848426613677
+   "valeur": 0.30281279453545934
   },
   {
    "variable": "V24",
-   "valeur": 0.27198867735649684
+   "valeur": 0.2742012924438838
   },
   {
    "variable": "V28",
-   "valeur": 0.22681550284753046
-  },
-  {
-   "variable": "montant_log",
-   "valeur": 0.2200235725448997
-  },
-  {
-   "variable": "V11",
-   "valeur": 0.2188986129220171
+   "valeur": 0.2331166139208218
   },
   {
    "variable": "V26",
-   "valeur": 0.21369884708261522
+   "valeur": 0.23101801246438045
+  },
+  {
+   "variable": "V11",
+   "valeur": 0.22236172821589478
+  },
+  {
+   "variable": "montant_log",
+   "valeur": 0.21208448581688438
   }
  ],
  "montants": {
