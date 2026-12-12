@@ -112,6 +112,7 @@ def assembler(couloir) -> Grille:
         i, j = map(int, re.findall(r"\d+", f.stem))
         r0 = (ny - 1 - j) * TUILE
         z[r0:r0 + TUILE, i * TUILE:(i + 1) * TUILE] = np.load(f)
+    z[z < -5] = np.nan              # bord de mer : mélange de valeurs manquantes et de terre lors du rééchantillonnage
     g = Grille(z, ZONE[0], ZONE[1] + ny * cote)
     xmin, ymin, xmax, ymax = couloir.bounds
     r0, c0 = g.indices(xmin, ymax)
@@ -121,7 +122,10 @@ def assembler(couloir) -> Grille:
 
 
 def profil(g: Grille, chemin: np.ndarray):
-    """Cellules du lit, abscisse le long de la rivière et altitude du fond (jamais croissante vers l'aval)."""
+    """Cellules du lit, abscisse le long de la rivière et altitude du fond. Le fond est le point bas du LiDAR autour
+    du tracé, lissé (10e centile sur 120 m) puis ajusté par une régression isotonique décroissante vers l'aval : un
+    creux isolé (fosse, passage sous un pont) ne fait pas descendre tout le profil en aval."""
+    from scipy.optimize import isotonic_regression
     ligne = LineString(chemin)
     s = np.arange(0, ligne.length, RES / 2)
     pts = np.array([ligne.interpolate(d).coords[0] for d in s])
@@ -134,7 +138,10 @@ def profil(g: Grille, chemin: np.ndarray):
     zmin[~np.isfinite(zmin)] = np.nan
     v = ~np.isnan(zmin)
     zmin = np.interp(s, s[v], zmin[v])
-    return r, c, s, np.minimum.accumulate(zmin)
+    fenetre = max(3, int(round(120 / np.median(np.diff(s))))) if len(s) > 3 else 3
+    lisse = pd.Series(zmin).rolling(fenetre, center=True, min_periods=1).quantile(0.1).to_numpy()
+    z_lit = isotonic_regression(lisse, increasing=False).x
+    return r, c, s, np.asarray(z_lit, float)
 
 
 def terrain_relatif(g: Grille, r, c, z_lit):
@@ -221,11 +228,12 @@ def calibrer(st: pd.DataFrame, q1: np.ndarray, biefs_st: dict) -> dict:
             out[code] = {"n": N_DEFAUT, "paires": int(v.sum()), "r2": None}
             continue
         ln = np.log(q1h[v]) - np.log(q[m][v])
-        n = float(np.clip(np.exp(np.median(ln)), 0.02, 0.2))
+        n_brut = float(np.exp(np.median(ln)))
+        n = float(np.clip(n_brut, 0.02, 0.2))
         pred = np.log(q1h[v] / n)
         obs = np.log(q[m][v].to_numpy())
         r2 = 1 - ((obs - pred) ** 2).sum() / ((obs - obs.mean()) ** 2).sum()
-        out[code] = {"n": n, "paires": int(v.sum()), "r2": float(r2), "q_max_cale": float(q[m].max()),
+        out[code] = {"n": n, "n_brut": n_brut, "paires": int(v.sum()), "r2": float(r2), "q_max_cale": float(q[m].max()),
                      "erreur_mediane_debit": float(np.median(np.abs(np.exp(pred - obs) - 1)))}
     return out
 
@@ -342,6 +350,9 @@ def main() -> None:
     g = assembler(couloir)
     print(f"Grille {g.ny} x {g.nx} à {RES:.0f} m, {np.isfinite(g.z).mean():.1%} renseignée ; rivière de {LineString(chemin).length / 1000:.1f} km")
     r, c, s, z_lit = profil(g, chemin)
+    brut = ndimage.minimum_filter(np.where(np.isnan(g.z), np.inf, g.z), size=3)[r, c]
+    pas = np.searchsorted(s, np.arange(0, s[-1], 100))
+    pd.DataFrame({"s_m": s[pas].round(0), "fond_brut": np.where(np.isfinite(brut[pas]), brut[pas], np.nan).round(2), "fond": z_lit[pas].round(2)}).to_csv(OUT / "profil.csv", index=False)
     rem, proche, dist, lit = terrain_relatif(g, r, c, z_lit)
     seuil = seuil_connexion(rem, lit)
     q1, infos, bief = courbes_de_tarage(g, rem, seuil, proche, s, z_lit)

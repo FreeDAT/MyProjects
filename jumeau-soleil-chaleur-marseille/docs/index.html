@@ -127,9 +127,9 @@ function tableaux() {
   const T = D.toits, A = D.arbres, C = D.chaleur, R = C.regression, K = D.controle;
   document.getElementById("kpis").innerHTML = [
     [fmt(T.production_mwh / 1000, 1) + " GWh", `d'électricité solaire possible par an sur les toits du quartier, soit ${fmt(T.kwh_par_habitant)} kWh par habitant`],
-    [pct(T.part_favorable), `de la surface des toits reçoit au moins 1 100 kWh/m² par an (${fmt(T.surface_favorable_m2 / 1e4, 1)} ha)`],
     [fmt(A.heures_rue_avant, 1) + " h → " + fmt(A.heures_rue_apres, 1) + " h", `de plein soleil par jour en juillet dans une rue moyenne, aujourd'hui puis avec ${fmt(A.arbres)} arbres`],
-    [fmt(C.refroidissement_moyen_c, 1) + " °C", `d'écart de température de surface estimé en moyenne avec ces arbres (canopée de ${pct(C.canopee_avant, 1)} à ${pct(C.canopee_apres, 1)})`],
+    [pct(A.part_rue_plus_de_6h_avant) + " → " + pct(A.part_rue_plus_de_6h_apres), `des rues restent au soleil 6 heures ou plus par jour en juillet, avant puis après plantation`],
+    ["r = " + fmt(C.correlation_lst_soleil_recu, 2), `corrélation entre le soleil reçu au sol selon le jumeau et la chaleur au sol mesurée par Landsat (${fmt(C.pixels_30m)} pixels de 30 m, ${fmt(C.scenes)} scènes d'été)`],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
   const ligne = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`;
   document.getElementById("toits").innerHTML = [
@@ -149,8 +149,10 @@ function tableaux() {
     ["Pixels Landsat de 30 m dans le quartier", fmt(C.pixels_30m)], ["Scènes d'été exploitées (2022-2025)", fmt(C.scenes)],
     ["Effet de 10 points d'arbres en plus", coef("canopee")], ["Effet de 10 points de bâti en plus", coef("bati")],
     ["Effet de 10 points de ciel visible en plus", coef("ciel_visible")], ["Part de la variation expliquée (R²)", fmt(R.r2, 2)],
-    ["Corrélation chaleur au sol et soleil reçu (jumeau)", fmt(C.correlation_lst_soleil_recu, 2)]].map(([a, b]) => ligne(a, b)).join("");
-  document.getElementById("note_chaleur").textContent = "Écart de température de surface à la médiane du quartier, régressé sur la composition de chaque pixel de 30 m. L'effet des arbres sert à chiffrer le scénario de plantation. La bande thermique de Landsat est mesurée à 100 m puis rééchantillonnée : les pixels voisins se ressemblent, l'incertitude réelle dépasse l'intervalle affiché.";
+    ["Corrélation chaleur au sol et soleil reçu (jumeau)", fmt(C.correlation_lst_soleil_recu, 2)],
+    ["Part du quartier couverte d'arbres (LiDAR)", pct(D.zone.part_arbres)]].map(([a, b]) => ligne(a, b)).join("");
+  const sig = k => Math.abs(R[k].coef) > 1.96 * R[k].se;
+  document.getElementById("note_chaleur").textContent = `Écart de température de surface à la médiane du quartier, régressé sur la composition de chaque pixel de 30 m (intervalles à 95 %). ${sig("canopee") ? "" : "L'effet des arbres n'est pas distinguable de zéro à cette échelle : la bande thermique de Landsat est mesurée à 100 m, et les arbres ne couvrent qu'un cinquième du quartier, souvent en cœur d'îlot. Le scénario de plantation est donc chiffré en ombre, pas en degrés. "}Les pixels voisins se ressemblent : l'incertitude réelle dépasse l'intervalle affiché.`;
   document.getElementById("controle").innerHTML = [
     ["Toits entièrement dégagés", fmt(K.toits_degages_m2) + " m²"], ["Soleil reçu selon le jumeau (médiane)", fmt(K.rayonnement_toits_degages) + " kWh/m²/an"],
     ["Surface horizontale selon PVGIS", fmt(K.pvgis_horizontal) + " kWh/m²/an"], ["Année type utilisée", fmt(K.tmy_global) + " kWh/m²/an"]].map(([a, b]) => ligne(a, b)).join("");
