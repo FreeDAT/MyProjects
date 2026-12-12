@@ -1,0 +1,317 @@
+{
+ "portefeuille": {
+  "contrats": 677991,
+  "exposition": 358343.49546298373,
+  "sinistres": 26444,
+  "frequence": 0.0736862823919392,
+  "cout_moyen": 1754.344548101649,
+  "cout_moyen_brut": 2265.5126493722582,
+  "prime_pure_moyenne": 174.62408599004678,
+  "contrats_test": 136133,
+  "charge_grave": 45.162025655838185
+ },
+ "qualite": {
+  "contrats": 677991,
+  "sinistres": 26444,
+  "exposition_annees": 358343.49546298373,
+  "seuil_ecretement": 50000,
+  "sinistres_ecretes": 88,
+  "part_cout_ecrete": 0.2256302128404566,
+  "controles": [
+   {
+    "controle": "identifiant de contrat unique",
+    "anomalies": 0
+   },
+   {
+    "controle": "exposition strictement positive",
+    "anomalies": 0
+   },
+   {
+    "controle": "sinistres rattachés à un contrat",
+    "anomalies": 0
+   },
+   {
+    "controle": "montants de sinistre positifs",
+    "anomalies": 0
+   },
+   {
+    "controle": "nombre de sinistres déclaré = sinistres chiffrés",
+    "anomalies": 0
+   },
+   {
+    "controle": "bonus-malus entre 50 et 350",
+    "anomalies": 0
+   },
+   {
+    "controle": "conducteur majeur",
+    "anomalies": 0
+   },
+   {
+    "controle": "variables tarifaires renseignées",
+    "anomalies": 0
+   }
+  ]
+ },
+ "metriques": {
+  "deviance_frequence": {
+   "constante": 0.4796557596572809,
+   "glm": 0.45830757282509565,
+   "gbm": 0.45406108173720233
+  },
+  "deviance_cout": {
+   "constante": 1.171896935699874,
+   "glm": 1.1819250965447037,
+   "gbm": 1.1724099951904583
+  },
+  "calibration": {
+   "observe": 12439467.955702009,
+   "glm": 12615825.488142092,
+   "gbm": 12521880.37233831
+  },
+  "arbres": {
+   "frequence": 480,
+   "cout": 27
+  },
+  "selection_cout": [
+   {
+    "variables": [],
+    "deviance": 1.2062800869392882
+   },
+   {
+    "variables": [
+     "age_conducteur"
+    ],
+    "deviance": 1.2022736841979986,
+    "retenue": true
+   },
+   {
+    "variables": [
+     "age_conducteur",
+     "bonus_malus"
+    ],
+    "deviance": 1.2014315148822825,
+    "retenue": true
+   },
+   {
+    "variables": [
+     "age_conducteur",
+     "bonus_malus",
+     "region"
+    ],
+    "deviance": 1.2015881376176776,
+    "retenue": false
+   }
+  ],
+  "gini_glm": 0.29178224506696493,
+  "gini_gbm": 0.3194383237977493
+ },
+ "double_lift": [
+  {
+   "groupe": 1,
+   "rapport_median": 0.7270843250333977,
+   "observe": 1.0674784402971542,
+   "glm": 1.413459022826171,
+   "gbm": 0.9654637338518298,
+   "exposition": 7207.319926641216
+  },
+  {
+   "groupe": 2,
+   "rapport_median": 0.8252283887173588,
+   "observe": 0.9199119997297288,
+   "glm": 1.0687354543852765,
+   "gbm": 0.8799192839232692,
+   "exposition": 7207.100335354443
+  },
+  {
+   "groupe": 3,
+   "rapport_median": 0.8825281115869623,
+   "observe": 0.8973417842012953,
+   "glm": 0.9783321790923015,
+   "gbm": 0.8626190657391509,
+   "exposition": 7207.705685305787
+  },
+  {
+   "groupe": 4,
+   "rapport_median": 0.9260312953194862,
+   "observe": 0.7639610737719786,
+   "glm": 0.9302291443130363,
+   "gbm": 0.8611478079533869,
+   "exposition": 7207.465439029867
+  },
+  {
+   "groupe": 5,
+   "rapport_median": 0.9650106616906653,
+   "observe": 0.9299718864064539,
+   "glm": 0.9131540766458953,
+   "gbm": 0.8810590384779782,
+   "exposition": 7207.004920278465
+  },
+  {
+   "groupe": 6,
+   "rapport_median": 1.003758013478285,
+   "observe": 0.8447460542043307,
+   "glm": 0.9161158976348274,
+   "gbm": 0.9194560349861906,
+   "exposition": 7207.788417546223
+  },
+  {
+   "groupe": 7,
+   "rapport_median": 1.0462999225881255,
+   "observe": 1.0623730706529857,
+   "glm": 0.9189455006640329,
+   "gbm": 0.9617412395332444,
+   "exposition": 7206.955724979415
+  },
+  {
+   "groupe": 8,
+   "rapport_median": 1.1005756332704617,
+   "observe": 0.9705878854583225,
+   "glm": 0.9330926219605601,
+   "gbm": 1.0270055169679053,
+   "exposition": 7207.47665618684
+  },
+  {
+   "groupe": 9,
+   "rapport_median": 1.1781750510132118,
+   "observe": 1.031121333367156,
+   "glm": 0.9501826689886541,
+   "gbm": 1.1219908221764672,
+   "exposition": 7207.301944007786
+  },
+  {
+   "groupe": 10,
+   "rapport_median": 1.3336921777017394,
+   "observe": 1.5124861679771195,
+   "glm": 1.1195220062808624,
+   "gbm": 1.5858086492559256,
+   "exposition": 7207.868740923723
+  }
+ ],
+ "impact": [
+  {
+   "de": 0,
+   "a": 0.7,
+   "part": 0.0327664598111423
+  },
+  {
+   "de": 0.7,
+   "a": 0.8,
+   "part": 0.08299133305528855
+  },
+  {
+   "de": 0.8,
+   "a": 0.9,
+   "part": 0.17135843109460144
+  },
+  {
+   "de": 0.9,
+   "a": 0.95,
+   "part": 0.12375807061546401
+  },
+  {
+   "de": 0.95,
+   "a": 1.05,
+   "part": 0.2475910515373763
+  },
+  {
+   "de": 1.05,
+   "a": 1.1,
+   "part": 0.09179105972180096
+  },
+  {
+   "de": 1.1,
+   "a": 1.2,
+   "part": 0.12042375303008417
+  },
+  {
+   "de": 1.2,
+   "a": 1.3,
+   "part": 0.06555615394322722
+  },
+  {
+   "de": 1.3,
+   "a": null,
+   "part": 0.06376368719101494
+  }
+ ],
+ "marche_defaut": {
+  "A_glm": {
+   "part_marche": 0.4876699636014086,
+   "primes": 7488367.444358552,
+   "sinistres": 6301354.209046137,
+   "s_sur_p": 0.8414857117879992,
+   "resultat_technique": 1187013.2353124153
+  },
+  "B_gbm": {
+   "part_marche": 0.5123300363985912,
+   "primes": 7612899.388523913,
+   "sinistres": 6138113.746655871,
+   "s_sur_p": 0.8062780595667386,
+   "resultat_technique": 1474785.6418680418
+  },
+  "depart": {
+   "A_glm": {
+    "part_marche": 0.5,
+    "primes": 7884890.930088809,
+    "sinistres": 6219733.977851004,
+    "s_sur_p": 0.7888167424252437,
+    "resultat_technique": 1665156.9522378044
+   },
+   "B_gbm": {
+    "part_marche": 0.5,
+    "primes": 7826175.232711444,
+    "sinistres": 6219733.977851004,
+    "s_sur_p": 0.7947348216602768,
+    "resultat_technique": 1606441.2548604393
+   }
+  }
+ },
+ "importance": [
+  {
+   "variable": "bonus_malus",
+   "libelle": "Bonus-malus",
+   "valeur": 0.4071960194688427
+  },
+  {
+   "variable": "age_conducteur",
+   "libelle": "Âge du conducteur",
+   "valeur": 0.168140762000268
+  },
+  {
+   "variable": "densite",
+   "libelle": "Densité (hab./km²)",
+   "valeur": 0.1119318869304693
+  },
+  {
+   "variable": "region",
+   "libelle": "Région",
+   "valeur": 0.11093962694104409
+  },
+  {
+   "variable": "age_vehicule",
+   "libelle": "Âge du véhicule",
+   "valeur": 0.10293056041426485
+  },
+  {
+   "variable": "marque",
+   "libelle": "Marque",
+   "valeur": 0.08745245570809279
+  },
+  {
+   "variable": "carburant",
+   "libelle": "Carburant",
+   "valeur": 0.07493877522153314
+  },
+  {
+   "variable": "puissance",
+   "libelle": "Puissance fiscale",
+   "valeur": 0.0430280627161931
+  },
+  {
+   "variable": "zone",
+   "libelle": "Zone (densité)",
+   "valeur": 0.030972458990770464
+  }
+ ],
+ "chargement": 0.25
+}

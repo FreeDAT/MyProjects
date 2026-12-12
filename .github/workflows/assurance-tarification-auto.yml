@@ -1,0 +1,56 @@
+name: Tarification automobile (assurance)
+
+on:
+  push:
+    paths: ["assurance-tarification-auto/**", ".github/workflows/assurance-tarification-auto.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: assurance-tarification-auto
+
+jobs:
+  tarif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: assurance-tarification-auto/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q -p no:warnings
+      - name: Données, préparation SQL et contrôles de qualité
+        run: python src/donnees.py
+      - name: Tarifs (modèle linéaire et gradient boosting), évaluation, simulation de marché
+        run: python src/tarif.py
+      - name: L'API sert le tarif
+        run: |
+          python - <<'PY'
+          import sys; sys.path.insert(0, "src")
+          from fastapi.testclient import TestClient
+          import api
+          c = TestClient(api.app)
+          r = c.post("/devis", json={"age_conducteur": 30, "age_vehicule": 5, "puissance": 6, "bonus_malus": 60, "densite": 800,
+                                     "zone": "C", "marque": "B12", "carburant": "Regular", "region": "Bretagne"})
+          assert r.status_code == 200 and r.json()["glm"]["prime_pure"] > 0, r.text
+          print(r.json()["glm"]["prime_commerciale"], r.json()["gbm"]["prime_commerciale"])
+          PY
+      - name: Image Docker de l'API
+        run: docker build -q -t tarif-auto .
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats tarification automobile" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

@@ -1,0 +1,59 @@
+# Moteur de tarification automobile
+
+Un assureur auto fixe ses prix à partir d'une estimation : combien de sinistres un conducteur va causer dans l'année, et combien ils coûteront. Ce projet construit ce moteur de prix de bout en bout, sur **677 991 contrats réels d'un assureur français et leurs 26 444 sinistres** :
+- la préparation des données en SQL, avec des contrôles de qualité ;
+- deux tarifs concurrents : le modèle linéaire généralisé des actuaires et un gradient boosting ;
+- leur comparaison sur des contrats mis de côté ;
+- une simulation de marché qui chiffre ce que coûte un tarif moins précis ;
+- une API de cotation et un tableau de bord où l'on obtient un devis.
+
+**[Tableau de bord](https://freedat.github.io/MyProjects/assurance-tarification-auto/docs/)**
+
+## Résultats
+
+Les deux tarifs apprennent sur 80 % des contrats, tirés au hasard. Ils sont jugés sur les 136 133 contrats restants, qu'ils n'ont jamais vus.
+
+| Sur les contrats de test | Modèle linéaire | Gradient boosting |
+|---|---:|---:|
+| Fréquence des sinistres : déviance expliquée, par rapport à une fréquence unique | 4,5 % | **5,3 %** |
+| Coût moyen d'un sinistre : déviance expliquée, par rapport à un coût unique | −0,9 % | 0,0 % |
+| Pouvoir de classement de la prime (indice de Gini) | 0,292 | **0,319** |
+| Primes pures prévues / coût réel des sinistres | 101,4 % | 100,7 % |
+
+- **Le gradient boosting classe mieux les risques.** Dans les 10 % de contrats où il demande nettement plus que le modèle linéaire (+33 % en médiane), les sinistres réels coûtent 1,51 fois la moyenne. Il prévoyait 1,59, le modèle linéaire 1,12. Dans les 10 % de contrats où il demande nettement moins, le coût réel est de 1,07 fois la moyenne. Il prévoyait 0,97, le modèle linéaire 1,41.
+- **Ce qui fait le prix, c'est la fréquence des sinistres, pas leur coût.** Avec ces variables, aucun des deux modèles ne prévoit le coût moyen d'un sinistre mieux qu'une moyenne unique. Le modèle linéaire retient pourtant deux variables pour le coût (âge du conducteur et bonus-malus), choisies par validation croisée sans regarder les contrats de test. Ce gain disparaît sur les contrats de test.
+- **Le bonus-malus pèse le plus dans le prix**, devant l'âge du conducteur, la densité de la commune et la région.
+- **Un tarif moins précis coûte cher face à un concurrent mieux équipé.** Au départ, deux assureurs se partagent les clients au hasard. L'assureur A tarifie avec le modèle linéaire, B avec le gradient boosting, avec le même chargement de 25 %. Après un seul renouvellement, le rapport sinistres / primes de A passe de **78,9 % à 84,1 %**, contre 80,6 % pour B. A garde les clients qu'il fait payer trop peu et perd ceux qu'il fait payer trop cher : c'est l'antisélection. Hypothèses de comportement : 90 % des clients restent si les prix sont égaux, sensibilité au prix de 8. Elles sont réglables dans le tableau de bord, qui fait le calcul sur un échantillon de 25 000 contrats de test.
+- **Changer de tarif bouleverse les prix individuels.** Passer du modèle linéaire au gradient boosting ferait baisser de plus de 5 % la prime de 41 % des assurés et augmenter de plus de 5 % celle de 34 %. Pour 13 % des assurés, la hausse dépasserait 20 %. En pratique, ces hausses sont plafonnées et étalées.
+
+## Le produit
+
+| Brique | Fichier | Contenu |
+|---|---|---|
+| Données et qualité | `src/donnees.py`, `sql/` | Fichiers du paquet CASdatasets chargés dans DuckDB, puis transformés en SQL : contrats propres, puis table de tarification. Huit contrôles bloquants : unicité, exposition, rattachement des sinistres, cohérence des nombres de sinistres, plages de valeurs, champs renseignés. |
+| Sinistres graves | `sql/modeles.sql`, `src/tarif.py` | Sinistres plafonnés à 50 000 €. La part au-delà (88 sinistres, 23 % du coût total) est répartie entre toutes les années d'assurance, soit 45 € par an. |
+| Tarif actuariel | `src/tarif.py` | Régression de Poisson avec l'exposition en décalage pour la fréquence, régression Gamma pondérée pour le coût moyen, classes tarifaires et niveau de référence le plus exposé. Les coefficients forment directement la grille tarifaire, avec leurs intervalles de confiance. |
+| Gradient boosting | `src/tarif.py` | LightGBM, objectifs Poisson et Gamma, arrêt précoce, prime obligée de croître avec le bonus-malus. Valeurs de Shapley des arbres pour expliquer chaque prime. |
+| Évaluation | `src/tarif.py` | Déviances, courbes de Lorenz et indice de Gini, comparaison des deux tarifs par décile de leur écart (« double lift »), calibration globale. |
+| Simulation de marché | `src/tarif.py`, `docs/` | Deux assureurs, choix des clients selon un modèle logistique de fidélité et de sensibilité au prix, sinistres réels des contrats de test. |
+| API de cotation | `src/api.py`, `Dockerfile` | FastAPI : `POST /devis` renvoie les primes pure et commerciale des deux tarifs, la grille appliquée et la contribution de chaque variable. Elle tourne dans une image Docker construite à chaque modification. |
+| Tableau de bord | `docs/index.html` | Devis calculé dans la page, avec la grille du modèle linéaire et les arbres exportés du gradient boosting. Grille tarifaire, comparaison des modèles, simulateur de marché, impact du changement de tarif. |
+| Qualité du code | `tests/` | 7 tests : préparation SQL et contrôles, classes tarifaires, effets retrouvés par le modèle linéaire, indice de Gini, arbres exportés identiques au modèle, simulation de marché, API. |
+
+```bash
+pip install -r requirements.txt
+python src/donnees.py        # télécharge les deux fichiers, prépare et contrôle les données
+python src/tarif.py          # tarifs, évaluation, simulation, fichiers du tableau de bord
+uvicorn src.api:app          # API sur http://127.0.0.1:8000/docs
+pytest -q
+```
+
+Le workflow `.github/workflows/assurance-tarification-auto.yml` rejoue toute la chaîne à chaque modification : tests, données, tarifs, appel de l'API, image Docker, publication.
+
+## Limites
+
+- Les contrats couvrent une seule période et ne disent pas l'année d'observation : la comparaison se fait sur des contrats tirés au hasard, pas sur une année future. Elle ne mesure donc pas la dérive d'un tarif dans le temps.
+- Les variables sont celles du jeu de données, sans le sexe (de toute façon interdit en tarification dans l'Union européenne), sans l'historique de sinistres et sans le prix du véhicule. Un vrai tarif utilise bien plus d'informations.
+- La simulation de marché repose sur des hypothèses de comportement des clients et ignore les frais d'acquisition et les réactions du concurrent. Elle montre un mécanisme, l'antisélection, pas une prévision de résultat.
+
+Données : freMTPL2freq et freMTPL2sev, paquet R CASdatasets (Dutang et Charpentier), portefeuille de responsabilité civile automobile d'un assureur français.

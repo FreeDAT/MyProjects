@@ -1,0 +1,13 @@
+numpy
+pandas
+pyarrow
+duckdb
+pyreadr
+requests
+scikit-learn
+statsmodels
+lightgbm
+fastapi
+httpx
+uvicorn
+pytest

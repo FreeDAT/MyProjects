@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moteur de tarification automobile</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --glm:#e07b39; --gbm:#2457c5; --obs:#1d2433; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 14px; margin-bottom:14px; }
+  .form label { font-size:13px; color:var(--doux); display:flex; flex-direction:column; gap:3px; }
+  .form input, .form select { font:inherit; padding:5px 8px; border:1px solid var(--ligne); border-radius:6px; background:#fff; }
+  .prix { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .prix div { border:1px solid var(--ligne); border-radius:8px; padding:12px; } .prix b { font-size:26px; font-variant-numeric:tabular-nums; }
+  .prix .t { font-size:13px; color:var(--doux); }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  .legende { display:flex; gap:14px; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:4px; }
+  .legende i { display:inline-block; width:16px; height:3px; vertical-align:3px; margin-right:5px; }
+  .curseurs { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; margin-bottom:12px; }
+  .curseurs label { font-size:13px; color:var(--doux); } .curseurs input { width:100%; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Moteur de tarification automobile</h1>
+  <p class="sous">Le prix d'une assurance auto repose sur une estimation : combien de sinistres un conducteur causera dans l'année, et combien ils coûteront. Deux tarifs sont construits sur 677 991 contrats réels d'un assureur français : le modèle linéaire généralisé des actuaires et un gradient boosting. Ils sont comparés sur des contrats qu'aucun des deux modèles n'a vus pendant l'apprentissage, puis mis en concurrence sur un marché simulé.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>Devis</h2>
+    <div class="form" id="form"></div>
+    <div class="prix" id="prix"></div>
+    <div class="grille">
+      <div><table id="detail_glm"></table></div>
+      <div><table id="detail_gbm"></table></div>
+    </div>
+    <p class="note">Les deux primes sont calculées dans la page à partir des modèles eux-mêmes : la grille de coefficients pour le modèle linéaire, les arbres pour le gradient boosting. L'API du projet renvoie en plus, pour le gradient boosting, la part de la prime due à chaque variable.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>La grille tarifaire</h2>
+    <div class="outils" id="variables"></div>
+    <svg id="g_grille" viewBox="0 0 1100 300"></svg>
+    <div class="legende"><span><i style="background:#c9d3e3;height:10px"></i>part des années d'assurance</span><span><i style="background:var(--obs)"></i>fréquence observée (rapportée à la référence)</span><span><i style="background:var(--glm)"></i>coefficient du tarif, avec son intervalle de confiance à 95 %</span></div>
+    <p class="note" id="note_grille"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Qui classe le mieux les risques ?</h2>
+      <svg id="g_lorenz" viewBox="0 0 520 360"></svg>
+      <div class="legende"><span><i style="background:var(--gbm)"></i>gradient boosting</span><span><i style="background:var(--glm)"></i>modèle linéaire</span><span><i style="background:#9aa3ae"></i>classement parfait (a posteriori)</span></div>
+      <p class="note" id="note_lorenz"></p>
+    </section>
+    <section class="bloc">
+      <h2>Là où les deux tarifs divergent, lequel a raison ?</h2>
+      <svg id="g_lift" viewBox="0 0 520 360"></svg>
+      <div class="legende"><span><i style="background:var(--obs)"></i>sinistres réels</span><span><i style="background:var(--gbm)"></i>gradient boosting</span><span><i style="background:var(--glm)"></i>modèle linéaire</span></div>
+      <p class="note">Les contrats de test sont rangés en dix groupes de taille égale, du plus favorable au gradient boosting (à gauche, il demande moins que le modèle linéaire) au plus défavorable (à droite). Chaque courbe donne le coût par année d'assurance, rapporté à la moyenne.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Simulation de marché : ce que coûte un tarif moins précis</h2>
+    <p class="note" style="margin-top:0">Deux assureurs se partagent au départ les mêmes clients, moitié chacun au hasard. A tarifie avec le modèle linéaire, B avec le gradient boosting, avec le même chargement pour les frais et la marge. À chaque renouvellement, un client compare les deux prix : il reste chez son assureur avec une probabilité qui baisse quand l'autre est moins cher. Calcul sur 25 000 contrats de test et leurs sinistres réels ; les comportements sont des hypothèses réglables.</p>
+    <div class="curseurs">
+      <label>Chargement (frais et marge) : <b id="v_charge"></b><input type="range" id="c_charge" min="10" max="40" value="25"></label>
+      <label>Clients qui restent à prix égal : <b id="v_fid"></b><input type="range" id="c_fid" min="70" max="98" value="90"></label>
+      <label>Sensibilité au prix : <b id="v_sens"></b><input type="range" id="c_sens" min="0" max="20" value="8"></label>
+      <label>Renouvellements : <b id="v_tours"></b><input type="range" id="c_tours" min="1" max="5" value="1"></label>
+    </div>
+    <div class="grille">
+      <table id="marche"></table>
+      <svg id="g_marche" viewBox="0 0 520 220"></svg>
+    </div>
+    <p class="note" id="note_marche"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Passer au nouveau tarif : qui paierait plus, qui paierait moins ?</h2>
+      <svg id="g_impact" viewBox="0 0 520 260"></svg>
+      <p class="note">Part des années d'assurance du portefeuille de test selon l'écart entre la prime du gradient boosting et celle du modèle linéaire. Un assureur qui change de tarif doit souvent plafonner les hausses individuelles pour ne pas perdre ses clients.</p>
+    </section>
+    <section class="bloc">
+      <h2>Qualité des modèles sur les contrats de test</h2>
+      <table id="metriques"></table>
+      <p class="note" id="note_metriques"></p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Contrôles de qualité des données</h2>
+      <table id="qualite"></table>
+    </section>
+    <section class="bloc">
+      <h2>Ce qui pèse dans le prix (gradient boosting)</h2>
+      <table id="importance"></table>
+      <p class="note">Effet moyen de chaque variable sur la prime, mesuré par les valeurs de Shapley des arbres, en échelle logarithmique (fréquence et coût additionnés).</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Données : portefeuille de responsabilité civile automobile freMTPL2 (paquet CASdatasets), 677 991 contrats et 26 444 sinistres chiffrés, chargés dans DuckDB, préparés et contrôlés en SQL. Exposition plafonnée à un an, nombre de sinistres à 4 pour la fréquence, sinistres écrêtés à 50 000 € : la part au-delà est répartie entre toutes les années d'assurance (charge des sinistres graves). Apprentissage sur 80 % des contrats tirés au hasard, comparaison sur les 20 % restants. Modèle linéaire : régression de Poisson avec l'exposition en décalage pour la fréquence, régression Gamma pondérée par le nombre de sinistres pour le coût moyen, variables du coût choisies par validation croisée. Gradient boosting : LightGBM, objectifs Poisson et Gamma, arrêt précoce sur 10 % des contrats d'apprentissage, prime croissante avec le bonus-malus imposée. Prime commerciale = prime pure × (1 + chargement). Code, tests et API sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/assurance-tarification-auto">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => fmt(100 * x, d) + " %";
+const eur = x => fmt(x) + " €";
+let D, M;
+
+// ------------------------------------------------------------- tarif dans le navigateur
+function classe(v, x) {
+  const b = M.tarif.bandes[v]; if (!b) return String(x);
+  let lib = b[0][1]; for (const [borne, l] of b) if (x >= borne) lib = l; return lib;
+}
+function glm(g, r) {
+  let eta = g.intercept; const f = [];
+  for (const v of Object.keys(g.ref)) { const c = classe(v, r[v]), b = g.coef[v + "=" + c] || 0; eta += b; f.push({ v, c, k: Math.exp(b) }); }
+  return [Math.exp(eta), f];
+}
+function feuille(n, x) { while (Array.isArray(n)) { const [f, s, g, d] = n; n = (Array.isArray(s) ? s.includes(x[f]) : x[f] <= s) ? g : d; } return n; }
+function gbm(m, x) { let s = 0; for (const a of m.arbres) s += feuille(a, x); return Math.exp(s); }
+function coter(r) {
+  const t = M.tarif, [fg, ff] = glm(t.glm_frequence, r), [cg, fc] = glm(t.glm_cout, r);
+  const x = t.variables_gbm.map(v => t.categories[v] ? t.categories[v].indexOf(String(r[v])) : Number(r[v]));
+  const fb = gbm(M.frequence, x), cb = gbm(M.cout, x);
+  const coef = {}; for (const a of ff.concat(fc)) coef[a.v] = { c: a.c, k: (coef[a.v] ? coef[a.v].k : 1) * a.k };
+  return { glm: { f: fg, c: cg, pp: fg * cg + t.charge_grave, coef }, gbm: { f: fb, c: cb, pp: fb * cb + t.charge_grave } };
+}
+
+const CHAMPS = [["age_conducteur", "Âge du conducteur", 24], ["bonus_malus", "Bonus-malus (50 à 230)", 90], ["age_vehicule", "Âge du véhicule (ans)", 3],
+  ["puissance", "Puissance fiscale", 6], ["densite", "Densité de la commune (hab./km²)", 3500], ["zone", "Zone", "D"], ["marque", "Marque (anonymisée)", "B12"],
+  ["carburant", "Carburant", "Regular"], ["region", "Région", "Provence-Alpes-Cotes-D'Azur"]];
+function formulaire() {
+  const t = M.tarif;
+  document.getElementById("form").innerHTML = CHAMPS.map(([v, l, d]) => t.categories[v]
+    ? `<label>${l}<select id="f_${v}">${t.categories[v].map(c => `<option${c === d ? " selected" : ""}>${c}</option>`).join("")}</select></label>`
+    : `<label>${l}<input id="f_${v}" type="number" value="${d}"></label>`).join("");
+  document.querySelectorAll("#form input, #form select").forEach(e => e.addEventListener("input", devis));
+  devis();
+}
+function devis() {
+  const r = {}; for (const [v] of CHAMPS) { const e = document.getElementById("f_" + v); r[v] = M.tarif.categories[v] ? e.value : Number(e.value); }
+  const q = coter(r), ch = 1 + M.tarif.chargement, L = D.libelles;
+  document.getElementById("prix").innerHTML =
+    `<div><span class="t">Modèle linéaire (tarif actuel)</span><br><b style="color:var(--glm)">${eur(q.glm.pp * ch)}</b> <span class="t">par an</span><br><span class="t">prime pure ${eur(q.glm.pp)} : ${fmt(q.glm.f * 100, 1)} sinistres pour 100 ans × ${eur(q.glm.c)} + graves ${eur(M.tarif.charge_grave)}</span></div>` +
+    `<div><span class="t">Gradient boosting</span><br><b style="color:var(--gbm)">${eur(q.gbm.pp * ch)}</b> <span class="t">par an (${q.gbm.pp >= q.glm.pp ? "+" : ""}${pct(q.gbm.pp / q.glm.pp - 1, 0)})</span><br><span class="t">prime pure ${eur(q.gbm.pp)} : ${fmt(q.gbm.f * 100, 1)} sinistres pour 100 ans × ${eur(q.gbm.c)} + graves ${eur(M.tarif.charge_grave)}</span></div>`;
+  document.getElementById("detail_glm").innerHTML = "<tr><th>Grille du modèle linéaire</th><th>Classe</th><th class='n'>Coefficient</th></tr>" +
+    Object.entries(q.glm.coef).map(([v, a]) => `<tr><td>${L[v]}</td><td>${a.c}</td><td class="n" style="color:${a.k > 1.05 ? "#b3261e" : a.k < 0.95 ? "#1e7a3a" : "inherit"}">× ${fmt(a.k, 2)}</td></tr>`).join("");
+  const freqMoy = D.portefeuille.frequence;
+  document.getElementById("detail_gbm").innerHTML = "<tr><th>Gradient boosting</th><th class='n'>Valeur</th></tr>" +
+    `<tr><td>Sinistres attendus pour 100 années d'assurance</td><td class="n">${fmt(q.gbm.f * 100, 1)}</td></tr><tr><td>Moyenne du portefeuille</td><td class="n">${fmt(freqMoy * 100, 1)}</td></tr>` +
+    `<tr><td>Coût moyen attendu d'un sinistre</td><td class="n">${eur(q.gbm.c)}</td></tr><tr><td>Moyenne du portefeuille (sinistres écrêtés)</td><td class="n">${eur(D.portefeuille.cout_moyen)}</td></tr>`;
+}
+
+// ------------------------------------------------------------- graphiques
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+function graphGrille(v) {
+  document.querySelectorAll("#variables button").forEach(b => b.classList.toggle("actif", b.dataset.v === v));
+  const G = D.grille.filter(r => r.variable === v), P = D.profils[v], ref = G.find(r => r.reference);
+  const fref = P.find(p => p.modalite === ref.modalite).frequence, expoTot = P.reduce((s, p) => s + p.exposition, 0);
+  const W = 1100, H = 300, g = 50, b = 46, d = 14, n = G.length, bw = (W - g - 20) / n;
+  const vals = G.flatMap(r => [r.haut, r.bas]).concat(P.map(p => p.frequence / fref)).filter(v => v > 0);
+  const lmin = Math.log2(Math.min(0.5, ...vals) * 0.9), lmax = Math.log2(Math.max(2, ...vals) * 1.1);
+  const y = v => H - b - (Math.log2(v) - lmin) / (lmax - lmin) * (H - b - d);
+  let h = "";
+  for (let k = Math.ceil(lmin); k <= Math.floor(lmax); k++) { const v = 2 ** k; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">× ${fmt(v, v < 1 ? 2 : 0)}</text>`; }
+  const maxE = Math.max(...P.map(p => p.exposition));
+  G.forEach((r, i) => {
+    const x = g + i * bw + bw / 2, p = P[i], hE = (p.exposition / maxE) * (H - b - d) * 0.35;
+    h += `<rect x="${x - bw * 0.35}" y="${H - b - hE}" width="${bw * 0.7}" height="${hE}" fill="#e4e9f1"><title>${fmt(100 * p.exposition / expoTot, 1)} % des années d'assurance</title></rect>`;
+    h += `<line x1="${x}" x2="${x}" y1="${y(r.haut)}" y2="${y(r.bas)}" stroke="var(--glm)" stroke-width="2"/>`;
+    h += `<circle cx="${x}" cy="${y(r.coefficient)}" r="5" fill="var(--glm)"><title>coefficient ${fmt(r.coefficient, 2)} (fréquence × ${fmt(r.frequence, 2)}, coût × ${fmt(r.cout, 2)})</title></circle>`;
+    h += `<rect x="${x - 7}" y="${y(p.frequence / fref) - 1.5}" width="14" height="3" fill="var(--obs)"/>`;
+    const lab = r.modalite.length > 14 && n > 12 ? r.modalite.slice(0, 12) + "…" : r.modalite;
+    h += `<text x="${x}" y="${H - b + 16}" text-anchor="${n > 12 ? "end" : "middle"}" ${n > 12 ? `transform="rotate(-30 ${x} ${H - b + 16})"` : ""} style="${r.reference ? "font-weight:700;fill:var(--texte)" : ""}">${lab}</text>`;
+  });
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(1)}" y2="${y(1)}" stroke="#9aa3ae" stroke-dasharray="4 3"/>`;
+  document.getElementById("g_grille").innerHTML = h;
+  document.getElementById("note_grille").textContent = `Référence (coefficient 1) : ${ref.modalite}, la classe la plus fréquente. Le coefficient combine la fréquence et le coût moyen ; le tarif tient compte de toutes les variables à la fois, d'où l'écart possible avec la fréquence observée classe par classe.`;
+}
+function lorenz() {
+  const W = 520, H = 360, g = 50, b = 40, d = 12, L = D.lorenz, x = v => g + v * (W - g - 14);
+  let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v, 0));
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k / 4)}" y="${H - b + 16}" text-anchor="middle">${pct(k / 4, 0)}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">part des années d'assurance, du tarif le plus bas au plus haut</text>`;
+  h += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="#ccd2da" stroke-dasharray="4 3"/>`;
+  for (const [k, c] of [["oracle", "#9aa3ae"], ["glm", "var(--glm)"], ["gbm", "var(--gbm)"]])
+    h += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${L.x.map((v, i) => `${x(v).toFixed(1)},${y(L[k].y[i]).toFixed(1)}`).join(" ")}"/>`;
+  document.getElementById("g_lorenz").innerHTML = h;
+  const m = D.metriques;
+  document.getElementById("note_lorenz").innerHTML = `Plus la courbe est basse, mieux le tarif concentre le coût des sinistres sur les contrats qu'il fait payer le plus cher. Indice de Gini : <b style="color:var(--gbm)">${fmt(m.gini_gbm, 3)}</b> pour le gradient boosting, <b style="color:var(--glm)">${fmt(m.gini_glm, 3)}</b> pour le modèle linéaire . Le classement parfait, qui connaîtrait d'avance les sinistres, reste hors d'atteinte : la plupart des accidents relèvent du hasard.`;
+}
+function lift() {
+  const W = 520, H = 360, g = 50, b = 40, d = 12, L = D.double_lift, vals = L.flatMap(l => [l.observe, l.glm, l.gbm]);
+  const ymin = Math.floor(Math.min(...vals) * 10) / 10, ymax = Math.ceil(Math.max(...vals) * 10) / 10, x = i => g + 18 + i * (W - g - 40) / 9;
+  let [y, h] = axes(W, H, g, b, d, ymin, ymax, v => fmt(v, 1));
+  L.forEach((l, i) => h += `<text x="${x(i)}" y="${H - b + 16}" text-anchor="middle">${fmt(l.rapport_median, 2)}</text>`);
+  h += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">rapport médian prime gradient boosting / prime modèle linéaire</text>`;
+  for (const [k, c] of [["observe", "var(--obs)"], ["glm", "var(--glm)"], ["gbm", "var(--gbm)"]]) {
+    h += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${L.map((l, i) => `${x(i)},${y(l[k])}`).join(" ")}"/>`;
+    h += L.map((l, i) => `<circle cx="${x(i)}" cy="${y(l[k])}" r="3" fill="${c}"/>`).join("");
+  }
+  document.getElementById("g_lift").innerHTML = h;
+}
+function impact() {
+  const I = D.impact, W = 520, H = 260, g = 44, b = 50, d = 12, mx = Math.max(...I.map(i => i.part)) * 1.15, bw = (W - g - 10) / I.length;
+  let [y, h] = axes(W, H, g, b, d, 0, mx, v => pct(v, 0));
+  I.forEach((r, i) => {
+    const sg = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v)), x = g + i * bw;
+    const lab = r.a === null ? `> ${sg((r.de - 1) * 100)} %` : r.de === 0 ? `< ${sg((r.a - 1) * 100)} %` : `${sg((r.de - 1) * 100)} à ${sg((r.a - 1) * 100)} %`;
+    const c = r.a !== null && r.a <= 0.95 ? "#1e7a3a" : r.de >= 1.05 ? "#b3261e" : "#9aa3ae";
+    h += `<rect x="${x + 4}" y="${y(r.part)}" width="${bw - 8}" height="${H - b - y(r.part)}" fill="${c}" opacity=".8"/><text x="${x + bw / 2}" y="${y(r.part) - 4}" text-anchor="middle">${pct(r.part, 0)}</text>`;
+    h += `<text x="${x + bw / 2}" y="${H - b + 14}" text-anchor="end" transform="rotate(-30 ${x + bw / 2} ${H - b + 14})">${lab}</text>`;
+  });
+  document.getElementById("g_impact").innerHTML = h;
+}
+
+// ------------------------------------------------------------- simulation de marché
+function marche() {
+  const charge = +c_charge.value / 100, fid = +c_fid.value / 100, sens = +c_sens.value, tours = +c_tours.value;
+  v_charge.textContent = pct(charge, 0); v_fid.textContent = pct(fid, 0); v_sens.textContent = fmt(sens); v_tours.textContent = tours;
+  const E = D.echantillon, n = E.length, a0 = Math.log(fid / (1 - fid));
+  const Pa = new Float64Array(n), Pb = new Float64Array(n); let w = new Float64Array(n).fill(0.5);
+  for (let i = 0; i < n; i++) { Pa[i] = E[i][1] * (1 + charge) * E[i][0]; Pb[i] = E[i][2] * (1 + charge) * E[i][0]; }
+  for (let t = 0; t < tours; t++) for (let i = 0; i < n; i++) {
+    const ra = 1 / (1 + Math.exp(-(a0 - sens * Math.log(Pa[i] / Pb[i])))), rb = 1 / (1 + Math.exp(-(a0 - sens * Math.log(Pb[i] / Pa[i]))));
+    w[i] = w[i] * ra + (1 - w[i]) * (1 - rb);
+  }
+  const bilan = (poids, P) => { let e = 0, p = 0, s = 0, et = 0; for (let i = 0; i < n; i++) { e += poids(i) * E[i][0]; et += E[i][0]; p += poids(i) * P[i]; s += poids(i) * E[i][3]; } return { part: e / et, sp: s / p, res: (p - s) / p, p, s }; };
+  const r = { A0: bilan(() => .5, Pa), B0: bilan(() => .5, Pb), A: bilan(i => w[i], Pa), B: bilan(i => 1 - w[i], Pb) };
+  const ligne = (nom, c, d0, d1) => `<tr><td><b style="color:${c}">${nom}</b></td><td class="n">${pct(d0.part, 0)} → <b>${pct(d1.part, 0)}</b></td><td class="n">${pct(d0.sp, 0)} → <b>${pct(d1.sp, 0)}</b></td><td class="n">${pct(d0.res, 0)} → <b>${pct(d1.res, 0)}</b></td></tr>`;
+  document.getElementById("marche").innerHTML = "<tr><th>Assureur</th><th class='n'>Part de marché</th><th class='n'>Sinistres / primes</th><th class='n'>Marge technique</th></tr>" +
+    ligne("A : modèle linéaire", "var(--glm)", r.A0, r.A) + ligne("B : gradient boosting", "var(--gbm)", r.B0, r.B);
+  const W = 520, H = 220, g = 48, b = 34, d = 14, ymax = Math.max(1, Math.ceil(Math.max(r.A.sp, r.B.sp, r.A0.sp) * 10) / 10);
+  let [y, h] = axes(W, H, g, b, d, 0, ymax, v => pct(v, 0));
+  [["A", "var(--glm)", "A : linéaire"], ["B", "var(--gbm)", "B : boosting"]].forEach(([k, c, l], j) => {
+    [[k + "0", "départ", 0.35], [k, "après", 1]].forEach(([kk, lab, op], m) => {
+      const x = g + 30 + j * 230 + m * 90;
+      h += `<rect x="${x}" y="${y(r[kk].sp)}" width="70" height="${H - b - y(r[kk].sp)}" fill="${c}" opacity="${op}"/><text x="${x + 35}" y="${y(r[kk].sp) - 4}" text-anchor="middle">${pct(r[kk].sp, 0)}</text><text x="${x + 35}" y="${H - b + 14}" text-anchor="middle">${lab}</text>`;
+    });
+    h += `<text x="${g + 30 + j * 230 + 80}" y="${H - 4}" text-anchor="middle" style="fill:${c};font-weight:600">${l}</text>`;
+  });
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(1)}" y2="${y(1)}" stroke="#b3261e" stroke-dasharray="4 3"/>`;
+  document.getElementById("g_marche").innerHTML = h;
+  document.getElementById("note_marche").innerHTML = `Le rapport sinistres / primes de l'assureur A passe de ${pct(r.A0.sp, 0)} à <b>${pct(r.A.sp, 0)}</b> : il garde les clients qu'il fait payer trop peu et perd ceux qu'il fait payer trop cher (antisélection). Pour revenir à sa marge de départ, il devrait augmenter tous ses prix d'environ ${pct(r.A.sp / r.A0.sp - 1, 0)}, ce qui ferait encore fuir ses meilleurs clients.`;
+}
+
+// ------------------------------------------------------------- tableaux
+function tableaux() {
+  const P = D.portefeuille, m = D.metriques;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(P.contrats), "contrats, " + fmt(P.exposition) + " années d'assurance"], [fmt(P.frequence * 100, 1) + " %", "sinistres par année d'assurance"],
+    [eur(P.cout_moyen), "coût moyen d'un sinistre (écrêté à 50 000 €)"], [eur(P.prime_pure_moyenne), "prime pure moyenne par an"],
+    [fmt(m.gini_glm, 3) + " → " + fmt(m.gini_gbm, 3), "pouvoir de classement (Gini), linéaire → boosting"]
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const df = m.deviance_frequence, dc = m.deviance_cout, gain = (d, k) => pct(1 - d[k] / d.constante, 1), c = m.calibration;
+  document.getElementById("metriques").innerHTML = "<tr><th></th><th class='n'>Modèle linéaire</th><th class='n'>Gradient boosting</th></tr>" +
+    `<tr><td>Fréquence : déviance expliquée par rapport à une fréquence unique</td><td class="n">${gain(df, "glm")}</td><td class="n"><b>${gain(df, "gbm")}</b></td></tr>` +
+    `<tr><td>Coût moyen : déviance expliquée par rapport à un coût unique</td><td class="n">${gain(dc, "glm")}</td><td class="n">${gain(dc, "gbm")}</td></tr>` +
+    `<tr><td>Indice de Gini de la prime pure</td><td class="n">${fmt(m.gini_glm, 3)}</td><td class="n"><b>${fmt(m.gini_gbm, 3)}</b></td></tr>` +
+    `<tr><td>Primes pures / coût réel des sinistres</td><td class="n">${pct(c.glm / c.observe, 1)}</td><td class="n">${pct(c.gbm / c.observe, 1)}</td></tr>` +
+    `<tr><td>Nombre d'arbres (fréquence, coût)</td><td class="n">–</td><td class="n">${m.arbres.frequence}, ${m.arbres.cout}</td></tr>`;
+  document.getElementById("note_metriques").textContent = `Calcul sur ${fmt(P.contrats_test)} contrats de test. Le coût moyen d'un sinistre reste presque imprévisible avec ces variables : aucun des deux modèles ne fait nettement mieux qu'une moyenne unique. Le pouvoir de classement vient de la fréquence.`;
+  document.getElementById("qualite").innerHTML = "<tr><th>Contrôle</th><th class='n'>Anomalies</th></tr>" +
+    D.qualite.controles.map(c => `<tr><td>${c.controle}</td><td class="n" style="color:${c.anomalies ? "#b3261e" : "#1e7a3a"}">${fmt(c.anomalies)}</td></tr>`).join("") +
+    `<tr><td>Sinistres au-delà de 50 000 € (part du coût mutualisée)</td><td class="n">${fmt(D.qualite.sinistres_ecretes)} (${pct(D.qualite.part_cout_ecrete, 0)})</td></tr>`;
+  const imax = D.importance[0].valeur;
+  document.getElementById("importance").innerHTML = D.importance.map(r => `<tr><td style="width:40%">${r.libelle}</td><td><div style="background:var(--gbm);opacity:.8;height:10px;border-radius:3px;width:${100 * r.valeur / imax}%"></div></td><td class="n">${fmt(r.valeur, 3)}</td></tr>`).join("");
+}
+
+Promise.all([fetch("donnees.json").then(r => r.json()), fetch("modele.json").then(r => r.json())]).then(([d, m]) => {
+  D = d; M = m;
+  tableaux(); formulaire();
+  const vars = ["bonus_malus", "age_conducteur", "age_vehicule", "puissance", "zone", "carburant", "marque", "region"];
+  document.getElementById("variables").innerHTML = vars.map(v => `<button data-v="${v}">${D.libelles[v]}</button>`).join("");
+  document.querySelectorAll("#variables button").forEach(b => b.onclick = () => graphGrille(b.dataset.v));
+  graphGrille("bonus_malus"); lorenz(); lift(); impact();
+  ["c_charge", "c_fid", "c_sens", "c_tours"].forEach(id => document.getElementById(id).addEventListener("input", marche)); marche();
+});
+</script>
+</body>
+</html>
