@@ -1,0 +1,218 @@
+{
+ "controles": {
+  "messages_apprentissage": 10003,
+  "messages_test": 3080,
+  "motifs": 77,
+  "motifs_sans_equipe": [],
+  "textes_vides": 0,
+  "doublons_apprentissage_test": 6,
+  "motifs_inconnus": 0
+ },
+ "equipes": {
+  "Cartes": 21,
+  "Sécurité et fraude": 7,
+  "Paiements par carte": 9,
+  "Virements": 11,
+  "Rechargements": 11,
+  "Espèces et distributeurs": 6,
+  "Change et devises": 5,
+  "Compte et identité": 7
+ },
+ "performance": {
+  "tfidf": {
+   "exactitude": 0.9152597402597402,
+   "f1_macro": 0.9154377900086046,
+   "exactitude_equipe": 0.9720779220779221
+  },
+  "plongements": {
+   "exactitude": 0.9334415584415584,
+   "f1_macro": 0.9333029457085184,
+   "exactitude_equipe": 0.9788961038961039
+  },
+  "combine": {
+   "exactitude": 0.9418831168831169,
+   "f1_macro": 0.9418359908010535,
+   "exactitude_equipe": 0.9824675324675325
+  }
+ },
+ "meilleur": "combine",
+ "plongements": "BAAI/bge-small-en-v1.5",
+ "seuil_98": {
+  "seuil": 0.55,
+  "couverture": 0.8818181818181818,
+  "exactitude": 0.9801178203240059
+ },
+ "confusions": [
+  {
+   "vrai": "fiat_currency_support",
+   "predit": "exchange_via_app",
+   "messages": 4
+  },
+  {
+   "vrai": "card_delivery_estimate",
+   "predit": "card_arrival",
+   "messages": 3
+  },
+  {
+   "vrai": "pin_blocked",
+   "predit": "card_not_working",
+   "messages": 3
+  },
+  {
+   "vrai": "top_up_by_bank_transfer_charge",
+   "predit": "transfer_fee_charged",
+   "messages": 3
+  },
+  {
+   "vrai": "top_up_reverted",
+   "predit": "top_up_failed",
+   "messages": 3
+  },
+  {
+   "vrai": "pending_transfer",
+   "predit": "transfer_timing",
+   "messages": 3
+  },
+  {
+   "vrai": "balance_not_updated_after_bank_transfer",
+   "predit": "transfer_not_received_by_recipient",
+   "messages": 3
+  },
+  {
+   "vrai": "card_arrival",
+   "predit": "card_delivery_estimate",
+   "messages": 2
+  },
+  {
+   "vrai": "pin_blocked",
+   "predit": "get_physical_card",
+   "messages": 2
+  },
+  {
+   "vrai": "pending_top_up",
+   "predit": "top_up_failed",
+   "messages": 2
+  },
+  {
+   "vrai": "wrong_amount_of_cash_received",
+   "predit": "declined_cash_withdrawal",
+   "messages": 2
+  },
+  {
+   "vrai": "transfer_not_received_by_recipient",
+   "predit": "balance_not_updated_after_bank_transfer",
+   "messages": 2
+  }
+ ],
+ "motifs_difficiles": [
+  {
+   "motif": "pending_transfer",
+   "exactitude": 0.75
+  },
+  {
+   "motif": "balance_not_updated_after_bank_transfer",
+   "exactitude": 0.8
+  },
+  {
+   "motif": "fiat_currency_support",
+   "exactitude": 0.825
+  },
+  {
+   "motif": "declined_transfer",
+   "exactitude": 0.825
+  },
+  {
+   "motif": "topping_up_by_card",
+   "exactitude": 0.85
+  },
+  {
+   "motif": "pin_blocked",
+   "exactitude": 0.85
+  },
+  {
+   "motif": "direct_debit_payment_not_recognised",
+   "exactitude": 0.85
+  },
+  {
+   "motif": "transfer_not_received_by_recipient",
+   "exactitude": 0.875
+  }
+ ],
+ "motifs_faciles": [
+  {
+   "motif": "card_about_to_expire",
+   "exactitude": 1.0
+  },
+  {
+   "motif": "age_limit",
+   "exactitude": 1.0
+  },
+  {
+   "motif": "apple_pay_or_google_pay",
+   "exactitude": 1.0
+  },
+  {
+   "motif": "verify_source_of_funds",
+   "exactitude": 1.0
+  },
+  {
+   "motif": "verify_top_up",
+   "exactitude": 1.0
+  }
+ ],
+ "par_equipe": [
+  {
+   "equipe": "Paiements par carte",
+   "messages": 360.0,
+   "routage": 0.9722222222222222,
+   "motif": 0.9527777777777777
+  },
+  {
+   "equipe": "Virements",
+   "messages": 440.0,
+   "routage": 0.9727272727272728,
+   "motif": 0.8886363636363637
+  },
+  {
+   "equipe": "Espèces et distributeurs",
+   "messages": 240.0,
+   "routage": 0.975,
+   "motif": 0.9583333333333334
+  },
+  {
+   "equipe": "Sécurité et fraude",
+   "messages": 280.0,
+   "routage": 0.975,
+   "motif": 0.9428571428571428
+  },
+  {
+   "equipe": "Rechargements",
+   "messages": 440.0,
+   "routage": 0.9840909090909091,
+   "motif": 0.9454545454545454
+  },
+  {
+   "equipe": "Cartes",
+   "messages": 840.0,
+   "routage": 0.9892857142857143,
+   "motif": 0.9488095238095238
+  },
+  {
+   "equipe": "Change et devises",
+   "messages": 200.0,
+   "routage": 0.99,
+   "motif": 0.945
+  },
+  {
+   "equipe": "Compte et identité",
+   "messages": 280.0,
+   "routage": 0.9964285714285714,
+   "motif": 0.9678571428571429
+  }
+ ],
+ "navigateur": {
+  "exactitude": 0.888961038961039,
+  "mots": 5000
+ },
+ "longueur_mediane_mots": 10.0
+}
