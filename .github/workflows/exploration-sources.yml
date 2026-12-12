@@ -12,10 +12,14 @@ jobs:
     steps:
       - name: Open Medic
         run: |
-          set -x
-          for u in "download2.php?Dir_Rep=2024_ATC5" "download2.php?Dir_Rep=2024_CIP13" "download.php?Dir_Rep=Open_MEDIC_Base_Complete&Annee=2024"; do
-            curl -sL -o f.bin "https://open-data-assurance-maladie.ameli.fr/medicaments/$u" -w "%{http_code} %{size_download} %{content_type}\n"
-            file f.bin
-            if file f.bin | grep -qi zip; then unzip -l f.bin | head; unzip -p f.bin | head -c 1500 | iconv -f latin1 -t utf-8; echo; unzip -p f.bin | wc -l;
-            elif file f.bin | grep -qi gzip; then zcat f.bin | head -5 | iconv -f latin1 -t utf-8; else head -c 1500 f.bin | iconv -f latin1 -t utf-8; echo; wc -l f.bin; fi
+          B=https://open-data-assurance-maladie.ameli.fr/medicaments
+          for u in "download2.php?Dir_Rep=2024_ATC5" "download2.php?Dir_Rep=2024_CIP13" "download.php?Dir_Rep=Open_MEDIC_Base_Complete&Annee=2024" "download.php?Dir_Rep=Open_MEDIC_Base_Complete&Annee=2019"; do
+            curl -sL -c c.txt -b c.txt -o page.html "$B/$u"
+            for l in $(grep -oE 'download_file\.php\?[^"]+' page.html | sed 's/&amp;/\&/g'); do
+              echo "== $l"
+              curl -sL -c c.txt -b c.txt -o f.bin "$B/$l" -w "%{http_code} %{size_download} %{content_type}\n"
+              file f.bin
+              if file f.bin | grep -qi zip; then unzip -l f.bin | head -5; unzip -p f.bin | head -c 1200 | iconv -f latin1 -t utf-8 || true; echo; unzip -p f.bin | wc -l;
+              elif file f.bin | grep -qi gzip; then zcat f.bin | head -4 | iconv -f latin1 -t utf-8 || true; else head -c 1200 f.bin | iconv -f latin1 -t utf-8 || true; echo; wc -l f.bin; fi
+            done
           done
