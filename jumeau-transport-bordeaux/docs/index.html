@@ -213,7 +213,7 @@ function kpis() {
     [`<span id="kpi_direct">…</span>`, "véhicules en circulation en ce moment, lus en direct sur les flux de TBM"],
     [tram ? pct(tram.a_l_heure) : "–", `des passages de tram à l'heure${bus ? `, ${pct(bus.a_l_heure)} pour les bus` : ""} (${fmt(D.volumes.passages)} passages observés en ${D.volumes.jours} matinée${D.volumes.jours > 1 ? "s" : ""})`],
     [J.temps_reel_min !== undefined ? (J.temps_reel_min - J.temps_prevu_min >= 0 ? "+" : "") + fmt(J.temps_reel_min - J.temps_prevu_min, 1) + " min" : "–", `sur le temps moyen pour rejoindre les quartiers depuis six pôles : ${fmt(J.temps_prevu_min, 1)} min prévues, ${fmt(J.temps_reel_min, 1)} min réelles (${J.jour || ""})`],
-    [C ? fmt(C.habitants_plus_5_min / 1000, 0) + " 000" : "–", C ? `habitants perdraient plus de 5 minutes si le tram A était coupé sur le pont de Pierre (${fmt(C.ecart_moyen_touches_min, 1)} min en moyenne pour eux)` : "scénario de coupure non calculé"],
+    [C ? fmt(C.habitants_plus_5_min >= 1000 ? Math.round(C.habitants_plus_5_min / 100) * 100 : C.habitants_plus_5_min) : "–", C ? `habitants perdraient plus de 5 minutes si le tram A était coupé sur le pont de Pierre (${fmt(C.ecart_moyen_touches_min, 1)} min en moyenne pour eux)` : "scénario de coupure non calculé"],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
 }
 function tableLignes() {
@@ -224,7 +224,7 @@ function tableLignes() {
   document.getElementById("note_lignes").textContent = "Trams, puis les dix lignes de bus les moins ponctuelles (au moins 200 passages observés). À l'heure : au plus 1 minute d'avance et 5 minutes de retard.";
 }
 function courbes(id, series, xs, ymin, ymax, fx, fy) {
-  const W = 520, H = 300, g = 46, b = 28, x = i => g + i * (W - g - 70) / (xs.length - 1), y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - 12);
+  const W = 520, H = 300, g = 58, b = 28, x = i => g + i * (W - g - 70) / (xs.length - 1), y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - 12);
   let h = "";
   for (let k = 0; k <= 4; k++) { const v = ymin + k * (ymax - ymin) / 4; h += `<line x1="${g}" x2="${W - 70}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
   xs.forEach((v, i) => { if (i % Math.ceil(xs.length / 8) === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${fx(v)}</text>`; });
