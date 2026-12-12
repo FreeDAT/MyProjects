@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce que rapporte vraiment la publicité : test A/B et ciblage</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --up:#2457c5; --prop:#e07b39; --has:#9aa3ae; --vert:#1e7a3a; --rouge:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  .legende { display:flex; gap:14px; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:4px; }
+  .legende i { display:inline-block; width:16px; height:3px; vertical-align:3px; margin-right:5px; }
+  .curseurs { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px 18px; margin-bottom:12px; }
+  .curseurs label { font-size:13px; color:var(--doux); } .curseurs input[type=range] { width:100%; }
+  .curseurs input[type=number] { font:inherit; width:100%; padding:4px 8px; border:1px solid var(--ligne); border-radius:6px; }
+  .resultat { font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ce que rapporte vraiment la publicité</h1>
+  <p class="sous">Criteo a privé de publicité, par tirage au sort, 15 % d'une population de 13,98 millions d'internautes. La différence entre les deux groupes mesure ce que la publicité a réellement provoqué : des visites et des achats en plus, au-delà de ceux qui auraient eu lieu de toute façon. Ce tableau de bord lit ce test comme le ferait une équipe d'expérimentation, puis cherche qui cibler et jusqu'où.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>1. Le test est-il fiable ?</h2>
+    <div class="grille">
+      <div><table id="validite"></table><p class="note" id="note_validite"></p></div>
+      <div><svg id="g_smd" viewBox="0 0 520 260"></svg><p class="note">Différence standardisée des moyennes de chaque variable mesurée avant le test, entre le groupe publicité et le groupe témoin. Avec 14 millions de lignes, un écart au-delà de ±0,003 (zone grise) ne peut plus être dû au hasard du tirage.</p></div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>2. L'effet de la publicité</h2>
+    <table id="effets"></table>
+    <p class="note" id="note_effets"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>3. Le piège : comparer les exposés aux autres</h2>
+      <svg id="g_expo" viewBox="0 0 520 250"></svg>
+      <p class="note" id="note_expo"></p>
+    </section>
+    <section class="bloc">
+      <h2>Planifier le prochain test</h2>
+      <div class="curseurs">
+        <label>Taux d'achat sans publicité (%)<input type="number" id="p_base" step="0.01" value="0.19"></label>
+        <label>Hausse relative à détecter (%)<input type="number" id="p_hausse" step="1" value="20"></label>
+        <label>Part du groupe témoin : <b id="v_temoin"></b><input type="range" id="p_temoin" min="5" max="50" value="15"></label>
+        <label>Internautes par jour<input type="number" id="p_jour" step="10000" value="200000"></label>
+      </div>
+      <div class="resultat" id="puissance"></div>
+      <p class="note">Test bilatéral à 5 %, puissance de 80 %, approximation normale. Un groupe témoin plus grand raccourcit le test mais prive plus de clients de publicité.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>4. Qui cibler ?</h2>
+    <div class="outils" id="resultat_choix"><button data-r="achat" class="actif">Achats</button><button data-r="visite">Visites</button></div>
+    <div class="grille">
+      <div><svg id="g_courbe" viewBox="0 0 520 340"></svg>
+        <div class="legende"><span><i style="background:var(--up)"></i>effet estimé de la publicité (uplift)</span><span><i style="background:var(--prop)"></i>probabilité d'acheter (propension)</span><span><i style="background:var(--has)"></i>hasard</span></div></div>
+      <div><svg id="g_deciles" viewBox="0 0 520 340"></svg>
+        <div class="legende"><span><i style="background:var(--up);height:10px"></i>effet mesuré dans chaque dixième, classement par uplift</span><span><i style="background:var(--prop);height:10px"></i>classement par propension</span></div></div>
+    </div>
+    <p class="note" id="note_ciblage"></p>
+    <table id="acquis"></table>
+  </section>
+
+  <section class="bloc">
+    <h2>5. Jusqu'où cibler ? Le calcul de rentabilité</h2>
+    <div class="curseurs">
+      <label>Marge rapportée par un achat : <b id="v_marge"></b><input type="range" id="c_marge" min="5" max="200" value="40"></label>
+      <label>Coût de la publicité par internaute ciblé : <b id="v_cout"></b><input type="range" id="c_cout" min="1" max="100" value="3"></label>
+    </div>
+    <div class="grille">
+      <svg id="g_profit" viewBox="0 0 520 300"></svg>
+      <div><table id="profit"></table><p class="note">Pour un million d'internautes atteignables. Les achats supplémentaires viennent des courbes ci-dessus, mesurées sur les résultats réels du test ; la marge et le coût sont des hypothèses à régler.</p></div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Données : Criteo Uplift Prediction Dataset v2.1, assemblé par Criteo à partir de plusieurs tests d'incrémentalité, chacun ramené à 85 % de groupe publicité ; 12 variables anonymisées mesurées avant le tirage. Chargement et contrôles en SQL (DuckDB). Effet moyen : différence de taux avec intervalle de Wald ; CUPAC (CUPED avec une prévision par gradient boosting) ; estimateur doublement robuste (AIPW) avec des modèles LightGBM en validation croisée à deux plis, pour le résultat avec et sans publicité et pour la probabilité d'appartenir au groupe publicité. Effet sur les exposés : effet moyen divisé par le taux d'exposition du groupe publicité (estimateur de Wald, variable instrumentale). Ciblage : effet individuel estimé par un DR-learner (régression en validation croisée du résultat corrigé de l'estimateur doublement robuste), comparé à la simple différence des deux modèles de résultat et à la probabilité d'acheter ; courbes mesurées sur les résultats réels par pondération inverse de la probabilité d'appartenir au groupe publicité, chaque internaute étant noté par des modèles qui ne l'ont pas vu. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/marketing-incrementalite">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => fmt(100 * x, d) + " %";
+const pts = (x, d = 2) => (x >= 0 ? "+" : "−") + fmt(Math.abs(100 * x), d) + " pt";
+const eur = x => fmt(x) + " €";
+let D, R = "achat";
+const COUL = { uplift: "var(--up)", propension: "var(--prop)", hasard: "var(--has)" };
+
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+
+function kpis() {
+  const E = D.experience, a = E.conversion, v = E.visit;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(E.internautes / 1e6, 2) + " M", "internautes dans le test (85 % publicité, 15 % témoin)"],
+    [fmt(a.pour_un_million.ajuste), "achats provoqués pour un million d'internautes (estimation corrigée)"],
+    ["+" + pct(a.aipw.relatif, 0), "d'achats grâce à la publicité (+" + pct(a.effet.relatif, 0) + " en différence brute)"],
+    [fmt(a.exposes.effet_sur_exposes_ajuste * 100, 1) + " %", "d'achats en plus chez les internautes qui ont vu une annonce"],
+  ].map(([x, l]) => `<div class="kpi"><div class="v">${x}</div><div class="l">${l}</div></div>`).join("");
+}
+
+function validite() {
+  const E = D.experience, S = E.srm, smd = Object.values(E.equilibre).map(Math.abs), mx = Math.max(...smd);
+  document.getElementById("validite").innerHTML = "<tr><th>Contrôle</th><th class='n'>Résultat</th></tr>" +
+    `<tr><td>Part du groupe publicité (prévue : ${pct(S.part_prevue, 0)})</td><td class="n">${pct(S.part_observee, 3)}</td></tr>` +
+    `<tr><td>Écart de répartition (khi-deux, p-valeur)</td><td class="n" style="color:var(--vert)">${fmt(S.p_valeur, 3)}</td></tr>` +
+    `<tr><td>Plus grand écart standardisé entre groupes</td><td class="n" style="color:var(--rouge)">${fmt(mx, 3)}</td></tr>` +
+    `<tr><td>Groupe prédit à partir des variables (AUC, 0,5 = impossible)</td><td class="n" style="color:var(--rouge)">${fmt(E.propension.auc, 4)}</td></tr>` +
+    `<tr><td>Probabilité estimée d'être dans le groupe publicité (1 % – 99 % des internautes)</td><td class="n">${pct(E.propension.quantiles["0.01"], 0)} – ${pct(E.propension.quantiles["0.99"], 0)}</td></tr>`;
+  document.getElementById("note_validite").innerHTML = `La répartition globale est exactement celle prévue, mais les variables mesurées avant le test ne sont pas tout à fait équilibrées entre les groupes : un modèle devine le groupe un peu mieux que le hasard. C'est la trace de l'assemblage de plusieurs tests. L'effet doit donc être estimé en tenant compte de ces variables.`;
+  const W = 520, H = 260, g = 40, b = 30, d = 10, n = smd.length, lim = Math.ceil(mx * 100 + 1) / 100, bw = (W - g - 20) / n, vals = Object.values(E.equilibre);
+  const y = v => (H - b + d) / 2 - v / lim * (H - b - d) / 2; let h = "";
+  for (const v of [-lim, -lim / 2, 0, lim / 2, lim]) h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, 2)}</text>`;
+  const se3 = 4 * E.erreur_type_smd;
+  h += `<rect x="${g}" y="${y(se3)}" width="${W - g - 10}" height="${y(-se3) - y(se3)}" fill="#dfe3e8"/>`;
+  vals.forEach((v, i) => { const x = g + i * bw + bw * 0.2; h += `<rect x="${x}" y="${Math.min(y(v), y(0))}" width="${bw * 0.6}" height="${Math.abs(y(v) - y(0))}" fill="${Math.abs(v) > se3 ? "var(--rouge)" : "var(--has)"}" opacity=".8"/><text x="${x + bw * 0.3}" y="${H - 8}" text-anchor="middle">f${i}</text>`; });
+  document.getElementById("g_smd").innerHTML = h;
+}
+
+function effets() {
+  const E = D.experience, lignes = [["visit", "Visite du site"], ["conversion", "Achat"]];
+  const ic = (a, k = 100, d = 3) => `[${fmt(a[0] * k, d)} ; ${fmt(a[1] * k, d)}]`;
+  document.getElementById("effets").innerHTML = "<tr><th></th><th class='n'>Sans publicité</th><th class='n'>Avec publicité</th><th class='n'>Différence brute</th><th class='n'>CUPAC</th><th class='n'>Doublement robuste</th><th class='n'>Hausse relative (corrigée)</th></tr>" +
+    lignes.map(([k, l]) => { const x = E[k]; return `<tr><td><b>${l}</b></td><td class="n">${pct(x.effet.taux_temoin, 3)}</td><td class="n">${pct(x.effet.taux_publicite, 3)}</td>` +
+      `<td class="n">${pts(x.effet.ecart, 3)}<br><span class="note">${ic(x.effet.ic)}</span></td><td class="n">${pts(x.cupac.ecart, 3)}<br><span class="note">${ic(x.cupac.ic)}</span></td>` +
+      `<td class="n"><b>${pts(x.aipw.ecart, 3)}</b><br><span class="note">${ic(x.aipw.ic)}</span></td><td class="n"><b>+${pct(x.aipw.relatif, 0)}</b></td></tr>`; }).join("");
+  const a = E.conversion, v = E.visit;
+  document.getElementById("note_effets").innerHTML = `Points de pourcentage, intervalles de confiance à 95 % entre crochets. La différence brute surestime l'effet : une fois corrigé du déséquilibre des groupes, il passe de ${pts(v.effet.ecart, 2)} à <b>${pts(v.aipw.ecart, 2)}</b> pour la visite et de ${pts(a.effet.ecart, 3)} à <b>${pts(a.aipw.ecart, 3)}</b> pour l'achat. L'ajustement réduit aussi l'incertitude : la variance de l'effet sur la visite baisse de ${pct(v.cupac.reduction_variance, 0)} avec CUPAC. Avec ce test, la plus petite hausse d'achats détectable était de ${pct(a.effet_detectable, 1)}.`;
+}
+
+function exposes() {
+  const x = D.experience.conversion.exposes, W = 520, H = 250, g = 50, b = 40, d = 14;
+  const barres = [["Témoins", x.taux_exposes - x.ecart_naif, "#c5ccd6"], ["Exposés, s'ils n'avaient pas vu l'annonce", x.taux_exposes - x.effet_sur_exposes_ajuste, "#8fa6cf"], ["Exposés", x.taux_exposes, "var(--up)"]];
+  const mx = Math.ceil(x.taux_exposes * 100 + 1) / 100; let [y, h] = axes(W, H, g, b, d, 0, mx, v => pct(v, 0));
+  barres.forEach(([l, v, c], i) => { const xx = g + 20 + i * 150; h += `<rect x="${xx}" y="${y(v)}" width="100" height="${H - b - y(v)}" fill="${c}"/><text x="${xx + 50}" y="${y(v) - 5}" text-anchor="middle" style="fill:var(--texte);font-weight:600">${pct(v, 2)}</text><text x="${xx + 50}" y="${H - b + 15}" text-anchor="middle">${l.length > 24 ? "Exposés sans annonce" : l}</text>`; });
+  document.getElementById("g_expo").innerHTML = h;
+  document.getElementById("note_expo").innerHTML = `Seuls ${pct(x.taux_exposition, 1)} des internautes du groupe publicité ont vu une annonce, et ce sont des internautes bien plus actifs que les autres. Comparer leurs achats à ceux des témoins donne ${pts(x.ecart_naif, 1)} : c'est ${fmt(x.ecart_naif / x.effet_sur_exposes_ajuste, 1)} fois l'effet réel. L'effet de l'annonce sur ceux qui l'ont vue s'obtient en divisant l'effet moyen par le taux d'exposition : <b>${pts(x.effet_sur_exposes_ajuste, 1)}</b>. Sans annonce, ils auraient de toute façon acheté à ${pct(x.taux_exposes - x.effet_sur_exposes_ajuste, 1)}.`;
+}
+
+function puissance() {
+  const p0 = +p_base.value / 100, h = +p_hausse.value / 100, s = 1 - +p_temoin.value / 100, jour = +p_jour.value;
+  v_temoin.textContent = pct(1 - s, 0);
+  const z = 1.959964 + 0.841621, p1 = p0 * (1 + h);
+  const n = z * z * (p0 * (1 - p0) / (1 - s) + p1 * (1 - p1) / s) / ((p1 - p0) ** 2);
+  document.getElementById("puissance").innerHTML = isFinite(n) && n > 0 ? `${fmt(n / 1e6, 2)} million${n >= 2e6 ? "s" : ""} d'internautes, soit ${fmt(Math.ceil(n / jour))} jours` : "–";
+}
+
+function choisirResultat(r) {
+  R = r; document.querySelectorAll("#resultat_choix button").forEach(b => b.classList.toggle("actif", b.dataset.r === r));
+  ciblage(); profit();
+}
+function cles() { return R === "achat" ? { uplift: "uplift_achat", propension: "propension_achat", hasard: "hasard" } : { uplift: "uplift_visite", propension: "propension_visite", hasard: "hasard" }; }
+function ciblage() {
+  const C = D.ciblage.resultats[R], P = D.ciblage.points, K = cles(), W = 520, H = 340, g = 56, b = 40, d = 12, x = v => g + v * (W - g - 14);
+  const vals = Object.values(K).flatMap(k => C.courbes[k].effet), mx = Math.max(...vals) * 1.08;
+  let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v));
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k / 4)}" y="${H - b + 16}" text-anchor="middle">${pct(k / 4, 0)}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">part des internautes ciblés, dans l'ordre du classement</text>`;
+  for (const [nom, k] of Object.entries(K)) {
+    const c = C.courbes[k];
+    if (nom === "uplift") h += `<polygon fill="var(--up)" opacity=".12" points="${P.map((p, i) => `${x(p)},${y(c.effet[i] + 1.96 * c.se[i])}`).join(" ")} ${P.map((p, i) => `${x(p)},${y(Math.max(0, c.effet[i] - 1.96 * c.se[i]))}`).reverse().join(" ")}"/>`;
+    h += `<polyline fill="none" stroke="${COUL[nom]}" stroke-width="2" points="${P.map((p, i) => `${x(p).toFixed(1)},${y(c.effet[i]).toFixed(1)}`).join(" ")}"/>`;
+  }
+  h += `<text x="${g + 4}" y="${d + 4}">${R === "achat" ? "achats" : "visites"} provoqués pour un million d'internautes</text>`;
+  document.getElementById("g_courbe").innerHTML = h;
+  // déciles
+  const Dc = C.deciles, du = Dc[K.uplift], dp = Dc[K.propension], all = du.concat(dp).map(r => r.effet_observe * 1e6);
+  const ymin = Math.min(0, ...all), ymax = Math.max(...all) * 1.1; let [y2, h2] = axes(W, H, g, b, d, ymin, ymax, v => fmt(v));
+  const bw = (W - g - 20) / 10;
+  du.forEach((r, i) => { const xx = g + i * bw + 4; [[r, "var(--up)", 0], [dp[i], "var(--prop)", 1]].forEach(([q, c, j]) => { const v = q.effet_observe * 1e6; h2 += `<rect x="${xx + j * (bw - 8) / 2}" y="${Math.min(y2(v), y2(0))}" width="${(bw - 8) / 2 - 1}" height="${Math.abs(y2(v) - y2(0))}" fill="${c}" opacity=".85"/>`; }); h2 += `<text x="${xx + (bw - 8) / 2}" y="${H - b + 16}" text-anchor="middle">${i + 1}</text>`; });
+  h2 += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">dixième des internautes, du score le plus élevé (1) au plus faible (10)</text><text x="${g + 4}" y="${d + 4}">effet mesuré pour un million d'internautes</text>`;
+  document.getElementById("g_deciles").innerHTML = h2;
+  const cu = C.courbes[K.uplift], cp = C.courbes[K.propension], mot = R === "achat" ? "achats" : "visites";
+  document.getElementById("note_ciblage").innerHTML = `En ciblant les 30 % d'internautes que le modèle d'uplift juge les plus sensibles à la publicité, on obtient <b>${pct(cu.part_effet_30, 0)}</b> des ${mot} supplémentaires que donnerait une campagne sur tout le monde (${pct(cp.part_effet_30, 0)} avec un ciblage sur la probabilité ${R === "achat" ? "d'acheter" : "de visiter"}, 30 % au hasard). Le modèle d'uplift est un DR-learner ; la simple différence de deux modèles n'en capte que ${pct(C.courbes["deux_modeles_" + R].part_effet_30, 0)}. Les internautes sont notés par des modèles qui ne les ont pas vus, et l'effet est mesuré sur leurs résultats réels ; la zone bleue est l'intervalle de confiance à 95 %.`;
+  const A = C.acquis_10;
+  document.getElementById("acquis").innerHTML = R !== "achat" ? "" : "<tr><th>Les 10 % d'internautes retenus par…</th><th class='n'>Achètent avec publicité</th><th class='n'>Achètent sans publicité</th><th class='n'>Achats qui auraient eu lieu de toute façon</th></tr>" +
+    [["le modèle d'uplift", "uplift_achat"], ["la probabilité d'acheter", "propension_achat"]].map(([l, k]) => `<tr><td>${l}</td><td class="n">${pct(A[k].taux_avec_pub, 2)}</td><td class="n">${pct(A[k].taux_sans_pub, 2)}</td><td class="n"><b>${pct(A[k].part_acquise, 0)}</b></td></tr>`).join("");
+}
+
+function profit() {
+  const marge = +c_marge.value, cout = +c_cout.value / 100;
+  v_marge.textContent = eur(marge); v_cout.textContent = fmt(cout, 2) + " €";
+  const C = D.ciblage.resultats.achat, P = D.ciblage.points, K = { uplift: "uplift_achat", propension: "propension_achat", hasard: "hasard" };
+  const courbes = {}, best = {};
+  for (const [nom, k] of Object.entries(K)) {
+    courbes[nom] = P.map((p, i) => marge * C.courbes[k].effet[i] - cout * p * 1e6);
+    let j = 0; courbes[nom].forEach((v, i) => { if (v > courbes[nom][j]) j = i; }); best[nom] = j;
+  }
+  const W = 520, H = 300, g = 64, b = 40, d = 12, x = v => g + v * (W - g - 14), all = Object.values(courbes).flat();
+  const ymin = Math.min(0, ...all), ymax = Math.max(1, ...all) * 1.1; let [y, h] = axes(W, H, g, b, d, ymin, ymax, v => fmt(v / 1000) + " k€");
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k / 4)}" y="${H - b + 16}" text-anchor="middle">${pct(k / 4, 0)}</text>`;
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#9aa3ae"/><text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">part des internautes ciblés</text>`;
+  for (const nom of Object.keys(K)) {
+    h += `<polyline fill="none" stroke="${COUL[nom]}" stroke-width="2" points="${P.map((p, i) => `${x(p).toFixed(1)},${y(courbes[nom][i]).toFixed(1)}`).join(" ")}"/>`;
+    h += `<circle cx="${x(P[best[nom]])}" cy="${y(courbes[nom][best[nom]])}" r="4" fill="${COUL[nom]}"/>`;
+  }
+  document.getElementById("g_profit").innerHTML = h;
+  const tout = courbes.hasard[100];
+  document.getElementById("profit").innerHTML = "<tr><th>Stratégie</th><th class='n'>Part ciblée</th><th class='n'>Achats provoqués</th><th class='n'>Bénéfice</th></tr>" +
+    `<tr><td>Tout le monde</td><td class="n">100 %</td><td class="n">${fmt(C.courbes.hasard.effet[100])}</td><td class="n">${eur(tout)}</td></tr>` +
+    [["Meilleure part, classement par uplift", "uplift", "uplift_achat"], ["Meilleure part, classement par propension", "propension", "propension_achat"]].map(([l, nom, k]) =>
+      `<tr><td>${l}</td><td class="n">${pct(P[best[nom]], 0)}</td><td class="n">${fmt(C.courbes[k].effet[best[nom]])}</td><td class="n"><b>${eur(courbes[nom][best[nom]])}</b></td></tr>`).join("");
+}
+
+fetch("donnees.json").then(r => r.json()).then(d => {
+  D = d; kpis(); validite(); effets(); exposes(); puissance(); ciblage(); profit();
+  ["p_base", "p_hausse", "p_temoin", "p_jour"].forEach(id => document.getElementById(id).addEventListener("input", puissance));
+  ["c_marge", "c_cout"].forEach(id => document.getElementById(id).addEventListener("input", profit));
+  document.querySelectorAll("#resultat_choix button").forEach(b => b.onclick = () => choisirResultat(b.dataset.r));
+});
+</script>
+</body>
+</html>
