@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Détection de fraude à la carte bancaire</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --gbm:#2457c5; --lin:#e07b39; --fraude:#b3261e; --vert:#1e7a3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  .legende { display:flex; gap:14px; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:4px; }
+  .legende i { display:inline-block; width:16px; height:3px; vertical-align:3px; margin-right:5px; }
+  .curseurs { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; margin-bottom:12px; }
+  .curseurs label { font-size:13px; color:var(--doux); } .curseurs input { width:100%; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Détection de fraude à la carte bancaire</h1>
+  <p class="sous">Sur 284 807 paiements par carte de porteurs européens, 492 sont des fraudes. Un modèle donne à chaque paiement une probabilité de fraude ; il reste ensuite à décider quels paiements bloquer ou faire examiner, en pesant l'argent perdu, le temps des analystes et la gêne des clients honnêtes. Le modèle apprend sur les 28 premières heures, il est réglé sur les 8 suivantes, puis jugé sur les 12 dernières heures, comme en production.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Le score : trouver l'aiguille dans la botte de foin</h2>
+      <svg id="g_pr" viewBox="0 0 520 330"></svg>
+      <div class="legende"><span><i style="background:var(--gbm)"></i>gradient boosting</span><span><i style="background:var(--lin)"></i>régression logistique</span></div>
+      <p class="note">Précision (part des alertes qui sont des fraudes) en fonction du rappel (part des fraudes détectées), sur les 12 heures d'évaluation. Avec 0,17 % de fraudes, l'aire sous la courbe ROC flatte tous les modèles ; la précision moyenne est l'indicateur utile.</p>
+    </section>
+    <section class="bloc">
+      <h2>Qualité du score et des données</h2>
+      <table id="perf"></table>
+      <table id="periodes" style="margin-top:12px"></table>
+      <table id="qualite" style="margin-top:12px"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>La règle d'alerte : combien coûte chaque choix ?</h2>
+    <div class="curseurs">
+      <label>Coût d'examen d'une alerte : <b id="v_examen"></b><input type="range" id="c_examen" min="1" max="40" value="5"></label>
+      <label>Gêne d'un client honnête alerté : <b id="v_gene"></b><input type="range" id="c_gene" min="0" max="30" value="2"></label>
+      <label>Capacité de l'équipe : <b id="v_cap"></b><input type="range" id="c_cap" min="20" max="1000" step="10" value="200"></label>
+      <label>Seuil de probabilité : <b id="v_seuil"></b><input type="range" id="c_seuil" min="0" max="100" value="50"></label>
+    </div>
+    <table id="regles"></table>
+    <p class="note" id="note_regles"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Douze heures de surveillance</h2>
+      <svg id="g_flux" viewBox="0 0 520 280"></svg>
+      <div class="legende"><span><i style="background:var(--vert);height:10px"></i>fraudes arrêtées</span><span><i style="background:var(--fraude);height:10px"></i>fraudes passées</span><span><i style="background:var(--gbm)"></i>alertes émises</span></div>
+      <p class="note">Période d'évaluation heure par heure, règle de la perte attendue avec les coûts par défaut.</p>
+    </section>
+    <section class="bloc">
+      <h2>La fraude a ses heures</h2>
+      <svg id="g_heures" viewBox="0 0 520 280"></svg>
+      <p class="note">Part des paiements frauduleux selon l'heure de la journée (heure comptée depuis le début des données, qui commencent vers minuit) et volume des paiements. La nuit, les paiements sont rares mais bien plus souvent frauduleux.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>File d'alertes : les paiements les plus coûteux à laisser passer</h2>
+    <table id="exemples"></table>
+    <p class="note">Les 15 paiements de la période d'évaluation dont la perte attendue (probabilité × montant) est la plus forte, avec les trois variables qui ont le plus poussé le score vers la fraude (valeurs de Shapley). Les variables V1 à V28 sont anonymisées par la banque.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Surveillance du modèle : les données ont-elles changé ?</h2>
+      <table id="derive"></table>
+      <p class="note" id="note_derive"></p>
+    </section>
+    <section class="bloc">
+      <h2>Ce qui pèse dans le score</h2>
+      <table id="importance"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Données : « Credit Card Fraud Detection » (groupe Machine Learning de l'ULB et Worldline), paiements de septembre 2013 sur deux jours ; variables V1 à V28 issues d'une analyse en composantes principales, montant et heure. Chargement, contrôles et retrait des doublons exacts en SQL (DuckDB). Découpage chronologique : apprentissage avant la 28e heure, réglage jusqu'à la 36e, évaluation ensuite. Modèles : régression logistique standardisée et LightGBM (arrêt précoce sur la précision moyenne de la période de réglage). Calibration de Platt sur la période de réglage. Règles : seuil fixe choisi sur la période de réglage au coût minimal, capacité journalière, perte attendue (probabilité × montant > coût d'examen + gêne). Dérive : indice de stabilité de population entre apprentissage et évaluation. API FastAPI de score en temps réel. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/banque-detection-fraude">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => fmt(100 * x, d) + " %";
+const eur = x => fmt(x) + " €";
+let D;
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+function kpis() {
+  const C = D.controles, R = D.regles.perte_attendue, M = D.montants;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(C.lignes_gardees ?? C.lignes), "paiements (doublons exacts retirés)"], [fmt(C.fraudes_gardees ?? C.fraudes), "fraudes, " + pct((C.fraudes_gardees ?? C.fraudes) / (C.lignes_gardees ?? C.lignes), 2) + " des paiements"],
+    [pct(R.part_montant_detecte, 0), "du montant fraudé arrêté sur les 12 heures d'évaluation"], [fmt(R.alertes_par_jour), "alertes par jour à examiner"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function pr() {
+  const W = 520, H = 330, g = 48, b = 40, d = 12, x = v => g + v * (W - g - 14);
+  let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v, 0));
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k / 4)}" y="${H - b + 16}" text-anchor="middle">${pct(k / 4, 0)}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">rappel : part des fraudes détectées</text>`;
+  for (const [k, c] of [["lineaire", "var(--lin)"], ["gbm", "var(--gbm)"]]) { const P = D.pr[k]; h += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${P.rappel.map((r, i) => `${x(r).toFixed(1)},${y(P.precision[i]).toFixed(1)}`).join(" ")}"/>`; }
+  document.getElementById("g_pr").innerHTML = h;
+}
+function tables() {
+  const P = D.performance;
+  document.getElementById("perf").innerHTML = "<tr><th>Sur les 12 heures d'évaluation</th><th class='n'>Régression logistique</th><th class='n'>Gradient boosting</th></tr>" +
+    `<tr><td>Précision moyenne (aire sous la courbe précision-rappel)</td><td class="n">${fmt(P.lineaire.precision_moyenne, 3)}</td><td class="n"><b>${fmt(P.gbm.precision_moyenne, 3)}</b></td></tr>` +
+    `<tr><td>Aire sous la courbe ROC</td><td class="n">${fmt(P.lineaire.auc_roc, 3)}</td><td class="n">${fmt(P.gbm.auc_roc, 3)}</td></tr>`;
+  const Pe = D.periodes, lib = { apprentissage: "Apprentissage", reglage: "Réglage", evaluation: "Évaluation" };
+  document.getElementById("periodes").innerHTML = "<tr><th>Période</th><th class='n'>Durée</th><th class='n'>Paiements</th><th class='n'>Fraudes</th></tr>" +
+    Object.entries(Pe).map(([k, p]) => `<tr><td>${lib[k]}</td><td class="n">${fmt(p.heures, 0)} h</td><td class="n">${fmt(p.transactions)}</td><td class="n">${fmt(p.fraudes)}</td></tr>`).join("");
+  const C = D.controles;
+  document.getElementById("qualite").innerHTML = "<tr><th>Contrôle des données</th><th class='n'>Lignes</th></tr>" +
+    [["valeurs manquantes", "Valeurs manquantes"], ["classe binaire", "Classe hors de 0 / 1"], ["montants négatifs", "Montants négatifs"], ["doublons exacts", "Doublons exacts (retirés)"]]
+      .map(([k, l]) => `<tr><td>${l}</td><td class="n" style="color:${C[k] && k !== "doublons exacts" ? "var(--fraude)" : "inherit"}">${fmt(C[k])}</td></tr>`).join("");
+  document.getElementById("exemples").innerHTML = "<tr><th>Heure</th><th class='n'>Montant</th><th class='n'>Probabilité</th><th class='n'>Perte attendue</th><th>Réalité</th><th>Raisons principales</th></tr>" +
+    D.exemples.map(e => `<tr><td>${fmt(Math.floor(e.heure))} h ${String(Math.round((e.heure % 1) * 60)).padStart(2, "0")}</td><td class="n">${eur(e.montant)}</td><td class="n">${pct(e.probabilite, 1)}</td><td class="n">${eur(e.probabilite * e.montant)}</td><td><span class="badge" style="background:${e.fraude ? "#fbe3e1;color:var(--fraude)" : "#e3f1e7;color:var(--vert)"}">${e.fraude ? "fraude" : "honnête"}</span></td><td>${e.raisons.map(r => r.variable.replace("montant_log", "montant").replace("heure", "heure")).join(", ")}</td></tr>`).join("");
+  document.getElementById("derive").innerHTML = "<tr><th>Variable</th><th class='n'>Indice de stabilité (PSI)</th></tr>" +
+    D.derive.map(r => `<tr><td>${r.variable.replace("montant_log", "montant").replace("heure", "heure de la journée")}</td><td class="n" style="color:${r.psi > 0.25 ? "var(--fraude)" : r.psi > 0.1 ? "#b8860b" : "inherit"}">${fmt(r.psi, 3)}</td></tr>`).join("");
+  document.getElementById("note_derive").innerHTML = `Comparaison entre la période d'apprentissage et celle d'évaluation. Un indice au-delà de 0,1 signale un changement à surveiller, au-delà de 0,25 un changement fort. Score du modèle : ${fmt(D.derive_score, 3)}. L'heure de la journée dérive par construction : l'évaluation couvre une autre partie de la journée.`;
+  const imax = D.importance[0].valeur;
+  document.getElementById("importance").innerHTML = D.importance.map(r => `<tr><td style="width:35%">${r.variable.replace("montant_log", "montant").replace("heure", "heure de la journée")}</td><td><div style="background:var(--gbm);opacity:.8;height:10px;border-radius:3px;width:${100 * r.valeur / imax}%"></div></td><td class="n">${fmt(r.valeur, 3)}</td></tr>`).join("");
+}
+function flux() {
+  const F = D.flux, W = 520, H = 280, g = 40, b = 36, d = 12, n = F.length, bw = (W - g - 20) / n;
+  const mx = Math.max(...F.map(f => Math.max(f.fraudes, f.alertes))) * 1.15; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v));
+  F.forEach((f, i) => { const x = g + i * bw + bw * 0.15, w = bw * 0.7;
+    h += `<rect x="${x}" y="${y(f.detectees)}" width="${w}" height="${H - b - y(f.detectees)}" fill="var(--vert)"/>`;
+    h += `<rect x="${x}" y="${y(f.fraudes)}" width="${w}" height="${y(f.detectees) - y(f.fraudes)}" fill="var(--fraude)"/>`;
+    h += `<text x="${x + w / 2}" y="${H - b + 15}" text-anchor="middle">${i}</text>`; });
+  h += `<polyline fill="none" stroke="var(--gbm)" stroke-width="2" points="${F.map((f, i) => `${g + i * bw + bw / 2},${y(f.alertes)}`).join(" ")}"/>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">heures depuis le début de la période d'évaluation</text>`;
+  document.getElementById("g_flux").innerHTML = h;
+}
+function heures() {
+  const Hh = D.fraudes_par_heure.map(([h, f, n]) => ({ h, taux: f / n, n })), W = 520, H = 280, g = 48, b = 36, d = 12, bw = (W - g - 20) / 24;
+  const mx = Math.max(...Hh.map(r => r.taux)) * 1.15, nmx = Math.max(...Hh.map(r => r.n)); let [y, h] = axes(W, H, g, b, d, 0, mx, v => pct(v, 2));
+  Hh.forEach(r => { const x = g + r.h * bw; h += `<rect x="${x + 2}" y="${H - b - (r.n / nmx) * (H - b - d) * 0.5}" width="${bw - 4}" height="${(r.n / nmx) * (H - b - d) * 0.5}" fill="#e4e9f1"/>`;
+    h += `<circle cx="${x + bw / 2}" cy="${y(r.taux)}" r="4" fill="var(--fraude)"/>`; if (r.h % 3 === 0) h += `<text x="${x + bw / 2}" y="${H - b + 15}" text-anchor="middle">${r.h} h</text>`; });
+  h += `<polyline fill="none" stroke="var(--fraude)" stroke-width="1.5" points="${Hh.map(r => `${g + r.h * bw + bw / 2},${y(r.taux)}`).join(" ")}"/>`;
+  document.getElementById("g_heures").innerHTML = h;
+}
+function regles() {
+  const examen = +c_examen.value, gene = +c_gene.value, cap = +c_cap.value, seuil = Math.pow(10, -4 + 4 * (+c_seuil.value / 100));
+  v_examen.textContent = eur(examen); v_gene.textContent = eur(gene); v_cap.textContent = fmt(cap) + " alertes / jour"; v_seuil.textContent = pct(seuil, seuil < 0.01 ? 2 : 0);
+  const S = D.simulation, A = D.regles.aucune, heures = D.heures_evaluation, totF = A.fraudes, totM = A.montant_fraude;
+  const bilan = (alerte) => { let al = 0, vp = 0, fp = 0, mdet = 0; S.forEach((s, i) => { if (alerte[i]) { al++; if (s[3]) { vp++; mdet += s[2]; } else fp++; } });
+    const cout = (totM - mdet) + examen * al + gene * fp; return { al, vp, mdet, cout, apj: al * 24 / heures, cpj: cout * 24 / heures }; };
+  const r1 = bilan(S.map(s => s[1] >= seuil));
+  const jour = S.map(s => Math.floor(s[0] / 86400)), alerteCap = new Array(S.length).fill(false);
+  for (const j of [...new Set(jour)]) { const idx = S.map((s, i) => i).filter(i => jour[i] === j), t = idx.map(i => S[i][0]);
+    const duree = Math.min(86400, Math.max(...t) - Math.min(...t) + 1), k = Math.round(cap * duree / 86400);
+    idx.sort((a, b) => S[b][1] - S[a][1]).slice(0, k).forEach(i => alerteCap[i] = true); }
+  const r2 = bilan(alerteCap), r3 = bilan(S.map(s => s[1] * s[2] > examen + (1 - s[1]) * gene)), r0 = { al: 0, vp: 0, mdet: 0, cout: totM, apj: 0, cpj: totM * 24 / heures };
+  const lignes = [["Aucune alerte", r0], ["Seuil de probabilité fixe", r1], ["Capacité de l'équipe", r2], ["Perte attendue (probabilité × montant)", r3]];
+  const meilleur = Math.min(...lignes.map(l => l[1].cpj));
+  document.getElementById("regles").innerHTML = "<tr><th>Règle</th><th class='n'>Alertes par jour</th><th class='n'>Fraudes arrêtées</th><th class='n'>Montant fraudé arrêté</th><th class='n'>Coût total par jour</th></tr>" +
+    lignes.map(([l, r]) => `<tr><td>${l}</td><td class="n">${fmt(r.apj)}</td><td class="n">${fmt(r.vp)} / ${fmt(totF)}</td><td class="n">${pct(r.mdet / totM, 0)}</td><td class="n" style="${r.cpj === meilleur ? "font-weight:700;color:var(--vert)" : ""}">${eur(r.cpj)}</td></tr>`).join("");
+  document.getElementById("note_regles").innerHTML = `Coût total = fraudes laissées passer + examens des alertes + gêne des clients honnêtes alertés, rapporté à 24 heures. La règle de la perte attendue tient compte du montant : elle ignore les petits paiements douteux et examine les gros, même peu suspects. Calcul sur les ${fmt(D.transactions_evaluation)} paiements de la période d'évaluation, avec les probabilités calibrées du gradient boosting.`;
+}
+fetch("donnees.json").then(r => r.json()).then(d => {
+  D = d; kpis(); pr(); tables(); flux(); heures();
+  const s0 = D.regles.seuil.seuil; document.getElementById("c_seuil").value = Math.round(100 * (Math.log10(Math.max(s0, 1e-4)) + 4) / 4);
+  ["c_examen", "c_gene", "c_cap", "c_seuil"].forEach(id => document.getElementById(id).addEventListener("input", regles)); regles();
+});
+</script>
+</body>
+</html>

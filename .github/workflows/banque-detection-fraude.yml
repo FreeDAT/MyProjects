@@ -1,0 +1,55 @@
+name: Détection de fraude (banque)
+
+on:
+  push:
+    paths: ["banque-detection-fraude/**", ".github/workflows/banque-detection-fraude.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: banque-detection-fraude
+
+jobs:
+  fraude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: banque-detection-fraude/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q -p no:warnings
+      - name: Données, contrôles et doublons en SQL
+        run: python src/donnees.py
+      - name: Score, calibration, règles d'alerte, surveillance
+        run: python src/fraude.py
+      - name: L'API répond, et vite
+        run: |
+          python - <<'PY'
+          import sys, statistics; sys.path.insert(0, "src")
+          from fastapi.testclient import TestClient
+          import api
+          c = TestClient(api.app)
+          durees = [c.post("/score", json={"Amount": 50 + i, "Time": 3600 * (i % 48)}).json()["duree_ms"] for i in range(300)]
+          print("médiane", statistics.median(durees), "ms ; 99e centile", sorted(durees)[296], "ms")
+          open("outputs/latence.txt", "w").write(f"{statistics.median(durees):.2f} {sorted(durees)[296]:.2f}\n")
+          PY
+      - name: Image Docker de l'API
+        run: docker build -q -t score-fraude .
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats détection de fraude" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
