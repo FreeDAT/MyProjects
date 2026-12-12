@@ -17,10 +17,10 @@ Ce projet reprend les analyses que font les équipes d'analyse de marché de l'i
 | Variation des remboursements, 2018 → 2025 | Milliards d'euros |
 |---|---:|
 | Départ, 2018 | 19,1 |
-| Volume : plus de boîtes des substances chères, moins des bon marché | +7,6 |
-| Prix et gamme : baisse du remboursement par boîte d'une même substance (baisses de prix, génériques, conditionnements) | **−6,7** |
-| Nouvelles substances (178) | **+7,7** |
-| Substances sorties du marché (139) | −0,4 |
+| Volume : plus de boîtes des substances chères, moins des bon marché | +7,8 |
+| Prix et gamme : baisse du remboursement par boîte d'une même substance (baisses de prix, génériques, conditionnements) | **−7,0** |
+| Nouvelles substances (173) | **+7,6** |
+| Substances sorties du marché (135) | −0,2 |
 | Arrivée, 2025 | 27,3 |
 
 Les baisses de prix compensent presque la hausse des volumes. La croissance vient donc des innovations, des traitements chers pour peu de patients.
@@ -31,6 +31,7 @@ Les baisses de prix compensent presque la hausse des volumes. La croissance vien
 - **Apixaban**, anticoagulant : 885 millions d'euros, 1,85 million de patients. **Paracétamol** : 363 millions, 41 millions de patients.
 - **Kaftrio** (ivacaftor, tézacaftor, élexacaftor), contre la mucoviscidose : 473 millions d'euros pour 5 257 patients, dont 43 % de moins de 20 ans.
 - **Les analogues du GLP-1** : le sémaglutide passe de 13 millions d'euros en 2019 à **348 millions en 2025** (534 000 patients). Le dulaglutide passe de 94 à 300 millions, tandis que le liraglutide recule de 151 à 26 millions.
+- L'osimertinib, anticancéreux ciblé du poumon, gagne 334 millions d'euros sur la période : il figurait à tort parmi les « nouvelles substances » tant que son changement de code ATC en 2022 coupait sa série en deux.
 - Les plus fortes baisses touchent des produits concurrencés ou génériqués : ranibizumab (−261 millions), rivaroxaban (−142 millions), fingolimod (−140 millions), plusieurs trithérapies contre le VIH.
 - Les antinéoplasiques forment la première classe (3,3 milliards d'euros, +12 % par an), devant les immunosuppresseurs (3,0 milliards) et les médicaments du diabète (2,1 milliards).
 
@@ -39,10 +40,10 @@ Les baisses de prix compensent presque la hausse des volumes. La croissance vien
 | Étape | Fichier | Détail |
 |---|---|---|
 | Données | `src/donnees.py` | Pour chaque année de 2018 à 2025, la page de téléchargement de l'Assurance maladie est lue, puis on suit ses liens à jeton vers les fichiers par substance (code ATC 5), par substance, âge et sexe, et par classe (ATC 2). Lecture du format français (point-virgule, virgule décimale, Latin-1). Les en-têtes, qui changent de casse selon les années, sont harmonisés. |
-| Codes ATC | `src/marche.py` | La classification a changé pendant la période : les analogues du GLP-1 sont passés de A10BX à A10BJ en 2020, des antiviraux et anticancéreux ont aussi changé de code. Un ancien code est ramené au code récent de la même substance s'ils ne coexistent jamais la même année (65 codes). |
+| Codes ATC | `src/marche.py` | La classification a changé pendant la période : les analogues du GLP-1 sont passés de A10BX à A10BJ en 2020, des antiviraux et anticancéreux ont aussi changé de code. Un ancien code est ramené au code récent de la même substance s'il lui succède : il disparaît au plus tard l'année où le nouveau apparaît, l'année de bascule pouvant compter les deux (70 codes). Deux codes qui coexistent plusieurs années, comme l'hydrocortisone digestive et systémique, restent distincts. |
 | Analyses | `src/marche.py` | Marché annuel, familles ATC 1 et classes ATC 2, palmarès des substances, hausses et baisses, croissance annuelle moyenne. Décomposition volume, prix et gamme, entrées et sorties. Focus GLP-1, profils d'âge et de sexe, projection log-linéaire. |
 | Restitution | `docs/index.html` | Marché et projection, décomposition de la croissance, familles, palmarès, GLP-1, classes, patients, recherche d'une substance. |
-| Qualité | `tests/` | 7 tests : format français, en-têtes, décomposition qui retombe exactement sur la variation totale, croissance et projection, liens de téléchargement, harmonisation des codes, codes distincts qui coexistent. |
+| Qualité | `tests/` | 9 tests : format français, en-têtes, décomposition qui retombe exactement sur la variation totale, croissance et projection, liens de téléchargement, harmonisation des codes, année de bascule commune, codes distincts qui coexistent, JSON sans valeur manquante. |
 
 ```bash
 pip install -r requirements.txt

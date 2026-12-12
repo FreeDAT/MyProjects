@@ -20,6 +20,8 @@ On découpe le jeu dans le temps, comme en production : apprentissage sur les 28
 
 Avec 0,17 % de fraudes, l'aire sous la courbe ROC dépasse 0,97 pour tous les modèles et ne les départage pas. La précision moyenne, elle, montre l'écart.
 
+L'évaluation ne compte que 114 fraudes : chaque chiffre a donc une marge d'incertitude. On la mesure par bootstrap en blocs d'une heure (1 000 tirages d'heures avec remise, car les fraudes arrivent par vagues). Intervalle à 90 % de la précision moyenne : **0,73 à 0,84** pour le gradient boosting, 0,46 à 0,72 pour la régression logistique. L'écart entre les deux va de +0,11 à +0,28 et reste positif dans tous les tirages.
+
 ### Ce que coûte chaque règle d'alerte
 
 Hypothèses : 5 € par alerte examinée par un analyste, 2 € de gêne pour un client honnête alerté, une équipe qui peut traiter 200 alertes par jour. Toutes sont réglables dans le tableau de bord.
@@ -28,10 +30,11 @@ Hypothèses : 5 € par alerte examinée par un analyste, 2 € de gêne pour un
 |---|---:|---:|---:|---:|
 | Aucune alerte | 0 | 0 / 114 | 0 % | 32 829 € |
 | Seuil de probabilité fixe (19 %, choisi sur la période de réglage) | 186 | 85 / 114 | 74 % | **9 486 €** |
-| Capacité de l'équipe (200 alertes par jour) | 200 | 85 / 114 | 74 % | 9 584 € |
-| Perte attendue (probabilité × montant > coût de l'alerte) | 208 | 40 / 114 | 74 % | 9 928 € |
+| Capacité de l'équipe (200 alertes par jour) | 200 | 86 / 114 | 74 % | 9 578 € |
+| Perte attendue (probabilité × montant > coût de l'alerte) | 208 | 40 / 114 | 74 % | 9 900 € |
 
 - **Le modèle divise par 3,5 le coût de la fraude**, soit environ 23 000 € d'économie par jour sur ce flux.
+- **Le niveau des coûts est incertain, le classement des règles ne l'est pas.** Le coût par jour du seuil fixe va de 3 400 € à 15 300 € selon les heures tirées : quelques grosses fraudes pèsent lourd. Mais les règles sont comparées sur les mêmes heures, et le seuil fixe coûte moins que la perte attendue dans tous les tirages, de 200 à 600 € par jour.
 - Avec ces coûts, les trois règles se tiennent à 5 % près. La règle de la perte attendue arrête deux fois moins de fraudes en nombre, mais autant en euros : la moitié des fraudes sont des paiements de moins de 10 €, qu'elle laisse passer pour examiner les gros paiements, même peu suspects. Plus l'examen d'une alerte coûte cher, plus cette règle prend l'avantage.
 - Sur les deux jours, la fraude se concentre la nuit : elle dépasse 1 % des paiements vers 2 h et 4 h du matin, contre 0,17 % en moyenne.
 
