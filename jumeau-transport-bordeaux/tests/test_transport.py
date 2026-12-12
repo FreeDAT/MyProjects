@@ -50,14 +50,13 @@ def test_passages_observes_et_retards(tmp_path):
     d = tmp_path / "capture"
     d.mkdir()
     fin = base + 9 * 3600
-    (d / "meta.json").write_text(json.dumps({"fin": pd.Timestamp(fin, unit="s", tz="UTC").isoformat()}))
-    lignes = [  # S1 passé avec 1 min de retard ; S2 encore à venir à la fin ; S3 prévision trop ancienne
-        dict(trip_id="TA1", date="20261215", route_id="RA", sens=0, stop_sequence=1, stop_id="S1", arr_heure=base + 8 * 3600 + 60,
-             arr_retard=60, dep_heure=None, dep_retard=None, premiere_vue=base, derniere_vue=base + 8 * 3600 + 30, supprime_arret=False),
+    (d / "meta.json").write_text(json.dumps({"debut": pd.Timestamp(base + 7 * 3600, unit="s", tz="UTC").isoformat(),
+                                              "fin": pd.Timestamp(fin, unit="s", tz="UTC").isoformat()}))
+    lignes = [  # S1 desservi avec 1 min de retard (heure passée lors de sa dernière apparition) ; S2 encore à venir
+        dict(trip_id="TA1", date="20261215", route_id="RA", sens=0, stop_sequence=1, stop_id="S1", arr_heure=base + 8 * 3600 - 900,
+             arr_retard=-960, dep_heure=base + 8 * 3600 + 60, dep_retard=60, premiere_vue=base, derniere_vue=base + 8 * 3600 + 600, supprime_arret=False),
         dict(trip_id="TA1", date="20261215", route_id="RA", sens=0, stop_sequence=2, stop_id="S2", arr_heure=base + 8 * 3600 + 400,
-             arr_retard=100, dep_heure=None, dep_retard=None, premiere_vue=base, derniere_vue=fin - 10, supprime_arret=False),
-        dict(trip_id="TA1", date="20261215", route_id="RA", sens=0, stop_sequence=3, stop_id="S3", arr_heure=base + 8 * 3600 + 3000,
-             arr_retard=2400, dep_heure=None, dep_retard=None, premiere_vue=base, derniere_vue=base + 8 * 3600, supprime_arret=False),
+             arr_retard=100, dep_heure=None, dep_retard=None, premiere_vue=base, derniere_vue=base + 8 * 3600 + 390, supprime_arret=False),
     ]
     pd.DataFrame(lignes).to_parquet(d / "passages.parquet")
     p = analyses.enrichir(analyses.passages_observes(d), r)

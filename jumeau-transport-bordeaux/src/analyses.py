@@ -42,17 +42,22 @@ def captures() -> list[Path]:
 
 
 def passages_observes(dossier: Path) -> pd.DataFrame:
-    """Passages réellement effectués : l'arrêt a disparu du flux avant la fin de la capture, et la dernière
-    prévision a été émise moins de 3 minutes avant l'heure annoncée."""
+    """Passages réellement effectués. Le flux de TBM garde les arrêts déjà desservis de chaque course en cours,
+    avec leur heure de passage : un arrêt dont l'heure annoncée était passée de plus de 30 s lors de sa dernière
+    apparition dans le flux est considéré comme desservi à cette heure. Au départ d'une course, on prend l'heure de
+    départ plutôt que l'heure d'arrivée."""
     meta = json.loads((dossier / "meta.json").read_text())
-    fin = datetime.fromisoformat(meta["fin"]).timestamp()
+    debut = datetime.fromisoformat(meta.get("debut", meta["fin"])).timestamp()
     p = pd.read_parquet(dossier / "passages.parquet")
     if p.empty:
         return p
-    p["t_obs"] = p["arr_heure"].where(p["arr_heure"].notna(), p["dep_heure"])
-    p["retard_flux"] = p["arr_retard"].where(p["arr_retard"].notna(), p["dep_retard"])
+    premier = p["stop_sequence"] == p.groupby(["trip_id", "date"])["stop_sequence"].transform("min")
+    arr = p["arr_heure"].where(~premier | p["dep_heure"].isna(), p["dep_heure"])
+    p["t_obs"] = arr.where(arr.notna(), p["dep_heure"])
+    rf = p["arr_retard"].where(~premier | p["dep_retard"].isna(), p["dep_retard"])
+    p["retard_flux"] = rf.where(rf.notna(), p["dep_retard"])
     p = p[p["t_obs"].notna() & ~p["supprime_arret"].astype(bool)]
-    p = p[(p["derniere_vue"] < fin - 90) & ((p["t_obs"] - p["derniere_vue"]).abs() <= 180)].copy()
+    p = p[(p["t_obs"] < p["derniere_vue"] - 30) & (p["t_obs"] >= debut - 3600)].copy()
     p["capture"] = dossier.name
     return p
 
@@ -274,8 +279,12 @@ def main() -> None:
         metas.append(meta)
         if not p.empty:
             tous.append(p)
+    if not tous:
+        raise SystemExit("Aucun passage observé dans les captures.")
     p = pd.concat(tous, ignore_index=True)
     p = p[p["retard"].notna() & p["retard"].between(-1800, 3600)].copy()
+    if p.empty:
+        raise SystemExit("Aucun passage avec un retard calculable.")
     derniere = liste[-1]
     jour = jour_de_service(p[p["capture"] == derniere.name]) if (p["capture"] == derniere.name).any() else jour_de_service(p)
     r = reseaux.get(jour) or Reseau(gtfs, jour)

@@ -4,8 +4,9 @@ Toutes les 30 secondes, pendant la durée demandée :
 - positions (VehiclePositions) : chaque véhicule, sa course, sa position, son prochain arrêt ;
 - prévisions (TripUpdates) : pour chaque course, l'heure prévue à chacun de ses prochains arrêts.
 
-Un arrêt disparaît des prévisions une fois desservi : la dernière prévision émise avant sa disparition, faite
-quelques secondes avant le passage, sert d'heure de passage observée. Les courses annoncées supprimées sont notées.
+Pour chaque course en cours, le flux de TBM donne l'heure de passage à tous ses arrêts : prévue pour les arrêts à
+venir, réalisée pour les arrêts déjà desservis. On garde la dernière valeur de chaque (course, arrêt) ; les analyses
+retiennent celles qui étaient déjà dans le passé lors de leur dernière apparition. Les courses supprimées sont notées.
 
 Usage : python src/flux.py --minutes 180
 """
@@ -50,7 +51,7 @@ def positions(m: gtfs_realtime_pb2.FeedMessage) -> list[dict]:
 
 
 class Passages:
-    """Dernière prévision de chaque (course, arrêt) avant sa disparition du flux."""
+    """Dernière heure annoncée de chaque (course, arrêt)."""
 
     def __init__(self):
         self.vus: dict[tuple, dict] = {}
