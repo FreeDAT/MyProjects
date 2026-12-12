@@ -33,7 +33,7 @@ Test d'incrémentalité de Criteo, **13,98 millions d'internautes**. Le contrôl
 `Séries temporelles` `LightGBM` `Validation groupée` `Optimisation` · [Tableau de bord](https://freedat.github.io/MyProjects/industrie-maintenance-predictive/docs/)
 
 ### [Santé : le marché du médicament de ville](sante-marche-medicament)
-Open Medic de l'Assurance maladie, substance par substance de 2018 à 2025. Les remboursements passent de **19,1 à 27,3 milliards d'euros** à volume constant. Les baisses de prix (−6,7 milliards) compensent presque la hausse des volumes, et la croissance vient des nouvelles substances (+7,7 milliards). Le sémaglutide passe de 13 à 348 millions d'euros.
+Open Medic de l'Assurance maladie, substance par substance de 2018 à 2025. Les remboursements passent de **19,1 à 27,3 milliards d'euros** à volume constant. Les baisses de prix (−7,0 milliards) compensent presque la hausse des volumes, et la croissance vient des nouvelles substances (+7,6 milliards). Le sémaglutide passe de 13 à 348 millions d'euros.
 `Analyse de marché` `Prix-volume` `Open Medic` · [Tableau de bord](https://freedat.github.io/MyProjects/sante-marche-medicament/docs/)
 
 ### [Service client : tri automatique des messages](service-client-nlp)

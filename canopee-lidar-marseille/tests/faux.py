@@ -40,7 +40,7 @@ def main() -> None:
     bati = np.clip(0.45 - can * 0.4 + rng.normal(0, 0.08, n), 0.01, 0.9)
     valides = np.full(n, 40_000.0)
     t = pd.DataFrame({"cle": (c.x3035.astype(np.int64) * 10_000_000 + c.y3035.astype(np.int64)), "px": 40_000.0, "valides": valides,
-                      "bati": bati * valides, "arbre": can * valides, "bas": 0.05 * valides})
+                      "bati": bati * valides, "arbre": can * valides, "bas": rng.uniform(0.02, 0.1, n) * valides})
     t["libre"] = valides - t.bati - t.arbre - t.bas
     t["bati_haut"] = t.bati * 0.95
     t["h_bati"] = t.bati_haut * rng.uniform(5, 25, n)

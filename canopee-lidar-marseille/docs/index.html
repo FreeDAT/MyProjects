@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ombre et chaleur à Marseille, carreau par carreau</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --vert:#2f7d4a; --chaud:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; } h3 { font-size:15px; margin:14px 0 6px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:940px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .g3 { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; }
+  @media (max-width:900px) { .grille, .g3 { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  #carte { height:600px; border-radius:8px; border:1px solid var(--ligne); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:12px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:6px; min-height:18px; }
+  .legende i { display:inline-block; width:18px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  label { display:block; font-size:13px; color:var(--doux); margin:8px 0 2px; } label b { color:var(--texte); }
+  input[type=range] { width:100%; }
+  svg text { font-size:11px; fill:var(--doux); }
+  .pastille { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .res { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:10px; }
+  .res div { background:var(--fond); border-radius:8px; padding:8px 10px; } .res b { font-size:19px; font-variant-numeric:tabular-nums; }
+  #strategies td:first-child, #strategies th:first-child { width:42%; } #modele td:first-child, #modele th:first-child { width:46%; }
+  a { color:#2457c5; }
+  .maplibregl-popup-content { font-size:13px; line-height:1.4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ombre et chaleur à Marseille, carreau par carreau</h1>
+  <p class="sous">Chaque mètre carré de Marseille mesuré par le LiDAR HD de l'IGN : arbres, bâtiments, sol libre. Ces mesures sont croisées avec les carreaux de 200 m de l'Insee (habitants, âges, revenus) et avec la température de surface l'été vue par Landsat. On en tire trois outils pour la ville : un indicateur d'ombre par quartier, un plan de plantation qui cible la chaleur et les personnes fragiles, et une lecture des tissus urbains.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="couches"></div>
+    <div id="carte"></div>
+    <div class="legende" id="legende"></div>
+    <p class="note" id="note_carte"></p>
+  </section>
+
+  <section class="bloc">
+    <h2>Où planter en priorité</h2>
+    <div class="g3">
+      <div>
+        <p class="note">L'indice classe les carreaux selon quatre critères, chacun exprimé en rang (de 0 à 100 % des carreaux). Réglez leur poids : la carte « Priorité » et le plan se recalculent.</p>
+        <div class="grille" style="gap:4px 16px">
+          <label>Chaleur de surface : <b id="v_chaleur"></b><input type="range" id="w_chaleur" min="0" max="100" value="35"></label>
+          <label>Manque d'ombre : <b id="v_ombre"></b><input type="range" id="w_ombre" min="0" max="100" value="20"></label>
+          <label>Enfants de moins de 6 ans et personnes de 65 ans et plus, par hectare : <b id="v_vulnerables"></b><input type="range" id="w_vulnerables" min="0" max="100" value="30"></label>
+          <label>Ménages pauvres : <b id="v_pauvrete"></b><input type="range" id="w_pauvrete" min="0" max="100" value="15"></label>
+        </div>
+        <h3>Le plan</h3>
+        <div class="grille" style="gap:4px 16px">
+          <label>Arbres plantés : <b id="v_arbres"></b><input type="range" id="c_arbres" min="1000" max="100000" step="1000" value="20000"></label>
+          <label>Couronne d'un arbre adulte : <b id="v_couronne"></b><input type="range" id="c_couronne" min="10" max="100" step="5" value="40"></label>
+          <label>Part du sol libre plantable au plus : <b id="v_plantable"></b><input type="range" id="c_plantable" min="2" max="30" value="10"></label>
+        </div>
+        <div class="res" id="res_plan"></div>
+      </div>
+      <div>
+        <table id="strategies"></table>
+        <p class="note" id="note_strategies"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grille">
+    <div class="bloc">
+      <h2>Plus d'arbres, des sols moins chauds</h2>
+      <svg id="g_chaleur" viewBox="0 0 520 280" width="100%"></svg>
+      <table id="modele"></table>
+      <p class="note" id="note_modele"></p>
+    </div>
+    <div class="bloc">
+      <h2>Qui a accès à l'ombre</h2>
+      <svg id="g_deciles" viewBox="0 0 520 280" width="100%"></svg>
+      <p class="note" id="note_deciles"></p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>Six tissus urbains</h2>
+    <table id="types"></table>
+    <p class="note">Groupes obtenus par k-moyennes sur neuf variables centrées réduites : part du sol bâtie, hauteur du bâti, canopée, sol libre, part des logements collectifs, âge des logements (avant 1945, 1946 à 1990, après 1990) et densité de population. Chaque groupe reçoit le nom du profil type le plus proche de son centre ; en dessous, les trois traits qui l'écartent le plus de la moyenne. Les groupes décrivent des formes de ville et leurs ressources (ombre, fraîcheur, espace), pas des populations.</p>
+  </section>
+
+  <section class="grille">
+    <div class="bloc"><h2>Par arrondissement</h2><table id="arrondissements"></table></div>
+    <div class="bloc"><h2>Contrôles</h2><table id="controles"></table><p class="note" id="note_controles"></p></div>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note" id="methode">LiDAR HD de l'IGN : modèle numérique de hauteur (hauteur au-dessus du sol de tout ce qui dépasse : arbres, bâtiments), lu par tuiles d'un kilomètre au pas d'un mètre sur le service de la Géoplateforme. Emprises des bâtiments : BD TOPO, rastérisées au même pas. Un pixel est classé bâti s'il tombe dans une emprise ; hors bâti, arbre s'il dépasse 3 m, végétation basse ou objet bas entre 0,5 et 3 m, sol libre en dessous (voirie, places, cours, pelouses). Carreaux : Filosofi 2021 de l'Insee, carreaux habités des seize arrondissements ; chaque pixel est rattaché à son carreau par projection en Lambert-93 puis en LAEA. Température : écart à la médiane de la température de surface Landsat 8 et 9 de juin à août, calculé par le projet « îlots de chaleur » sur la même grille. Relief : RGE ALTI à 25 m (altitude, distance à la mer). Modèle : moindres carrés avec effets fixes d'arrondissement, erreurs types groupées par carré d'un kilomètre. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/canopee-lidar-marseille">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+let D, C, carte, couche = "canopee", score = null;
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "–" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || isNaN(v) ? "–" : fmt(100 * v, d) + " %";
+const deg = (v, d = 1) => (v > 0 ? "+" : "") + fmt(v, d) + " °C";
+const TYPES_COUL = ["#4e79a7", "#f28e2b", "#59a14f", "#b07aa1", "#e15759", "#9c755f"];
+const ECHELLES = {
+  canopee: { nom: "Canopée", pas: [0.05, 0.1, 0.2, 0.3, 0.45], c: ["#f3efe2", "#d9ead3", "#a8d5a2", "#6db56d", "#2f7d4a", "#14532d"], f: v => pct(v, 0) },
+  temperature: { nom: "Température de surface", pas: [-2, 0, 1, 2, 3, 4], c: ["#2b6cb0", "#93c5fd", "#fef3c7", "#fdba74", "#f97316", "#c2410c", "#7c2d12"], f: v => deg(v, 0) },
+  hauteur: { nom: "Hauteur du bâti", pas: [6, 9, 12, 18, 25], c: ["#f2f0f7", "#dadaeb", "#bcbddc", "#9e9ac8", "#756bb1", "#54278f"], f: v => fmt(v, 0) + " m" },
+  arbres_m2_hab: { nom: "Arbres par habitant", pas: [5, 10, 20, 40, 80], c: ["#f3efe2", "#d9ead3", "#a8d5a2", "#6db56d", "#2f7d4a", "#14532d"], f: v => fmt(v, 0) + " m²" },
+  priorite: { nom: "Priorité de plantation", pas: [0.4, 0.5, 0.6, 0.7, 0.8], c: ["#fff7ec", "#fdd49e", "#fdbb84", "#fc8d59", "#e34a33", "#b30000"], f: v => pct(v, 0) },
+  type: { nom: "Tissu urbain" },
+};
+const couleur = (k, v) => { if (v == null || isNaN(v)) return "#d0d4da"; if (k === "type") return TYPES_COUL[v - 1] || "#999"; const e = ECHELLES[k]; let i = 0; while (i < e.pas.length && v >= e.pas[i]) i++; return e.c[i]; };
+
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; C = d.carreaux; init(); });
+
+function poids() { const w = {}; for (const k of ["chaleur", "ombre", "vulnerables", "pauvrete"]) { w[k] = +document.getElementById("w_" + k).value; document.getElementById("v_" + k).textContent = w[k] + " %"; } return w; }
+function calculerScore() {
+  const w = poids(), tot = Object.values(w).reduce((a, b) => a + b, 0) || 1;
+  score = C.lon.map((_, i) => C.r_chaleur[i] == null ? null : Object.keys(w).reduce((s, k) => s + w[k] * C["r_" + k][i], 0) / tot);
+}
+function valeur(k, i) { return k === "priorite" ? score[i] : k === "hauteur" ? (C.emprise[i] > 0.02 ? C.hauteur[i] : null) : C[k][i]; }
+
+function geojson() {
+  const c = D.coins;
+  return { type: "FeatureCollection", features: C.lon.map((lo, i) => ({ type: "Feature", id: i, properties: { i, c: couleur(couche, valeur(couche, i)) },
+    geometry: { type: "Polygon", coordinates: [[...c.map(([a, b]) => [lo + a, C.lat[i] + b]), [lo + c[0][0], C.lat[i] + c[0][1]]]] } })) };
+}
+function carteInit() {
+  carte = new maplibregl.Map({ container: "carte", center: [5.40, 43.30], zoom: 11.2, attributionControl: { compact: true },
+    style: { version: 8, sources: { plan: { type: "raster", tileSize: 256, attribution: "© IGN, Plan IGN · LiDAR HD, BD TOPO · Insee, Filosofi 2021",
+      tiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"] } },
+      layers: [{ id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.6, "raster-opacity": 0.85 } }] } });
+  carte.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+  carte.on("load", () => {
+    carte.addSource("carreaux", { type: "geojson", data: geojson() });
+    carte.addLayer({ id: "carreaux", type: "fill", source: "carreaux", paint: { "fill-color": ["get", "c"], "fill-opacity": 0.78, "fill-outline-color": "rgba(255,255,255,0.25)" } });
+    const fit = C.lon.reduce((b, lo, i) => [[Math.min(b[0][0], lo), Math.min(b[0][1], C.lat[i])], [Math.max(b[1][0], lo), Math.max(b[1][1], C.lat[i])]], [[180, 90], [-180, -90]]);
+    carte.fitBounds(fit, { padding: 20, duration: 0 });
+    carte.on("click", "carreaux", e => { const i = e.features[0].properties.i; new maplibregl.Popup().setLngLat(e.lngLat).setHTML(fiche(i)).addTo(carte); });
+    carte.on("mouseenter", "carreaux", () => carte.getCanvas().style.cursor = "pointer");
+    carte.on("mouseleave", "carreaux", () => carte.getCanvas().style.cursor = "");
+  });
+}
+function fiche(i) {
+  const t = D.types[C.type[i] - 1];
+  return `<b>Carreau de 200 m, ${C.arrondissement[i].slice(-2).replace(/^0/, "")}e arrondissement</b><br>${fmt(C.ind[i])} habitants, dont ${fmt(C.vulnerables[i])} enfants de moins de 6 ans ou personnes de 65 ans et plus<br>` +
+    `Canopée ${pct(C.canopee[i])} · bâti ${pct(C.emprise[i])} · sol libre ${pct(C.libre[i])}<br>Hauteur moyenne du bâti ${fmt(C.hauteur[i])} m · ${fmt(C.arbres_m2_hab[i])} m² d'arbres par habitant<br>` +
+    `Température de surface : ${C.temperature[i] == null ? "–" : deg(C.temperature[i]) + " par rapport à la médiane"}<br>` +
+    (score[i] != null ? `Indice de priorité : ${pct(score[i])}<br>` : "") + (t ? `Tissu : <span class="pastille" style="background:${TYPES_COUL[C.type[i] - 1]}"></span>${t.nom || t.description}` : "");
+}
+function majCarte() {
+  if (carte && carte.getSource("carreaux")) carte.getSource("carreaux").setData(geojson());
+  const e = ECHELLES[couche];
+  document.getElementById("legende").innerHTML = couche === "type"
+    ? D.types.map((t, k) => `<span><i style="background:${TYPES_COUL[k]}"></i>${t.nom || t.description}</span>`).join("")
+    : e.c.map((c, k) => `<span><i style="background:${c}"></i>${k === 0 ? "< " + e.f(e.pas[0]) : k === e.c.length - 1 ? "≥ " + e.f(e.pas[k - 1]) : e.f(e.pas[k - 1]) + " à " + e.f(e.pas[k])}</span>`).join("") + `<span><i style="background:#d0d4da"></i>non calculé</span>`;
+  const notes = {
+    canopee: "Part du sol couverte d'arbres de plus de 3 m, hors bâtiments, dans chaque carreau habité de 200 m.",
+    temperature: "Écart à la médiane de la température de surface l'été (Landsat). C'est la température du sol et des toits, pas celle de l'air.",
+    hauteur: "Hauteur moyenne des bâtiments mesurée par le LiDAR (pixels bâtis d'au moins 2 m). Gris : moins de 2 % de sol bâti.",
+    arbres_m2_hab: "Mètres carrés de couronnes d'arbres dans le carreau, divisés par ses habitants.",
+    priorite: "Indice de priorité avec les poids réglés plus bas. Gris : température non disponible.",
+    type: "Tissus urbains issus de la typologie. Cliquez un carreau pour sa fiche.",
+  };
+  document.getElementById("note_carte").textContent = notes[couche] + " Cliquez un carreau pour le détail.";
+}
+
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function planter(ordre, arbres, couronne, part) {
+  const beta = D.chaleur.complet.canopee_10pt; let reste = arbres, n = 0, car = 0, hab = 0, vul = 0, vd = 0, hd = 0, sb = 0;
+  for (const i of ordre) { if (reste <= 0) break; const cap = Math.floor(part * C.libre_m2[i] / couronne), k = Math.min(cap, reste); if (k <= 0) continue;
+    reste -= k; n += k; car++; hab += C.ind[i]; vul += C.vulnerables[i]; const baisse = -beta * (100 * k * couronne / C.valides[i]) / 10; vd += C.vulnerables[i] * baisse; hd += C.ind[i] * baisse; sb += C.ind[i] * baisse; }
+  return { n, car, hab, vul, vd, hd, moy: hab ? sb / hab : 0 };
+}
+function plan() {
+  calculerScore();
+  const arbres = +c_arbres.value, couronne = +c_couronne.value, part = +c_plantable.value / 100;
+  v_arbres.textContent = fmt(arbres); v_couronne.textContent = couronne + " m²"; v_plantable.textContent = pct(part);
+  const idx = C.lon.map((_, i) => i).filter(i => score[i] != null);
+  const r = rng(7), hasard = idx.slice(); for (let i = hasard.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [hasard[i], hasard[j]] = [hasard[j], hasard[i]]; }
+  const S = { priorite: idx.slice().sort((a, b) => score[b] - score[a]), chaleur: idx.slice().sort((a, b) => C.temperature[b] - C.temperature[a]),
+    espace: idx.slice().sort((a, b) => C.libre_m2[b] - C.libre_m2[a]), hasard };
+  const R = Object.fromEntries(Object.entries(S).map(([k, o]) => [k, planter(o, arbres, couronne, part)])), P = R.priorite;
+  document.getElementById("res_plan").innerHTML = [[fmt(P.n), `arbres placés dans ${fmt(P.car)} carreaux`], [fmt(Math.round(P.hab / 100) * 100), "habitants concernés"],
+    [fmt(Math.round(P.vul / 100) * 100), "enfants et personnes âgées concernés"], [fmt(-P.moy, 2).replace("-", "−") + " °C", "de température de surface en moyenne pour eux"]]
+    .map(([v, l]) => `<div><b>${v}</b><br><span class="note">${l}</span></div>`).join("");
+  const noms = { priorite: "Indice de priorité", chaleur: "Les carreaux les plus chauds", espace: "Là où il y a le plus de place", hasard: "Au hasard" };
+  document.getElementById("strategies").innerHTML = "<tr><th>Où planter les mêmes arbres</th><th class='n'>Carreaux</th><th class='n'>Personnes fragiles concernées</th><th class='n'>Gain pour elles</th></tr>" +
+    Object.entries(R).map(([k, x]) => `<tr><td>${k === "priorite" ? "<b>" + noms[k] + "</b>" : noms[k]}</td><td class="n">${fmt(x.car)}</td><td class="n">${fmt(Math.round(x.vul / 100) * 100)}</td><td class="n">${fmt(x.vd / P.vd * 100)}</td></tr>`).join("");
+  document.getElementById("note_strategies").innerHTML = `Gain pour les personnes fragiles : somme, sur les enfants de moins de 6 ans et les personnes de 65 ans et plus, des degrés de surface gagnés, rapportée à l'indice de priorité (base 100). Un carreau reçoit au plus la part choisie de son sol libre, à ${fmt(couronne)} m² de couronne par arbre adulte. Gain de température : ${fmt(D.chaleur.complet.canopee_10pt, 2)} °C par tranche de 10 points de canopée, coefficient du modèle ci-dessous. C'est un ordre de grandeur tiré d'une comparaison entre carreaux, pas une prévision : il suppose que des arbres plantés auront l'effet moyen des arbres existants, une fois adultes.`;
+  if (couche === "priorite") majCarte();
+}
+
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+function graphiques() {
+  const P = D.chaleur.par_decile_canopee, W = 520, H = 280, g = 52, b = 40, d = 14;
+  const ymin = Math.floor(Math.min(...P.map(p => p.temperature)) - 0.5), ymax = Math.ceil(Math.max(...P.map(p => p.temperature)) + 0.5);
+  const xmax = Math.max(...P.map(p => p.canopee)) * 1.08, x = v => g + v / xmax * (W - g - 16);
+  let [y, h] = axes(W, H, g, b, d, ymin, ymax, v => deg(Math.round(v), 0));
+  for (let k = 0; k <= 5; k++) { const v = k * xmax / 5; h += `<text x="${x(v)}" y="${H - b + 15}" text-anchor="middle">${pct(v)}</text>`; }
+  h += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">canopée du carreau (dixièmes de carreaux)</text>`;
+  h += `<polyline fill="none" stroke="var(--chaud)" stroke-width="2" points="${P.map(p => `${x(p.canopee)},${y(p.temperature)}`).join(" ")}"/>`;
+  P.forEach(p => h += `<circle cx="${x(p.canopee)}" cy="${y(p.temperature)}" r="4" fill="var(--chaud)"/>`);
+  document.getElementById("g_chaleur").innerHTML = h;
+  const M = D.chaleur, lib = { complet: "Forme urbaine, relief et arrondissement pris en compte", sans_arrondissement: "Sans l'arrondissement", canopee_seule: "Canopée seule" };
+  document.getElementById("modele").innerHTML = "<tr><th>Modèle de la température de surface</th><th class='n'>Effet de +10 points de canopée</th><th class='n'>Intervalle à 95 %</th><th class='n'>R²</th></tr>" +
+    ["complet", "sans_arrondissement", "canopee_seule"].map(k => `<tr><td>${k === "complet" ? "<b>" + lib[k] + "</b>" : lib[k]}</td><td class="n">${deg(M[k].canopee_10pt, 2)}</td><td class="n">${fmt(M[k].bas, 2)} à ${fmt(M[k].haut, 2)}</td><td class="n">${fmt(M[k].r2, 2)}</td></tr>`).join("");
+  document.getElementById("note_modele").innerHTML = `Calcul sur ${fmt(M.complet.n)} carreaux. Le sol libre sert de référence : l'effet se lit comme 10 points de sol libre remplacés par des arbres, à part de bâti, hauteur du bâti, altitude, distance à la mer et arrondissement égales. Erreurs types groupées par carré d'un kilomètre, car des carreaux voisins se ressemblent.` + (M.coefficients && M.coefficients.bas10 ? ` La végétation basse fait presque aussi bien (${deg(M.coefficients.bas10.valeur, 2)} pour 10 points) : Landsat mesure la température du sol et des feuillages vus du ciel, à 30 m, pas l'ombre que les arbres portent sur les passants. L'altitude (${deg(M.coefficients.altitude100.valeur, 1)} par 100 m) et la mer comptent aussi.` : "");
+
+  const Q = D.deciles, mx = Math.max(...Q.map(q => q.arbres_m2_hab)) * 1.15, bw = (W - g - 20) / Q.length;
+  let [y2, h2] = axes(W, H, g, b, d, 0, mx, v => fmt(v) + " m²");
+  const tmin = Math.min(...Q.map(q => q.temperature ?? 0)) - 0.5, tmax = Math.max(...Q.map(q => q.temperature ?? 0)) + 0.5, yt = v => H - b - (v - tmin) / (tmax - tmin) * (H - b - d);
+  Q.forEach((q, k) => { const x0 = g + k * bw + bw * 0.18, w = bw * 0.64;
+    h2 += `<rect x="${x0}" y="${y2(q.arbres_m2_hab)}" width="${w}" height="${H - b - y2(q.arbres_m2_hab)}" fill="var(--vert)" opacity=".85"/>`;
+    h2 += `<text x="${x0 + w / 2}" y="${H - b + 15}" text-anchor="middle">${q.decile}</text>`; });
+  h2 += `<polyline fill="none" stroke="var(--chaud)" stroke-width="2" points="${Q.map((q, k) => `${g + k * bw + bw / 2},${yt(q.temperature)}`).join(" ")}"/>`;
+  Q.forEach((q, k) => h2 += `<circle cx="${g + k * bw + bw / 2}" cy="${yt(q.temperature)}" r="3.5" fill="var(--chaud)"/>`);
+  h2 += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">décile de niveau de vie du carreau (1 = les plus modestes)</text>`;
+  document.getElementById("g_deciles").innerHTML = h2;
+  const a = Q[0], z = Q[Q.length - 1];
+  document.getElementById("note_deciles").innerHTML = `<span class="pastille" style="background:var(--vert)"></span>m² d'arbres par habitant <span class="pastille" style="background:var(--chaud);margin-left:10px"></span>température de surface (échelle propre, de ${deg(tmin + 0.5, 1)} à ${deg(tmax - 0.5, 1)}). Chaque décile regroupe un dixième des habitants, classés selon le niveau de vie moyen de leur carreau. Les 10 % les plus modestes disposent de ${fmt(a.arbres_m2_hab)} m² d'arbres par habitant, les 10 % les plus aisés de ${fmt(z.arbres_m2_hab)} m². Canopée : ${pct(a.canopee)} contre ${pct(z.canopee)} ; température de surface : ${deg(a.temperature)} contre ${deg(z.temperature)}. La densité joue beaucoup : à canopée égale, un quartier plus peuplé offre moins d'arbres par habitant.`;
+}
+function tables() {
+  document.getElementById("types").innerHTML = "<tr><th>Tissu</th><th class='n'>Habitants</th><th class='n'>Bâti</th><th class='n'>Hauteur</th><th class='n'>Canopée</th><th class='n'>Sol libre</th><th class='n'>Arbres par habitant</th><th class='n'>Température</th><th class='n'>Niveau de vie</th></tr>" +
+    D.types.map((t, k) => `<tr><td><span class="pastille" style="background:${TYPES_COUL[k]}"></span><b>${t.nom || ""}</b><br><span class="note">${t.description}</span></td><td class="n">${fmt(Math.round(t.habitants / 1000))} k</td><td class="n">${pct(t.emprise)}</td><td class="n">${fmt(t.hauteur_bati)} m</td><td class="n">${pct(t.canopee)}</td><td class="n">${pct(t.libre)}</td><td class="n">${fmt(t.arbres_m2_hab)} m²</td><td class="n">${deg(t.temperature)}</td><td class="n">${fmt(Math.round(t.niveau_vie / 100) * 100)} €</td></tr>`).join("");
+  document.getElementById("arrondissements").innerHTML = "<tr><th>Arrondissement</th><th class='n'>Habitants</th><th class='n'>Canopée</th><th class='n'>Arbres par habitant</th><th class='n'>Température</th></tr>" +
+    D.arrondissements.map(a => `<tr><td>${a.nom}</td><td class="n">${fmt(Math.round(a.habitants / 1000))} k</td><td class="n">${pct(a.canopee)}</td><td class="n">${fmt(a.arbres_m2_hab)} m²</td><td class="n">${a.temperature == null ? "–" : deg(a.temperature)}</td></tr>`).join("");
+  const K = D.controles;
+  document.getElementById("controles").innerHTML = [
+    ["Carreaux habités (Insee)", fmt(K.carreaux)], ["… dont couverts par le LiDAR (95 % du carreau, 70 % de pixels valides)", fmt(K.carreaux_qualite)],
+    ["Habitants des carreaux retenus", fmt(K.habitants_qualite)], ["Pixels d'un mètre avec une hauteur", pct(K.part_pixels_valides, 1)],
+    ["Carreaux avec une température Landsat", fmt(K.carreaux_avec_chaleur)], ["Tuiles LiDAR d'un kilomètre", `${fmt(K.tuiles)} (${fmt(K.tuiles_en_echec)} en échec)`],
+    ["Bâtiments comparés à la BD TOPO", fmt(K.batiments_compares)], ["Hauteur LiDAR contre BD TOPO : corrélation", fmt(K.hauteur_correlation, 2)],
+    ["… écart médian", fmt(K.hauteur_ecart_median_m, 1) + " m"], ["… bâtiments à moins de 3 m d'écart", pct(K.hauteur_part_moins_3m)],
+    ["Canopée LiDAR contre végétation Landsat (rang de Spearman)", fmt(K.canopee_ndvi_spearman, 2)],
+  ].map(([l, v]) => `<tr><td>${l}</td><td class="n">${v}</td></tr>`).join("");
+  document.getElementById("note_controles").textContent = "Deux sources indépendantes doivent concorder avec le LiDAR : la hauteur des bâtiments de la BD TOPO, et l'indice de végétation mesuré par Landsat à 30 m. Le carreau est rattaché aux tuiles qui le couvrent ; un carreau incomplet (bord de mer, tuile manquante) est écarté.";
+}
+function init() {
+  const R = D.resume, M = D.chaleur.complet;
+  document.getElementById("kpis").innerHTML = [
+    [pct(R.canopee), `du sol des quartiers habités couvert d'arbres de plus de 3 m (${fmt(R.carreaux)} carreaux de 200 m)`],
+    [fmt(R.arbres_m2_hab) + " m²", "d'arbres par habitant en moyenne"],
+    [fmt(Math.round(R.habitants_canopee_moins_10 / 1000)) + " 000", `habitants vivent dans un carreau à moins de 10 % de canopée (${pct(R.part_habitants_canopee_moins_10)})`],
+    [deg(M.canopee_10pt, 1), `de température de surface pour 10 points de canopée en plus (de ${fmt(M.bas, 1)} à ${fmt(M.haut, 1)})`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("couches").innerHTML = Object.entries(ECHELLES).map(([k, e]) => `<button data-k="${k}" class="${k === couche ? "actif" : ""}">${e.nom}</button>`).join("");
+  document.querySelectorAll("#couches button").forEach(b => b.onclick = () => { couche = b.dataset.k; document.querySelectorAll("#couches button").forEach(x => x.classList.toggle("actif", x === b)); majCarte(); });
+  ["w_chaleur", "w_ombre", "w_vulnerables", "w_pauvrete", "c_arbres", "c_couronne", "c_plantable"].forEach(id => document.getElementById(id).addEventListener("input", plan));
+  plan(); carteInit(); majCarte(); graphiques(); tables();
+}
+</script>
+</body>
+</html>

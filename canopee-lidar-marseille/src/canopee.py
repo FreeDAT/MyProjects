@@ -106,15 +106,17 @@ def ajouter_relief(d: pd.DataFrame, fichier: Path) -> pd.DataFrame:
 # ---------- Canopée et chaleur ----------
 def modele_chaleur(d: pd.DataFrame) -> dict:
     """Température de surface en fonction de la canopée, à forme urbaine, relief et arrondissement comparables.
-    Coefficients par tranche de 10 points de part du sol ; erreurs types groupées par carré d'un kilomètre (autocorrélation)."""
+    Les parts du sol (arbres, bâti, végétation basse, sol libre) font 100 % : le sol libre sert de référence, si bien que le
+    coefficient de la canopée mesure l'écart associé à 10 points de sol libre remplacés par des arbres, le cas d'une plantation.
+    Erreurs types groupées par carré d'un kilomètre, car les carreaux voisins se ressemblent."""
     import statsmodels.formula.api as smf
-    m = d.dropna(subset=["temperature", "canopee", "emprise", "libre", "hauteur_bati", "altitude", "distance_mer_km"]).copy()
+    m = d.dropna(subset=["temperature", "canopee", "emprise", "bas", "hauteur_bati", "altitude", "distance_mer_km"]).copy()
     m = m[m.qualite]
-    m["canopee10"], m["emprise10"], m["libre10"] = 10 * m.canopee, 10 * m.emprise, 10 * m.libre
+    m["canopee10"], m["emprise10"], m["bas10"] = 10 * m.canopee, 10 * m.emprise, 10 * m.bas
     m["altitude100"], m["mer"] = m.altitude / 100, np.log1p(m.distance_mer_km)
     groupes = m["idcar_1km"].astype("category").cat.codes
-    formules = {"complet": "temperature ~ canopee10 + emprise10 + libre10 + hauteur_bati + altitude100 + mer + C(arrondissement)",
-                "sans_arrondissement": "temperature ~ canopee10 + emprise10 + libre10 + hauteur_bati + altitude100 + mer",
+    formules = {"complet": "temperature ~ canopee10 + emprise10 + bas10 + hauteur_bati + altitude100 + mer + C(arrondissement)",
+                "sans_arrondissement": "temperature ~ canopee10 + emprise10 + bas10 + hauteur_bati + altitude100 + mer",
                 "canopee_seule": "temperature ~ canopee10"}
     out = {}
     for nom, f in formules.items():
@@ -123,7 +125,7 @@ def modele_chaleur(d: pd.DataFrame) -> dict:
         out[nom] = {"canopee_10pt": float(r.params["canopee10"]), "bas": float(ic[0]), "haut": float(ic[1]), "r2": float(r.rsquared), "n": int(r.nobs)}
         if nom == "complet":
             out["coefficients"] = {k: {"valeur": float(r.params[k]), "bas": float(r.conf_int().loc[k, 0]), "haut": float(r.conf_int().loc[k, 1])}
-                                   for k in ["canopee10", "emprise10", "libre10", "hauteur_bati", "altitude100", "mer"]}
+                                   for k in ["canopee10", "emprise10", "bas10", "hauteur_bati", "altitude100", "mer"]}
     q = pd.qcut(m.canopee, 10, labels=False, duplicates="drop")
     out["par_decile_canopee"] = [{"canopee": float(g.canopee.mean()), "temperature": float(g.temperature.mean()), "carreaux": int(len(g))}
                                  for _, g in m.groupby(q)]
@@ -176,6 +178,29 @@ def strategies(d: pd.DataFrame, score: pd.Series, beta: float) -> dict:
 
 
 # ---------- Typologie ----------
+PROTOTYPES = {
+    "Centre dense et faubourgs": {"emprise": 1.5, "densite_log": 1.0, "collectif": 0.7, "canopee": -0.7, "libre": -0.5},
+    "Grands ensembles et résidences de 1946 à 1990": {"p46_90": 1.5, "collectif": 0.8, "hauteur_log": 0.8, "av45": -0.7},
+    "Quartiers récents": {"ap90": 1.5, "p46_90": -0.7, "av45": -0.5},
+    "Noyaux villageois et maisons anciennes": {"av45": 1.5, "collectif": -0.8, "hauteur_log": -0.6},
+    "Collines et pavillons arborés": {"canopee": 1.5, "densite_log": -1.0, "collectif": -1.0, "emprise": -0.8},
+    "Espaces ouverts et zones d'activité": {"libre": 1.5, "densite_log": -1.2, "emprise": -0.5},
+}
+
+
+def nommer(centres: pd.DataFrame) -> list[str]:
+    """Nom de chaque groupe : le prototype de tissu urbain le plus proche de son centre (profil centré réduit), chaque nom
+    servant une fois (affectation hongroise). Les traits mesurés restent affichés à côté du nom."""
+    from scipy.optimize import linear_sum_assignment
+    P = pd.DataFrame(PROTOTYPES).T.reindex(columns=centres.columns).fillna(0.0)
+    P = P.div(np.sqrt((P ** 2).sum(axis=1)), axis=0)
+    score = centres.to_numpy() @ P.to_numpy().T
+    lignes, cols = linear_sum_assignment(-score)
+    noms = [""] * len(centres)
+    for i, j in zip(lignes, cols):
+        noms[i] = P.index[j]
+    return noms
+
 def typologie(d: pd.DataFrame, k: int = TYPES) -> tuple[pd.Series, list[dict]]:
     from sklearn.cluster import KMeans
     from sklearn.preprocessing import StandardScaler
@@ -188,13 +213,14 @@ def typologie(d: pd.DataFrame, k: int = TYPES) -> tuple[pd.Series, list[dict]]:
     taille = pd.Series(km.labels_).value_counts()
     rang = {c: r for r, c in enumerate(taille.index)}            # type 1 = le plus fréquent
     lab = pd.Series([rang[x] for x in km.labels_], index=d.index)
+    noms = nommer(centres)
     profils = []
     for c in taille.index:
         g = d[km.labels_ == c]
         w = g.ind.clip(lower=1)
         cz = centres.loc[c]
         traits = [MOTS[v][0] if cz[v] > 0 else MOTS[v][1] for v in cz.abs().sort_values(ascending=False).index[:3]]
-        profils.append({"type": rang[c] + 1, "description": ", ".join(traits), "carreaux": int(len(g)), "habitants": float(g.ind.sum()),
+        profils.append({"type": rang[c] + 1, "nom": noms[c], "description": ", ".join(traits), "carreaux": int(len(g)), "habitants": float(g.ind.sum()),
                         "centre_z": {v: float(cz[v]) for v in VARIABLES_TYPES},
                         **{v: float(np.average(g[v].fillna(g[v].median() if g[v].notna().any() else 0), weights=w))
                            for v in ["emprise", "hauteur_bati", "canopee", "libre", "collectif", "av45", "p46_90", "ap90", "densite",
@@ -294,7 +320,7 @@ def main() -> None:
     w = q.ind
     resume = {"habitants": float(w.sum()), "carreaux": int(len(q)), "canopee": float(q.arbre.sum() / q.valides.sum()),
               "arbres_m2_hab": float(q.arbre.sum() / w.sum()), "emprise": float(q.bati.sum() / q.valides.sum()),
-              "libre": float(q.libre.sum() / q.valides.sum()), "hauteur_bati": float(q.h_bati.sum() / q.bati_haut.sum()),
+              "libre": float((q.libre * q.valides).sum() / q.valides.sum()), "hauteur_bati": float(q.h_bati.sum() / q.bati_haut.sum()),
               "canopee_mediane_carreau": float(q.canopee.median()),
               "habitants_canopee_moins_10": float(w[q.canopee < 0.10].sum()), "part_habitants_canopee_moins_10": float(w[q.canopee < 0.10].sum() / w.sum())}
     resultats = {"resume": resume, "controles": ctrl, "chaleur": chaleur, "poids": POIDS, "plan": PLAN, "strategies": strat,
@@ -310,7 +336,11 @@ def main() -> None:
 
     rp = r.reset_index(drop=True)
     pj = q.merge(p[["idcar_200m"]].assign(**{f"r_{k}": rp[k].round(3).to_numpy() for k in POIDS}), on="idcar_200m", how="left")
-    web = {**resultats, "carreaux": {
+    xm, ym = float(q.x3035.median()), float(q.y3035.median())
+    lo_c, la_c = VERS_WGS.transform(xm + 100, ym + 100)
+    coins = [[round(float(a - lo_c), 6), round(float(b_ - la_c), 6)] for a, b_ in
+             zip(*VERS_WGS.transform([xm, xm + 200, xm + 200, xm], [ym, ym, ym + 200, ym + 200]))]
+    web = {**resultats, "coins": coins, "carreaux": {
         "lon": pj.lon.round(5).tolist(), "lat": pj.lat.round(5).tolist(), "ind": pj.ind.round(0).tolist(),
         "vulnerables": pj.vulnerables.round(0).tolist(), "valides": pj.valides.round(0).tolist(), "libre_m2": pj.libre_m2.round(0).tolist(),
         "canopee": pj.canopee.round(3).tolist(), "emprise": pj.emprise.round(3).tolist(), "hauteur": pj.hauteur_bati.round(1).tolist(),
@@ -318,7 +348,7 @@ def main() -> None:
         "arbres_m2_hab": pj.arbres_m2_hab.round(1).tolist(), "type": pj["type"].tolist(), "arrondissement": pj.arrondissement.tolist(),
         **{f"r_{k}": pj[f"r_{k}"].tolist() for k in POIDS}}}
     (DOCS / "donnees.json").write_text(json.dumps(propre(web), ensure_ascii=False, separators=(",", ":")))
-    print(json.dumps({"resume": resume, "types": [{k: t[k] for k in ("type", "description", "carreaux", "canopee", "temperature")} for t in profils],
+    print(json.dumps({"resume": resume, "types": [{k: t[k] for k in ("type", "nom", "description", "carreaux", "canopee", "temperature")} for t in profils],
                       "deciles": [{k: x[k] for k in ("decile", "canopee", "arbres_m2_hab", "temperature")} for x in dec]}, ensure_ascii=False, indent=1))
 
 
