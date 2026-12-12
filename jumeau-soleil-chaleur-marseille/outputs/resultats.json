@@ -1,0 +1,71 @@
+{
+ "zone": {
+  "coeur_lambert93": [
+   892800.0,
+   6248700.0,
+   894000.0,
+   6249900.0
+  ],
+  "resolution_m": 1.0,
+  "cellules": 2560000,
+  "batiments_zone": 7873,
+  "part_bati": 0.3715111111111111,
+  "part_arbres": 0.20091111111111112
+ },
+ "controle": {
+  "toits_degages_m2": 201656,
+  "rayonnement_toits_degages": 1660.7198022546172,
+  "pvgis_horizontal": 1691.25,
+  "tmy_global": 1673.845
+ },
+ "toits": {
+  "batiments": 4777,
+  "surface_toits_m2": 533782.0,
+  "surface_favorable_m2": 449566.0,
+  "part_favorable": 0.8422277259255652,
+  "production_mwh": 64617.30133184418,
+  "puissance_kwc": 53947.92,
+  "rendement_kwh_par_kwc": 1089.601498045586,
+  "habitants": 18863.021862276488,
+  "kwh_par_habitant": 3425.6070847837013
+ },
+ "arbres": {
+  "arbres": 600,
+  "rayon_m": 3.0,
+  "hauteur_m": 8.0,
+  "heures_rue_avant": 5.876333236694336,
+  "heures_rue_apres": 5.563346862792969,
+  "part_rue_plus_de_6h_avant": 0.5696478223585053,
+  "part_rue_plus_de_6h_apres": 0.5009809781196404
+ },
+ "chaleur": {
+  "pixels_30m": 1521,
+  "regression": {
+   "n": 1517,
+   "r2": 0.123508755726364,
+   "canopee": {
+    "coef": 0.5011511806996137,
+    "se": 0.34667921907700167
+   },
+   "bati": {
+    "coef": 0.978230507089647,
+    "se": 0.20693664720831653
+   },
+   "ciel_visible": {
+    "coef": 2.4230194640037164,
+    "se": 0.29398137122423196
+   },
+   "constante": -1.3354668477390237
+  },
+  "correlation_lst_soleil_recu": 0.2972736384764207,
+  "canopee_avant": 0.20191394550368907,
+  "canopee_apres": 0.2142238293520345,
+  "refroidissement_moyen_c": 0.0061691128248733944,
+  "refroidissement_max_c": 0.0,
+  "scenes": 51
+ },
+ "rues": {
+  "heures_juillet_moyenne": 5.876333236694336,
+  "ciel_visible_moyen": 0.6571123003959656
+ }
+}
