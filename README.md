@@ -2,11 +2,43 @@
 
 [![Tests](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml/badge.svg)](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml)
 
-**Data Scientist · Data Analyst** : Python, SQL, machine learning, économétrie, données géospatiales et jumeaux numériques.
+**Data Scientist · Data Analyst** : Python, SQL, machine learning, inférence causale, A/B testing, NLP, données géospatiales et jumeaux numériques, appliqués à l'assurance, la banque, le marketing, le retail, l'industrie et la santé.
 
 J'ai 14 ans d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
 Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle (jusqu'à **6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
+
+## Produits data par secteur
+
+Sept produits construits comme dans une entreprise, sur des données réelles : la donnée préparée et contrôlée en SQL, un modèle évalué honnêtement, une décision chiffrée en euros, et souvent une API.
+
+### [Assurance : moteur de tarification automobile](assurance-tarification-auto)
+677 991 contrats réels d'un assureur français. Modèle linéaire généralisé des actuaires contre gradient boosting (Gini **0,292 → 0,319**), grille tarifaire, devis en ligne. Une simulation de marché montre qu'un tarif moins précis fait passer le rapport sinistres / primes de **79 % à 84 %** en un renouvellement, par antisélection.
+`GLM Poisson-Gamma` `LightGBM` `Shapley` `FastAPI` `Docker` `DuckDB` · [Tableau de bord](https://freedat.github.io/MyProjects/assurance-tarification-auto/docs/)
+
+### [Marketing : ce que rapporte vraiment la publicité](marketing-incrementalite)
+Test d'incrémentalité de Criteo, **13,98 millions d'internautes**. Le contrôle d'équilibre révèle un déséquilibre entre groupes : l'effet corrigé (doublement robuste) est de **+50 % d'achats**, contre +59 % en différence brute. Comparer exposés et non exposés surestime l'effet 1,8 fois. Ciblage par uplift (DR-learner) et calcul de rentabilité.
+`A/B testing` `CUPED` `AIPW` `Variable instrumentale` `Uplift` · [Tableau de bord](https://freedat.github.io/MyProjects/marketing-incrementalite/docs/)
+
+### [Banque : détection de fraude à la carte](banque-detection-fraude)
+284 807 paiements réels, découpage chronologique comme en production. Précision moyenne **0,80**, probabilités calibrées et trois règles d'alerte comparées en euros (seuil, capacité de l'équipe, perte attendue) : le coût de la fraude est **divisé par 3,5**. Surveillance de la dérive, API de score en 1 ms.
+`LightGBM` `Calibration` `Coût métier` `PSI` `FastAPI` · [Tableau de bord](https://freedat.github.io/MyProjects/banque-detection-fraude/docs/)
+
+### [Retail : clients et ventes d'un distributeur](retail-clients-ventes)
+**45,8 millions de lignes de tickets** de X5 Retail Group en entrepôt en étoile. Segments RFM, cohortes, et prévision client par client du mois suivant : le chiffre d'affaires total est prévu à **0,7 %** près, contre 13 % d'écart en reconduisant le mois précédent. Un biais de sélection du jeu est détecté et documenté.
+`DuckDB` `Modélisation en étoile` `RFM` `LightGBM Tweedie` · [Tableau de bord](https://freedat.github.io/MyProjects/retail-clients-ventes/docs/)
+
+### [Industrie : maintenance prédictive de turboréacteurs](industrie-maintenance-predictive)
+1 416 moteurs simulés par la NASA, 6 régimes de vol. Durée de vie restante prévue à **14,2 cycles** près (20,4 en régression linéaire), puis politique d'entretien : **−37 %** de coût par cycle de vol face au meilleur entretien à intervalle fixe, 2 pannes sur 709 moteurs.
+`Séries temporelles` `LightGBM` `Validation groupée` `Optimisation` · [Tableau de bord](https://freedat.github.io/MyProjects/industrie-maintenance-predictive/docs/)
+
+### [Santé : le marché du médicament de ville](sante-marche-medicament)
+Open Medic de l'Assurance maladie, substance par substance de 2018 à 2025. Les remboursements passent de **19,1 à 27,3 milliards d'euros** à volume constant. Les baisses de prix (−6,7 milliards) compensent presque la hausse des volumes, et la croissance vient des nouvelles substances (+7,7 milliards). Le sémaglutide passe de 13 à 348 millions d'euros.
+`Analyse de marché` `Prix-volume` `Open Medic` · [Tableau de bord](https://freedat.github.io/MyProjects/sante-marche-medicament/docs/)
+
+### [Service client : tri automatique des messages](service-client-nlp)
+13 083 messages réels de clients d'une banque en ligne, 77 motifs. TF-IDF et modèle de langage (plongements de phrases) combinés : **94,2 %** de motifs justes, **98,2 %** de messages envoyés à la bonne équipe, 88 % traités automatiquement avec 98 % de justesse.
+`NLP` `Plongements de phrases` `TF-IDF` `FastAPI` · [Tableau de bord](https://freedat.github.io/MyProjects/service-client-nlp/docs/)
 
 ## Jumeaux numériques
 
@@ -112,6 +144,6 @@ Extraction quotidienne des données RTE, chargement idempotent, transformations 
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com
