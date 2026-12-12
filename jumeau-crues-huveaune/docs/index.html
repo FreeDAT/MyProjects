@@ -235,7 +235,12 @@ function carte() {
       tiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"] } },
       layers: [{ id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.7, "raster-opacity": 0.9 } }] } });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
-  map.on("load", () => {
+  let pret = false;
+  const demarrer = () => { if (pret) return; pret = true; ajouterCouches(); };
+  map.on("load", demarrer);
+  map.on("idle", demarrer);
+  setTimeout(() => { if (!pret && map.isStyleLoaded()) demarrer(); }, 4000);
+  const ajouterCouches = () => {
     const vide = document.createElement("canvas"); vide.width = vide.height = 1;
     map.addSource("eau", { type: "image", url: vide.toDataURL(), coordinates: IMG.coins });
     map.addLayer({ id: "eau", type: "raster", source: "eau", paint: { "raster-opacity": 0.85, "raster-resampling": "nearest", "raster-fade-duration": 0 } });
@@ -246,7 +251,7 @@ function carte() {
     map.on("click", "bat", e => { const p = e.features[0].properties;
       new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`Touché à partir de <b>${fmt(p.q)} m³/s</b> à Aubagne<br>${fmt(p.log)} logements, ${fmt(p.hab, 0)} habitants estimés`).addTo(map); });
     appliquer(qCourant || 1, enDirect ? "direct" : "manuel");
-  });
+  };
 }
 Promise.all([fetch("donnees.json").then(r => r.json()), fetch("image.json").then(r => r.json())]).then(([d, im]) => {
   D = d; IMG = im; kpis(); scenarios(); courbeExposition(); maxima(); validation(); carte();
