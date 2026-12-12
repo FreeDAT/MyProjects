@@ -39,3 +39,12 @@ def test_deciles_partagent_les_habitants():
 
 def test_json_propre():
     assert C.propre({"a": [np.float64("nan"), np.int64(2)], "b": np.inf}) == {"a": [None, 2], "b": None}
+
+
+def test_sensibilite_bornee():
+    rng = np.random.default_rng(1)
+    n = 60
+    d = pd.DataFrame({"libre_m2": rng.uniform(2000, 20000, n), "valides": 40_000.0, "vulnerables": rng.uniform(5, 200, n), "ind": rng.uniform(50, 900, n),
+                      "temperature": rng.normal(2, 1, n), "canopee": rng.uniform(0, 0.5, n), "surface_ha": 4.0, "pauvrete": rng.uniform(0, 0.5, n)})
+    s = C.sensibilite(d, C.rangs(d), -0.7, tirages=20)
+    assert 0 < s["carreaux_communs_p10"] <= s["carreaux_communs_mediane"] <= 1 and s["gain_relatif_mediane"] > 0

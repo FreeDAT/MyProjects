@@ -126,6 +126,13 @@ def modele_chaleur(d: pd.DataFrame) -> dict:
         if nom == "complet":
             out["coefficients"] = {k: {"valeur": float(r.params[k]), "bas": float(r.conf_int().loc[k, 0]), "haut": float(r.conf_int().loc[k, 1])}
                                    for k in ["canopee10", "emprise10", "bas10", "hauteur_bati", "altitude100", "mer"]}
+    # validation hors échantillon par blocs d'un kilomètre : le modèle prévoit-il des quartiers qu'il n'a pas vus ?
+    from sklearn.model_selection import GroupKFold
+    for nom, f in (("avec_canopee", formules["sans_arrondissement"]), ("sans_canopee", formules["sans_arrondissement"].replace("canopee10 + ", ""))):
+        pred = np.full(len(m), np.nan)
+        for app, tst in GroupKFold(5).split(m, groups=groupes):
+            pred[tst] = smf.ols(f, data=m.iloc[app]).fit().predict(m.iloc[tst])
+        out[f"r2_blocs_{nom}"] = float(1 - ((m.temperature - pred) ** 2).sum() / ((m.temperature - m.temperature.mean()) ** 2).sum())
     q = pd.qcut(m.canopee, 10, labels=False, duplicates="drop")
     out["par_decile_canopee"] = [{"canopee": float(g.canopee.mean()), "temperature": float(g.temperature.mean()), "carreaux": int(len(g))}
                                  for _, g in m.groupby(q)]
@@ -175,6 +182,22 @@ def strategies(d: pd.DataFrame, score: pd.Series, beta: float) -> dict:
               "hasard": np.random.default_rng(GRAINE).permutation(len(d))}
     out = {k: {kk: v for kk, v in planter(d, o, beta).items() if kk != "arbres"} for k, o in ordres.items()}
     return out
+
+
+def sensibilite(d: pd.DataFrame, r: pd.DataFrame, beta: float, tirages: int = 300) -> dict:
+    """Le plan dépend-il des poids ? On tire des poids au hasard (loi de Dirichlet) et on regarde quelle part des carreaux
+    du plan par défaut reste dans le plan, et quelle part de son bénéfice pour les personnes fragiles est conservée."""
+    rng = np.random.default_rng(GRAINE)
+    base = planter(d, np.argsort(-indice(r).to_numpy(), kind="stable"), beta)
+    choisis = base["arbres"] > 0
+    communs, gains = [], []
+    for _ in range(tirages):
+        w = dict(zip(POIDS, rng.dirichlet(np.ones(len(POIDS)))))
+        p = planter(d, np.argsort(-indice(r, w).to_numpy(), kind="stable"), beta)
+        communs.append(float(((p["arbres"] > 0) & choisis).sum() / choisis.sum()))
+        gains.append(p["vulnerables_degres"] / base["vulnerables_degres"])
+    return {"tirages": tirages, "carreaux_communs_mediane": float(np.median(communs)), "carreaux_communs_p10": float(np.quantile(communs, 0.1)),
+            "gain_relatif_mediane": float(np.median(gains)), "gain_relatif_p10": float(np.quantile(gains, 0.1))}
 
 
 # ---------- Typologie ----------
@@ -312,6 +335,8 @@ def main() -> None:
     strat = strategies(p, p.priorite, beta)
     plan = planter(p, np.argsort(-p.priorite.to_numpy(), kind="stable"), beta)
     p["arbres_plan"] = plan.pop("arbres")
+    robustesse = sensibilite(p, r, beta)
+    print(json.dumps(robustesse, indent=1))
     print(json.dumps(strat, indent=1))
 
     q["type"], profils = typologie(q)
@@ -324,7 +349,7 @@ def main() -> None:
               "canopee_mediane_carreau": float(q.canopee.median()),
               "habitants_canopee_moins_10": float(w[q.canopee < 0.10].sum()), "part_habitants_canopee_moins_10": float(w[q.canopee < 0.10].sum() / w.sum())}
     resultats = {"resume": resume, "controles": ctrl, "chaleur": chaleur, "poids": POIDS, "plan": PLAN, "strategies": strat,
-                 "plan_priorite": plan, "types": profils, "deciles": dec, "arrondissements": arr,
+                 "plan_priorite": plan, "sensibilite": robustesse, "types": profils, "deciles": dec, "arrondissements": arr,
                  "variables_types": VARIABLES_TYPES}
     (OUT / "resultats.json").write_text(json.dumps(propre(resultats), ensure_ascii=False, indent=1))
 
