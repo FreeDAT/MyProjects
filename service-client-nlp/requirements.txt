@@ -1,0 +1,10 @@
+numpy
+pandas
+requests
+scipy
+scikit-learn
+fastembed
+fastapi
+httpx
+uvicorn
+pytest

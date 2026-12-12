@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tri automatique des messages clients</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --a:#2457c5; --b:#e07b39; --vert:#1e7a3a; --rouge:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  textarea { width:100%; font:inherit; padding:10px; border:1px solid var(--ligne); border-radius:8px; resize:vertical; }
+  .reponse { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:10px; }
+  .reponse div { border:1px solid var(--ligne); border-radius:8px; padding:10px; } .reponse b { font-size:18px; }
+  .curseurs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 18px; margin-bottom:12px; }
+  .curseurs label { font-size:13px; color:var(--doux); } .curseurs input { width:100%; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; }
+  .exemples button { font:inherit; font-size:13px; margin:0 6px 6px 0; padding:3px 10px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tri automatique des messages clients</h1>
+  <p class="sous">13 083 messages réels de clients d'une banque en ligne, chacun rattaché à l'un de 77 motifs de contact : carte non reçue, virement bloqué, frais inconnus… Le modèle lit le message, reconnaît le motif et l'envoie à l'une des 8 équipes. S'il n'est pas assez sûr, il laisse la main à un conseiller. Les messages sont en anglais.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>Essayez</h2>
+    <textarea id="message" rows="2">I was charged twice for the same payment at the supermarket</textarea>
+    <div class="exemples" id="exemples_rapides"></div>
+    <div class="reponse" id="reponse"></div>
+    <p class="note" id="note_essai"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Qualité sur 3 080 messages jamais vus</h2>
+      <table id="perf"></table>
+      <p class="note" id="note_perf"></p>
+    </section>
+    <section class="bloc">
+      <h2>Par équipe destinataire</h2>
+      <table id="equipes"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Automatiser sans se tromper : le seuil de confiance</h2>
+    <div class="curseurs">
+      <label>Seuil de confiance : <b id="v_seuil"></b><input type="range" id="c_seuil" min="0" max="99" value="73"></label>
+      <label>Messages reçus par jour<input type="number" id="c_jour" value="5000" step="500" style="width:100%;font:inherit;padding:4px 8px;border:1px solid var(--ligne);border-radius:6px"></label>
+      <label>Minutes de lecture et d'orientation par message : <b id="v_min"></b><input type="range" id="c_min" min="1" max="10" value="2"></label>
+    </div>
+    <div class="grille">
+      <svg id="g_cov" viewBox="0 0 520 280"></svg>
+      <div><div class="reponse" id="auto"></div><p class="note">Au-dessus du seuil, le message part directement à l'équipe et reçoit une réponse type ; en dessous, un conseiller le lit. Un seuil plus haut fait moins d'erreurs mais automatise moins.</p></div>
+    </div>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Les confusions les plus fréquentes</h2>
+      <table id="confusions"></table>
+      <p class="note">Motifs proches que le modèle confond. Beaucoup relèvent de la même équipe, ce qui limite l'impact sur le routage.</p>
+    </section>
+    <section class="bloc">
+      <h2>Échantillon de messages de test</h2>
+      <div style="max-height:420px;overflow:auto"><table id="echantillon"></table></div>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note" id="methode">Données : Banking77 (PolyAI, Casanueva et al., 2020), 10 003 messages d'apprentissage et 3 080 de test, 77 motifs regroupés en 8 équipes. Modèle de référence : TF-IDF sur les mots, paires de mots et groupes de 2 à 5 lettres, régression logistique. Modèle de langage : plongements de phrases BAAI/bge-small-en-v1.5 (fastembed, ONNX) et régression logistique ; combinaison des deux. La page utilise une version allégée du modèle TF-IDF, calculée dans le navigateur. API FastAPI de tri. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/service-client-nlp">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => fmt(100 * x, d) + " %";
+const lib = m => m.replace(/[_?]/g, " ").replace(/\s+/g, " ").trim();
+let D, M;
+const NOMS = { tfidf: "TF-IDF + régression logistique", plongements: "Modèle de langage (plongements) + régression logistique", combine: "Les deux combinés" };
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+function classer(t) {
+  const mots = (t.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []), termes = mots.concat(mots.slice(1).map((m, i) => mots[i] + " " + m));
+  const tf = {}; termes.forEach(m => { if (M.idf[m] !== undefined) tf[m] = (tf[m] || 0) + 1; });
+  const x = {}; let n2 = 0; for (const [m, c] of Object.entries(tf)) { x[m] = (1 + Math.log(c)) * M.idf[m]; n2 += x[m] * x[m]; }
+  const norme = Math.sqrt(n2) || 1, s = M.intercept.slice();
+  for (const [m, v] of Object.entries(x)) for (const [k, w] of M.poids[m]) s[k] += w * v / norme;
+  const mx = Math.max(...s), e = s.map(v => Math.exp(v - mx)), z = e.reduce((a, b) => a + b, 0);
+  return e.map((v, k) => [M.classes[k], v / z]).sort((a, b) => b[1] - a[1]);
+}
+function essai() {
+  const t = document.getElementById("message").value.trim(); if (!t) return;
+  const r = classer(t), [motif, p] = r[0], seuil = +c_seuil.value / 100, auto = p >= seuil;
+  document.getElementById("reponse").innerHTML = `<div><span class="note">Motif reconnu</span><br><b>${lib(motif)}</b></div><div><span class="note">Équipe</span><br><b>${M.equipe_de[motif]}</b></div>` +
+    `<div><span class="note">Confiance</span><br><b>${pct(p, 0)}</b></div><div><span class="note">Décision au seuil de ${pct(seuil, 0)}</span><br><b style="color:${auto ? "var(--vert)" : "var(--b)"}">${auto ? "traitement automatique" : "conseiller"}</b></div>`;
+  document.getElementById("note_essai").innerHTML = "Autres motifs possibles : " + r.slice(1, 3).map(([m, q]) => `${lib(m)} (${pct(q, 0)})`).join(", ") + `. Version allégée du modèle, calculée dans votre navigateur (${pct(D.navigateur.exactitude, 1)} d'exactitude sur les messages de test).`;
+}
+function tables() {
+  const P = D.performance, B = P[D.meilleur], S = D.seuil_98;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(D.controles.messages_apprentissage + D.controles.messages_test), "messages, 77 motifs, 8 équipes"], [pct(B.exactitude, 1), "de motifs justes avec le meilleur modèle"],
+    [pct(B.exactitude_equipe, 1), "de messages envoyés à la bonne équipe"], [pct(S.couverture, 0), "des messages traités automatiquement avec " + pct(S.exactitude, 0) + " de justesse"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("perf").innerHTML = "<tr><th>Modèle</th><th class='n'>Motif juste</th><th class='n'>F1 moyen</th><th class='n'>Bonne équipe</th></tr>" +
+    Object.entries(P).map(([k, v]) => `<tr><td>${k === D.meilleur ? "<b>" + NOMS[k] + "</b>" : NOMS[k]}</td><td class="n">${pct(v.exactitude, 1)}</td><td class="n">${fmt(v.f1_macro, 3)}</td><td class="n">${pct(v.exactitude_equipe, 1)}</td></tr>`).join("");
+  document.getElementById("note_perf").innerHTML = `Messages courts (${fmt(D.longueur_mediane_mots)} mots en médiane) et 77 motifs parfois très proches : se tromper de motif ne veut pas dire se tromper d'équipe.` + (D.plongements ? ` Modèle de langage : ${D.plongements}.` : " Le modèle de langage n'a pas pu être téléchargé lors de ce calcul.");
+  document.getElementById("equipes").innerHTML = "<tr><th>Équipe</th><th class='n'>Messages de test</th><th class='n'>Bonne équipe</th><th class='n'>Bon motif</th></tr>" +
+    D.par_equipe.map(e => `<tr><td>${e.equipe}</td><td class="n">${fmt(e.messages)}</td><td class="n">${pct(e.routage, 1)}</td><td class="n">${pct(e.motif, 1)}</td></tr>`).join("");
+  document.getElementById("confusions").innerHTML = "<tr><th>Motif réel</th><th>Pris pour</th><th class='n'>Messages</th></tr>" +
+    D.confusions.map(c => `<tr><td>${lib(c.vrai)}</td><td>${lib(c.predit)} ${D.equipe_de[c.vrai] === D.equipe_de[c.predit] ? "<span class='badge' style='background:#e3f1e7;color:var(--vert)'>même équipe</span>" : "<span class='badge' style='background:#fbe3e1;color:var(--rouge)'>autre équipe</span>"}</td><td class="n">${c.messages}</td></tr>`).join("");
+  document.getElementById("echantillon").innerHTML = "<tr><th>Message</th><th>Motif prévu</th><th class='n'>Confiance</th></tr>" +
+    D.exemples.map(e => `<tr><td>${e.texte.replace(/</g, "&lt;")}</td><td style="color:${e.vrai === e.predit ? "inherit" : "var(--rouge)"}">${lib(e.predit)}${e.vrai === e.predit ? "" : "<br><span class='note'>réel : " + lib(e.vrai) + "</span>"}</td><td class="n">${pct(e.confiance, 0)}</td></tr>`).join("");
+  const rapides = ["My new card still hasn't arrived", "Someone used my card in another country", "Why was I charged a fee for my transfer?", "The ATM gave me less cash than I asked for", "How do I verify my identity?"];
+  document.getElementById("exemples_rapides").innerHTML = rapides.map(t => `<button>${t}</button>`).join("");
+  document.querySelectorAll("#exemples_rapides button").forEach(b => b.onclick = () => { document.getElementById("message").value = b.textContent; essai(); });
+}
+function automatisation() {
+  const s = +c_seuil.value / 100, jour = +c_jour.value, mn = +c_min.value; v_seuil.textContent = pct(s, 0); v_min.textContent = mn + " min";
+  const C = D.couverture, r = C.reduce((a, b) => Math.abs(b.seuil - s) < Math.abs(a.seuil - s) ? b : a);
+  const W = 520, H = 280, g = 48, b = 36, d = 12, x = v => g + v * (W - g - 14); let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v, 0));
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k / 4)}" y="${H - b + 15}" text-anchor="middle">${pct(k / 4, 0)}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">seuil de confiance</text>`;
+  h += `<polyline fill="none" stroke="var(--a)" stroke-width="2" points="${C.map(c => `${x(c.seuil)},${y(c.couverture)}`).join(" ")}"/>`;
+  h += `<polyline fill="none" stroke="var(--vert)" stroke-width="2" points="${C.filter(c => c.exactitude !== null).map(c => `${x(c.seuil)},${y(c.exactitude)}`).join(" ")}"/>`;
+  h += `<line x1="${x(s)}" x2="${x(s)}" y1="${d}" y2="${H - b}" stroke="var(--texte)" stroke-dasharray="3 3"/>`;
+  h += `<text x="${g + 6}" y="${y(0.12)}" style="fill:var(--a)">part traitée automatiquement</text><text x="${g + 6}" y="${y(0.86)}" style="fill:var(--vert)">justesse des traitements automatiques</text>`;
+  document.getElementById("g_cov").innerHTML = h;
+  const auto = jour * r.couverture, erreurs = auto * (1 - (r.exactitude || 0)), heures = auto * mn / 60;
+  document.getElementById("auto").innerHTML = `<div><span class="note">Traités automatiquement</span><br><b>${pct(r.couverture, 0)}</b><br><span class="note">${fmt(auto)} messages par jour</span></div>` +
+    `<div><span class="note">Justesse de ces traitements</span><br><b>${pct(r.exactitude, 1)}</b><br><span class="note">${fmt(erreurs)} erreurs par jour à rattraper</span></div>` +
+    `<div><span class="note">Temps de conseiller économisé</span><br><b>${fmt(heures)} h / jour</b><br><span class="note">soit ${fmt(heures / 7, 1)} postes à temps plein</span></div>`;
+  essai();
+}
+Promise.all([fetch("donnees.json").then(r => r.json()), fetch("modele.json").then(r => r.json())]).then(([d, m]) => {
+  D = d; M = m; tables();
+  document.getElementById("c_seuil").value = Math.round(100 * D.seuil_98.seuil);
+  ["c_seuil", "c_jour", "c_min"].forEach(id => document.getElementById(id).addEventListener("input", automatisation));
+  document.getElementById("message").addEventListener("input", essai); automatisation();
+});
+</script>
+</body>
+</html>
