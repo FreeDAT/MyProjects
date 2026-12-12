@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumeau numérique d'un quartier de Marseille : soleil et chaleur</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  #carte { height:640px; border-radius:8px; border:1px solid var(--ligne); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:12px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:6px; min-height:18px; }
+  .legende i { display:inline-block; width:18px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jumeau numérique d'un quartier de Marseille : soleil et chaleur</h1>
+  <p class="sous">Saint-Mauront et la Belle de Mai, dans le 3e arrondissement : le carré de 1,2 km le plus chaud et le plus modeste de Marseille d'après le projet « îlots de chaleur ». Chaque mètre carré du quartier est reconstruit en 3D à partir du LiDAR HD de l'IGN, puis le soleil d'une année type y est rejoué heure par heure : ombres, énergie reçue par les toits, rues écrasées de soleil en juillet, et ce que changeraient des panneaux solaires ou 600 arbres.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="couches"></div>
+    <div class="outils" id="ombres_outils" style="display:none"><button data-j="2025-06-21" class="actif">21 juin</button><button data-j="2025-12-21">21 décembre</button>
+      <input type="range" id="heure" min="0" max="13" value="6" style="flex:1"><b id="heure_txt"></b></div>
+    <div id="carte"></div>
+    <div class="legende" id="legende"></div>
+    <p class="note">Faites pivoter la carte (clic droit ou deux doigts) pour voir le quartier en relief. Un clic sur un bâtiment donne le soleil reçu par son toit et sa production solaire possible.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Toits : l'énergie qui tombe sur le quartier</h2>
+      <table id="toits"></table>
+      <p class="note" id="note_toits"></p>
+    </section>
+    <section class="bloc">
+      <h2>Rues : le soleil de juillet, avec et sans arbres</h2>
+      <table id="rues"></table>
+      <p class="note" id="note_rues"></p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Chaleur au sol : ce que montrent les satellites</h2>
+      <table id="chaleur"></table>
+      <p class="note" id="note_chaleur"></p>
+    </section>
+    <section class="bloc">
+      <h2>Contrôle contre PVGIS</h2>
+      <table id="controle"></table>
+      <p class="note">PVGIS, l'outil de référence de la Commission européenne, donne l'énergie reçue par une surface horizontale dégagée à cet endroit. Les toits que le jumeau trouve entièrement dégagés doivent recevoir la même chose : c'est un contrôle du calcul du soleil, sans ombre.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Modèle numérique de surface, de terrain et de hauteur LiDAR HD de l'IGN à 1 m (Géoplateforme), bâtiments de la BD TOPO, avec 200 m de marge autour du quartier pour les ombres portées. Horizon de chaque cellule dans 72 directions jusqu'à 200 m, depuis le toit pour les bâtiments et à 1,5 m du sol ailleurs (code compilé avec Numba). Soleil : position calculée heure par heure (formules de la NOAA) sur l'année météorologique type de PVGIS ; rayonnement direct reçu quand le soleil passe au-dessus de l'horizon, diffus pondéré par la part de ciel visible ; toits traités comme horizontaux. Toits favorables : au moins 1 100 kWh/m² par an ; production : 60 % de la surface favorable couverte de panneaux de 200 Wc/m², rendement tiré de PVGIS. Rues : heures de plein soleil par jour en juillet entre 10 h et 18 h, rayonnement direct supérieur à 200 W/m². Chaleur : température de surface Landsat 8 et 9 des étés 2022 à 2025, écart à la médiane du carré pour chaque scène, à 30 m, régressée sur la part d'arbres, de bâti et de ciel visible (erreurs-types robustes ; pixels voisins non indépendants, l'incertitude réelle est plus grande). Scénario : 600 arbres de 8 m de haut et 6 m de couronne, à 9 m les uns des autres et à 3 m des façades, sur les cellules de rue les plus exposées ; ombres recalculées. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-soleil-chaleur-marseille">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 0) => fmt(x * 100, d) + " %";
+let D, IMG, map, couche = "ombres", jour = "2025-06-21";
+const ROUGE = ["step", ["get", "r"], "#313695", 600, "#4575b4", 900, "#abd9e9", 1100, "#fee090", 1300, "#f46d43", 1500, "#a50026"];
+const COUCHES = {
+  ombres: { nom: "Ombres heure par heure", leg: [["#111827", "à l'ombre"]] },
+  rayonnement: { nom: "Soleil reçu sur l'année", img: "rayonnement.png", leg: [["#313695", "< 600"], ["#4575b4", "600-900"], ["#abd9e9", "900-1 100"], ["#fee090", "1 100-1 300"], ["#f46d43", "1 300-1 500"], ["#a50026", "> 1 500 kWh/m²/an"]] },
+  rues: { nom: "Rues en juillet", img: "rues_juillet.png", leg: [["#1e40af", "< 1 h"], ["#60a5fa", "1-2 h"], ["#fde68a", "2-4 h"], ["#fb923c", "4-6 h"], ["#dc2626", "6-7 h"], ["#7f1d1d", "> 7 h de plein soleil par jour"]] },
+  arbres: { nom: "Avec 600 arbres", img: "rues_juillet_arbres.png", leg: [["#1e40af", "< 1 h"], ["#60a5fa", "1-2 h"], ["#fde68a", "2-4 h"], ["#fb923c", "4-6 h"], ["#dc2626", "6-7 h"], ["#7f1d1d", "> 7 h"], ["#15803d", "arbre planté"]] },
+  chaleur: { nom: "Chaleur au sol (Landsat)", img: "chaleur.png", leg: [["#0050ff", "plus frais"], ["#ff50ff", "médiane du quartier"], ["#ff5000", "plus chaud (écart de ±3 °C)"]] },
+};
+function heures() { return (IMG.ombres || {})[jour] || []; }
+function imageCourante() {
+  if (couche !== "ombres") return COUCHES[couche].img;
+  const H = heures(), h = H[Math.min(+document.getElementById("heure").value, H.length - 1)];
+  document.getElementById("heure_txt").textContent = h + " h";
+  return `ombre_${jour.slice(5, 7)}_${String(h).padStart(2, "0")}.png`;
+}
+function afficher() {
+  document.querySelectorAll("#couches button").forEach(b => b.classList.toggle("actif", b.dataset.k === couche));
+  document.getElementById("ombres_outils").style.display = couche === "ombres" ? "" : "none";
+  const H = heures(); document.getElementById("heure").max = Math.max(0, H.length - 1);
+  if (map && map.getSource("calque")) map.getSource("calque").updateImage({ url: imageCourante(), coordinates: IMG.coins });
+  if (map && map.getLayer("arbres")) map.setLayoutProperty("arbres", "visibility", couche === "arbres" ? "visible" : "none");
+  if (map && map.getLayer("bat")) map.setPaintProperty("bat", "fill-extrusion-color", couche === "rayonnement" ? ROUGE : "#e5e7eb");
+  document.getElementById("legende").innerHTML = COUCHES[couche].leg.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("") + (couche === "rayonnement" ? "<span>(toits colorés de la même façon)</span>" : "");
+}
+function carte() {
+  const c = IMG.coins, centre = [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2];
+  map = new maplibregl.Map({ container: "carte", center: centre, zoom: 15.4, pitch: 55, bearing: -20, maxPitch: 75,
+    style: { version: 8, sources: { plan: { type: "raster", tileSize: 256, attribution: "© IGN, Plan IGN",
+      tiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"] } },
+      layers: [{ id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.8, "raster-opacity": 0.75 } }] } });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
+  map.on("load", () => {
+    map.addSource("calque", { type: "image", url: imageCourante(), coordinates: IMG.coins });
+    map.addLayer({ id: "calque", type: "raster", source: "calque", paint: { "raster-opacity": 0.85, "raster-resampling": "nearest", "raster-fade-duration": 0 } });
+    map.addSource("arbres", { type: "geojson", data: "arbres.geojson" });
+    map.addLayer({ id: "arbres", type: "circle", source: "arbres", layout: { visibility: "none" }, paint: { "circle-color": "#15803d", "circle-radius": ["interpolate", ["linear"], ["zoom"], 14, 1.5, 18, 8], "circle-stroke-color": "#fff", "circle-stroke-width": 0.5 } });
+    map.addSource("bat", { type: "geojson", data: "batiments.geojson" });
+    map.addLayer({ id: "bat", type: "fill-extrusion", source: "bat", paint: { "fill-extrusion-color": "#e5e7eb", "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.92 } });
+    map.on("click", "bat", e => { const p = e.features[0].properties;
+      new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`Toit de ${fmt(p.s)} m², ${fmt(p.r)} kWh/m² par an en moyenne<br>${fmt(p.f)} m² favorables aux panneaux : ${fmt(p.p, 1)} MWh par an possibles<br>${fmt(p.hab, 0)} habitants estimés`).addTo(map); });
+    afficher();
+  });
+}
+function tableaux() {
+  const T = D.toits, A = D.arbres, C = D.chaleur, R = C.regression, K = D.controle;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(T.production_mwh / 1000, 1) + " GWh", `d'électricité solaire possible par an sur les toits du quartier, soit ${fmt(T.kwh_par_habitant)} kWh par habitant`],
+    [pct(T.part_favorable), `de la surface des toits reçoit au moins 1 100 kWh/m² par an (${fmt(T.surface_favorable_m2 / 1e4, 1)} ha)`],
+    [fmt(A.heures_rue_avant, 1) + " h → " + fmt(A.heures_rue_apres, 1) + " h", `de plein soleil par jour en juillet dans une rue moyenne, aujourd'hui puis avec ${fmt(A.arbres)} arbres`],
+    [fmt(C.refroidissement_moyen_c, 1) + " °C", `d'écart de température de surface estimé en moyenne avec ces arbres (canopée de ${pct(C.canopee_avant, 1)} à ${pct(C.canopee_apres, 1)})`],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  const ligne = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+  document.getElementById("toits").innerHTML = [
+    ["Bâtiments du quartier", fmt(T.batiments)], ["Surface de toits", fmt(T.surface_toits_m2 / 1e4, 1) + " ha"],
+    ["Surface favorable (≥ 1 100 kWh/m²/an)", fmt(T.surface_favorable_m2 / 1e4, 1) + " ha (" + pct(T.part_favorable) + ")"],
+    ["Puissance installable", fmt(T.puissance_kwc / 1000, 1) + " MWc"], ["Production possible", fmt(T.production_mwh) + " MWh/an"],
+    ["Habitants estimés", fmt(T.habitants)], ["Production par habitant", fmt(T.kwh_par_habitant) + " kWh/an"]].map(([a, b]) => ligne(a, b)).join("");
+  document.getElementById("note_toits").textContent = `Production par kWc installé sur un toit typique du quartier : ${fmt(T.rendement_kwh_par_kwc)} kWh par an. Les toits ombragés par leurs voisins, nombreux dans ce tissu de faubourg, sont écartés.`;
+  document.getElementById("rues").innerHTML = [
+    ["Plein soleil par jour en juillet, rue moyenne", fmt(A.heures_rue_avant, 1) + " h"],
+    [`Avec ${fmt(A.arbres)} arbres`, fmt(A.heures_rue_apres, 1) + " h"],
+    ["Part des rues au soleil 6 h ou plus par jour", pct(A.part_rue_plus_de_6h_avant) + " → " + pct(A.part_rue_plus_de_6h_apres)],
+    ["Part de ciel visible depuis la rue", pct(D.rues.ciel_visible_moyen)]].map(([a, b]) => ligne(a, b)).join("");
+  document.getElementById("note_rues").textContent = "Les arbres sont placés là où la rue est le plus longtemps au soleil, à 9 m les uns des autres et à 3 m au moins des façades, sans tenir compte des réseaux enterrés ni de la largeur réelle des trottoirs : c'est un ordre de grandeur, pas un plan de plantation.";
+  const coef = k => `${R[k].coef >= 0 ? "+" : ""}${fmt(R[k].coef / 10, 2)} °C (± ${fmt(1.96 * R[k].se / 10, 2)})`;
+  document.getElementById("chaleur").innerHTML = [
+    ["Pixels Landsat de 30 m dans le quartier", fmt(C.pixels_30m)], ["Scènes d'été exploitées (2022-2025)", fmt(C.scenes)],
+    ["Effet de 10 points d'arbres en plus", coef("canopee")], ["Effet de 10 points de bâti en plus", coef("bati")],
+    ["Effet de 10 points de ciel visible en plus", coef("ciel_visible")], ["Part de la variation expliquée (R²)", fmt(R.r2, 2)],
+    ["Corrélation chaleur au sol et soleil reçu (jumeau)", fmt(C.correlation_lst_soleil_recu, 2)]].map(([a, b]) => ligne(a, b)).join("");
+  document.getElementById("note_chaleur").textContent = "Écart de température de surface à la médiane du quartier, régressé sur la composition de chaque pixel de 30 m. L'effet des arbres sert à chiffrer le scénario de plantation. La bande thermique de Landsat est mesurée à 100 m puis rééchantillonnée : les pixels voisins se ressemblent, l'incertitude réelle dépasse l'intervalle affiché.";
+  document.getElementById("controle").innerHTML = [
+    ["Toits entièrement dégagés", fmt(K.toits_degages_m2) + " m²"], ["Soleil reçu selon le jumeau (médiane)", fmt(K.rayonnement_toits_degages) + " kWh/m²/an"],
+    ["Surface horizontale selon PVGIS", fmt(K.pvgis_horizontal) + " kWh/m²/an"], ["Année type utilisée", fmt(K.tmy_global) + " kWh/m²/an"]].map(([a, b]) => ligne(a, b)).join("");
+}
+document.querySelectorAll("#ombres_outils button").forEach(b => b.onclick = () => { jour = b.dataset.j; document.querySelectorAll("#ombres_outils button").forEach(x => x.classList.toggle("actif", x === b)); afficher(); });
+document.getElementById("heure").oninput = afficher;
+Promise.all([fetch("donnees.json").then(r => r.json()), fetch("image.json").then(r => r.json())]).then(([d, im]) => {
+  D = d; IMG = im;
+  document.getElementById("couches").innerHTML = Object.entries(COUCHES).map(([k, c]) => `<button data-k="${k}">${c.nom}</button>`).join("");
+  document.querySelectorAll("#couches button").forEach(b => b.onclick = () => { couche = b.dataset.k; afficher(); });
+  tableaux(); carte(); afficher();
+}).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+</script>
+</body>
+</html>
