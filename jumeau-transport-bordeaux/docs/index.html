@@ -82,7 +82,7 @@
 
   <section class="bloc">
     <h2>Méthode</h2>
-    <p class="note">Horaires théoriques : GTFS de TBM. Temps réel : flux GTFS-RT publiés par Bordeaux Métropole (positions des véhicules et prévisions de passage), lus toutes les 30 secondes pendant trois heures chaque matin dans GitHub Actions. Pour chaque course en cours, le flux donne l'heure de passage à tous ses arrêts, réalisée pour les arrêts déjà desservis : un arrêt dont l'heure était passée lors de sa dernière apparition dans le flux compte comme desservi à cette heure. À l'heure : au plus 1 minute d'avance et 5 minutes de retard. Temps de trajet : Connection Scan Algorithm, avec 600 m de marche au plus pour rejoindre un arrêt et 250 m en correspondance, depuis six pôles, départs toutes les 10 minutes pendant la période capturée (au plus 90 minutes), vers les carreaux habités de 200 m de l'Insee (Filosofi 2021). Réseau réel : horaires théoriques décalés du retard observé, courses annoncées supprimées retirées. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-transport-bordeaux">dépôt GitHub</a>.</p>
+    <p class="note">Horaires théoriques : GTFS de TBM. Temps réel : flux GTFS-RT publiés par Bordeaux Métropole (positions des véhicules et prévisions de passage), lus toutes les 30 secondes dans GitHub Actions, chaque matin pendant trois heures ou à la demande. Pour chaque course en cours, le flux donne l'heure de passage à tous ses arrêts, réalisée pour les arrêts déjà desservis : un arrêt dont l'heure était passée lors de sa dernière apparition dans le flux compte comme desservi à cette heure. À l'heure : au plus 1 minute d'avance et 5 minutes de retard. Temps de trajet : Connection Scan Algorithm, avec 600 m de marche au plus pour rejoindre un arrêt et 250 m en correspondance, depuis six pôles, départs toutes les 10 minutes pendant la période capturée (au plus 90 minutes), vers les carreaux habités de 200 m de l'Insee (Filosofi 2021). Réseau réel : horaires théoriques décalés du retard observé, courses annoncées supprimées retirées. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-transport-bordeaux">dépôt GitHub</a>.</p>
   </section>
 </main>
 <script>
@@ -211,9 +211,13 @@ function kpis() {
   const J = D.jumeau || {}, tram = (D.ponctualite_mode || []).find(x => x.mode === "tram"), bus = (D.ponctualite_mode || []).find(x => x.mode === "bus"), C = J.coupure;
   document.getElementById("kpis").innerHTML = [
     [`<span id="kpi_direct">…</span>`, "véhicules en circulation en ce moment, lus en direct sur les flux de TBM"],
-    [tram ? pct(tram.a_l_heure) : "–", `des passages de tram à l'heure${bus ? `, ${pct(bus.a_l_heure)} pour les bus` : ""} (${fmt(D.volumes.passages)} passages observés en ${D.volumes.jours} matinée${D.volumes.jours > 1 ? "s" : ""})`],
+    [tram ? pct(tram.a_l_heure) : "–", `des passages de tram à l'heure${bus ? `, ${pct(bus.a_l_heure)} pour les bus` : ""} (${fmt(D.volumes.passages)} passages observés en ${D.volumes.captures} capture${D.volumes.captures > 1 ? "s" : ""})`],
     [J.temps_reel_min !== undefined ? (J.temps_reel_min - J.temps_prevu_min >= 0 ? "+" : "") + fmt(J.temps_reel_min - J.temps_prevu_min, 1) + " min" : "–", `sur le temps moyen pour rejoindre les quartiers depuis six pôles : ${fmt(J.temps_prevu_min, 1)} min prévues, ${fmt(J.temps_reel_min, 1)} min réelles (${J.jour || ""})`],
-    [C ? fmt(C.habitants_plus_5_min >= 1000 ? Math.round(C.habitants_plus_5_min / 100) * 100 : C.habitants_plus_5_min) : "–", C ? `habitants perdraient plus de 5 minutes si le tram A était coupé sur le pont de Pierre (${fmt(C.ecart_moyen_touches_min, 1)} min en moyenne pour eux)` : "scénario de coupure non calculé"],
+    (() => {
+      if (!C || !J.poles_prevu) return ["–", "scénario de coupure non calculé"];
+      const ec = Object.entries(C.poles).map(([p, v]) => [p, v - J.poles_prevu[p]]).sort((a, b) => b[1] - a[1])[0];
+      return ["+" + fmt(C.temps_min - J.temps_prevu_min, 1) + " min", `en moyenne si le tram A était coupé sur le pont de Pierre ; +${fmt(ec[1], 1)} min depuis ${ec[0]}` + (C.habitants_plus_5_min ? ` (${fmt(C.habitants_plus_5_min >= 1000 ? Math.round(C.habitants_plus_5_min / 100) * 100 : C.habitants_plus_5_min)} habitants perdent plus de 5 min)` : "")];
+    })(),
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
 }
 function tableLignes() {

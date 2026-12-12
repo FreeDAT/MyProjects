@@ -51,7 +51,7 @@ Saint-Mauront et la Belle de Mai reconstruits mètre par mètre (**2,6 millions 
 `LiDAR HD` `Numba` `Ombres portées` `PVGIS` `Landsat` `MapLibre 3D` · [Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-soleil-chaleur-marseille/docs/)
 
 ### [Jumeau du réseau TBM en temps réel](jumeau-transport-bordeaux)
-Les trams et bus de Bordeaux Métropole : horaires théoriques (GTFS) et flux temps réel (GTFS-RT) lus toutes les 30 secondes dans GitHub Actions. Ponctualité, propagation des retards, régularité des trams, réseau prévu contre réseau réel (Connection Scan Algorithm) et coupure du tram A sur le pont de Pierre. La carte décode elle-même les flux protobuf pour suivre les véhicules en direct.
+Les trams et bus de Bordeaux Métropole : horaires théoriques (GTFS) et flux temps réel (GTFS-RT) lus toutes les 30 secondes dans GitHub Actions. Sur 28 000 passages observés, **88 % des trams et 84 % des bus sont à l'heure** ; le retard double le long des courses de bus et les trams D arrivent par paquets. Réseau prévu contre réseau réel pour 782 000 habitants (Connection Scan Algorithm) ; une coupure du tram A sur le pont de Pierre allonge les trajets de 2,7 min au départ de Stalingrad. La carte décode elle-même les flux protobuf pour suivre les véhicules en direct.
 `GTFS-RT` `Protobuf` `Connection Scan Algorithm` `Simulation` · [Tableau de bord](https://freedat.github.io/MyProjects/jumeau-transport-bordeaux/docs/)
 
 ## Données massives : des milliards de lignes avec DuckDB
