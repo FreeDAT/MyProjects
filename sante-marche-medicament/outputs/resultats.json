@@ -30,97 +30,97 @@
  "marche": [
   {
    "annee": 2018,
-   "rem": 19090778492.190002,
+   "rem": 19090778492.19,
    "bse": 22615475676.079998,
    "boites": 2296735972.0,
-   "substances": 1106.0
+   "substances": 1024.0
   },
   {
    "annee": 2019,
-   "rem": 18870353541.760002,
+   "rem": 18870353541.76,
    "bse": 22212975104.66,
    "boites": 2268912965.0,
-   "substances": 1089.0
+   "substances": 1008.0
   },
   {
    "annee": 2020,
    "rem": 19128295615.75,
-   "bse": 22175348693.320004,
+   "bse": 22175348693.32,
    "boites": 2200368959.0,
-   "substances": 1110.0
+   "substances": 1028.0
   },
   {
    "annee": 2021,
-   "rem": 20668085306.670002,
+   "rem": 20668085306.67,
    "bse": 23820563399.11,
    "boites": 2251494090.0,
-   "substances": 1118.0
+   "substances": 1040.0
   },
   {
    "annee": 2022,
-   "rem": 22601938711.710003,
-   "bse": 25932957490.609997,
+   "rem": 22601938711.71,
+   "bse": 25932957490.61,
    "boites": 2334298220.0,
-   "substances": 1116.0
+   "substances": 1041.0
   },
   {
    "annee": 2023,
    "rem": 24360417344.98,
-   "bse": 27829430566.840004,
+   "bse": 27829430566.84,
    "boites": 2316543711.0,
-   "substances": 1132.0
+   "substances": 1059.0
   },
   {
    "annee": 2024,
    "rem": 25950373223.78,
    "bse": 29576158929.16,
    "boites": 2335920805.0,
-   "substances": 1145.0
+   "substances": 1071.0
   },
   {
    "annee": 2025,
-   "rem": 27349536019.619995,
+   "rem": 27349536019.62,
    "bse": 31282451111.81,
    "boites": 2296104875.0,
-   "substances": 1145.0
+   "substances": 1073.0
   }
  ],
  "projection_marche": {
   "annee": 2026,
-  "valeur": 29305485501.724674,
-  "bas": 28178935112.523495,
-  "haut": 30477073638.957905,
-  "croissance_tendance": 0.06558272062886461
+  "valeur": 29305485501.72457,
+  "bas": 28178935112.523396,
+  "haut": 30477073638.957798,
+  "croissance_tendance": 0.06558272062886727
  },
  "croissance_annuelle_marche": 0.05269790982711986,
  "concentration": {
-  "top10": 0.19943877299296822,
-  "top50": 0.47846532630105726,
-  "substances": 1145
+  "top10": 0.1994387729929682,
+  "top50": 0.4808745225394406,
+  "substances": 1073
  },
  "prix_volume": {
   "debut": 2018,
   "fin": 2025,
   "rem_debut": 19090778492.19,
   "rem_fin": 27349536019.62,
-  "volume": 6663162873.516781,
-  "prix": -5704513323.976782,
-  "entrees": 9777216928.42,
-  "sorties": -2477108950.5299997,
-  "substances_entrees": 227,
-  "substances_sorties": 188
+  "volume": 8127908795.522557,
+  "prix": -7062864168.752557,
+  "entrees": 7395613625.799999,
+  "sorties": -201900725.14000002,
+  "substances_entrees": 168,
+  "substances_sorties": 119
  },
  "prix_volume_recent": {
   "debut": 2024,
   "fin": 2025,
   "rem_debut": 25950373223.78,
   "rem_fin": 27349536019.62,
-  "volume": 2502057715.364587,
-  "prix": -1189887150.1545873,
-  "entrees": 95966666.64000002,
-  "sorties": -8974436.01,
-  "substances_entrees": 23,
-  "substances_sorties": 23
+  "volume": 2600954193.4442472,
+  "prix": -1288789326.7142472,
+  "entrees": 95966084.74000001,
+  "sorties": -8968155.629999999,
+  "substances_entrees": 22,
+  "substances_sorties": 20
  },
  "top": [
   {
@@ -128,7 +128,7 @@
    "nom": "Tafamidis",
    "classe": "N07",
    "rem": 1071300241.12,
-   "part": 0.039170691610690256,
+   "part": 0.03917069161069025,
    "rem_debut": 14974655.08,
    "croissance_annuelle": 0.8405021930362246,
    "consommants": 15479.0,
@@ -139,7 +139,7 @@
    "nom": "Apixaban",
    "classe": "B01",
    "rem": 885426944.11,
-   "part": 0.03237447770502625,
+   "part": 0.032374477705026244,
    "rem_debut": 292839923.94,
    "croissance_annuelle": 0.17124045340822658,
    "consommants": 1853403.0,
@@ -172,7 +172,7 @@
    "nom": "Ivacaftor + tezacaftor + elexacaftor",
    "classe": "R07",
    "rem": 473329536.27,
-   "part": 0.017306675182001005,
+   "part": 0.017306675182001,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 5257.0,
@@ -194,7 +194,7 @@
    "nom": "Enzalutamide",
    "classe": "L02",
    "rem": 403071116.6,
-   "part": 0.014737767993974195,
+   "part": 0.014737767993974193,
    "rem_debut": 203071207.38,
    "croissance_annuelle": 0.10289287863753782,
    "consommants": 17992.0,
@@ -205,7 +205,7 @@
    "nom": "Dapagliflozine",
    "classe": "A10",
    "rem": 388476381.6,
-   "part": 0.014204130604676986,
+   "part": 0.014204130604676984,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 1254543.0,
@@ -216,7 +216,7 @@
    "nom": "Paracetamol",
    "classe": "N02",
    "rem": 362981560.92,
-   "part": 0.013271945844331855,
+   "part": 0.013271945844331853,
    "rem_debut": 375614296.22,
    "croissance_annuelle": -0.00487533000308793,
    "consommants": 41053091.0,
@@ -227,7 +227,7 @@
    "nom": "Semaglutide",
    "classe": "A10",
    "rem": 348097704.55,
-   "part": 0.012727737110431483,
+   "part": 0.012727737110431481,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 534332.0,
@@ -238,7 +238,7 @@
    "nom": "Valsartan + sacubitril",
    "classe": "C09",
    "rem": 346711737.99,
-   "part": 0.012677061056585242,
+   "part": 0.01267706105658524,
    "rem_debut": 11377359.9,
    "croissance_annuelle": 0.6292569354482578,
    "consommants": 270120.0,
@@ -249,7 +249,7 @@
    "nom": "Osimertinib",
    "classe": "L01",
    "rem": 334255775.54,
-   "part": 0.012221625087175583,
+   "part": 0.01222162508717558,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 8113.0,
@@ -260,7 +260,7 @@
    "nom": "Apalutamide",
    "classe": "L02",
    "rem": 322791490.16,
-   "part": 0.011802448492304805,
+   "part": 0.011802448492304803,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 16221.0,
@@ -271,7 +271,7 @@
    "nom": "Antigene purifie de virus du zona",
    "classe": "J07",
    "rem": 319313987.06,
-   "part": 0.011675298141472333,
+   "part": 0.011675298141472331,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 1442852.0,
@@ -282,9 +282,9 @@
    "nom": "Dulaglutide",
    "classe": "A10",
    "rem": 300251140.56,
-   "part": 0.010978290101324058,
-   "rem_debut": null,
-   "croissance_annuelle": null,
+   "part": 0.010978290101324057,
+   "rem_debut": 94047459.89,
+   "croissance_annuelle": 0.18037405909728865,
    "consommants": 395192.0,
    "rem_par_boite": 79.87924394217004
   },
@@ -293,20 +293,31 @@
    "nom": "Emicizumab",
    "classe": "B02",
    "rem": 287406632.9,
-   "part": 0.010508647484689332,
+   "part": 0.01050864748468933,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 1314.0,
    "rem_par_boite": 5221.587749355038
   },
   {
+   "atc5": "L01EJ01",
+   "nom": "Ruxolitinib",
+   "classe": "L01",
+   "rem": 284865287.57,
+   "part": 0.010415726517833554,
+   "rem_debut": 124361580.02,
+   "croissance_annuelle": 0.12569801432462957,
+   "consommants": 39327.0,
+   "rem_par_boite": 1454.5965929492743
+  },
+  {
    "atc5": "L01EL01",
    "nom": "Ibrutinib",
    "classe": "L01",
    "rem": 276349837.22,
-   "part": 0.010104370217533208,
-   "rem_debut": null,
-   "croissance_annuelle": null,
+   "part": 0.010104370217533206,
+   "rem_debut": 194403857.81,
+   "croissance_annuelle": 0.051530920501307476,
    "consommants": 7349.0,
    "rem_par_boite": 3828.620632031034
   },
@@ -315,7 +326,7 @@
    "nom": "Ustekinumab",
    "classe": "L04",
    "rem": 264782532.44,
-   "part": 0.009681426853093611,
+   "part": 0.00968142685309361,
    "rem_debut": 104742588.85,
    "croissance_annuelle": 0.14166320415916456,
    "consommants": 33573.0,
@@ -326,7 +337,7 @@
    "nom": "Ivacaftor",
    "classe": "R07",
    "rem": 258197111.84,
-   "part": 0.009440639565321133,
+   "part": 0.00944063956532113,
    "rem_debut": 26805892.76,
    "croissance_annuelle": 0.3820749207902434,
    "consommants": 5006.0,
@@ -348,31 +359,20 @@
    "nom": "Abemaciclib",
    "classe": "L01",
    "rem": 223888546.66,
-   "part": 0.008186191769373598,
+   "part": 0.008186191769373597,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 16745.0,
    "rem_par_boite": 1694.5719958220116
   },
   {
-   "atc5": "L01EJ01",
-   "nom": "Ruxolitinib",
-   "classe": "L01",
-   "rem": 218974888.27,
-   "part": 0.008006530279450148,
-   "rem_debut": null,
-   "croissance_annuelle": null,
-   "consommants": 9206.0,
-   "rem_par_boite": 2672.6744244547244
-  },
-  {
    "atc5": "L01EF01",
    "nom": "Palbociclib",
    "classe": "L01",
    "rem": 212195432.47,
-   "part": 0.007758648348468337,
-   "rem_debut": null,
-   "croissance_annuelle": null,
+   "part": 0.007758648348468336,
+   "rem_debut": 177027120.92,
+   "croissance_annuelle": 0.026224356156315798,
    "consommants": 15748.0,
    "rem_par_boite": 1636.6916248486298
   },
@@ -381,7 +381,7 @@
    "nom": "Evolocumab",
    "classe": "C10",
    "rem": 190581481.49,
-   "part": 0.006968362510913558,
+   "part": 0.006968362510913557,
    "rem_debut": 212753.79,
    "croissance_annuelle": 1.6408476155355287,
    "consommants": 57714.0,
@@ -392,7 +392,7 @@
    "nom": "Insuline glargine",
    "classe": "A10",
    "rem": 181504306.96,
-   "part": 0.0066364675009401445,
+   "part": 0.006636467500940144,
    "rem_debut": 239757774.28,
    "croissance_annuelle": -0.038984028944510474,
    "consommants": 780824.0,
@@ -405,7 +405,7 @@
    "nom": "Tafamidis",
    "classe": "N07",
    "rem": 1071300241.12,
-   "part": 0.039170691610690256,
+   "part": 0.03917069161069025,
    "rem_debut": 14974655.08,
    "croissance_annuelle": 0.8405021930362246,
    "consommants": 15479.0,
@@ -417,7 +417,7 @@
    "nom": "Apixaban",
    "classe": "B01",
    "rem": 885426944.11,
-   "part": 0.03237447770502625,
+   "part": 0.032374477705026244,
    "rem_debut": 292839923.94,
    "croissance_annuelle": 0.17124045340822658,
    "consommants": 1853403.0,
@@ -429,7 +429,7 @@
    "nom": "Ivacaftor + tezacaftor + elexacaftor",
    "classe": "R07",
    "rem": 473329536.27,
-   "part": 0.017306675182001005,
+   "part": 0.017306675182001,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 5257.0,
@@ -453,7 +453,7 @@
    "nom": "Dapagliflozine",
    "classe": "A10",
    "rem": 388476381.6,
-   "part": 0.014204130604676986,
+   "part": 0.014204130604676984,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 1254543.0,
@@ -465,7 +465,7 @@
    "nom": "Semaglutide",
    "classe": "A10",
    "rem": 348097704.55,
-   "part": 0.012727737110431483,
+   "part": 0.012727737110431481,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 534332.0,
@@ -477,7 +477,7 @@
    "nom": "Valsartan + sacubitril",
    "classe": "C09",
    "rem": 346711737.99,
-   "part": 0.012677061056585242,
+   "part": 0.01267706105658524,
    "rem_debut": 11377359.9,
    "croissance_annuelle": 0.6292569354482578,
    "consommants": 270120.0,
@@ -489,7 +489,7 @@
    "nom": "Osimertinib",
    "classe": "L01",
    "rem": 334255775.54,
-   "part": 0.012221625087175583,
+   "part": 0.01222162508717558,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 8113.0,
@@ -501,7 +501,7 @@
    "nom": "Apalutamide",
    "classe": "L02",
    "rem": 322791490.16,
-   "part": 0.011802448492304805,
+   "part": 0.011802448492304803,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 16221.0,
@@ -513,7 +513,7 @@
    "nom": "Antigene purifie de virus du zona",
    "classe": "J07",
    "rem": 319313987.06,
-   "part": 0.011675298141472333,
+   "part": 0.011675298141472331,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 1442852.0,
@@ -521,28 +521,28 @@
    "variation": 319313987.06
   },
   {
-   "atc5": "A10BJ05",
-   "nom": "Dulaglutide",
-   "classe": "A10",
-   "rem": 300251140.56,
-   "part": 0.010978290101324058,
-   "rem_debut": null,
-   "croissance_annuelle": null,
-   "consommants": 395192.0,
-   "rem_par_boite": 79.87924394217004,
-   "variation": 300251140.56
-  },
-  {
    "atc5": "B02BX06",
    "nom": "Emicizumab",
    "classe": "B02",
    "rem": 287406632.9,
-   "part": 0.010508647484689332,
+   "part": 0.01050864748468933,
    "rem_debut": null,
    "croissance_annuelle": null,
    "consommants": 1314.0,
    "rem_par_boite": 5221.587749355038,
    "variation": 287406632.9
+  },
+  {
+   "atc5": "S01LA05",
+   "nom": "Aflibercept",
+   "classe": "S01",
+   "rem": 604904031.24,
+   "part": 0.02211752443646774,
+   "rem_debut": 326600029.85,
+   "croissance_annuelle": 0.09204015610664373,
+   "consommants": 221263.0,
+   "rem_par_boite": 608.4555864983911,
+   "variation": 278304001.39
   }
  ],
  "baisses": [
@@ -551,7 +551,7 @@
    "nom": "Ranibizumab",
    "classe": "S01",
    "rem": 161102221.68,
-   "part": 0.005890491947081975,
+   "part": 0.005890491947081974,
    "rem_debut": 421728434.53,
    "croissance_annuelle": -0.12844355085367842,
    "consommants": 102704.0,
@@ -559,59 +559,11 @@
    "variation": -260626212.84999996
   },
   {
-   "atc5": "L01XE27",
-   "nom": "Nan",
-   "classe": "L01",
-   "rem": NaN,
-   "part": NaN,
-   "rem_debut": 194403857.81,
-   "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
-   "variation": -194403857.81
-  },
-  {
-   "atc5": "L04AA27",
-   "nom": "Nan",
-   "classe": "L04",
-   "rem": NaN,
-   "part": NaN,
-   "rem_debut": 187127843.2,
-   "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
-   "variation": -187127843.2
-  },
-  {
-   "atc5": "L01XE33",
-   "nom": "Nan",
-   "classe": "L01",
-   "rem": NaN,
-   "part": NaN,
-   "rem_debut": 177027120.92,
-   "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
-   "variation": -177027120.92
-  },
-  {
-   "atc5": "A10BX07",
-   "nom": "Nan",
-   "classe": "A10",
-   "rem": NaN,
-   "part": NaN,
-   "rem_debut": 150936857.39,
-   "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
-   "variation": -150936857.39
-  },
-  {
    "atc5": "B01AF01",
    "nom": "Rivaroxaban",
    "classe": "B01",
    "rem": 159616818.18,
-   "part": 0.0058361801116294685,
+   "part": 0.005836180111629468,
    "rem_debut": 301914083.76,
    "croissance_annuelle": -0.08703008165408199,
    "consommants": 792071.0,
@@ -619,11 +571,23 @@
    "variation": -142297265.57999998
   },
   {
+   "atc5": "L04AE01",
+   "nom": "Fingolimod",
+   "classe": "L04",
+   "rem": 47515670.9,
+   "part": 0.0017373483362172295,
+   "rem_debut": 187127843.2,
+   "croissance_annuelle": -0.1778389049729936,
+   "consommants": 7319.0,
+   "rem_par_boite": 607.1669465102609,
+   "variation": -139612172.29999998
+  },
+  {
    "atc5": "J05AR18",
    "nom": "Emtricitabine, tenofovir alafenamide, elvitegravir et cobicistat",
    "classe": "J05",
    "rem": 31581044.74,
-   "part": 0.00115471957978901,
+   "part": 0.0011547195797890098,
    "rem_debut": 163573778.07,
    "croissance_annuelle": -0.2093960631555798,
    "consommants": 6041.0,
@@ -631,106 +595,142 @@
    "variation": -131992733.33
   },
   {
-   "atc5": "L01XE18",
-   "nom": "Nan",
-   "classe": "L01",
-   "rem": NaN,
-   "part": NaN,
-   "rem_debut": 124361580.02,
-   "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
-   "variation": -124361580.02
-  },
-  {
-   "atc5": "L01XE01",
-   "nom": "Nan",
-   "classe": "L01",
-   "rem": NaN,
-   "part": NaN,
-   "rem_debut": 119597073.18,
-   "croissance_annuelle": null,
-   "consommants": NaN,
-   "rem_par_boite": NaN,
-   "variation": -119597073.18
+   "atc5": "A10BJ02",
+   "nom": "Liraglutide",
+   "classe": "A10",
+   "rem": 26157251.32,
+   "part": 0.0009564056699622004,
+   "rem_debut": 150936857.39,
+   "croissance_annuelle": -0.2215034613390493,
+   "consommants": 37490.0,
+   "rem_par_boite": 66.59974925716672,
+   "variation": -124779606.07
   },
   {
    "atc5": "J05AR13",
    "nom": "Lamivudine, abacavir et dolutegravir",
    "classe": "J05",
    "rem": 63720296.79,
-   "part": 0.002329849279501062,
+   "part": 0.0023298492795010618,
    "rem_debut": 172840586.7,
    "croissance_annuelle": -0.13285785575818476,
    "consommants": 11805.0,
    "rem_par_boite": 630.2201288720971,
    "variation": -109120289.91
+  },
+  {
+   "atc5": "R03AK06",
+   "nom": "Salmeterol et fluticasone",
+   "classe": "R03",
+   "rem": 73920459.43,
+   "part": 0.0027028048803815524,
+   "rem_debut": 173404405.66,
+   "croissance_annuelle": -0.11467924205394542,
+   "consommants": 1270868.0,
+   "rem_par_boite": 16.12289166583421,
+   "variation": -99483946.22999999
+  },
+  {
+   "atc5": "A10BD07",
+   "nom": "Metformine et sitagliptine",
+   "classe": "A10",
+   "rem": 41982675.08,
+   "part": 0.001535041583516535,
+   "rem_debut": 126647559.56,
+   "croissance_annuelle": -0.14592465870645532,
+   "consommants": 504832.0,
+   "rem_par_boite": 10.295033999893084,
+   "variation": -84664884.48
+  },
+  {
+   "atc5": "L04AB01",
+   "nom": "Etanercept",
+   "classe": "L04",
+   "rem": 131357017.52,
+   "part": 0.0048028974760583555,
+   "rem_debut": 206702569.04,
+   "croissance_annuelle": -0.0627132311037305,
+   "consommants": 37205.0,
+   "rem_par_boite": 452.92399668988344,
+   "variation": -75345551.52
+  },
+  {
+   "atc5": "A10BH01",
+   "nom": "Sitagliptine",
+   "classe": "A10",
+   "rem": 37675669.17,
+   "part": 0.0013775615477707643,
+   "rem_debut": 110092338.82,
+   "croissance_annuelle": -0.142030237227593,
+   "consommants": 563490.0,
+   "rem_par_boite": 8.948269628960386,
+   "variation": -72416669.64999999
   }
  ],
  "classes": [
   {
    "atc2": "L01",
    "nom": "Antineoplasiques",
-   "rem": 3308411795.14,
-   "part": 0.1209677485119533,
-   "croissance_annuelle": 0.12291002475177137,
+   "rem": 3339221721.04,
+   "part": 0.12209427314030155,
+   "croissance_annuelle": 0.13720136010908512,
    "serie": {
-    "2018": 1469619302.3500001,
-    "2019": 1754458370.79,
-    "2020": 2016321676.06,
-    "2021": 2276779085.7400002,
-    "2022": 2497956072.1900005,
-    "2023": 2853669688.42,
-    "2024": 3131513676.3999996,
-    "2025": 3308411795.14
+    "2018": 1357636994.53,
+    "2019": 1673960038.65,
+    "2020": 1986360820.3600001,
+    "2021": 2243652119.75,
+    "2022": 2467299920.06,
+    "2023": 2823736607.3,
+    "2024": 3121203145.34,
+    "2025": 3339221721.04
    },
    "projection": {
     "annee": 2026,
-    "valeur": 3704284364.2008424,
-    "bas": 3508921579.9532733,
-    "haut": 3910524170.518956,
-    "croissance_tendance": 0.0981090990234239
+    "valeur": 3755738121.5146723,
+    "bas": 3584296529.707274,
+    "haut": 3935379988.9292493,
+    "croissance_tendance": 0.10605514120390169
    }
   },
   {
    "atc2": "L04",
    "nom": "Immunosuppresseurs",
-   "rem": 3033675773.4999995,
-   "part": 0.11092238534956143,
-   "croissance_annuelle": 0.07527062149683506,
+   "rem": 3052364956.46,
+   "part": 0.11160573087127679,
+   "croissance_annuelle": 0.062198877648448336,
    "serie": {
-    "2018": 1825343913.5599997,
-    "2019": 1853822402.35,
-    "2020": 2115025142.1100001,
-    "2021": 2302093118.3100004,
-    "2022": 2486493506.3199997,
-    "2023": 2684858145.4800005,
-    "2024": 2950689620.3300004,
-    "2025": 3033675773.4999995
+    "2018": 2000762742.45,
+    "2019": 2002244645.74,
+    "2020": 2115487470.78,
+    "2021": 2308014450.7200003,
+    "2022": 2493452226.35,
+    "2023": 2693138743.19,
+    "2024": 2966112767.17,
+    "2025": 3052364956.46
    },
    "projection": {
     "annee": 2026,
-    "valeur": 3304739741.7029276,
-    "bas": 3166096220.746804,
-    "haut": 3449454469.7743473,
-    "croissance_tendance": 0.07155574395846886
+    "valeur": 3329122394.0043907,
+    "bas": 3188703537.1967626,
+    "haut": 3475724784.375787,
+    "croissance_tendance": 0.0728611404166839
    }
   },
   {
    "atc2": "A10",
    "nom": "Medicaments du diabete",
-   "rem": 2061828487.35,
+   "rem": 2061828487.3500001,
    "part": 0.07538806091155939,
-   "croissance_annuelle": 0.061927395685096975,
+   "croissance_annuelle": 0.0619273956850972,
    "serie": {
-    "2018": 1353906774.8500004,
+    "2018": 1353906774.85,
     "2019": 1343146218.8899999,
     "2020": 1360590402.22,
     "2021": 1442943809.4099998,
-    "2022": 1606863484.0800002,
+    "2022": 1606863484.08,
     "2023": 1726018333.19,
     "2024": 1846213996.81,
-    "2025": 2061828487.35
+    "2025": 2061828487.3500001
    },
    "projection": {
     "annee": 2026,
@@ -743,137 +743,137 @@
   {
    "atc2": "N07",
    "nom": "Autres medicaments du systeme nerveux",
-   "rem": 1409914768.35,
-   "part": 0.05155168875035233,
-   "croissance_annuelle": 0.2388109318429772,
+   "rem": 1410143228.28,
+   "part": 0.051560042088772254,
+   "croissance_annuelle": 0.3081993329088806,
    "serie": {
-    "2018": 314889120.43,
-    "2019": 354184631.32,
-    "2020": 266637056.07999998,
-    "2021": 451432586.8600001,
-    "2022": 704724778.5500001,
-    "2023": 889679761.3999999,
-    "2024": 1164157710.62,
-    "2025": 1409914768.35
+    "2018": 215053127.5,
+    "2019": 254842922.29,
+    "2020": 266993615.42000002,
+    "2021": 451755203.28000003,
+    "2022": 705030570.3699999,
+    "2023": 889947115.97,
+    "2024": 1164419445.68,
+    "2025": 1410143228.28
    },
    "projection": {
     "annee": 2026,
-    "valeur": 1812128531.264959,
-    "bas": 1731747154.6732929,
-    "haut": 1896240917.712963,
-    "croissance_tendance": 0.2648231507202943
-   }
-  },
-  {
-   "atc2": "B01",
-   "nom": "Antithrombotiques",
-   "rem": 1398521886.3300002,
-   "part": 0.0511351229259147,
-   "croissance_annuelle": 0.016772117608933268,
-   "serie": {
-    "2018": 1244812295.3,
-    "2019": 1258403454.3000002,
-    "2020": 1337262874.59,
-    "2021": 1435410615.1000001,
-    "2022": 1468417990.3300002,
-    "2023": 1527417321.5800002,
-    "2024": 1466500256.49,
-    "2025": 1398521886.3300002
-   },
-   "projection": {
-    "annee": 2026,
-    "valeur": 1397608362.7288117,
-    "bas": 1310524529.0094042,
-    "haut": 1490478882.5631306,
-    "croissance_tendance": -0.018527095842467034
-   }
-  },
-  {
-   "atc2": "L02",
-   "nom": "Therapeutique endocrine",
-   "rem": 1332790113.34,
-   "part": 0.04873172665100731,
-   "croissance_annuelle": 0.09650225918785083,
-   "serie": {
-    "2018": 699350752.8800001,
-    "2019": 743758513.37,
-    "2020": 829389525.0600001,
-    "2021": 934720269.5999999,
-    "2022": 1056984431.0,
-    "2023": 1110781658.03,
-    "2024": 1271557546.1499999,
-    "2025": 1332790113.34
-   },
-   "projection": {
-    "annee": 2026,
-    "valeur": 1461825310.3553767,
-    "bas": 1385181365.2192128,
-    "haut": 1542710067.9032104,
-    "croissance_tendance": 0.08662247539203727
+    "valeur": 1812232758.8339868,
+    "bas": 1731881838.976773,
+    "haut": 1896311571.7706237,
+    "croissance_tendance": 0.26471045348774314
    }
   },
   {
    "atc2": "S01",
    "nom": "Medicaments ophtalmologiques",
-   "rem": 1214229925.86,
-   "part": 0.04439672852179051,
-   "croissance_annuelle": 0.018606135497956755,
+   "rem": 1341205111.72,
+   "part": 0.04903941005645752,
+   "croissance_annuelle": 0.011249967171550468,
    "serie": {
-    "2018": 1067227279.49,
-    "2019": 1085216138.33,
-    "2020": 1049248369.5500001,
-    "2021": 1161963744.9100003,
-    "2022": 1234691016.36,
-    "2023": 1231614348.6,
-    "2024": 1236812214.52,
-    "2025": 1214229925.86
+    "2018": 1240182378.72,
+    "2019": 1239260795.19,
+    "2020": 1178281602.24,
+    "2021": 1293964932.95,
+    "2022": 1373500449.0,
+    "2023": 1369465323.45,
+    "2024": 1381009395.1,
+    "2025": 1341205111.72
    },
    "projection": {
     "annee": 2026,
-    "valeur": 1215272501.2778146,
-    "bas": 1168555455.4462607,
-    "haut": 1263857222.589429,
-    "croissance_tendance": -0.004581527787320239
+    "valeur": 1344866308.108073,
+    "bas": 1293167466.1716874,
+    "haut": 1398631990.0535688,
+    "croissance_tendance": -0.006278977407307651
+   }
+  },
+  {
+   "atc2": "L02",
+   "nom": "Therapeutique endocrine",
+   "rem": 1332799885.38,
+   "part": 0.04873208395286401,
+   "croissance_annuelle": 0.09649904361388861,
+   "serie": {
+    "2018": 699370237.09,
+    "2019": 743777673.13,
+    "2020": 829407787.13,
+    "2021": 934737158.45,
+    "2022": 1057000588.3,
+    "2023": 1110798048.61,
+    "2024": 1271572979.37,
+    "2025": 1332799885.38
+   },
+   "projection": {
+    "annee": 2026,
+    "valeur": 1461833726.8804276,
+    "bas": 1385189160.2659206,
+    "haut": 1542719150.8161092,
+    "croissance_tendance": 0.0866195979158666
+   }
+  },
+  {
+   "atc2": "B01",
+   "nom": "Antithrombotiques",
+   "rem": 1323859587.28,
+   "part": 0.0484051936504623,
+   "croissance_annuelle": 0.02017241493546651,
+   "serie": {
+    "2018": 1151136677.18,
+    "2019": 1163635599.3200002,
+    "2020": 1245555061.04,
+    "2021": 1347358141.49,
+    "2022": 1390567769.9,
+    "2023": 1453932619.8500001,
+    "2024": 1392453654.78,
+    "2025": 1323859587.28
+   },
+   "projection": {
+    "annee": 2026,
+    "valeur": 1324756990.8153439,
+    "bas": 1234646785.8238218,
+    "haut": 1421443853.3066838,
+    "croissance_tendance": -0.018888024852315555
    }
   },
   {
    "atc2": "J05",
    "nom": "Antiviraux a usage systemique",
-   "rem": 1187713098.03,
-   "part": 0.04342717540721565,
-   "croissance_annuelle": 0.0010464263959470976,
+   "rem": 1182826818.69,
+   "part": 0.04324851499643227,
+   "croissance_annuelle": 0.0012493125246282322,
    "serie": {
-    "2018": 1179049419.21,
-    "2019": 1128064549.2000003,
-    "2020": 1125646910.03,
-    "2021": 1107587049.06,
-    "2022": 1092423078.59,
-    "2023": 1122324834.4999998,
-    "2024": 1174129132.01,
-    "2025": 1187713098.03
+    "2018": 1172534274.81,
+    "2019": 1122112477.82,
+    "2020": 1120741691.92,
+    "2021": 1102733912.93,
+    "2022": 1087305203.37,
+    "2023": 1117316277.47,
+    "2024": 1169074021.09,
+    "2025": 1182826818.69
    },
    "projection": {
     "annee": 2026,
-    "valeur": 1231328819.9124699,
-    "bas": 1183994543.1530766,
-    "haut": 1280555448.092984,
-    "croissance_tendance": 0.030044370454660685
+    "valeur": 1226496842.835371,
+    "bas": 1179348315.111137,
+    "haut": 1275530296.0206242,
+    "croissance_tendance": 0.03023784036173982
    }
   },
   {
    "atc2": "J07",
    "nom": "Vaccins",
    "rem": 1130427932.37,
-   "part": 0.041332618277657586,
+   "part": 0.04133261827765758,
    "croissance_annuelle": 0.17458251397043578,
    "serie": {
-    "2018": 366486652.13000005,
-    "2019": 385196353.34999996,
-    "2020": 385066756.02000004,
-    "2021": 401402419.84999996,
+    "2018": 366486652.13,
+    "2019": 385196353.35,
+    "2020": 385066756.02,
+    "2021": 401402419.85,
     "2022": 491581585.64,
     "2023": 598217011.22,
-    "2024": 617139212.5600001,
+    "2024": 617139212.56,
     "2025": 1130427932.37
    },
    "projection": {
@@ -887,42 +887,42 @@
   {
    "atc2": "R03",
    "nom": "Medicaments pour les syndromes obstructifs des voies aeriennes",
-   "rem": 1063951912.43,
-   "part": 0.038902009586807715,
-   "croissance_annuelle": 0.011293221607479476,
+   "rem": 1093794422.99,
+   "part": 0.039993161939030124,
+   "croissance_annuelle": 0.010839729273692367,
    "serie": {
-    "2018": 983518028.9100001,
-    "2019": 946629568.4699999,
-    "2020": 931765332.2099999,
-    "2021": 927528137.01,
-    "2022": 976478165.0399998,
-    "2023": 1004379388.15,
-    "2024": 1087206515.16,
-    "2025": 1063951912.43
+    "2018": 1014284024.88,
+    "2019": 972651409.74,
+    "2020": 954790316.0699999,
+    "2021": 951691178.73,
+    "2022": 1003758943.7199999,
+    "2023": 1032626140.25,
+    "2024": 1118842639.37,
+    "2025": 1093794422.99
    },
    "projection": {
     "annee": 2026,
-    "valeur": 1122656136.0972857,
-    "bas": 1058997927.4900714,
-    "haut": 1190140950.4209855,
-    "croissance_tendance": 0.03423507989191177
+    "valeur": 1154796596.5211644,
+    "bas": 1088035503.5387447,
+    "haut": 1225654103.197541,
+    "croissance_tendance": 0.03436656152410511
    }
   },
   {
    "atc2": "C10",
    "nom": "Agents modifiant les lipides",
-   "rem": 860248842.3,
+   "rem": 860248842.3000001,
    "part": 0.03145387335576279,
    "croissance_annuelle": 0.04668730957689626,
    "serie": {
     "2018": 625036509.87,
-    "2019": 518110949.65000004,
+    "2019": 518110949.65,
     "2020": 501354287.79,
     "2021": 547126221.08,
     "2022": 609722830.33,
-    "2023": 727430800.1600001,
+    "2023": 727430800.16,
     "2024": 857022439.5,
-    "2025": 860248842.3
+    "2025": 860248842.3000001
    },
    "projection": {
     "annee": 2026,
@@ -933,19 +933,43 @@
    }
   },
   {
+   "atc2": "N02",
+   "nom": "Analgesiques",
+   "rem": 816551572.72,
+   "part": 0.029856139867755805,
+   "croissance_annuelle": -0.027712842027010187,
+   "serie": {
+    "2018": 994080998.2900001,
+    "2019": 932085854.37,
+    "2020": 897821610.78,
+    "2021": 884839894.63,
+    "2022": 884723227.22,
+    "2023": 851880014.83,
+    "2024": 848707317.96,
+    "2025": 816551572.72
+   },
+   "projection": {
+    "annee": 2026,
+    "valeur": 799758525.5770953,
+    "bas": 769014510.8361412,
+    "haut": 831731638.636837,
+    "croissance_tendance": -0.024132602923313207
+   }
+  },
+  {
    "atc2": "C09",
    "nom": "Medicaments agissant sur le systeme renine-angiotensine",
    "rem": 755516209.9,
-   "part": 0.027624461685858515,
+   "part": 0.027624461685858512,
    "croissance_annuelle": 0.043906014728745335,
    "serie": {
-    "2018": 559260295.0799999,
+    "2018": 559260295.08,
     "2019": 554817705.76,
-    "2020": 494831095.83000004,
-    "2021": 519267923.1700001,
+    "2020": 494831095.83,
+    "2021": 519267923.17,
     "2022": 574641277.81,
     "2023": 644169206.56,
-    "2024": 702563429.8999999,
+    "2024": 702563429.9,
     "2025": 755516209.9
    },
    "projection": {
@@ -957,34 +981,10 @@
    }
   },
   {
-   "atc2": "N02",
-   "nom": "Analgesiques",
-   "rem": 751695316.4100002,
-   "part": 0.027484755714713018,
-   "croissance_annuelle": -0.010760740461792095,
-   "serie": {
-    "2018": 810834909.4100001,
-    "2019": 754290165.1400001,
-    "2020": 725150380.46,
-    "2021": 722106227.6700001,
-    "2022": 818710551.2799999,
-    "2023": 788866165.22,
-    "2024": 784810542.27,
-    "2025": 751695316.4100002
-   },
-   "projection": {
-    "annee": 2026,
-    "valeur": 735968225.587292,
-    "bas": 707676413.4306133,
-    "haut": 765391100.7834022,
-    "croissance_tendance": -0.025796721153046986
-   }
-  },
-  {
    "atc2": "R07",
    "nom": "Autres medicaments de l'appareil respiratoire",
    "rem": 739282544.98,
-   "part": 0.027030898968437852,
+   "part": 0.02703089896843785,
    "croissance_annuelle": 0.6061909259658904,
    "serie": {
     "2018": 26805892.76,
@@ -1005,27 +1005,27 @@
    }
   },
   {
-   "atc2": "D11",
-   "nom": "Autres preparations dermatologiques",
-   "rem": 526828517.41,
-   "part": 0.019262795428487856,
-   "croissance_annuelle": 0.9097556873278732,
+   "atc2": "N05",
+   "nom": "Psycholeptiques",
+   "rem": 519117151.3,
+   "part": 0.018980839416346807,
+   "croissance_annuelle": -0.0008950661546637262,
    "serie": {
-    "2018": 5686232.21,
-    "2019": 23957987.419999998,
-    "2020": 46053303.23,
-    "2021": 100186867.03,
-    "2022": 172368285.87,
-    "2023": 267412208.82,
-    "2024": 382463037.4,
-    "2025": 526828517.41
+    "2018": 522381336.83,
+    "2019": 500829634.08,
+    "2020": 501378512.52,
+    "2021": 503217867.27,
+    "2022": 494017653.77,
+    "2023": 483522835.22999996,
+    "2024": 480852733.89,
+    "2025": 519117151.3
    },
    "projection": {
     "annee": 2026,
-    "valeur": 784757236.0673268,
-    "bas": 721883814.7911975,
-    "haut": 853106700.7481818,
-    "croissance_tendance": 0.4491201576485555
+    "valeur": 512153551.1250308,
+    "bas": 477067508.0984613,
+    "haut": 549820005.5071526,
+    "croissance_tendance": 0.014416682586547047
    }
   }
  ],
@@ -1034,6 +1034,8 @@
    "atc5": "A10BJ01",
    "nom": "Exenatide",
    "rem": {
+    "2018": 17004493.67,
+    "2019": 11561008.0,
     "2020": 8224226.46,
     "2021": 6314643.94,
     "2022": 4150114.47,
@@ -1042,6 +1044,8 @@
     "2025": 55900.18
    },
    "consommants": {
+    "2018": 21216.0,
+    "2019": 16097.0,
     "2020": 11625.0,
     "2021": 9094.0,
     "2022": 6559.0,
@@ -1054,6 +1058,8 @@
    "atc5": "A10BJ02",
    "nom": "Liraglutide",
    "rem": {
+    "2018": 150936857.39,
+    "2019": 150545790.63,
     "2020": 134880769.64,
     "2021": 113972720.39,
     "2022": 93162730.76,
@@ -1062,6 +1068,8 @@
     "2025": 26157251.32
    },
    "consommants": {
+    "2018": 139477.0,
+    "2019": 141039.0,
     "2020": 123662.0,
     "2021": 108933.0,
     "2022": 90417.0,
@@ -1074,6 +1082,8 @@
    "atc5": "A10BJ05",
    "nom": "Dulaglutide",
    "rem": {
+    "2018": 94047459.89,
+    "2019": 123186786.68,
     "2020": 150725339.78,
     "2021": 185007038.67,
     "2022": 246263236.9,
@@ -1082,6 +1092,8 @@
     "2025": 300251140.56
    },
    "consommants": {
+    "2018": 129297.0,
+    "2019": 174589.0,
     "2020": 207688.0,
     "2021": 260575.0,
     "2022": 329821.0,
@@ -1259,6 +1271,793 @@
     "60 ans et plus": 0.6885792222514626
    },
    "femmes": 0.44019615781695987
+  }
+ ],
+ "codes_harmonises": [
+  {
+   "ancien": "A01AB03",
+   "nouveau": "D08AC02",
+   "nom": "Chlorhexidine"
+  },
+  {
+   "ancien": "A06AG20",
+   "nouveau": "G03GA30",
+   "nom": "Associations"
+  },
+  {
+   "ancien": "A07EA02",
+   "nouveau": "H02AB09",
+   "nom": "Hydrocortisone"
+  },
+  {
+   "ancien": "A07EA04",
+   "nouveau": "H02AB01",
+   "nom": "Betamethasone"
+  },
+  {
+   "ancien": "A07EA06",
+   "nouveau": "R03BA02",
+   "nom": "Budesonide"
+  },
+  {
+   "ancien": "A10AB01",
+   "nouveau": "A10AD01",
+   "nom": "Insuline humaine"
+  },
+  {
+   "ancien": "A10AB04",
+   "nouveau": "A10AD04",
+   "nom": "Insuline lispro"
+  },
+  {
+   "ancien": "A10AB05",
+   "nouveau": "A10AD05",
+   "nom": "Insuline aspart"
+  },
+  {
+   "ancien": "A10AC01",
+   "nouveau": "A10AD01",
+   "nom": "Insuline humaine"
+  },
+  {
+   "ancien": "A10BX04",
+   "nouveau": "A10BJ01",
+   "nom": "Exenatide"
+  },
+  {
+   "ancien": "A10BX07",
+   "nouveau": "A10BJ02",
+   "nom": "Liraglutide"
+  },
+  {
+   "ancien": "A10BX14",
+   "nouveau": "A10BJ05",
+   "nom": "Dulaglutide"
+  },
+  {
+   "ancien": "A11CA01",
+   "nouveau": "D10AD02",
+   "nom": "Retinol (vit a)"
+  },
+  {
+   "ancien": "A11CC04",
+   "nouveau": "D05AX03",
+   "nom": "Calcitriol"
+  },
+  {
+   "ancien": "A12CC02",
+   "nouveau": "B05XA05",
+   "nom": "Magnesium sulfate"
+  },
+  {
+   "ancien": "B01AC06",
+   "nouveau": "N02BA01",
+   "nom": "Acetylsalicylique acide"
+  },
+  {
+   "ancien": "B01AC30",
+   "nouveau": "G03GA30",
+   "nom": "Associations"
+  },
+  {
+   "ancien": "B03AD03",
+   "nouveau": "B03AA07",
+   "nom": "Sulfate ferreux"
+  },
+  {
+   "ancien": "B05BA04",
+   "nouveau": "B05BA03",
+   "nom": "Hydrates de carbone"
+  },
+  {
+   "ancien": "B05BA10",
+   "nouveau": "G03GA30",
+   "nom": "Associations"
+  },
+  {
+   "ancien": "C07AA06",
+   "nouveau": "S01ED01",
+   "nom": "Timolol"
+  },
+  {
+   "ancien": "C07AB05",
+   "nouveau": "S01ED02",
+   "nom": "Betaxolol"
+  },
+  {
+   "ancien": "D01AC02",
+   "nouveau": "A01AB09",
+   "nom": "Miconazole"
+  },
+  {
+   "ancien": "D01AC03",
+   "nouveau": "G01AF05",
+   "nom": "Econazole"
+  },
+  {
+   "ancien": "D01AC07",
+   "nouveau": "G01AF08",
+   "nom": "Tioconazole"
+  },
+  {
+   "ancien": "D01AC08",
+   "nouveau": "H02CA03",
+   "nom": "Ketoconazole"
+  },
+  {
+   "ancien": "D01AC12",
+   "nouveau": "G01AF12",
+   "nom": "Fenticonazole"
+  },
+  {
+   "ancien": "D01AC14",
+   "nouveau": "G01AF19",
+   "nom": "Sertaconazole"
+  },
+  {
+   "ancien": "D01AE15",
+   "nouveau": "D01BA02",
+   "nom": "Terbinafine"
+  },
+  {
+   "ancien": "D05AD02",
+   "nouveau": "D05BA02",
+   "nom": "Methoxsalene"
+  },
+  {
+   "ancien": "D06AX01",
+   "nouveau": "S01AA13",
+   "nom": "Fusidique acide"
+  },
+  {
+   "ancien": "D06AX09",
+   "nouveau": "R01AX06",
+   "nom": "Mupirocine"
+  },
+  {
+   "ancien": "D06BB03",
+   "nouveau": "S01AD03",
+   "nom": "Aciclovir"
+  },
+  {
+   "ancien": "D06BX01",
+   "nouveau": "P01AB01",
+   "nom": "Metronidazole"
+  },
+  {
+   "ancien": "D07AC01",
+   "nouveau": "H02AB01",
+   "nom": "Betamethasone"
+  },
+  {
+   "ancien": "D07AC17",
+   "nouveau": "R03BA05",
+   "nom": "Fluticasone"
+  },
+  {
+   "ancien": "D07XC01",
+   "nouveau": "H02AB01",
+   "nom": "Betamethasone"
+  },
+  {
+   "ancien": "D10AF02",
+   "nouveau": "J01FA01",
+   "nom": "Erythromycine"
+  },
+  {
+   "ancien": "D11AH01",
+   "nouveau": "L04AD02",
+   "nom": "Tacrolimus"
+  },
+  {
+   "ancien": "G01AF01",
+   "nouveau": "P01AB01",
+   "nom": "Metronidazole"
+  },
+  {
+   "ancien": "G01AF04",
+   "nouveau": "A01AB09",
+   "nom": "Miconazole"
+  },
+  {
+   "ancien": "G01AF07",
+   "nouveau": "D01AC05",
+   "nom": "Isoconazole"
+  },
+  {
+   "ancien": "G02CB01",
+   "nouveau": "N04BC01",
+   "nom": "Bromocriptine"
+  },
+  {
+   "ancien": "G03AA05",
+   "nouveau": "G03FA01",
+   "nom": "Norethisterone et estrogene"
+  },
+  {
+   "ancien": "G03AA07",
+   "nouveau": "G03FA11",
+   "nom": "Levonorgestrel et estrogene"
+  },
+  {
+   "ancien": "G03AB03",
+   "nouveau": "G03FA11",
+   "nom": "Levonorgestrel et estrogene"
+  },
+  {
+   "ancien": "G03DA02",
+   "nouveau": "L02AB02",
+   "nom": "Medroxyprogesterone"
+  },
+  {
+   "ancien": "G03FA12",
+   "nouveau": "G03FB06",
+   "nom": "Medroxyprogesterone et estrogene"
+  },
+  {
+   "ancien": "G03FA14",
+   "nouveau": "G03FB08",
+   "nom": "Dydrogesterone et estrogene"
+  },
+  {
+   "ancien": "G03FB05",
+   "nouveau": "G03FA01",
+   "nom": "Norethisterone et estrogene"
+  },
+  {
+   "ancien": "G03FB09",
+   "nouveau": "G03FA11",
+   "nom": "Levonorgestrel et estrogene"
+  },
+  {
+   "ancien": "G03XB02",
+   "nouveau": "G03AD02",
+   "nom": "Ulipristal"
+  },
+  {
+   "ancien": "H01CA01",
+   "nouveau": "V04CM01",
+   "nom": "Gonadoreline"
+  },
+  {
+   "ancien": "H02AB02",
+   "nouveau": "S01BA01",
+   "nom": "Dexamethasone"
+  },
+  {
+   "ancien": "H02AB06",
+   "nouveau": "S01BA04",
+   "nom": "Prednisolone"
+  },
+  {
+   "ancien": "H02AB08",
+   "nouveau": "R01AD11",
+   "nom": "Triamcinolone"
+  },
+  {
+   "ancien": "J01FA10",
+   "nouveau": "S01AA26",
+   "nom": "Azithromycine"
+  },
+  {
+   "ancien": "J01GB01",
+   "nouveau": "S01AA12",
+   "nom": "Tobramycine"
+  },
+  {
+   "ancien": "J01MA01",
+   "nouveau": "S02AA16",
+   "nom": "Ofloxacine"
+  },
+  {
+   "ancien": "J01MA02",
+   "nouveau": "S02AA15",
+   "nom": "Ciprofloxacine"
+  },
+  {
+   "ancien": "J01MA06",
+   "nouveau": "S01AE02",
+   "nom": "Norfloxacine"
+  },
+  {
+   "ancien": "J01XC01",
+   "nouveau": "S01AA13",
+   "nom": "Fusidique acide"
+  },
+  {
+   "ancien": "J02AB02",
+   "nouveau": "H02CA03",
+   "nom": "Ketoconazole"
+  },
+  {
+   "ancien": "J05AB01",
+   "nouveau": "S01AD03",
+   "nom": "Aciclovir"
+  },
+  {
+   "ancien": "J05AB04",
+   "nouveau": "J05AP01",
+   "nom": "Ribavirine"
+  },
+  {
+   "ancien": "J05AX08",
+   "nouveau": "J05AJ01",
+   "nom": "Raltegravir"
+  },
+  {
+   "ancien": "J05AX12",
+   "nouveau": "J05AJ03",
+   "nom": "Dolutegravir"
+  },
+  {
+   "ancien": "J05AX68",
+   "nouveau": "J05AP54",
+   "nom": "Elbasvir et grazoprevir"
+  },
+  {
+   "ancien": "L01BA01",
+   "nouveau": "L04AX03",
+   "nom": "Methotrexate"
+  },
+  {
+   "ancien": "L01BB04",
+   "nouveau": "L04AA40",
+   "nom": "Cladribine"
+  },
+  {
+   "ancien": "L01XE01",
+   "nouveau": "L01EA01",
+   "nom": "Imatinib"
+  },
+  {
+   "ancien": "L01XE02",
+   "nouveau": "L01EB01",
+   "nom": "Gefitinib"
+  },
+  {
+   "ancien": "L01XE03",
+   "nouveau": "L01EB02",
+   "nom": "Erlotinib"
+  },
+  {
+   "ancien": "L01XE04",
+   "nouveau": "L01EX01",
+   "nom": "Sunitinib"
+  },
+  {
+   "ancien": "L01XE05",
+   "nouveau": "L01EX02",
+   "nom": "Sorafenib"
+  },
+  {
+   "ancien": "L01XE06",
+   "nouveau": "L01EA02",
+   "nom": "Dasatinib"
+  },
+  {
+   "ancien": "L01XE07",
+   "nouveau": "L01EH01",
+   "nom": "Lapatinib"
+  },
+  {
+   "ancien": "L01XE08",
+   "nouveau": "L01EA03",
+   "nom": "Nilotinib"
+  },
+  {
+   "ancien": "L01XE10",
+   "nouveau": "L04AA18",
+   "nom": "Everolimus"
+  },
+  {
+   "ancien": "L01XE11",
+   "nouveau": "L01EX03",
+   "nom": "Pazopanib"
+  },
+  {
+   "ancien": "L01XE12",
+   "nouveau": "L01EX04",
+   "nom": "Vandetanib"
+  },
+  {
+   "ancien": "L01XE13",
+   "nouveau": "L01EB03",
+   "nom": "Afatinib"
+  },
+  {
+   "ancien": "L01XE14",
+   "nouveau": "L01EA04",
+   "nom": "Bosutinib"
+  },
+  {
+   "ancien": "L01XE15",
+   "nouveau": "L01EC01",
+   "nom": "Vemurafenib"
+  },
+  {
+   "ancien": "L01XE16",
+   "nouveau": "L01ED01",
+   "nom": "Crizotinib"
+  },
+  {
+   "ancien": "L01XE17",
+   "nouveau": "L01EK01",
+   "nom": "Axitinib"
+  },
+  {
+   "ancien": "L01XE18",
+   "nouveau": "L01EJ01",
+   "nom": "Ruxolitinib"
+  },
+  {
+   "ancien": "L01XE21",
+   "nouveau": "L01EX05",
+   "nom": "Regorafenib"
+  },
+  {
+   "ancien": "L01XE23",
+   "nouveau": "L01EC02",
+   "nom": "Dabrafenib"
+  },
+  {
+   "ancien": "L01XE24",
+   "nouveau": "L01EA05",
+   "nom": "Ponatinib"
+  },
+  {
+   "ancien": "L01XE25",
+   "nouveau": "L01EE01",
+   "nom": "Trametinib"
+  },
+  {
+   "ancien": "L01XE26",
+   "nouveau": "L01EX07",
+   "nom": "Cabozantinib"
+  },
+  {
+   "ancien": "L01XE27",
+   "nouveau": "L01EL01",
+   "nom": "Ibrutinib"
+  },
+  {
+   "ancien": "L01XE28",
+   "nouveau": "L01ED02",
+   "nom": "Ceritinib"
+  },
+  {
+   "ancien": "L01XE29",
+   "nouveau": "L01EX08",
+   "nom": "Lenvatinib"
+  },
+  {
+   "ancien": "L01XE31",
+   "nouveau": "L01EX09",
+   "nom": "Nintedanib"
+  },
+  {
+   "ancien": "L01XE33",
+   "nouveau": "L01EF01",
+   "nom": "Palbociclib"
+  },
+  {
+   "ancien": "L01XE36",
+   "nouveau": "L01ED03",
+   "nom": "Alectinib"
+  },
+  {
+   "ancien": "L01XE38",
+   "nouveau": "L01EE02",
+   "nom": "Cobimetinib"
+  },
+  {
+   "ancien": "L01XX17",
+   "nouveau": "L01CE01",
+   "nom": "Topotecan"
+  },
+  {
+   "ancien": "L01XX25",
+   "nouveau": "L01XF03",
+   "nom": "Bexarotene"
+  },
+  {
+   "ancien": "L01XX43",
+   "nouveau": "L01XJ01",
+   "nom": "Vismodegib"
+  },
+  {
+   "ancien": "L01XX46",
+   "nouveau": "L01XK01",
+   "nom": "Olaparib"
+  },
+  {
+   "ancien": "L01XX48",
+   "nouveau": "L01XJ02",
+   "nom": "Sonidegib"
+  },
+  {
+   "ancien": "L01XX50",
+   "nouveau": "L01XG03",
+   "nom": "Ixazomib"
+  },
+  {
+   "ancien": "L04AA03",
+   "nouveau": "L04AG04",
+   "nom": "Belimumab"
+  },
+  {
+   "ancien": "L04AA10",
+   "nouveau": "L04AH01",
+   "nom": "Sirolimus"
+  },
+  {
+   "ancien": "L04AA13",
+   "nouveau": "L04AK01",
+   "nom": "Leflunomide"
+  },
+  {
+   "ancien": "L04AA27",
+   "nouveau": "L04AE01",
+   "nom": "Fingolimod"
+  },
+  {
+   "ancien": "L04AA29",
+   "nouveau": "L04AF01",
+   "nom": "Tofacitinib"
+  },
+  {
+   "ancien": "L04AA31",
+   "nouveau": "L04AK02",
+   "nom": "Teriflunomide"
+  },
+  {
+   "ancien": "L04AA37",
+   "nouveau": "L04AF02",
+   "nom": "Baricitinib"
+  },
+  {
+   "ancien": "L04AD01",
+   "nouveau": "S01XA18",
+   "nom": "Ciclosporine"
+  },
+  {
+   "ancien": "M01AB01",
+   "nouveau": "S01BC01",
+   "nom": "Indometacine"
+  },
+  {
+   "ancien": "M01AB05",
+   "nouveau": "S01BC03",
+   "nom": "Diclofenac"
+  },
+  {
+   "ancien": "M01AC01",
+   "nouveau": "M02AA07",
+   "nom": "Piroxicam"
+  },
+  {
+   "ancien": "M01AE01",
+   "nouveau": "M02AA13",
+   "nom": "Ibuprofene"
+  },
+  {
+   "ancien": "M01AE09",
+   "nouveau": "S01BC04",
+   "nom": "Flurbiprofene"
+  },
+  {
+   "ancien": "M01AX02",
+   "nouveau": "M02AA17",
+   "nom": "Niflumique acide"
+  },
+  {
+   "ancien": "M02AA15",
+   "nouveau": "S01BC03",
+   "nom": "Diclofenac"
+  },
+  {
+   "ancien": "N02AE01",
+   "nouveau": "N07BC01",
+   "nom": "Buprenorphine"
+  },
+  {
+   "ancien": "N03AX12",
+   "nouveau": "N02BF01",
+   "nom": "Gabapentine"
+  },
+  {
+   "ancien": "N03AX16",
+   "nouveau": "N02BF02",
+   "nom": "Pregabaline"
+  },
+  {
+   "ancien": "N07XX09",
+   "nouveau": "L04AX07",
+   "nom": "Dimethyl fumarate"
+  },
+  {
+   "ancien": "R01AC01",
+   "nouveau": "S01GX01",
+   "nom": "Cromoglicique acide"
+  },
+  {
+   "ancien": "R01AC03",
+   "nouveau": "S01GX07",
+   "nom": "Azelastine"
+  },
+  {
+   "ancien": "R01AD01",
+   "nouveau": "R03BA01",
+   "nom": "Beclometasone"
+  },
+  {
+   "ancien": "R01AD05",
+   "nouveau": "R03BA02",
+   "nom": "Budesonide"
+  },
+  {
+   "ancien": "R01AD08",
+   "nouveau": "R03BA05",
+   "nom": "Fluticasone"
+  },
+  {
+   "ancien": "R01AD09",
+   "nouveau": "R03BA07",
+   "nom": "Mometasone"
+  },
+  {
+   "ancien": "R01AX03",
+   "nouveau": "R03BB01",
+   "nom": "Ipratropium bromure"
+  },
+  {
+   "ancien": "R03AC02",
+   "nouveau": "R03CC02",
+   "nom": "Salbutamol"
+  },
+  {
+   "ancien": "R03AC03",
+   "nouveau": "R03CC03",
+   "nom": "Terbutaline"
+  },
+  {
+   "ancien": "R06AX17",
+   "nouveau": "S01GX08",
+   "nom": "Ketotifene"
+  },
+  {
+   "ancien": "S01AA16",
+   "nouveau": "S02AA12",
+   "nom": "Rifamycine"
+  },
+  {
+   "ancien": "S01AE01",
+   "nouveau": "S02AA16",
+   "nom": "Ofloxacine"
+  },
+  {
+   "ancien": "S01AE03",
+   "nouveau": "S02AA15",
+   "nom": "Ciprofloxacine"
+  },
+  {
+   "ancien": "S01CA01",
+   "nouveau": "S02CA06",
+   "nom": "Dexamethasone et antiinfectieux"
+  },
+  {
+   "ancien": "S01XA08",
+   "nouveau": "R05CB01",
+   "nom": "Acetylcysteine"
+  },
+  {
+   "ancien": "G03AC03",
+   "nouveau": "G03AD01",
+   "nom": "Levonorgestrel"
+  },
+  {
+   "ancien": "G03AC06",
+   "nouveau": "L02AB02",
+   "nom": "Medroxyprogesterone"
+  },
+  {
+   "ancien": "L01XE35",
+   "nouveau": "L01EB04",
+   "nom": "Osimertinib"
+  },
+  {
+   "ancien": "L01XE39",
+   "nouveau": "L01EX10",
+   "nom": "Midostaurine"
+  },
+  {
+   "ancien": "L01XE42",
+   "nouveau": "L01EF02",
+   "nom": "Ribociclib"
+  },
+  {
+   "ancien": "L01XE43",
+   "nouveau": "L01ED04",
+   "nom": "Brigatinib"
+  },
+  {
+   "ancien": "L01XE44",
+   "nouveau": "L01ED05",
+   "nom": "Lorlatinib"
+  },
+  {
+   "ancien": "L01XE46",
+   "nouveau": "L01EC03",
+   "nom": "Encorafenib"
+  },
+  {
+   "ancien": "L01XE50",
+   "nouveau": "L01EF03",
+   "nom": "Abemaciclib"
+  },
+  {
+   "ancien": "L01XX47",
+   "nouveau": "L01EM01",
+   "nom": "Idelalisib"
+  },
+  {
+   "ancien": "L01XX55",
+   "nouveau": "L01XK03",
+   "nom": "Rucaparib"
+  },
+  {
+   "ancien": "L04AA26",
+   "nouveau": "L04AG04",
+   "nom": "Belimumab"
+  },
+  {
+   "ancien": "L04AA44",
+   "nouveau": "L04AF03",
+   "nom": "Upadacitinib"
+  },
+  {
+   "ancien": "L01EG02",
+   "nouveau": "L04AA18",
+   "nom": "Everolimus"
+  },
+  {
+   "ancien": "L04AA33",
+   "nouveau": "L04AG05",
+   "nom": "Vedolizumab"
+  },
+  {
+   "ancien": "L04AA45",
+   "nouveau": "L04AF04",
+   "nom": "Filgotinib"
+  },
+  {
+   "ancien": "L04AA52",
+   "nouveau": "L04AG12",
+   "nom": "Ofatumumab"
+  },
+  {
+   "ancien": "D11AH09",
+   "nouveau": "L01EJ01",
+   "nom": "Ruxolitinib"
   }
  ]
 }
