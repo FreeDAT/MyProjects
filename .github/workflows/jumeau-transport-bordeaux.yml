@@ -1,0 +1,64 @@
+name: Jumeau transport Bordeaux (temps réel TBM)
+
+on:
+  push:
+    paths: ["jumeau-transport-bordeaux/**", ".github/workflows/jumeau-transport-bordeaux.yml"]
+  schedule:
+    - cron: "0 6 * * *"   # 7 h à Paris (8 h en été) : trois heures de capture pendant la pointe du matin
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Durée de la capture en minutes (0 : pas de capture, analyses seules)"
+        default: "180"
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: jumeau-transport-bordeaux
+
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jumeau-transport-bordeaux/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q
+      - name: Captures précédentes
+        uses: actions/cache/restore@v4
+        with:
+          path: jumeau-transport-bordeaux/data
+          key: transport-captures-v1-${{ github.run_id }}
+          restore-keys: transport-captures-v1-
+      - name: Capture des flux temps réel (positions et prévisions, toutes les 30 s)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.minutes != '0')
+        timeout-minutes: 200
+        run: python src/flux.py --minutes ${{ github.event.inputs.minutes || '180' }}
+      - name: Garder les captures
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: jumeau-transport-bordeaux/data
+          key: transport-captures-v1-${{ github.run_id }}
+      - name: Réseau prévu, réseau réel, coupure du tram A
+        if: always() && hashFiles('jumeau-transport-bordeaux/data/captures/*/passages.parquet') != ''
+        run: python src/analyses.py
+      - name: Publier les résultats
+        if: always() && hashFiles('jumeau-transport-bordeaux/outputs/resultats.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats jumeau transport Bordeaux" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

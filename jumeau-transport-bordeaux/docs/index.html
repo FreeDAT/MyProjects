@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumeau numérique du réseau TBM : le prévu, le réel, et si…</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  canvas { width:100%; border:1px solid var(--ligne); border-radius:8px; background:#fbfbfc; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:12px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:6px; }
+  .legende i { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-2px; margin-right:4px; }
+  .barre { height:10px; border-radius:2px; display:inline-block; vertical-align:middle; }
+  #etat { font-size:13px; color:var(--doux); }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jumeau numérique du réseau TBM : le prévu, le réel, et si…</h1>
+  <p class="sous">Le réseau de trams et de bus de Bordeaux Métropole, reconstruit à partir de ses horaires théoriques (GTFS) et de ses flux temps réel (GTFS-RT) : la position de chaque véhicule et ses prévisions de passage, captées toutes les 30 secondes. Le jumeau compare le réseau prévu au réseau réel et simule une coupure du tram A.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils">
+      <button id="b_direct" class="actif">En direct</button><button id="b_rejeu">Rejeu de la pointe du matin</button>
+      <button id="b_jouer" style="display:none">▶</button>
+      <input type="range" id="curseur" min="0" max="1" value="0" style="flex:1; display:none">
+      <span id="etat"></span>
+    </div>
+    <div class="outils"><button id="z_centre" class="actif">Centre</button><button id="z_metro">Métropole</button></div>
+    <canvas id="carte" width="1100" height="680"></canvas>
+    <div class="legende" id="legende"></div>
+    <p class="note">En direct, la page lit elle-même les flux de TBM toutes les 30 secondes. Gros points : trams ; petits points : bus. Couleur : retard à l'arrêt en cours, d'après les prévisions de passage.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Ponctualité par ligne</h2>
+      <table id="lignes"></table>
+      <p class="note" id="note_lignes"></p>
+    </section>
+    <section class="bloc">
+      <h2>À l'heure, heure par heure</h2>
+      <svg id="heures" viewBox="0 0 520 300" width="100%"></svg>
+      <h2 style="margin-top:14px">Le retard se propage le long des courses</h2>
+      <svg id="propagation" viewBox="0 0 520 300" width="100%"></svg>
+      <p class="note">Retard moyen selon l'avancement de la course, du terminus de départ (0 %) au terminus d'arrivée (100 %).</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Régularité des trams : l'attente en excès</h2>
+    <table id="regularite"></table>
+    <p class="note">À fréquence élevée, les voyageurs n'attendent pas un horaire mais le prochain tram. Attente moyenne d'un voyageur arrivant au hasard : somme des intervalles au carré divisée par deux fois la somme des intervalles. L'attente en excès compare les intervalles réels aux intervalles prévus, au même arrêt, sur la même période : des trams qui se suivent par paquets font attendre plus longtemps, même si aucun n'est supprimé.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Réseau prévu, réseau réel, et coupure du tram A sur le pont de Pierre</h2>
+    <div class="outils" id="choix_scenario"></div>
+    <div class="grille">
+      <canvas id="carte_temps" width="560" height="520"></canvas>
+      <div><table id="poles"></table><p class="note" id="note_scenario"></p><div class="legende" id="legende_temps"></div></div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Horaires théoriques : GTFS de TBM. Temps réel : flux GTFS-RT publiés par Bordeaux Métropole (positions des véhicules et prévisions de passage), lus toutes les 30 secondes pendant trois heures chaque matin dans GitHub Actions. Un arrêt sort des prévisions une fois desservi : la dernière prévision, émise moins de trois minutes avant le passage, donne l'heure de passage observée. À l'heure : au plus 1 minute d'avance et 5 minutes de retard. Temps de trajet : Connection Scan Algorithm, avec 600 m de marche au plus pour rejoindre un arrêt et 250 m en correspondance, depuis six pôles, départs toutes les 10 minutes entre 7 h 30 et 9 h, vers les carreaux habités de 200 m de l'Insee (Filosofi 2021). Réseau réel : horaires théoriques décalés du retard observé, courses annoncées supprimées retirées. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-transport-bordeaux">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+// Décodeur minimal GTFS-RT (protobuf) : positions de véhicules et prévisions de passage
+const TD = new TextDecoder();
+function varint(b, p) { let x = 0, lo = 0, s = 0, c; do { c = b[p.i++]; if (s < 32) lo |= (c & 0x7f) << s; x += (c & 0x7f) * Math.pow(2, s); s += 7; } while (c & 0x80); return [x, lo | 0]; }
+function champs(b, debut, fin, cb) {
+  const p = { i: debut };
+  while (p.i < fin) {
+    const [cle] = varint(b, p), num = Math.floor(cle / 8), type = cle % 8;
+    if (type === 0) { const [x, lo] = varint(b, p); cb(num, x, lo); }
+    else if (type === 2) { const [n] = varint(b, p); cb(num, p.i, p.i + n); p.i += n; }
+    else if (type === 5) { cb(num, p.i, 4); p.i += 4; }
+    else if (type === 1) { cb(num, p.i, 8); p.i += 8; }
+    else throw new Error("type protobuf " + type);
+  }
+}
+function texte(b, d, f) { return TD.decode(b.subarray(d, f)); }
+function trajet(b, d, f) { const t = {}; champs(b, d, f, (n, x, y) => { if (n === 1) t.trip = texte(b, x, y); else if (n === 5) t.route = texte(b, x, y); else if (n === 6) t.sens = x; else if (n === 3) t.date = texte(b, x, y); }); return t; }
+function evenement(b, d, f) { const e = {}; champs(b, d, f, (n, x, lo) => { if (n === 1) e.retard = lo; else if (n === 2) e.heure = x; }); return e; }
+function decoderGtfsRt(buf) {
+  const b = new Uint8Array(buf), dv = new DataView(buf), out = { horodatage: 0, vehicules: [], prevues: [] };
+  champs(b, 0, b.length, (n, d, f) => {
+    if (n === 1) champs(b, d, f, (m, x) => { if (m === 3) out.horodatage = x; });
+    if (n !== 2) return;
+    champs(b, d, f, (m, d2, f2) => {
+      if (m === 4) { // VehiclePosition
+        const v = {};
+        champs(b, d2, f2, (k, x, y) => {
+          if (k === 1) Object.assign(v, trajet(b, x, y));
+          else if (k === 2) champs(b, x, y, (q, o) => { if (q === 1) v.lat = dv.getFloat32(o, true); else if (q === 2) v.lon = dv.getFloat32(o, true); else if (q === 3) v.cap = dv.getFloat32(o, true); });
+          else if (k === 3) v.seq = x; else if (k === 5) v.t = x; else if (k === 7) v.arret = texte(b, x, y);
+          else if (k === 8) champs(b, x, y, (q, a, c) => { if (q === 1) v.id = texte(b, a, c); else if (q === 2) v.libelle = texte(b, a, c); });
+        });
+        out.vehicules.push(v);
+      } else if (m === 3) { // TripUpdate
+        const u = { arrets: [] };
+        champs(b, d2, f2, (k, x, y) => {
+          if (k === 1) Object.assign(u, trajet(b, x, y));
+          else if (k === 5) u.retard = y;
+          else if (k === 2) { const s = {}; champs(b, x, y, (q, a, c) => { if (q === 1) s.seq = a; else if (q === 4) s.arret = texte(b, a, c); else if (q === 2) s.arr = evenement(b, a, c); else if (q === 3) s.dep = evenement(b, a, c); }); u.arrets.push(s); }
+        });
+        out.prevues.push(u);
+      }
+    });
+  });
+  return out;
+}
+
+const FLUX = { pos: "https://bdx.mecatran.com/utw/ws/gtfsfeed/vehicles/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt",
+               prev: "https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt" };
+const fmt = (x, d = 0) => x === null || x === undefined || isNaN(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 0) => fmt(x * 100, d) + " %";
+const CLASSES = [[-1e9, -60, "#2457c5", "en avance de plus d'1 min"], [-60, 60, "#15803d", "à l'heure (± 1 min)"], [60, 180, "#d99a00", "1 à 3 min de retard"],
+                 [180, 300, "#ea580c", "3 à 5 min"], [300, 1e9, "#b91c1c", "plus de 5 min"]];
+const couleurRetard = r => { if (r === null || r === undefined || isNaN(r)) return "#9aa3af"; for (const [a, b, c] of CLASSES) if (r >= a && r < b) return c; return "#9aa3af"; };
+let D = null, mode = "direct", zoom = "centre", direct = [], tRejeu = 0, lecture = null, scenario = "reel";
+const VUES = { centre: [44.8395, -0.5755, 0.055], metro: [44.845, -0.6, 0.20] };
+
+function proj(lat, lon, W, H) {
+  const [la0, lo0, demi] = VUES[zoom], k = W / (2 * demi * 1.4), c = Math.cos(la0 * Math.PI / 180);
+  return [W / 2 + (lon - lo0) * c * k, H / 2 - (lat - la0) * k];
+}
+function dessiner() {
+  const cv = document.getElementById("carte"), cx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  cx.clearRect(0, 0, W, H);
+  for (const t of (D && D.traces) || []) {
+    cx.beginPath(); cx.strokeStyle = t.m === "tram" ? t.c : "#d6dae0"; cx.lineWidth = t.m === "tram" ? 3 : 1; cx.globalAlpha = t.m === "tram" ? 0.55 : 1;
+    t.xy.forEach(([la, lo], i) => { const [x, y] = proj(la, lo, W, H); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke();
+  }
+  cx.globalAlpha = 1;
+  const pts = mode === "direct" ? direct : pointsRejeu(tRejeu);
+  for (const v of pts) {
+    const [x, y] = proj(v.lat, v.lon, W, H);
+    if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+    cx.beginPath(); cx.arc(x, y, v.tram ? 6 : 3.5, 0, 7); cx.fillStyle = couleurRetard(v.retard); cx.fill();
+    if (v.tram) { cx.strokeStyle = "#fff"; cx.lineWidth = 1.5; cx.stroke(); cx.fillStyle = "#1d2433"; cx.font = "bold 10px system-ui"; cx.fillText(v.ligne, x + 7, y - 6); }
+  }
+}
+function pointsRejeu(i) {
+  const R = D.rejeu, out = [];
+  for (const v of R.vehicules || []) {
+    let dernier = null;
+    for (const p of v.p) { if (p[0] > i) break; dernier = p; }
+    if (dernier && i - dernier[0] <= 4) out.push({ lat: dernier[1], lon: dernier[2], retard: dernier[3], tram: v.m === "tram", ligne: v.l });
+  }
+  return out;
+}
+async function lireDirect() {
+  try {
+    const [bp, bv] = await Promise.all([fetch(FLUX.pos).then(r => r.arrayBuffer()), fetch(FLUX.prev).then(r => r.arrayBuffer())]);
+    const pos = decoderGtfsRt(bp), prev = decoderGtfsRt(bv), retards = new Map();
+    for (const u of prev.prevues) retards.set(u.trip, u.arrets);
+    const lignes = new Map(((D && D.traces) || []).map(t => [t.l, t.m]));
+    direct = pos.vehicules.filter(v => v.lat).map(v => {
+      const arrets = retards.get(v.trip) || [], s = arrets.find(a => a.seq === v.seq) || arrets[0];
+      const ev = s && (s.arr || s.dep), nom = (D && D.routes && D.routes[v.route]) || v.route;
+      return { lat: v.lat, lon: v.lon, retard: ev ? ev.retard : null, tram: ((D && D.trams) || []).includes(v.route) || lignes.get(nom) === "tram", ligne: nom };
+    });
+    const h = new Date(pos.horodatage * 1000).toLocaleTimeString("fr-FR");
+    if (mode === "direct") document.getElementById("etat").textContent = `${direct.length} véhicules en circulation, mis à jour à ${h}`;
+    document.getElementById("kpi_direct").textContent = fmt(direct.length);
+  } catch (e) { if (mode === "direct") document.getElementById("etat").textContent = "Flux temps réel injoignable pour l'instant."; }
+  if (mode === "direct") dessiner();
+}
+function legende() {
+  document.getElementById("legende").innerHTML = CLASSES.map(([a, b, c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("") + `<span><i style="background:#9aa3af"></i>retard inconnu</span>`;
+}
+function rejeu() {
+  const R = D.rejeu || {}, c = document.getElementById("curseur");
+  if (!R.n) { document.getElementById("etat").textContent = "Pas encore de capture à rejouer."; return; }
+  c.max = R.n - 1;
+  const maj = () => { tRejeu = +c.value; const t = new Date(new Date(R.debut.replace(" ", "T")).getTime() + tRejeu * R.pas * 1000);
+    document.getElementById("etat").textContent = `${R.debut.slice(0, 10)}, ${t.toTimeString().slice(0, 5)} — ${pointsRejeu(tRejeu).length} véhicules`; dessiner(); };
+  c.oninput = maj; maj();
+  document.getElementById("b_jouer").onclick = () => { if (lecture) { clearInterval(lecture); lecture = null; return; }
+    lecture = setInterval(() => { c.value = (+c.value + 1) % R.n; maj(); }, 120); };
+}
+function basculer(m) {
+  mode = m; document.getElementById("b_direct").classList.toggle("actif", m === "direct"); document.getElementById("b_rejeu").classList.toggle("actif", m === "rejeu");
+  for (const id of ["b_jouer", "curseur"]) document.getElementById(id).style.display = m === "rejeu" ? "" : "none";
+  if (m === "rejeu") rejeu(); else { if (lecture) { clearInterval(lecture); lecture = null; } lireDirect(); }
+  dessiner();
+}
+function kpis() {
+  const J = D.jumeau || {}, tram = (D.ponctualite_mode || []).find(x => x.mode === "tram"), bus = (D.ponctualite_mode || []).find(x => x.mode === "bus"), C = J.coupure;
+  document.getElementById("kpis").innerHTML = [
+    [`<span id="kpi_direct">…</span>`, "véhicules en circulation en ce moment, lus en direct sur les flux de TBM"],
+    [tram ? pct(tram.a_l_heure) : "–", `des passages de tram à l'heure${bus ? `, ${pct(bus.a_l_heure)} pour les bus` : ""} (${fmt(D.volumes.passages)} passages observés en ${D.volumes.jours} matinée${D.volumes.jours > 1 ? "s" : ""})`],
+    [J.temps_reel_min !== undefined ? (J.temps_reel_min - J.temps_prevu_min >= 0 ? "+" : "") + fmt(J.temps_reel_min - J.temps_prevu_min, 1) + " min" : "–", `sur le temps moyen pour rejoindre les quartiers depuis six pôles : ${fmt(J.temps_prevu_min, 1)} min prévues, ${fmt(J.temps_reel_min, 1)} min réelles (${J.jour || ""})`],
+    [C ? fmt(C.habitants_plus_5_min / 1000, 0) + " 000" : "–", C ? `habitants perdraient plus de 5 minutes si le tram A était coupé sur le pont de Pierre (${fmt(C.ecart_moyen_touches_min, 1)} min en moyenne pour eux)` : "scénario de coupure non calculé"],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+}
+function tableLignes() {
+  const L = (D.ponctualite_lignes || []).slice().sort((a, b) => (a.groupe.startsWith("Tram") === b.groupe.startsWith("Tram")) ? a.a_l_heure - b.a_l_heure : (a.groupe.startsWith("Tram") ? -1 : 1));
+  const trams = L.filter(l => l.groupe.startsWith("Tram")), bus = L.filter(l => !l.groupe.startsWith("Tram")).slice(0, 10);
+  document.getElementById("lignes").innerHTML = "<tr><th>Ligne</th><th class='n'>Passages</th><th>À l'heure</th><th class='n'>Retard médian</th><th class='n'>9 sur 10 sous</th></tr>" +
+    [...trams, ...bus].map(l => `<tr><td>${l.groupe.startsWith("Tram") ? "Tram " : "Bus "}${l.route_short_name}</td><td class="n">${fmt(l.passages)}</td><td><span class="barre" style="width:${Math.round(l.a_l_heure * 90)}px;background:${couleurRetard(l.retard_median)}"></span> ${pct(l.a_l_heure)}</td><td class="n">${fmt(l.retard_median / 60, 1)} min</td><td class="n">${fmt(l.retard_p90 / 60, 1)} min</td></tr>`).join("");
+  document.getElementById("note_lignes").textContent = "Trams, puis les dix lignes de bus les moins ponctuelles (au moins 200 passages observés). À l'heure : au plus 1 minute d'avance et 5 minutes de retard.";
+}
+function courbes(id, series, xs, ymin, ymax, fx, fy) {
+  const W = 520, H = 300, g = 46, b = 28, x = i => g + i * (W - g - 70) / (xs.length - 1), y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - 12);
+  let h = "";
+  for (let k = 0; k <= 4; k++) { const v = ymin + k * (ymax - ymin) / 4; h += `<line x1="${g}" x2="${W - 70}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  xs.forEach((v, i) => { if (i % Math.ceil(xs.length / 8) === 0) h += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${fx(v)}</text>`; });
+  for (const s of series) {
+    const pts = s.v.map((v, i) => v === null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean);
+    h += `<polyline fill="none" stroke="${s.c}" stroke-width="2" points="${pts.join(" ")}"/>`;
+    const last = s.v.map((v, i) => [v, i]).filter(([v]) => v !== null).pop();
+    if (last) h += `<text x="${x(last[1]) + 5}" y="${y(last[0]) + 4}" style="fill:${s.c}">${s.n}</text>`;
+  }
+  document.getElementById(id).innerHTML = h;
+}
+const COUL_TRAM = { A: "#81197f", B: "#c3017f", C: "#d04d93", D: "#9b5bb5", Bus: "#2457c5", bus: "#2457c5", tram: "#81197f" };
+function graphiques() {
+  const PH = D.ponctualite_heure || [], heures = [...new Set(PH.map(p => p.heure))].sort((a, b) => a - b);
+  if (heures.length > 1) courbes("heures", ["tram", "bus"].map(m => ({ n: m, c: COUL_TRAM[m], v: heures.map(h => { const r = PH.find(p => p.mode === m && p.heure === h && p.passages >= 50); return r ? r.a_l_heure : null; }) })),
+    heures, 0.5, 1, h => h + " h", v => pct(v));
+  const PR = D.propagation || [], groupes = [...new Set(PR.map(p => p.groupe))];
+  if (PR.length) {
+    const vals = PR.map(p => p.mean / 60), mn = Math.min(0, Math.floor(Math.min(...vals))), mx = Math.ceil(Math.max(...vals, 1));
+    courbes("propagation", groupes.map(gp => ({ n: gp.replace("Tram ", ""), c: COUL_TRAM[gp.replace("Tram ", "")] || "#2457c5",
+      v: [...Array(10).keys()].map(t => { const r = PR.find(p => p.groupe === gp && p.tranche === t && p.size >= 30); return r ? r.mean / 60 : null; }) })),
+      [...Array(10).keys()], mn, mx, t => (t * 10 + 5) + " %", v => fmt(v, 1) + " min");
+  }
+  document.getElementById("regularite").innerHTML = "<tr><th>Tram</th><th>Arrêt observé</th><th class='n'>Intervalle prévu</th><th class='n'>Attente prévue</th><th class='n'>Attente réelle</th><th class='n'>En excès</th></tr>" +
+    (D.regularite || []).sort((a, b) => a.ligne.localeCompare(b.ligne)).map(r => `<tr><td>${r.ligne} (sens ${r.sens})</td><td>${r.arret}</td><td class="n">${fmt(r.intervalle_prevu_min, 1)} min</td><td class="n">${fmt(r.attente_prevue_min, 1)} min</td><td class="n">${fmt(r.attente_reelle_min, 1)} min</td><td class="n"><b>${r.attente_en_exces_min >= 0 ? "+" : ""}${fmt(r.attente_en_exces_min, 1)} min</b></td></tr>`).join("");
+}
+function carteTemps() {
+  const C = D.carreaux, J = D.jumeau || {}, cv = document.getElementById("carte_temps"), cx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const opts = [["reel", "Réseau réel contre prévu"]].concat(C && C.coupure ? [["coupure", "Coupure du tram A"]] : []);
+  document.getElementById("choix_scenario").innerHTML = opts.map(([k, l]) => `<button data-k="${k}" class="${k === scenario ? "actif" : ""}">${l}</button>`).join("");
+  document.querySelectorAll("#choix_scenario button").forEach(b => b.onclick = () => { scenario = b.dataset.k; carteTemps(); });
+  cx.clearRect(0, 0, W, H);
+  if (!C) return;
+  const la0 = 44.845, lo0 = -0.59, k = W / 0.30, c = Math.cos(la0 * Math.PI / 180), px = 200 / 111320 * k;
+  const echelle = d => d <= 0.5 ? "#eef1f5" : d <= 2 ? "#fde68a" : d <= 5 ? "#f59e0b" : d <= 10 ? "#dc2626" : "#7f1d1d";
+  for (let i = 0; i < C.lat.length; i++) {
+    const d = C[scenario][i] - C.prevu[i], x = W / 2 + (C.lon[i] - lo0) * c * k, y = H / 2 - (C.lat[i] - la0) * k;
+    cx.fillStyle = echelle(d); cx.fillRect(x - px / 2, y - px / 2, px + 0.5, px + 0.5);
+  }
+  for (const t of (D.traces || []).filter(t => t.m === "tram")) { cx.beginPath(); cx.strokeStyle = "#1d2433"; cx.globalAlpha = 0.35; cx.lineWidth = 1.2;
+    t.xy.forEach(([la, lo], i) => { const x = W / 2 + (lo - lo0) * c * k, y = H / 2 - (la - la0) * k; i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke(); }
+  cx.globalAlpha = 1;
+  document.getElementById("legende_temps").innerHTML = [["≤ 0,5", "#eef1f5"], ["0,5 à 2", "#fde68a"], ["2 à 5", "#f59e0b"], ["5 à 10", "#dc2626"], ["> 10", "#7f1d1d"]].map(([l, col]) => `<span><i style="background:${col};border-radius:2px"></i>${l} min</span>`).join("") + "<span>de plus que le réseau prévu</span>";
+  const P = scenario === "reel" ? J.poles_reel : (J.coupure || {}).poles;
+  document.getElementById("poles").innerHTML = "<tr><th>Départ</th><th class='n'>Prévu</th><th class='n'>" + (scenario === "reel" ? "Réel" : "Coupure") + "</th><th class='n'>Écart</th></tr>" +
+    Object.entries(J.poles_prevu || {}).map(([n, v]) => `<tr><td>${n}</td><td class="n">${fmt(v, 1)} min</td><td class="n">${fmt(P && P[n], 1)} min</td><td class="n">${P ? (P[n] - v >= 0 ? "+" : "") + fmt(P[n] - v, 1) : "–"} min</td></tr>`).join("");
+  document.getElementById("note_scenario").textContent = scenario === "reel"
+    ? `Temps moyen, pondéré par les ${fmt(J.habitants)} habitants des carreaux desservis, pour rejoindre chaque quartier depuis chaque pôle (départs de 7 h 30 à 9 h, ${J.jour}). Le réseau réel décale chaque course du retard observé et retire les ${fmt(J.courses_supprimees)} courses annoncées supprimées.`
+    : `Scénario : plus aucun tram A entre Porte de Bourgogne et Stalingrad (${fmt(J.coupure.connexions_retirees)} passages retirés), le reste du réseau inchangé. ${fmt(J.coupure.habitants_plus_5_min)} habitants perdent plus de 5 minutes, ${fmt(J.coupure.habitants_plus_10_min)} plus de 10 minutes.`;
+}
+document.getElementById("b_direct").onclick = () => basculer("direct");
+document.getElementById("b_rejeu").onclick = () => basculer("rejeu");
+document.getElementById("z_centre").onclick = () => { zoom = "centre"; document.getElementById("z_centre").classList.add("actif"); document.getElementById("z_metro").classList.remove("actif"); dessiner(); };
+document.getElementById("z_metro").onclick = () => { zoom = "metro"; document.getElementById("z_metro").classList.add("actif"); document.getElementById("z_centre").classList.remove("actif"); dessiner(); };
+legende();
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; kpis(); tableLignes(); graphiques(); carteTemps(); lireDirect(); })
+  .catch(() => { document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>"; lireDirect(); });
+setInterval(() => { if (mode === "direct") lireDirect(); }, 30000);
+</script>
+</body>
+</html>
