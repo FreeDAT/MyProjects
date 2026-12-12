@@ -1,0 +1,196 @@
+{
+ "controles": {
+  "lignes": 284807,
+  "valeurs manquantes": 0,
+  "classe binaire": 0,
+  "montants négatifs": 0,
+  "doublons exacts": 1081,
+  "fraudes": 492,
+  "lignes_gardees": 283726,
+  "fraudes_gardees": 473
+ },
+ "periodes": {
+  "apprentissage": {
+   "transactions": 153351,
+   "fraudes": 315,
+   "heures": 27.999444444444446
+  },
+  "reglage": {
+   "transactions": 38177,
+   "fraudes": 44,
+   "heures": 7.999722222222222
+  },
+  "evaluation": {
+   "transactions": 92198,
+   "fraudes": 114,
+   "heures": 11.997777777777777
+  }
+ },
+ "performance": {
+  "lineaire": {
+   "auc_roc": 0.9743202621252753,
+   "precision_moyenne": 0.6063268074596357,
+   "precision_moyenne_reglage": 0.68645500081146
+  },
+  "gbm": {
+   "auc_roc": 0.982086769364661,
+   "precision_moyenne": 0.7563135936199035,
+   "precision_moyenne_reglage": 0.7599810327802276
+  }
+ },
+ "arbres": 28,
+ "calibration": [
+  1.8634184532113827,
+  2.9433208528066226
+ ],
+ "regles": {
+  "seuil": {
+   "alertes": 89,
+   "alertes_par_jour": 178.032969068346,
+   "fraudes_detectees": 80,
+   "fraudes": 114,
+   "rappel": 0.7017543859649122,
+   "precision": 0.898876404494382,
+   "montant_detecte": 10580.2,
+   "montant_fraude": 16411.64,
+   "part_montant_detecte": 0.6446765832055785,
+   "fraude_manquee": 5831.439999999999,
+   "cout_total": 6294.439999999999,
+   "cout_par_jour": 12591.211705871456,
+   "economie_par_jour": 20238.147805149103,
+   "seuil": 0.21550919424119963
+  },
+  "capacite": {
+   "alertes": 100,
+   "alertes_par_jour": 200.03704389701798,
+   "fraudes_detectees": 83,
+   "fraudes": 114,
+   "rappel": 0.7280701754385965,
+   "precision": 0.83,
+   "montant_detecte": 10910.449999999999,
+   "montant_fraude": 16411.64,
+   "part_montant_detecte": 0.6647994959674962,
+   "fraude_manquee": 5501.1900000000005,
+   "cout_total": 6035.1900000000005,
+   "cout_par_jour": 12072.615669568439,
+   "economie_par_jour": 20756.74384145212
+  },
+  "perte_attendue": {
+   "alertes": 85,
+   "alertes_par_jour": 170.0314873124653,
+   "fraudes_detectees": 40,
+   "fraudes": 114,
+   "rappel": 0.3508771929824561,
+   "precision": 0.47058823529411764,
+   "montant_detecte": 12084.990000000002,
+   "montant_fraude": 16411.64,
+   "part_montant_detecte": 0.7363669931828873,
+   "fraude_manquee": 4326.65,
+   "cout_total": 4841.65,
+   "cout_par_jour": 9685.09353583997,
+   "economie_par_jour": 23144.26597518059
+  },
+  "aucune": {
+   "alertes": 0,
+   "alertes_par_jour": 0.0,
+   "fraudes_detectees": 0,
+   "fraudes": 114,
+   "rappel": 0.0,
+   "precision": 0.0,
+   "montant_detecte": 0.0,
+   "montant_fraude": 16411.64,
+   "part_montant_detecte": 0.0,
+   "fraude_manquee": 16411.64,
+   "cout_total": 16411.64,
+   "cout_par_jour": 32829.35951102056,
+   "economie_par_jour": 0.0
+  }
+ },
+ "hypotheses": {
+  "cout_examen": 5.0,
+  "cout_gene": 2.0,
+  "capacite": 200
+ },
+ "derive": [
+  {
+   "variable": "heure",
+   "psi": 2.2731578821183454
+  },
+  {
+   "variable": "V1",
+   "psi": 1.5267398242511294
+  },
+  {
+   "variable": "V3",
+   "psi": 1.3308108318373582
+  },
+  {
+   "variable": "V28",
+   "psi": 0.82919805818722
+  },
+  {
+   "variable": "V11",
+   "psi": 0.47363630587646754
+  },
+  {
+   "variable": "V25",
+   "psi": 0.4116181928641831
+  },
+  {
+   "variable": "V15",
+   "psi": 0.33405848885340655
+  },
+  {
+   "variable": "V22",
+   "psi": 0.3008103576963329
+  }
+ ],
+ "derive_score": 0.17367907568949997,
+ "importance": [
+  {
+   "variable": "V14",
+   "valeur": 0.18802543009144077
+  },
+  {
+   "variable": "V4",
+   "valeur": 0.07721470539821737
+  },
+  {
+   "variable": "V3",
+   "valeur": 0.030763065057051068
+  },
+  {
+   "variable": "V12",
+   "valeur": 0.02893885183108887
+  },
+  {
+   "variable": "V20",
+   "valeur": 0.027145473747320126
+  },
+  {
+   "variable": "V10",
+   "valeur": 0.022394065522718366
+  },
+  {
+   "variable": "V22",
+   "valeur": 0.02101730856470784
+  },
+  {
+   "variable": "V7",
+   "valeur": 0.019671392091659634
+  },
+  {
+   "variable": "V1",
+   "valeur": 0.01580872788495923
+  },
+  {
+   "variable": "V8",
+   "valeur": 0.0130801687891133
+  }
+ ],
+ "montants": {
+  "fraude_median": 9.82,
+  "honnete_median": 22.0,
+  "fraude_total": 58591.39
+ }
+}
