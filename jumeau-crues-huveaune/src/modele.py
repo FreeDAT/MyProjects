@@ -31,7 +31,7 @@ from donnees import DATA, RES, ROOT, STATIONS, TUILE, ZONE
 OUT, DOCS = ROOT / "outputs", ROOT / "docs"
 BIEF = 500.0                                      # m
 COULOIR = 1500.0                                  # m de part et d'autre de la rivière
-HAUTEURS = np.round(np.arange(0.05, 12.001, 0.05), 3)
+HAUTEURS = np.round(np.arange(0.05, 20.001, 0.05), 3)
 N_DEFAUT = 0.05
 EMBOUCHURE = (892350.0, 6243250.0)                # plage du Prado
 VERS_WGS = Transformer.from_crs("EPSG:2154", "EPSG:4326", always_xy=True)
@@ -187,7 +187,10 @@ def courbes_de_tarage(g: Grille, rem, seuil, proche, s, z_lit):
         m = b == k
         pts = np.where(bief_pt == k)[0]
         longueur = max(s[pts[-1]] - s[pts[0]], RES) if len(pts) else BIEF
-        pente = max((z_lit[pts[0]] - z_lit[pts[-1]]) / longueur, 5e-4) if len(pts) > 1 else 5e-4
+        # pente moyenne sur 2 km autour du bief : le profil isotonique procède par marches, trop locales pour Manning
+        centre = (s[pts[0]] + s[pts[-1]]) / 2 if len(pts) else (k + 0.5) * BIEF
+        autour = (s >= centre - 1000) & (s <= centre + 1000)
+        pente = max(-np.polyfit(s[autour], z_lit[autour], 1)[0], 5e-4) if autour.sum() > 10 else 5e-4
         o = np.argsort(t[m])
         ts, rs, ps = t[m][o], np.maximum(re_[m][o], 0), pc[m][o]
         cr, cp = np.r_[0, np.cumsum(rs)], np.r_[0, np.cumsum(ps)]
@@ -386,9 +389,10 @@ def main() -> None:
         h = hauteurs_biefs(q_a)[b_phe]
         return z_lit[k_phe] + h - phe["cote"].to_numpy(), seuil[pr_, pc_] < h
 
-    grille_q = np.unique(np.r_[np.geomspace(5, 1200, 160), list(pr["quantiles"].values())])
-    med = np.array([np.nanmedian(erreurs(q)[0]) for q in grille_q])
-    q_phe = float(np.interp(0, med, grille_q)) if np.nanmin(med) < 0 < np.nanmax(med) else float("nan")
+    grille_q = np.unique(np.r_[np.geomspace(5, 5000, 200), list(pr["quantiles"].values())])
+    med = np.array([np.nanmedian(erreurs(q)[0]) if np.isfinite(erreurs(q)[0]).mean() > 0.5 else np.nan for q in grille_q])
+    v = np.isfinite(med)
+    q_phe = float(np.interp(0, med[v], grille_q[v])) if v.any() and med[v].min() < 0 < med[v].max() else float("nan")
     e100, dedans100 = erreurs(pr["quantiles"]["100"])
     e_phe, dedans_phe = erreurs(q_phe) if np.isfinite(q_phe) else (e100, dedans100)
     validation = {"points": int(len(phe)), "q100_gumbel": pr["quantiles"]["100"],
