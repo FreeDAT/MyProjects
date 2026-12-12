@@ -27,7 +27,7 @@ Les baisses de prix compensent presque la hausse des volumes. La croissance vien
 
 ### Les substances qui font le marché
 
-- **Tafamidis**, premier poste de remboursement : 1,07 milliard d'euros en 2025 pour 15 479 patients, soit environ 69 000 € par patient et par an. Il traite une maladie cardiaque rare du sujet âgé : 99 % de ses patients ont 60 ans ou plus. Il porte à lui seul la classe « autres médicaments du système nerveux » (+31 % par an).
+- **Tafamidis**, premier poste de remboursement : 1,07 milliard d'euros en 2025 pour 15 479 patients, soit environ 69 000 € par patient et par an. Il traite une maladie cardiaque rare du sujet âgé : 99 % de ses patients ont 60 ans ou plus. Il tire la classe « autres médicaments du système nerveux » (+31 % par an), dont il représente les trois quarts.
 - **Apixaban**, anticoagulant : 885 millions d'euros, 1,85 million de patients. **Paracétamol** : 363 millions, 41 millions de patients.
 - **Kaftrio** (ivacaftor, tézacaftor, élexacaftor), contre la mucoviscidose : 473 millions d'euros pour 5 257 patients, dont 43 % de moins de 20 ans.
 - **Les analogues du GLP-1** : le sémaglutide passe de 13 millions d'euros en 2019 à **348 millions en 2025** (534 000 patients). Le dulaglutide passe de 94 à 300 millions, tandis que le liraglutide recule de 151 à 26 millions.
