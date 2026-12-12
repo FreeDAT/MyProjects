@@ -109,7 +109,7 @@ function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
   return [y, h];
 }
 function kpis() {
-  const C = D.controles, R = D.regles.perte_attendue, M = D.montants;
+  const C = D.controles, M = D.montants, R = ["seuil", "capacite", "perte_attendue"].map(k => D.regles[k]).sort((a, b) => a.cout_par_jour - b.cout_par_jour)[0];
   document.getElementById("kpis").innerHTML = [
     [fmt(C.lignes_gardees ?? C.lignes), "paiements (doublons exacts retirés)"], [fmt(C.fraudes_gardees ?? C.fraudes), "fraudes, " + pct((C.fraudes_gardees ?? C.fraudes) / (C.lignes_gardees ?? C.lignes), 2) + " des paiements"],
     [pct(R.part_montant_detecte, 0), "du montant fraudé arrêté sur les 12 heures d'évaluation"], [fmt(R.alertes_par_jour), "alertes par jour à examiner"],
@@ -178,7 +178,7 @@ function regles() {
   const meilleur = Math.min(...lignes.map(l => l[1].cpj));
   document.getElementById("regles").innerHTML = "<tr><th>Règle</th><th class='n'>Alertes par jour</th><th class='n'>Fraudes arrêtées</th><th class='n'>Montant fraudé arrêté</th><th class='n'>Coût total par jour</th></tr>" +
     lignes.map(([l, r]) => `<tr><td>${l}</td><td class="n">${fmt(r.apj)}</td><td class="n">${fmt(r.vp)} / ${fmt(totF)}</td><td class="n">${pct(r.mdet / totM, 0)}</td><td class="n" style="${r.cpj === meilleur ? "font-weight:700;color:var(--vert)" : ""}">${eur(r.cpj)}</td></tr>`).join("");
-  document.getElementById("note_regles").innerHTML = `Coût total = fraudes laissées passer + examens des alertes + gêne des clients honnêtes alertés, rapporté à 24 heures. La règle de la perte attendue tient compte du montant : elle ignore les petits paiements douteux et examine les gros, même peu suspects. Calcul sur les ${fmt(D.transactions_evaluation)} paiements de la période d'évaluation, avec les probabilités calibrées du gradient boosting.`;
+  document.getElementById("note_regles").innerHTML = `Coût total = fraudes laissées passer + examens des alertes + gêne des clients honnêtes alertés, rapporté à 24 heures. Avec les coûts par défaut, les trois règles se tiennent à quelques pour cent : chacune divise par plus de trois le coût de la fraude. La règle de la perte attendue tient compte du montant : elle arrête moins de fraudes en nombre, mais autant en euros, car elle laisse passer les petits paiements douteux pour examiner les gros. Augmentez le coût d'examen pour voir l'écart se creuser. Calcul sur les ${fmt(D.transactions_evaluation)} paiements de la période d'évaluation, avec les probabilités calibrées du gradient boosting.`;
 }
 fetch("donnees.json").then(r => r.json()).then(d => {
   D = d; kpis(); pr(); tables(); flux(); heures();

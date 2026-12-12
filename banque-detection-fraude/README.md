@@ -1,3 +1,69 @@
 # Détection de fraude à la carte bancaire
 
-Résultats en cours de calcul par le CI.
+Un modèle de fraude ne sert que par la décision qu'il déclenche : bloquer un paiement, le faire examiner, ou le laisser passer. Ce projet construit toute la chaîne sur **284 807 paiements réels par carte, dont 492 fraudes** :
+- la préparation des données et leurs contrôles en SQL ;
+- un score de fraude, puis sa calibration ;
+- trois règles d'alerte, comparées sur ce qu'elles coûtent en euros ;
+- la surveillance de la dérive des données ;
+- une API de score en temps réel, avec les raisons de chaque alerte.
+
+**[Tableau de bord](https://freedat.github.io/MyProjects/banque-detection-fraude/docs/)**
+
+## Résultats
+
+On découpe le jeu dans le temps, comme en production : apprentissage sur les 28 premières heures, réglage (arrêt précoce, calibration, choix du seuil) sur les 8 suivantes, évaluation sur les **12 dernières heures**, que le modèle n'a jamais vues (92 198 paiements, 114 fraudes).
+
+| Sur les 12 heures d'évaluation | Régression logistique | Gradient boosting |
+|---|---:|---:|
+| Précision moyenne (aire sous la courbe précision-rappel) | 0,606 | **0,797** |
+| Aire sous la courbe ROC | 0,974 | 0,977 |
+
+Avec 0,17 % de fraudes, l'aire sous la courbe ROC dépasse 0,97 pour tous les modèles et ne les départage pas. La précision moyenne, elle, montre l'écart.
+
+### Ce que coûte chaque règle d'alerte
+
+Hypothèses : 5 € par alerte examinée par un analyste, 2 € de gêne pour un client honnête alerté, une équipe qui peut traiter 200 alertes par jour. Toutes sont réglables dans le tableau de bord.
+
+| Règle (ramenée à 24 heures) | Alertes par jour | Fraudes arrêtées | Montant fraudé arrêté | Coût total par jour |
+|---|---:|---:|---:|---:|
+| Aucune alerte | 0 | 0 / 114 | 0 % | 32 829 € |
+| Seuil de probabilité fixe (19 %, choisi sur la période de réglage) | 186 | 85 / 114 | 74 % | **9 486 €** |
+| Capacité de l'équipe (200 alertes par jour) | 200 | 85 / 114 | 74 % | 9 584 € |
+| Perte attendue (probabilité × montant > coût de l'alerte) | 208 | 40 / 114 | 74 % | 9 928 € |
+
+- **Le modèle divise par 3,5 le coût de la fraude**, soit environ 23 000 € d'économie par jour sur ce flux.
+- Avec ces coûts, les trois règles se tiennent à 5 % près. La règle de la perte attendue arrête deux fois moins de fraudes en nombre, mais autant en euros : la moitié des fraudes sont des paiements de moins de 10 €, qu'elle laisse passer pour examiner les gros paiements, même peu suspects. Plus l'examen d'une alerte coûte cher, plus cette règle prend l'avantage.
+- Dans les 12 heures d'évaluation, les fraudes sont plus fréquentes la nuit : plus de 1 % des paiements à certaines heures, contre 0,17 % en moyenne.
+
+### Surveillance
+
+L'indice de stabilité de population (PSI) entre l'apprentissage et l'évaluation dépasse 0,25, le seuil d'un changement fort, pour plusieurs variables (V1 : 1,53 ; V3 : 1,33). Celui du score lui-même vaut 0,15, ce qui demande de la vigilance. Une partie de cette dérive vient de l'heure : l'évaluation couvre une autre partie de la journée, et les variables anonymisées suivent le rythme de l'activité. En production, ce tableau déclencherait un réapprentissage.
+
+L'API répond en 1,3 ms en médiane (11 ms au 99e centile, premier appel compris), mesure faite dans le CI.
+
+## Méthode
+
+| Étape | Fichier | Détail |
+|---|---|---|
+| Données et contrôles | `src/donnees.py` | CSV chargé dans DuckDB. Contrôles : valeurs manquantes, classe, montants. Retrait des 1 081 doublons exacts : il reste 283 726 paiements et 473 fraudes. |
+| Score | `src/fraude.py` | Régression logistique standardisée et LightGBM, avec arrêt précoce sur la perte logarithmique de la période de réglage. Variables : V1 à V28, logarithme du montant, heure. |
+| Calibration | `src/fraude.py` | Méthode de Platt sur la période de réglage, pour que la probabilité serve à un calcul de coût. |
+| Règles d'alerte | `src/fraude.py`, `docs/` | Seuil fixe au coût minimal sur la période de réglage, capacité journalière, perte attendue. Le bilan de chaque règle : fraudes manquées, examens, gêne des clients honnêtes. |
+| Surveillance | `src/fraude.py` | PSI par variable et pour le score. File des alertes expliquées par les valeurs de Shapley des arbres. |
+| API | `src/api.py`, `Dockerfile` | FastAPI `POST /score` : probabilité, perte attendue, décision, trois raisons principales. L'image Docker est construite et la latence mesurée dans le CI. |
+| Qualité | `tests/` | 6 tests : découpage chronologique, détection et calibration, bilan d'une règle, règles de capacité et de perte attendue, PSI, API. Ils tournent sur de fausses transactions au format réel. |
+
+```bash
+pip install -r requirements.txt
+python src/donnees.py && python src/fraude.py
+uvicorn src.api:app          # http://127.0.0.1:8000/docs
+pytest -q
+```
+
+## Limites
+
+- Deux jours de données seulement, de septembre 2013. Les fraudeurs changent de méthode, et un vrai système apprend en continu.
+- Les variables sont anonymisées par la banque : les raisons d'une alerte ne parlent qu'à elle.
+- Les 12 heures d'évaluation ne comptent que 114 fraudes. Les écarts de quelques pour cent entre règles sont dans l'incertitude.
+
+Données : *Credit Card Fraud Detection*, Machine Learning Group de l'ULB et Worldline (Dal Pozzolo et al., 2015).
