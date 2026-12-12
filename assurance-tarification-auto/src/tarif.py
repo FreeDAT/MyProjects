@@ -102,8 +102,9 @@ GAMMA = sm.families.Gamma(sm.families.links.Log())
 
 
 def selection_cout(s: pd.DataFrame, candidats: list[str] = VARIABLES_FREQ, plis: int = 5) -> tuple[list[str], list[dict]]:
-    """Sélection pas à pas des variables du coût moyen par validation croisée en 5 plis sur les sinistres d'apprentissage :
-    une variable n'entre que si elle fait baisser la déviance moyenne sur les sinistres mis de côté."""
+    """Sélection pas à pas des variables du coût moyen par validation croisée en 5 plis sur les sinistres d'apprentissage,
+    avec la règle d'un écart-type : on garde le modèle le plus simple dont la déviance moyenne reste à moins d'une erreur
+    type du meilleur. Le coût d'un sinistre est très bruité ; sans cette règle, la sélection suit le hasard des plis."""
     pli = np.random.default_rng(GRAINE + 3).integers(0, plis, len(s))
 
     def deviance(variables):
@@ -116,20 +117,25 @@ def selection_cout(s: pd.DataFrame, candidats: list[str] = VARIABLES_FREQ, plis:
             else:
                 pred = np.full(len(v), np.average(a.cout_moyen, weights=a.nb_sinistres))
             d.append(mean_gamma_deviance(v.cout_moyen, pred, sample_weight=v.nb_sinistres))
-        return float(np.mean(d))
+        return float(np.mean(d)), float(np.std(d, ddof=1) / np.sqrt(plis))
 
-    retenues, meilleure = [], deviance([])
-    etapes = [{"variables": [], "deviance": meilleure}]
+    retenues, (meilleure, et) = [], deviance([])
+    etapes = [{"variables": [], "deviance": meilleure, "erreur_type": et}]
     while True:
         essais = {c: deviance(retenues + [c]) for c in candidats if c not in retenues}
         if not essais:
             break
-        c, d = min(essais.items(), key=lambda kv: kv[1])
-        etapes.append({"variables": retenues + [c], "deviance": d, "retenue": d < meilleure - 1e-4})
+        c, (d, e) = min(essais.items(), key=lambda kv: kv[1][0])
+        etapes.append({"variables": retenues + [c], "deviance": d, "erreur_type": e})
         if d >= meilleure - 1e-4:
             break
         retenues, meilleure = retenues + [c], d
-    return retenues, etapes
+    # règle d'un écart-type : le modèle le plus simple à moins d'une erreur type du meilleur
+    meilleur = min(etapes, key=lambda e: e["deviance"])
+    choisi = next(e for e in etapes if e["deviance"] <= meilleur["deviance"] + meilleur["erreur_type"])
+    for e in etapes:
+        e["retenue"] = e is choisi
+    return list(choisi["variables"]), etapes
 
 
 def ajuster_glm(app: pd.DataFrame) -> tuple[dict, dict, list[dict]]:

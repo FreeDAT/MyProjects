@@ -59,6 +59,15 @@ def test_deux_codes_la_meme_annee_restent_distincts():
     assert set(h.ATC5) == {"A07EA02", "H02AB09"} and ch == []
 
 
+def test_annee_de_bascule_commune():
+    # osimertinib : L01XE35 jusqu'en 2022, L01EB04 à partir de 2022, les deux codes la même année de bascule
+    s = pd.DataFrame({"ATC5": ["L01XE35", "L01XE35", "L01EB04", "L01EB04"], "l_atc5": ["OSIMERTINIB"] * 4,
+                      "nbc": [1] * 4, "REM": [10.0, 4.0, 8.0, 15.0], "BSE": [1.0] * 4, "BOITES": [1] * 4, "annee": [2021, 2022, 2022, 2023]})
+    h, ch = M.harmoniser(s)
+    assert set(h.ATC5) == {"L01EB04"} and h.set_index("annee").REM.to_dict() == {2021: 10.0, 2022: 12.0, 2023: 15.0}
+    assert ch[0]["ancien"] == "L01XE35"
+
+
 def test_json_sans_nan():
     import math
     assert M.propre({"a": [1.0, float("nan")], "b": {"c": math.inf}}) == {"a": [1.0, None], "b": {"c": None}}

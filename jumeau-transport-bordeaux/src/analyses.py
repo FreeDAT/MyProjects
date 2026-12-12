@@ -34,6 +34,7 @@ POLES = {"Gare Saint-Jean": (44.8256, -0.5562), "Hôtel de Ville": (44.8378, -0.
 COUPURE = ("A", "porte de bourgogne", "stalingrad")
 FENETRE = (7 * 3600 + 30 * 60, 9 * 3600)   # départs étudiés par défaut, heure locale (recalée sur la dernière capture)
 PAS_DEPART = 600
+DUREE_MIN_CAPTURE = 1800   # une capture plus courte (essai, relance) n'entre pas dans les analyses
 
 
 # ---------- Captures ----------
@@ -271,8 +272,16 @@ def main() -> None:
         raise SystemExit("Aucune capture : lancez d'abord python src/flux.py")
     gtfs = telecharger_gtfs()
     tous, metas, reseaux = [], [], {}
+    gardees = []
     for d in liste:
         meta = json.loads((d / "meta.json").read_text())
+        meta["capture"] = d.name
+        duree = (pd.Timestamp(meta["fin"]) - pd.Timestamp(meta["debut"])).total_seconds() if meta.get("debut") and meta.get("fin") else 0
+        if duree < DUREE_MIN_CAPTURE:
+            meta["ecartee"] = f"capture de {duree / 60:.0f} min, moins de {DUREE_MIN_CAPTURE // 60} min"
+            metas.append(meta)
+            continue
+        gardees.append(d)
         p = passages_observes(d)
         enrichi = d / "passages_enrichis.parquet"
         if enrichi.exists():
@@ -285,7 +294,6 @@ def main() -> None:
                 p.to_parquet(enrichi, index=False)
             except SystemExit:
                 p["retard"], p["theorique"] = p["retard_flux"], np.nan
-        meta["capture"] = d.name
         meta["passages_observes"] = len(p)
         metas.append(meta)
         if not p.empty:
@@ -296,6 +304,7 @@ def main() -> None:
     p = p[p["retard"].notna() & p["retard"].between(-1800, 3600)].copy()
     if p.empty:
         raise SystemExit("Aucun passage avec un retard calculable.")
+    liste = gardees
     derniere = liste[-1]
     jour = jour_de_service(p[p["capture"] == derniere.name]) if (p["capture"] == derniere.name).any() else jour_de_service(p)
     r = reseaux.get(jour) or Reseau(gtfs, jour)
@@ -308,8 +317,8 @@ def main() -> None:
     p["semaine"] = h.dt.weekday < 5
     print(f"{len(liste)} captures, {len(p):,} passages observés, {p['trip_id'].nunique():,} courses")
 
-    res = {"captures": metas, "volumes": {"captures": len(liste), "releves": int(sum(m.get("releves", 0) for m in metas)),
-                                          "positions": int(sum(m.get("positions", 0) for m in metas)), "passages": int(len(p)),
+    res = {"captures": metas, "volumes": {"captures": len(liste), "captures_ecartees": int(sum("ecartee" in m for m in metas)), "releves": int(sum(m.get("releves", 0) for m in metas if "ecartee" not in m)),
+                                          "positions": int(sum(m.get("positions", 0) for m in metas if "ecartee" not in m)), "passages": int(len(p)),
                                           "courses": int(p["trip_id"].nunique()), "jours": int(p["capture"].nunique())},
            "seuils": {"avance_max_s": AVANCE_MAX, "retard_max_s": RETARD_MAX}}
     res["ponctualite_mode"] = propre(ponctualite(p.assign(mode=np.where(p["route_type"] == "0", "tram", "bus")), ["mode"]))
@@ -339,7 +348,8 @@ def main() -> None:
               "habitants": float(pop.sum()), "carreaux": int(len(c)),
               "temps_prevu_min": float(np.average(t_prevu, weights=pop)), "temps_reel_min": float(np.average(t_reel, weights=pop)),
               "poles_prevu": poles_prevu, "poles_reel": poles_reel, "courses_supprimees": len(supprimees),
-              "habitants_plus_5_min_reel": float(pop[(t_reel - t_prevu) > 5].sum())}
+              "habitants_plus_5_min_reel": float(pop[(t_reel - t_prevu) > 5].sum()),
+              "habitants_moins_5_min_reel": float(pop[(t_reel - t_prevu) < -5].sum())}
     carte = {"lat": c["lat"].round(5).tolist(), "lon": c["lon"].round(5).tolist(), "pop": c["pop"].round(0).tolist(),
              "prevu": np.round(t_prevu, 1).tolist(), "reel": np.round(t_reel, 1).tolist()}
     if n_coupees:

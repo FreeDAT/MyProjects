@@ -26,18 +26,21 @@ def normaliser_nom(x: pd.Series) -> pd.Series:
 def harmoniser(s: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
     """La classification ATC change (2020 : analogues du GLP-1 de A10BX vers A10BJ ; 2022 : inhibiteurs de protéines
     kinases de L01XE vers L01E…). Un ancien code est ramené au code le plus récent de la même substance (même nom)
-    seulement s'ils ne coexistent jamais la même année : une substance présente sous deux codes la même année
-    (hydrocortisone digestive et systémique, par exemple) garde ses deux codes."""
+    s'il lui succède : l'ancien code disparaît au plus tard l'année où le nouveau apparaît. L'année de bascule, les
+    deux codes coexistent souvent (stocks, délais de mise à jour) ; au-delà d'une année commune, ce sont deux usages
+    distincts (hydrocortisone digestive et systémique, par exemple) et chaque code est gardé."""
     s = s.copy()
     s["cle"] = normaliser_nom(s.l_atc5)
-    annees = s.groupby("ATC5").annee.apply(set)
-    ambigus = set(s[s.cle != ""].groupby(["cle", "annee"]).ATC5.nunique().loc[lambda x: x > 1].index.get_level_values(0))
-    recent = s[(s.cle != "") & ~s.cle.isin(ambigus)].sort_values("annee").groupby("cle").ATC5.last()
+    annees = s.groupby("ATC5").annee.agg(["min", "max"])
     carte = {}
-    for cle, code_recent in recent.items():
-        for code in s.loc[s.cle == cle, "ATC5"].unique():
-            if code != code_recent and not (annees[code] & annees[code_recent]):
-                carte[code] = code_recent
+    for cle, codes in s[s.cle != ""].groupby("cle").ATC5.unique().items():
+        if len(codes) < 2:
+            continue
+        a = annees.loc[codes].sort_values(["max", "min"])
+        recent = a.index[-1]
+        for code, r in a.iloc[:-1].iterrows():
+            if r["max"] <= a.loc[recent, "min"] and r["min"] < a.loc[recent, "min"]:
+                carte[code] = recent
     changes = s[s.ATC5.isin(carte)].drop_duplicates("ATC5")
     s["ATC5"] = s.ATC5.replace(carte)
     noms = s.sort_values("annee").groupby("ATC5").l_atc5.last()

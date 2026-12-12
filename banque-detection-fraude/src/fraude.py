@@ -103,6 +103,31 @@ def regle_perte(p: np.ndarray, montant: np.ndarray, examen=COUT_EXAMEN, gene=COU
     return p * montant > examen + (1 - p) * gene
 
 
+def bootstrap(y: np.ndarray, temps: np.ndarray, scores: dict, alertes: dict, montant: np.ndarray, heures: float,
+              tirages: int = 1000, graine: int = 7) -> dict:
+    """Intervalles de confiance à 90 % par bootstrap en blocs d'une heure : les fraudes arrivent par vagues, on tire donc des
+    heures entières avec remise plutôt que des paiements isolés. Les modèles et les règles restent ceux réglés avant l'évaluation."""
+    rng = np.random.default_rng(graine)
+    h = ((temps - temps.min()) // 3600).astype(int)
+    blocs = [np.flatnonzero(h == k) for k in np.unique(h)]
+    tir = {f"ap_{k}": [] for k in scores} | {f"cout_{k}": [] for k in alertes} | {"ecart_ap": [], "ecart_seuil_perte": []}
+    for _ in range(tirages):
+        i = np.concatenate([blocs[j] for j in rng.integers(0, len(blocs), len(blocs))])
+        if y[i].sum() == 0:
+            continue
+        ap = {k: average_precision_score(y[i], v[i]) for k, v in scores.items()}
+        cout = {k: bilan(a[i], y[i], montant[i], heures)["cout_par_jour"] for k, a in alertes.items()}
+        for k in scores:
+            tir[f"ap_{k}"].append(ap[k])
+        for k in alertes:
+            tir[f"cout_{k}"].append(cout[k])
+        tir["ecart_ap"].append(ap["gbm"] - ap["lineaire"])
+        tir["ecart_seuil_perte"].append(cout["perte_attendue"] - cout["seuil"])
+    return {k: {"bas": float(np.quantile(v, 0.05)), "haut": float(np.quantile(v, 0.95))} for k, v in tir.items()} | {
+        "part_ecart_ap_positif": float(np.mean(np.array(tir["ecart_ap"]) > 0)),
+        "part_seuil_meilleur": float(np.mean(np.array(tir["ecart_seuil_perte"]) > 0)), "tirages": tirages}
+
+
 def psi(attendu: np.ndarray, observe: np.ndarray, classes: int = 10) -> float:
     """Indice de stabilité de population : dérive d'une distribution entre deux périodes (> 0,25 : forte)."""
     bornes = np.unique(np.quantile(attendu, np.linspace(0, 1, classes + 1)))
@@ -140,6 +165,9 @@ def main() -> None:
     regles = {"seuil": bilan(regle_seuil(p, seuil), y, mt, heures), "capacite": bilan(regle_capacite(p, tt, CAPACITE), y, mt, heures),
               "perte_attendue": bilan(regle_perte(p, mt), y, mt, heures), "aucune": bilan(np.zeros(len(y), bool), y, mt, heures)}
     regles["seuil"]["seuil"] = seuil
+    incertitude = bootstrap(y, tt, {k: v["tst"] for k, v in s.items()},
+                            {"seuil": regle_seuil(p, seuil), "capacite": regle_capacite(p, tt, CAPACITE), "perte_attendue": regle_perte(p, mt)},
+                            mt, heures)
 
     # surveillance : dérive des variables et du score entre l'apprentissage et l'évaluation
     s_app = gbm.predict(app[VARIABLES])
@@ -172,7 +200,7 @@ def main() -> None:
                 for k, d in (("apprentissage", app), ("reglage", val), ("evaluation", tst))}
     importance = sorted(({"variable": v, "valeur": float(np.abs(phi[:, j]).mean())} for j, v in enumerate(VARIABLES)), key=lambda r: -r["valeur"])[:10]
     resultats = {"controles": controles, "periodes": periodes, "performance": perf, "arbres": gbm.num_trees(), "calibration": ab,
-                 "regles": regles, "hypotheses": {"cout_examen": COUT_EXAMEN, "cout_gene": COUT_GENE, "capacite": CAPACITE},
+                 "regles": regles, "incertitude": incertitude, "hypotheses": {"cout_examen": COUT_EXAMEN, "cout_gene": COUT_GENE, "capacite": CAPACITE},
                  "derive": derive[:8], "derive_score": derive_score, "importance": importance,
                  "montants": {"fraude_median": float(df.Amount[df.Class == 1].median()), "honnete_median": float(df.Amount[df.Class == 0].median()),
                               "fraude_total": float(df.Amount[df.Class == 1].sum())}}
@@ -183,7 +211,7 @@ def main() -> None:
            "fraudes_par_heure": df.groupby(df.heure.astype(int)).Class.agg(["sum", "size"]).reset_index().values.tolist()}
     DOCS.mkdir(exist_ok=True)
     (DOCS / "donnees.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")))
-    print(json.dumps({"performance": perf, "regles": regles, "periodes": periodes, "derive_score": derive_score}, indent=1))
+    print(json.dumps({"performance": perf, "incertitude": incertitude, "regles": regles, "periodes": periodes, "derive_score": derive_score}, indent=1))
 
 
 if __name__ == "__main__":

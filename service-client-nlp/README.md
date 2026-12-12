@@ -20,7 +20,7 @@ Les modèles apprennent sur 10 003 messages et sont jugés sur 3 080 messages qu
 - **88 % des messages peuvent être traités automatiquement avec 98 % de justesse.** Il suffit pour cela de ne garder que les cas où le modèle est sûr à plus de 55 %. Les 12 % restants vont à un conseiller.
 - Avec 5 000 messages par jour et 2 minutes de lecture et d'orientation chacun, cela libère environ 150 heures de conseiller par jour. Le calcul se règle dans le tableau de bord.
 - Les erreurs viennent surtout de motifs voisins : « virement en attente » et « délai d'un virement », « carte pas encore arrivée » et « délai de livraison ». Elles restent souvent dans la même équipe. Le motif le plus difficile, « virement en attente », n'est reconnu que dans 75 % des cas.
-- La page de démonstration fait le calcul dans le navigateur avec une version allégée du modèle TF-IDF (5 000 mots), juste à 88,9 %.
+- La page de démonstration fait le calcul dans le navigateur avec une version allégée du modèle TF-IDF (5 000 mots), juste à 88,9 %. Sa confiance brute était mal calibrée : 79 % en moyenne pour 89 % de réponses justes, avec des écarts dans les deux sens selon les messages. Une température réglée sur 20 % des messages d'apprentissage mis de côté ramène l'écart de calibration (ECE) de 9,4 % à 1,9 %. Cette version a son propre seuil : 90 % de confiance pour 98 % de justesse, soit 76 % des messages en automatique.
 
 ## Méthode
 

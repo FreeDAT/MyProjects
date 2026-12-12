@@ -13,7 +13,7 @@ Chaque projet part d'une **question concrète**, tourne sur des **données réel
 Sept produits construits comme dans une entreprise, sur des données réelles : la donnée préparée et contrôlée en SQL, un modèle évalué honnêtement, une décision chiffrée en euros, et souvent une API.
 
 ### [Assurance : moteur de tarification automobile](assurance-tarification-auto)
-677 991 contrats réels d'un assureur français. Modèle linéaire généralisé des actuaires contre gradient boosting (Gini **0,292 → 0,319**), grille tarifaire, devis en ligne. Une simulation de marché montre qu'un tarif moins précis fait passer le rapport sinistres / primes de **79 % à 84 %** en un renouvellement, par antisélection.
+677 991 contrats réels d'un assureur français. Modèle linéaire généralisé des actuaires contre gradient boosting (Gini **0,296 → 0,319**), grille tarifaire, devis en ligne. Une simulation de marché montre qu'un tarif moins précis fait passer le rapport sinistres / primes de **79 % à 83 %** en un renouvellement, par antisélection.
 `GLM Poisson-Gamma` `LightGBM` `Shapley` `FastAPI` `Docker` `DuckDB` · [Tableau de bord](https://freedat.github.io/MyProjects/assurance-tarification-auto/docs/)
 
 ### [Marketing : ce que rapporte vraiment la publicité](marketing-incrementalite)

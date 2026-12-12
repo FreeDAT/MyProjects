@@ -88,21 +88,46 @@ def modele_navigateur(app: pd.DataFrame, max_mots: int = 5000, seuil: float = 0.
     return export, vec, lr
 
 
-def predire_navigateur(export: dict, textes: list[str]) -> np.ndarray:
-    """Même calcul que la page, pour vérifier que la version allégée reste fiable."""
+def scores_navigateur(export: dict, textes: list[str]) -> np.ndarray:
+    """Même calcul que la page : scores de chaque motif avant le softmax."""
     out = []
     for t in textes:
         mots = re.findall(r"\w+", t.lower())
         termes = mots + [f"{a} {b}" for a, b in zip(mots, mots[1:])]
-        tf = pd.Series(termes).value_counts()
+        tf = pd.Series(termes, dtype=str).value_counts()
         x = {m: (1 + np.log(c)) * export["idf"][m] for m, c in tf.items() if m in export["idf"]}
         norme = np.sqrt(sum(v * v for v in x.values())) or 1.0
         s = np.array(export["intercept"], dtype=float)
         for m, v in x.items():
             for k, w in export["poids"][m]:
                 s[k] += w * v / norme
-        out.append(int(np.argmax(s)))
+        out.append(s)
     return np.array(out)
+
+
+def softmax(s: np.ndarray, temperature: float = 1.0) -> np.ndarray:
+    z = s / temperature
+    e = np.exp(z - z.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+
+def predire_navigateur(export: dict, textes: list[str]) -> np.ndarray:
+    return scores_navigateur(export, textes).argmax(axis=1)
+
+
+def regler_temperature(scores: np.ndarray, y: np.ndarray) -> float:
+    """Température qui minimise la perte logarithmique sur des messages que le modèle n'a pas vus (Guo et al., 2017).
+    Elle ne change pas le motif choisi, seulement la confiance affichée."""
+    from scipy.optimize import minimize_scalar
+    nll = lambda t: -np.log(softmax(scores, t)[np.arange(len(y)), y] + 1e-12).mean()
+    return float(minimize_scalar(nll, bounds=(0.05, 20), method="bounded").x)
+
+
+def erreur_calibration(proba: np.ndarray, juste: np.ndarray, classes: int = 15) -> float:
+    """Écart moyen entre la confiance annoncée et la justesse réelle, par tranche de confiance (ECE)."""
+    c = proba.max(axis=1)
+    b = np.minimum((c * classes).astype(int), classes - 1)
+    return float(sum(abs(c[b == k].mean() - juste[b == k].mean()) * (b == k).mean() for k in range(classes) if (b == k).any()))
 
 
 def main() -> None:
@@ -135,14 +160,27 @@ def main() -> None:
     par_equipe = pd.DataFrame({"equipe": eq(y), "juste": eq(pred) == eq(y), "motif_juste": juste}).groupby("equipe").agg(
         messages=("juste", "size"), routage=("juste", "mean"), motif=("motif_juste", "mean"))
 
+    # version allégée : température réglée sur 20 % des messages d'apprentissage mis de côté, puis modèle refait sur tout
+    reglage = app.sample(frac=0.2, random_state=GRAINE)
+    provisoire, _, _ = modele_navigateur(app.drop(reglage.index))
+    rang = {c: k for k, c in enumerate(provisoire["classes"])}
+    temperature = regler_temperature(scores_navigateur(provisoire, reglage.text.tolist()), reglage.category.map(rang).to_numpy())
     navigateur, _, _ = modele_navigateur(app)
-    pred_nav = np.array(navigateur["classes"])[predire_navigateur(navigateur, test.text.tolist())]
+    navigateur["temperature"] = round(temperature, 3)
+    s_nav = scores_navigateur(navigateur, test.text.tolist())
+    pred_nav = np.array(navigateur["classes"])[s_nav.argmax(axis=1)]
+    juste_nav = pred_nav == y
+    p_brut, p_cal = softmax(s_nav), softmax(s_nav, temperature)
+    cov_nav = couverture(p_cal, juste_nav)
+    cible_nav = next((c for c in cov_nav if c["exactitude"] is not None and c["exactitude"] >= 0.98), cov_nav[-1])
     resultats.update({
         "performance": perf, "meilleur": meilleur, "plongements": MODELE_PLONGEMENTS if E is not None else None,
         "seuil_98": cible, "confusions": confusions(y, pred), "motifs_difficiles": [{"motif": m, "exactitude": float(v)} for m, v in par_motif.head(8).items()],
         "motifs_faciles": [{"motif": m, "exactitude": float(v)} for m, v in par_motif.tail(5).items()],
         "par_equipe": [{"equipe": e, **{k: float(v) for k, v in r.items()}} for e, r in par_equipe.sort_values("routage").iterrows()],
-        "navigateur": {"exactitude": float((pred_nav == y).mean()), "mots": len(navigateur["poids"])},
+        "navigateur": {"exactitude": float(juste_nav.mean()), "mots": len(navigateur["poids"]), "temperature": temperature,
+                       "confiance_moyenne_brute": float(p_brut.max(axis=1).mean()), "confiance_moyenne": float(p_cal.max(axis=1).mean()),
+                       "ece_brute": erreur_calibration(p_brut, juste_nav), "ece": erreur_calibration(p_cal, juste_nav), "seuil_98": cible_nav},
         "longueur_mediane_mots": float(app.text.str.split().str.len().median()),
     })
     MODELE.mkdir(parents=True, exist_ok=True)
@@ -150,7 +188,7 @@ def main() -> None:
     (OUT / "resultats.json").write_text(json.dumps(resultats, ensure_ascii=False, indent=1))
     exemples = test.sample(40, random_state=GRAINE)
     pe = p[exemples.index]
-    web = {**resultats, "couverture": cov, "equipe_de": D.EQUIPE_DE,
+    web = {**resultats, "couverture": cov, "couverture_navigateur": cov_nav, "equipe_de": D.EQUIPE_DE,
            "exemples": [{"texte": t, "vrai": v, "predit": str(classes[q.argmax()]), "confiance": float(q.max())} for t, v, q in zip(exemples.text, exemples.category, pe)]}
     DOCS.mkdir(exist_ok=True)
     (DOCS / "donnees.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")))

@@ -103,15 +103,15 @@ function classer(t) {
   const x = {}; let n2 = 0; for (const [m, c] of Object.entries(tf)) { x[m] = (1 + Math.log(c)) * M.idf[m]; n2 += x[m] * x[m]; }
   const norme = Math.sqrt(n2) || 1, s = M.intercept.slice();
   for (const [m, v] of Object.entries(x)) for (const [k, w] of M.poids[m]) s[k] += w * v / norme;
-  const mx = Math.max(...s), e = s.map(v => Math.exp(v - mx)), z = e.reduce((a, b) => a + b, 0);
+  const T = M.temperature || 1, mx = Math.max(...s), e = s.map(v => Math.exp((v - mx) / T)), z = e.reduce((a, b) => a + b, 0);
   return e.map((v, k) => [M.classes[k], v / z]).sort((a, b) => b[1] - a[1]);
 }
 function essai() {
   const t = document.getElementById("message").value.trim(); if (!t) return;
-  const r = classer(t), [motif, p] = r[0], seuil = +c_seuil.value / 100, auto = p >= seuil;
+  const r = classer(t), [motif, p] = r[0], N = D.navigateur, seuil = N.seuil_98 ? N.seuil_98.seuil : 0.9, auto = p >= seuil;
   document.getElementById("reponse").innerHTML = `<div><span class="note">Motif reconnu</span><br><b>${lib(motif)}</b></div><div><span class="note">Équipe</span><br><b>${M.equipe_de[motif]}</b></div>` +
     `<div><span class="note">Confiance</span><br><b>${pct(p, 0)}</b></div><div><span class="note">Décision au seuil de ${pct(seuil, 0)}</span><br><b style="color:${auto ? "var(--vert)" : "var(--b)"}">${auto ? "traitement automatique" : "conseiller"}</b></div>`;
-  document.getElementById("note_essai").innerHTML = "Autres motifs possibles : " + r.slice(1, 3).map(([m, q]) => `${lib(m)} (${pct(q, 0)})`).join(", ") + `. Version allégée du modèle, calculée dans votre navigateur (${pct(D.navigateur.exactitude, 1)} d'exactitude sur les messages de test).`;
+  document.getElementById("note_essai").innerHTML = "Autres motifs possibles : " + r.slice(1, 3).map(([m, q]) => `${lib(m)} (${pct(q, 0)})`).join(", ") + `. Version allégée du modèle, calculée dans votre navigateur : ${pct(N.exactitude, 1)} d'exactitude sur les messages de test. Sa confiance est calibrée (température ${fmt(N.temperature || 1, 2)} réglée sur des messages mis de côté) : confiance moyenne ${pct(N.confiance_moyenne, 0)} pour ${pct(N.exactitude, 0)} de réponses justes, écart de calibration ${pct(N.ece_brute, 1)} avant, ${pct(N.ece, 1)} après. Son seuil propre pour 98 % de justesse est ${pct(seuil, 0)} (${pct(N.seuil_98 ? N.seuil_98.couverture : 0, 0)} des messages en automatique) : il est différent de celui du meilleur modèle.`;
 }
 function tables() {
   const P = D.performance, B = P[D.meilleur], S = D.seuil_98;
