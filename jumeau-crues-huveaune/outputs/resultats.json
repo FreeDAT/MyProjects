@@ -13,7 +13,10 @@
    "lon": 5.604937081,
    "lat": 43.35143716,
    "s": 64.5,
-   "bief": 0
+   "bief": 0,
+   "n_chenal": 0.015823377306825114,
+   "paires": 400,
+   "r2": 0.9740713872886843
   },
   {
    "code": "Y442404001",
@@ -21,7 +24,10 @@
    "lon": 5.55694706,
    "lat": 43.289520786,
    "s": 10900.5,
-   "bief": 21
+   "bief": 21,
+   "n_chenal": 0.0026632530758490245,
+   "paires": 708,
+   "r2": 0.06612214853700815
   },
   {
    "code": "Y442501301",
@@ -29,7 +35,10 @@
    "lon": 5.409312879,
    "lat": 43.275222249,
    "s": 25518.0,
-   "bief": 51
+   "bief": 51,
+   "n_chenal": 0.010185855392947382,
+   "paires": 316,
+   "r2": 0.8807820446298751
   }
  ],
  "periodes_de_retour": {
@@ -182,15 +191,33 @@
  },
  "validation": {
   "points": 589,
-  "n_cale": 0.0761890077317384,
+  "n_cale": 0.05,
   "n_litterature": 0.05,
-  "ecart_absolu_median": 0.7079093745685867,
-  "part_a_50cm": 0.3633276740237691,
-  "part_a_1m": 0.6638370118845501,
-  "dans_zone": 0.6994906621392191,
-  "erreur_mediane_litterature": -0.36764682197318166,
-  "ecart_absolu_median_litterature": 0.6646610152279919,
-  "dans_zone_litterature": 0.5908319185059423,
+  "n_chenal": 0.013004616349886249,
+  "calage_chenal": {
+   "Y441403001": {
+    "n_chenal": 0.015823377306825114,
+    "paires": 400,
+    "r2": 0.9740713872886843
+   },
+   "Y442404001": {
+    "n_chenal": 0.0026632530758490245,
+    "paires": 708,
+    "r2": 0.06612214853700815
+   },
+   "Y442501301": {
+    "n_chenal": 0.010185855392947382,
+    "paires": 316,
+    "r2": 0.8807820446298751
+   }
+  },
+  "ecart_absolu_median": 1.0619836194580614,
+  "part_a_50cm": 0.29541595925297115,
+  "part_a_1m": 0.48047538200339557,
+  "dans_zone": 0.3769100169779287,
+  "erreur_mediane_litterature": -1.0008184018121966,
+  "ecart_absolu_median_litterature": 1.0619836194580614,
+  "dans_zone_litterature": 0.3769100169779287,
   "s_entree_marseille": 15202.5,
   "q_reference_aubagne": {
    "frequent": 130.76455793416565,
@@ -201,49 +228,49 @@
  "scenarios": {
   "frequent": {
    "q_aubagne": 130.76455793416565,
-   "batiments": 4316,
-   "logements": 7771.0,
-   "habitants": 15444.337777776529,
-   "surface_km2": 6.63084
+   "batiments": 877,
+   "logements": 1121.0,
+   "habitants": 2092.1948176128244,
+   "surface_km2": 3.155715
   },
   "moyen": {
    "q_aubagne": 350.3813962695626,
-   "batiments": 8588,
-   "logements": 14558.0,
-   "habitants": 31297.592123232305,
-   "surface_km2": 10.668627
+   "batiments": 4052,
+   "logements": 6409.0,
+   "habitants": 12741.342448193298,
+   "surface_km2": 6.402006
   },
   "extreme": {
    "q_aubagne": 626.9492436598504,
-   "batiments": 11069,
-   "logements": 18233.0,
-   "habitants": 38164.62808169477,
-   "surface_km2": 13.397202
+   "batiments": 7134,
+   "logements": 11697.0,
+   "habitants": 24629.46082612165,
+   "surface_km2": 9.810081
   },
   "T10": {
    "q_aubagne": 45.33164084339607,
-   "batiments": 1037,
-   "logements": 1497.0,
-   "habitants": 3252.6704964760074,
-   "surface_km2": 1.406673
+   "batiments": 115,
+   "logements": 92.0,
+   "habitants": 119.95336589440167,
+   "surface_km2": 0.418185
   },
   "T100": {
    "q_aubagne": 69.86942018246171,
-   "batiments": 1972,
-   "logements": 3389.0,
-   "habitants": 7036.257021618933,
-   "surface_km2": 3.758643
+   "batiments": 207,
+   "logements": 136.0,
+   "habitants": 212.78715018073933,
+   "surface_km2": 0.528246
   },
   "record": {
    "q_aubagne": 63.775,
-   "batiments": 1767,
-   "logements": 3173.0,
-   "habitants": 6783.047487794691,
-   "surface_km2": 3.577662
+   "batiments": 195,
+   "logements": 130.0,
+   "habitants": 203.49588804481704,
+   "surface_km2": 0.513963
   }
  },
  "batiments": {
   "total_couloir": 169691,
-  "jamais_touches_2000": 153636
+  "jamais_touches_2000": 156442
  }
 }
