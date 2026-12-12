@@ -1,0 +1,468 @@
+{
+ "qualite": {
+  "volumes": {
+   "lignes": 45786568,
+   "produits": 42530,
+   "transactions": 8045173,
+   "clients": 400162,
+   "magasins": 13882
+  },
+  "controles": [
+   {
+    "controle": "lignes sans client, ticket, magasin ou date",
+    "anomalies": 0
+   },
+   {
+    "controle": "tickets gardés avec plusieurs montants totaux",
+    "anomalies": 0
+   },
+   {
+    "controle": "tickets rattachés à plusieurs clients ou magasins (écartés)",
+    "anomalies": 28
+   },
+   {
+    "controle": "montants de ticket négatifs ou nuls",
+    "anomalies": 567
+   },
+   {
+    "controle": "clients des tickets absents du référentiel",
+    "anomalies": 0
+   },
+   {
+    "controle": "âges hors de 14 à 100 ans (mis à vide)",
+    "anomalies": 1779
+   },
+   {
+    "controle": "tickets dont la somme des lignes s'écarte de plus de 5 % du total",
+    "anomalies": 661689
+   }
+  ]
+ },
+ "magasins": {
+  "nombre": 13882,
+  "pareto": [
+   0.0004570106419922759,
+   0.07440659170089621,
+   0.12688199547851536,
+   0.17154872764650017,
+   0.21152551697021402,
+   0.2480565982360935,
+   0.2820853398288416,
+   0.3140773586388196,
+   0.34429809647483783,
+   0.37316689590424235,
+   0.40087428271343367,
+   0.4274055924632864,
+   0.45290983883394714,
+   0.47745038158435565,
+   0.5011050677420645,
+   0.523992129755534,
+   0.5461658584388411,
+   0.5676756304307625,
+   0.5885428909570902,
+   0.608833283960467,
+   0.6285612527855667,
+   0.6477710719001329,
+   0.6664741869635079,
+   0.6846803221081271,
+   0.7023899142129987,
+   0.7196315669742089,
+   0.7364006218736979,
+   0.7527574970814768,
+   0.768658439734017,
+   0.7841082102044913,
+   0.7990943755591753,
+   0.8136694975920705,
+   0.8278126013913133,
+   0.8415279912662104,
+   0.8548339855668966,
+   0.86774018944614,
+   0.8802340785901928,
+   0.8923093786492167,
+   0.9039788026557284,
+   0.9152120791144103,
+   0.9260009802734384,
+   0.9363365421904646,
+   0.9461987093177452,
+   0.9555724222592048,
+   0.9644407637472463,
+   0.9727604296549855,
+   0.9804497687283562,
+   0.9873916798164168,
+   0.9933618752609868,
+   0.9979494173629343,
+   1.0000000000000049
+  ],
+  "part_ca_10pct": 0.2480313197234373,
+  "part_ca_20pct": 0.400835192989662,
+  "magasins_par_client_median": 2.0,
+  "magasins_par_client_moyen": 2.9234060205616723
+ },
+ "segments": [
+  {
+   "segment": "Champions",
+   "clients": 98800,
+   "part_clients": 0.2469000054977734,
+   "part_ca": 0.4257224135891348,
+   "recence_mediane": 2.0,
+   "tickets_moyen": 39.21623481781376,
+   "panier_moyen": 378.45358495562334
+  },
+  {
+   "segment": "Fidèles",
+   "clients": 32125,
+   "part_clients": 0.0802799866054248,
+   "part_ca": 0.12277807884137465,
+   "recence_mediane": 5.0,
+   "tickets_moyen": 31.791470817120622,
+   "panier_moyen": 414.0721517260827
+  },
+  {
+   "segment": "Nouveaux ou réactivés",
+   "clients": 31180,
+   "part_clients": 0.07791844303057262,
+   "part_ca": 0.03891294896137157,
+   "recence_mediane": 2.0,
+   "tickets_moyen": 7.937010904425914,
+   "panier_moyen": 541.5892100244064
+  },
+  {
+   "segment": "À surveiller",
+   "clients": 77993,
+   "part_clients": 0.1949035640565571,
+   "part_ca": 0.15056461098148385,
+   "recence_mediane": 4.0,
+   "tickets_moyen": 12.312156219147873,
+   "panier_moyen": 540.0601218938165
+  },
+  {
+   "segment": "À risque",
+   "clients": 60713,
+   "part_clients": 0.1517210529735457,
+   "part_ca": 0.16591881466618702,
+   "recence_mediane": 11.0,
+   "tickets_moyen": 21.896891934182136,
+   "panier_moyen": 429.8732442949062
+  },
+  {
+   "segment": "Endormis",
+   "clients": 99351,
+   "part_clients": 0.24827694783612636,
+   "part_ca": 0.09610313296044803,
+   "recence_mediane": 12.0,
+   "tickets_moyen": 6.161427665549415,
+   "panier_moyen": 540.745477126297
+  }
+ ],
+ "prevision": {
+  "clients": 380083,
+  "clients_actifs_28j": 344534,
+  "taux_baisse": 0.1646513841884981,
+  "taux_inactivite": 0.0,
+  "baisse": {
+   "auc_gbm": 0.7121146907160006,
+   "auc_simple": 0.5819844682565121,
+   "deciles": [
+    {
+     "decile": 1,
+     "prevu": 0.4055488506295132,
+     "observe": 0.3836419573924653
+    },
+    {
+     "decile": 2,
+     "prevu": 0.28520442716790745,
+     "observe": 0.2770070238578975
+    },
+    {
+     "decile": 3,
+     "prevu": 0.22872179133744164,
+     "observe": 0.23045219713240842
+    },
+    {
+     "decile": 4,
+     "prevu": 0.18734091601869413,
+     "observe": 0.19138561560341324
+    },
+    {
+     "decile": 5,
+     "prevu": 0.15381389236041174,
+     "observe": 0.16018924331698256
+    },
+    {
+     "decile": 6,
+     "prevu": 0.1253377580047673,
+     "observe": 0.12875511566481873
+    },
+    {
+     "decile": 7,
+     "prevu": 0.09974482857130361,
+     "observe": 0.10411284938902272
+    },
+    {
+     "decile": 8,
+     "prevu": 0.076307110922201,
+     "observe": 0.08306968914172931
+    },
+    {
+     "decile": 9,
+     "prevu": 0.053406723856037,
+     "observe": 0.057875946942211126
+    },
+    {
+     "decile": 10,
+     "prevu": 0.024889228989180723,
+     "observe": 0.030011900269932952
+    }
+   ],
+   "top10_taux_observe": 0.3836240675703132,
+   "top10_depense_28j": 126048064.45000002,
+   "top10_part_depense": 0.15209947010144015,
+   "top10_perte_observee": 49181444.33
+  },
+  "depense": {
+   "wape_gbm": 0.46305590816830755,
+   "wape_naif": 0.5320154730564537,
+   "total_observe": 956792181.58,
+   "total_prevu": 950702244.6790233,
+   "total_naif": 828721259.62,
+   "deciles": [
+    {
+     "decile": 1,
+     "prevu": 7091.6267698946685,
+     "observe": 7099.256200899787
+    },
+    {
+     "decile": 2,
+     "prevu": 4009.5966890127675,
+     "observe": 4034.2412946933623
+    },
+    {
+     "decile": 3,
+     "prevu": 3048.8751449168085,
+     "observe": 3069.137103317635
+    },
+    {
+     "decile": 4,
+     "prevu": 2466.2610501563195,
+     "observe": 2484.536194222269
+    },
+    {
+     "decile": 5,
+     "prevu": 2064.4369040708507,
+     "observe": 2065.843943380341
+    },
+    {
+     "decile": 6,
+     "prevu": 1754.560494734302,
+     "observe": 1766.605111555462
+    },
+    {
+     "decile": 7,
+     "prevu": 1501.521956707147,
+     "observe": 1519.1435392548938
+    },
+    {
+     "decile": 8,
+     "prevu": 1274.336102894915,
+     "observe": 1292.5990628288782
+    },
+    {
+     "decile": 9,
+     "prevu": 1050.637601034733,
+     "observe": 1066.5023450326246
+    },
+    {
+     "decile": 10,
+     "prevu": 750.9891772431233,
+     "observe": 775.2034784782152
+    }
+   ]
+  },
+  "segments": [
+   {
+    "segment": "Champions",
+    "clients": 93418.0,
+    "baisse_prevue": 0.14578122708126398,
+    "baisse_observee": 0.1464171787021773,
+    "depense_28j": 369508883.63
+   },
+   {
+    "segment": "Fidèles",
+    "clients": 33473.0,
+    "baisse_prevue": 0.15613260737656093,
+    "baisse_observee": 0.15585695934036387,
+    "depense_28j": 104768082.8
+   },
+   {
+    "segment": "Nouveaux ou réactivés",
+    "clients": 30753.0,
+    "baisse_prevue": 0.18249509095394226,
+    "baisse_observee": 0.18190095275257698,
+    "depense_28j": 47803182.11
+   },
+   {
+    "segment": "À surveiller",
+    "clients": 70406.0,
+    "baisse_prevue": 0.1950312096987406,
+    "baisse_observee": 0.1962190722381615,
+    "depense_28j": 142878020.27
+   },
+   {
+    "segment": "À risque",
+    "clients": 52316.0,
+    "baisse_prevue": 0.15943878855357116,
+    "baisse_observee": 0.16048627570915208,
+    "depense_28j": 99860153.83
+   },
+   {
+    "segment": "Endormis",
+    "clients": 64168.0,
+    "baisse_prevue": 0.15561092312274427,
+    "baisse_observee": 0.1562772721605785,
+    "depense_28j": 63902936.98
+   }
+  ],
+  "importance_baisse": [
+   {
+    "variable": "tendance de la dépense",
+    "valeur": 0.16835198992880518
+   },
+   {
+    "variable": "dépense des 28 derniers jours",
+    "valeur": 0.1434479602108794
+   },
+   {
+    "variable": "ancienneté d'utilisation des points",
+    "valeur": 0.06693539821098594
+   },
+   {
+    "variable": "dépense totale",
+    "valeur": 0.05946237128359999
+   },
+   {
+    "variable": "variabilité du panier",
+    "valeur": 0.05819081297208997
+   },
+   {
+    "variable": "ancienneté de la carte",
+    "valeur": 0.051481078808518814
+   },
+   {
+    "variable": "articles par ticket",
+    "valeur": 0.04924857465473431
+   },
+   {
+    "variable": "écart moyen entre deux jours d'achat",
+    "valeur": 0.04863762883242538
+   },
+   {
+    "variable": "âge",
+    "valeur": 0.043829477358905036
+   },
+   {
+    "variable": "panier moyen",
+    "valeur": 0.04099219250602372
+   }
+  ],
+  "importance_depense": [
+   {
+    "variable": "dépense totale",
+    "valeur": 0.45290390059132
+   },
+   {
+    "variable": "dépense des 28 derniers jours",
+    "valeur": 0.28064357298982406
+   },
+   {
+    "variable": "dépense des 28 jours précédents",
+    "valeur": 0.06154109090699149
+   },
+   {
+    "variable": "panier moyen",
+    "valeur": 0.04231820902296387
+   },
+   {
+    "variable": "ancienneté d'utilisation des points",
+    "valeur": 0.02134415734925334
+   },
+   {
+    "variable": "date du premier achat observé",
+    "valeur": 0.020758600059067444
+   },
+   {
+    "variable": "ancienneté de la carte",
+    "valeur": 0.015604610019665795
+   },
+   {
+    "variable": "tendance de la dépense",
+    "valeur": 0.014419825288389856
+   },
+   {
+    "variable": "écart moyen entre deux jours d'achat",
+    "valeur": 0.011916403792210192
+   },
+   {
+    "variable": "articles par ticket",
+    "valeur": 0.0104277691820399
+   }
+  ]
+ },
+ "coupure": "2019-02-19",
+ "horizon_jours": 28,
+ "selection": {
+  "part_dernier_achat_apres_coupure": 1.0,
+  "part_premier_achat_premiere_semaine": 0.37764205496773806
+ },
+ "activite": {
+  "semaine": [
+   {
+    "jour": 0,
+    "tickets": 72097.11764705883,
+    "ca": 28526393.945295185
+   },
+   {
+    "jour": 1,
+    "tickets": 65421.3125,
+    "ca": 26211532.054376017
+   },
+   {
+    "jour": 2,
+    "tickets": 68387.9375,
+    "ca": 27782824.173751056
+   },
+   {
+    "jour": 3,
+    "tickets": 69917.35294117648,
+    "ca": 29238747.038236324
+   },
+   {
+    "jour": 4,
+    "tickets": 73227.94117647059,
+    "ca": 33138084.43470684
+   },
+   {
+    "jour": 5,
+    "tickets": 68267.58823529411,
+    "ca": 32085433.990589254
+   },
+   {
+    "jour": 6,
+    "tickets": 63795.470588235294,
+    "ca": 28801993.20705969
+   }
+  ],
+  "total": {
+   "tickets": 8045141,
+   "ca": 3444350794.135543,
+   "clients": 400162,
+   "panier_moyen": 428.1280830423659,
+   "tickets_par_client": 20.104710092412574,
+   "jours": 117
+  },
+  "pic": {
+   "jour": "2018-12-30",
+   "ca": 57639118.11999966,
+   "rapport_mediane": 2.0313180760884837
+  }
+ }
+}

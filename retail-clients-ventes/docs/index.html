@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotage clients et ventes d'un distributeur</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --a:#2457c5; --b:#e07b39; --c:#9aa3ae; --rouge:#b3261e; --vert:#1e7a3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; } .alerte { border-left:4px solid #b8860b; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  svg { width:100%; height:auto; font:12px system-ui, sans-serif; fill:var(--doux); }
+  .legende { display:flex; gap:14px; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:4px; }
+  .legende i { display:inline-block; width:16px; height:10px; vertical-align:-1px; margin-right:5px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pilotage clients et ventes d'un distributeur alimentaire</h1>
+  <p class="sous">Les tickets de caisse de 400 162 porteurs de la carte de fidélité de X5 Retail Group, premier distributeur alimentaire russe, de novembre 2018 à mars 2019 : 45,8 millions de lignes, 8 millions de tickets, 13 882 magasins. Un entrepôt en étoile construit en SQL, puis ce qu'une direction commerciale demande : l'activité, les magasins, les segments de clients, les cohortes, et la prévision, client par client, des achats du mois suivant. Montants en roubles.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc alerte">
+    <h2>Avant toute analyse : ce jeu est sélectionné sur son résultat</h2>
+    <div class="grille">
+      <div><svg id="g_selection" viewBox="0 0 520 240"></svg>
+        <div class="legende"><span><i style="background:var(--a)"></i>semaine du premier achat observé</span><span><i style="background:var(--b)"></i>semaine du dernier achat observé</span></div></div>
+      <p class="note" id="note_selection"></p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>L'activité jour par jour</h2>
+    <svg id="g_jours" viewBox="0 0 1100 280"></svg>
+    <div class="grille">
+      <div><svg id="g_semaine" viewBox="0 0 520 200"></svg><p class="note">Chiffre d'affaires moyen selon le jour de la semaine.</p></div>
+      <p class="note" id="note_jours"></p>
+    </div>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Segments de clients (récence, fréquence, montant)</h2>
+      <table id="segments"></table>
+      <p class="note">Notes de récence et de fréquence de 1 à 5 (quintiles) à la fin de la période. Champions : achats récents et fréquents ; à risque : fréquents mais moins récents ; endormis : ni l'un ni l'autre.</p>
+    </section>
+    <section class="bloc">
+      <h2>Concentration des ventes par magasin</h2>
+      <svg id="g_pareto" viewBox="0 0 520 300"></svg>
+      <p class="note" id="note_pareto"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Cohortes : les clients selon l'ancienneté de leur carte</h2>
+    <table id="cohortes"></table>
+    <p class="note">Part des porteurs de chaque cohorte (trimestre d'obtention de la carte) qui achètent dans le mois, et dépense moyenne par client actif. À lire avec la sélection du jeu : seuls les clients encore actifs en mars 2019 y figurent.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Prévoir le mois suivant, client par client</h2>
+    <p class="note" style="margin-top:0" id="note_prevision_intro"></p>
+    <div class="grille">
+      <div><svg id="g_total" viewBox="0 0 520 260"></svg><p class="note" id="note_total"></p></div>
+      <div><svg id="g_baisse" viewBox="0 0 520 260"></svg>
+        <div class="legende"><span><i style="background:var(--a)"></i>part observée de clients en forte baisse</span><span><i style="background:var(--c)"></i>part prévue</span></div>
+        <p class="note" id="note_baisse"></p></div>
+    </div>
+    <table id="seg_baisse"></table>
+    <p class="note">Les segments récence-fréquence ne distinguent presque pas les clients qui vont réduire leurs achats ; le modèle, si.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Ce qui annonce une baisse d'achats</h2>
+      <table id="imp_baisse"></table>
+    </section>
+    <section class="bloc">
+      <h2>Contrôles de qualité de l'entrepôt</h2>
+      <table id="qualite"></table>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Données : concours RetailHero de X5 Retail Group (copie de scikit-uplift). Lignes de tickets et référentiel clients chargés dans DuckDB ; entrepôt en étoile en SQL (clients, tickets, magasins, ventes par magasin et par jour) et sept contrôles de qualité ; 28 identifiants de ticket partagés par deux clients écartés. Segments RFM par quintiles. Prévision au 19 février 2019 sur les 28 jours suivants : 22 variables par client construites en SQL sur l'historique (récence, fréquence, dépenses récentes, tendance, panier, magasins, points de fidélité, ancienneté) ; LightGBM (objectif Tweedie pour la dépense, binaire pour la forte baisse) en validation croisée à deux plis sur les clients, comparé à la dépense des 28 derniers jours et à une régression logistique sur trois variables. Code et tests sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/retail-clients-ventes">GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => fmt(100 * x, d) + " %";
+const rub = x => x >= 1e9 ? fmt(x / 1e9, 2) + " Md ₽" : x >= 1e6 ? fmt(x / 1e6, 1) + " M ₽" : fmt(x) + " ₽";
+let D;
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+const JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+function kpis() {
+  const Q = D.qualite.volumes, A = D.activite.total, P = D.prevision.depense;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(Q.lignes / 1e6, 1) + " M", "lignes de tickets"], [fmt(Q.transactions / 1e6, 2) + " M", "tickets, " + fmt(A.tickets_par_client, 0) + " par client"],
+    [rub(A.ca), "de chiffre d'affaires en " + A.jours + " jours"], [fmt(A.panier_moyen) + " ₽", "panier moyen"],
+    [pct(Math.abs(P.total_prevu / P.total_observe - 1), 1), "d'écart entre la prévision du mois suivant et la réalité (" + pct(Math.abs(P.total_naif / P.total_observe - 1), 0) + " en reconduisant le mois précédent)"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function selection() {
+  const S = D.selection, semaines = [...new Set(S.premier.map(s => s.semaine).concat(S.dernier.map(s => s.semaine)))].sort();
+  const W = 520, H = 240, g = 50, b = 40, d = 12, bw = (W - g - 20) / semaines.length, get = (arr, s) => (arr.find(a => a.semaine === s) || { clients: 0 }).clients;
+  const mx = Math.max(...S.premier.map(s => s.clients), ...S.dernier.map(s => s.clients)) * 1.1; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v / 1000) + " k");
+  semaines.forEach((s, i) => { const x = g + i * bw; const a = get(S.premier, s), c = get(S.dernier, s);
+    h += `<rect x="${x + 1}" y="${y(a)}" width="${bw / 2 - 1}" height="${H - b - y(a)}" fill="var(--a)"/><rect x="${x + bw / 2}" y="${y(c)}" width="${bw / 2 - 1}" height="${H - b - y(c)}" fill="var(--b)"/>`;
+    if (i % 3 === 0) h += `<text x="${x + bw / 2}" y="${H - b + 15}" text-anchor="middle">${s.slice(8, 10)}/${s.slice(5, 7)}</text>`; });
+  document.getElementById("g_selection").innerHTML = h;
+  document.getElementById("note_selection").innerHTML = `<b>${pct(S.part_dernier_achat_apres_coupure, 0)} des clients font un achat après le 18 février 2019</b> : aucun n'a cessé d'acheter. Le jeu a été constitué à partir de clients encore actifs en fin de période, sans doute pour la campagne de SMS étudiée par le concours. Trois conséquences pour l'analyse :<br>1. La vraie attrition (les clients qui partent) n'est pas mesurable. La prévision porte donc sur les fortes baisses d'achats.<br>2. La hausse de l'activité au fil des semaines vient en partie de cette sélection, pas d'une croissance réelle.<br>3. ${pct(S.part_premier_achat_premiere_semaine, 0)} des clients achètent dès la première semaine : l'historique commence avant les données, et la « date du premier achat » n'est pas celle de l'arrivée du client.`;
+}
+function jours() {
+  const J = D.activite.jours, W = 1100, H = 280, g = 60, b = 36, d = 14, n = J.length, x = i => g + i * (W - g - 20) / (n - 1);
+  const mx = Math.max(...J.map(j => j.ca)) * 1.08; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v / 1e6) + " M");
+  J.forEach((j, i) => { if (j.jour.endsWith("-01")) h += `<line x1="${x(i)}" x2="${x(i)}" y1="${d}" y2="${H - b}" stroke="#e3e6eb"/><text x="${x(i) + 4}" y="${H - b + 15}">${["janv.", "févr.", "mars", "", "", "", "", "", "", "", "nov.", "déc."][+j.jour.slice(5, 7) - 1]} ${j.jour.slice(0, 4)}</text>`; });
+  const cp = D.coupure, ic = J.findIndex(j => j.jour >= cp);
+  if (ic > 0) h += `<rect x="${x(ic)}" y="${d}" width="${x(n - 1) - x(ic)}" height="${H - b - d}" fill="#f1f4fa"/><text x="${x(ic) + 6}" y="${d + 12}">mois à prévoir</text>`;
+  h += `<polyline fill="none" stroke="var(--a)" stroke-width="1.8" points="${J.map((j, i) => `${x(i).toFixed(1)},${y(j.ca).toFixed(1)}`).join(" ")}"/>`;
+  const ip = J.findIndex(j => j.jour === D.activite.pic.jour);
+  h += `<circle cx="${x(ip)}" cy="${y(J[ip].ca)}" r="4" fill="var(--rouge)"/><text x="${x(ip) + 8}" y="${y(J[ip].ca) + 4}" style="fill:var(--rouge)">${J[ip].jour.slice(8, 10)}/${J[ip].jour.slice(5, 7)} : ${rub(J[ip].ca)}</text>`;
+  document.getElementById("g_jours").innerHTML = h;
+  const S = D.activite.semaine, W2 = 520, H2 = 200, mx2 = Math.max(...S.map(s => s.ca)) * 1.15; let [y2, h2] = axes(W2, H2, 60, 30, 12, 0, mx2, v => fmt(v / 1e6) + " M");
+  S.forEach((s, i) => { const xx = 60 + i * (W2 - 80) / 7 + 8; h2 += `<rect x="${xx}" y="${y2(s.ca)}" width="${(W2 - 80) / 7 - 16}" height="${H2 - 30 - y2(s.ca)}" fill="var(--a)" opacity=".8"/><text x="${xx + ((W2 - 80) / 7 - 16) / 2}" y="${H2 - 14}" text-anchor="middle">${JOURS[s.jour]}</text>`; });
+  document.getElementById("g_semaine").innerHTML = h2;
+  const P = D.activite.pic;
+  document.getElementById("note_jours").innerHTML = `Le pic du ${P.jour.slice(8, 10)}/${P.jour.slice(5, 7)}, veille du réveillon, atteint ${fmt(P.rapport_mediane, 1)} fois le chiffre d'affaires d'un jour médian ; les premiers jours de janvier, fériés en Russie, sont parmi les plus calmes. La pente montante de la courbe reflète en partie la sélection des clients (voir plus haut).`;
+}
+function segments() {
+  document.getElementById("segments").innerHTML = "<tr><th>Segment</th><th class='n'>Clients</th><th class='n'>Part du chiffre d'affaires</th><th class='n'>Tickets par client</th><th class='n'>Panier moyen</th></tr>" +
+    D.segments.map(s => `<tr><td>${s.segment}</td><td class="n">${pct(s.part_clients, 0)}</td><td class="n"><b>${pct(s.part_ca, 0)}</b></td><td class="n">${fmt(s.tickets_moyen, 0)}</td><td class="n">${fmt(s.panier_moyen)} ₽</td></tr>`).join("");
+}
+function pareto() {
+  const P = D.magasins.pareto, W = 520, H = 300, g = 48, b = 40, d = 12, x = v => g + v * (W - g - 14);
+  let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v, 0));
+  for (let k = 0; k <= 4; k++) h += `<text x="${x(k / 4)}" y="${H - b + 16}" text-anchor="middle">${pct(k / 4, 0)}</text>`;
+  h += `<text x="${(g + W) / 2}" y="${H - 6}" text-anchor="middle">part des magasins, du plus gros au plus petit</text>`;
+  h += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="#ccd2da" stroke-dasharray="4 3"/>`;
+  h += `<polyline fill="none" stroke="var(--a)" stroke-width="2" points="${P.map((v, i) => `${x(i / (P.length - 1))},${y(v)}`).join(" ")}"/>`;
+  document.getElementById("g_pareto").innerHTML = h;
+  const M = D.magasins;
+  document.getElementById("note_pareto").innerHTML = `Les 10 % de magasins qui vendent le plus aux porteurs de carte du jeu font ${pct(M.part_ca_10pct, 0)} de leurs achats, les 20 % premiers ${pct(M.part_ca_20pct, 0)}. Un client fréquente en moyenne ${fmt(M.magasins_par_client_moyen, 1)} magasins (médiane : ${fmt(M.magasins_par_client_median)}).`;
+}
+function cohortes() {
+  const C = D.cohortes, mois = [...new Set(C.map(c => c.mois))].sort(), co = [...new Set(C.map(c => c.cohorte))];
+  const noms = { "2018-12": "décembre", "2019-01": "janvier", "2019-02": "février" };
+  document.getElementById("cohortes").innerHTML = "<tr><th>Carte obtenue</th><th class='n'>Clients</th>" + mois.map(m => `<th class="n">${noms[m] || m}</th>`).join("") + "</tr>" +
+    co.map(k => { const l = C.filter(c => c.cohorte === k); return `<tr><td>${k}</td><td class="n">${fmt(l[0].taille)}</td>` + mois.map(m => { const c = l.find(x => x.mois === m); if (!c) return "<td></td>";
+      const a = c.part_active, col = `rgba(36,87,197,${(a - 0.6) * 2})`; return `<td class="n" style="background:${col};color:${a > 0.85 ? "#fff" : "inherit"}">${pct(a, 0)}<br><span style="font-size:12px;opacity:.85">${fmt(c.ca_par_actif)} ₽</span></td>`; }).join("") + "</tr>"; }).join("");
+}
+function prevision() {
+  const P = D.prevision, Dp = P.depense, B = P.baisse;
+  document.getElementById("note_prevision_intro").innerHTML = `Situation au ${D.coupure.split("-").reverse().join("/")} : un modèle prévoit, pour chacun des ${fmt(P.clients)} clients, ce qu'il dépensera dans les ${D.horizon_jours} jours suivants, et s'il va réduire ses achats de moitié ou plus. Chaque client est prévu par un modèle appris sur d'autres clients ; la réalité des 28 jours sert de juge.`;
+  const W = 520, H = 260, g = 60, b = 40, d = 14, barres = [["Réalité", Dp.total_observe, "var(--texte)"], ["Prévision du modèle", Dp.total_prevu, "var(--a)"], ["Mois précédent reconduit", Dp.total_naif, "var(--c)"]];
+  const mx = Math.max(...barres.map(r => r[1])) * 1.15; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v / 1e6) + " M");
+  barres.forEach(([l, v, c], i) => { const x = g + 20 + i * 150; h += `<rect x="${x}" y="${y(v)}" width="100" height="${H - b - y(v)}" fill="${c}" opacity=".85"/><text x="${x + 50}" y="${y(v) - 5}" text-anchor="middle" style="fill:var(--texte);font-weight:600">${rub(v)}</text><text x="${x + 50}" y="${H - b + 15}" text-anchor="middle">${l}</text>`; });
+  document.getElementById("g_total").innerHTML = h;
+  document.getElementById("note_total").innerHTML = `Chiffre d'affaires des ${D.horizon_jours} jours suivants, somme des prévisions individuelles. Erreur client par client (somme des écarts absolus / chiffre d'affaires) : <b>${pct(Dp.wape_gbm, 0)}</b> pour le modèle, ${pct(Dp.wape_naif, 0)} en reconduisant le mois précédent.`;
+  const Dc = B.deciles, mx2 = Math.max(...Dc.map(r => Math.max(r.prevu, r.observe))) * 1.15; let [y2, h2] = axes(W, H, 50, b, d, 0, mx2, v => pct(v, 0));
+  const bw = (W - 70) / 10;
+  Dc.forEach((r, i) => { const x = 50 + i * bw + 4; h2 += `<rect x="${x}" y="${y2(r.observe)}" width="${(bw - 8) / 2}" height="${H - b - y2(r.observe)}" fill="var(--a)"/><rect x="${x + (bw - 8) / 2}" y="${y2(r.prevu)}" width="${(bw - 8) / 2}" height="${H - b - y2(r.prevu)}" fill="var(--c)"/><text x="${x + (bw - 8) / 2}" y="${H - b + 15}" text-anchor="middle">${i + 1}</text>`; });
+  h2 += `<text x="${(50 + W) / 2}" y="${H - 6}" text-anchor="middle">dixième des clients, du risque le plus fort (1) au plus faible (10)</text>`;
+  document.getElementById("g_baisse").innerHTML = h2;
+  document.getElementById("note_baisse").innerHTML = `${pct(P.taux_baisse, 0)} des clients actifs divisent leurs achats au moins par deux le mois suivant. Le modèle les repère avec une AUC de <b>${fmt(B.auc_gbm, 2)}</b> (${fmt(B.auc_simple, 2)} avec trois variables simples). Dans le dixième jugé le plus à risque, ${pct(B.top10_taux_observe, 0)} baissent réellement ; ces clients pesaient ${pct(B.top10_part_depense, 0)} des achats du mois précédent, et ils ont dépensé ${rub(B.top10_perte_observee)} de moins le mois suivant : c'est la cible d'une action de fidélisation.`;
+  document.getElementById("seg_baisse").innerHTML = "<tr><th>Segment au 18 février</th><th class='n'>Clients actifs</th><th class='n'>Forte baisse prévue</th><th class='n'>Forte baisse observée</th></tr>" +
+    P.segments.map(s => `<tr><td>${s.segment}</td><td class="n">${fmt(s.clients)}</td><td class="n">${pct(s.baisse_prevue, 0)}</td><td class="n">${pct(s.baisse_observee, 0)}</td></tr>`).join("");
+  const imax = P.importance_baisse[0].valeur;
+  document.getElementById("imp_baisse").innerHTML = P.importance_baisse.map(r => `<tr><td style="width:45%">${r.variable}</td><td><div style="background:var(--a);opacity:.8;height:10px;border-radius:3px;width:${100 * r.valeur / imax}%"></div></td><td class="n">${pct(r.valeur, 0)}</td></tr>`).join("");
+}
+function qualite() {
+  document.getElementById("qualite").innerHTML = "<tr><th>Contrôle</th><th class='n'>Anomalies</th></tr>" +
+    D.qualite.controles.map(c => `<tr><td>${c.controle}</td><td class="n">${fmt(c.anomalies)}</td></tr>`).join("");
+}
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; kpis(); selection(); jours(); segments(); pareto(); cohortes(); prevision(); qualite(); });
+</script>
+</body>
+</html>
