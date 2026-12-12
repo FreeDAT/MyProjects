@@ -1,0 +1,56 @@
+name: Jumeau des crues de l'Huveaune
+
+on:
+  push:
+    paths: ["jumeau-crues-huveaune/**", ".github/workflows/jumeau-crues-huveaune.yml"]
+  schedule:
+    - cron: "29 4 * * 1"   # chaque lundi : nouveaux maximums journaliers sur Hub'Eau
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: jumeau-crues-huveaune
+
+jobs:
+  crues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jumeau-crues-huveaune/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q -p no:warnings
+      - name: Données déjà téléchargées (terrain, bâtiments, carreaux)
+        uses: actions/cache/restore@v4
+        with:
+          path: jumeau-crues-huveaune/data
+          key: crues-donnees-v1-${{ github.run_id }}
+          restore-keys: crues-donnees-v1-
+      - name: Hub'Eau, LiDAR HD, BD TOPO, PHE de la crue centennale, Insee
+        run: python src/donnees.py
+      - name: Garder les données
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: jumeau-crues-huveaune/data
+          key: crues-donnees-v1-${{ github.run_id }}
+      - name: Terrain relatif, courbes de tarage, scénarios, validation
+        run: python src/modele.py
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats jumeau des crues de l'Huveaune" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

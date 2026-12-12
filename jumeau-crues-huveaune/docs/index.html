@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumeau numérique des crues de l'Huveaune</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --eau:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1150px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grille { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; }
+  #carte { height:620px; border-radius:8px; border:1px solid var(--ligne); }
+  #bilan { font-size:14px; margin:8px 0 0; } #bilan b { font-variant-numeric:tabular-nums; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:12px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:6px; }
+  .legende i { display:inline-block; width:18px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  a { color:#2457c5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jumeau numérique des crues de l'Huveaune</h1>
+  <p class="sous">De Roquevaire à la mer, la vallée de l'Huveaune reconstruite à 3 m à partir du LiDAR HD de l'IGN, reliée aux débits mesurés en continu à Roquevaire, Aubagne et Marseille. Le jumeau traduit un débit en rues inondées, bâtiments et habitants touchés, pour l'état du moment comme pour une crue de 10, 30 ou 100 ans.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="scenarios"></div>
+    <div class="outils"><span class="note">Débit à Aubagne</span><input type="range" id="curseur" min="0" max="1000" value="0" style="flex:1"><b id="q_affiche"></b></div>
+    <div id="carte"></div>
+    <p id="bilan"></p>
+    <div class="legende"><span><i style="background:#93c5fd"></i>moins de 50 cm d'eau</span><span><i style="background:#3b82f6"></i>50 cm à 1 m</span><span><i style="background:#1d4ed8"></i>1 à 2 m</span><span><i style="background:#1e3a8a"></i>plus de 2 m</span><span><i style="background:#dc2626"></i>bâtiment avec au moins 20 cm d'eau</span></div>
+    <p class="note">Faites pivoter la carte avec le clic droit (ou deux doigts) pour voir les bâtiments en relief. « En direct » lit les débits du moment sur Hub'Eau et les propage le long de la rivière.</p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Les stations, en ce moment</h2>
+      <table id="stations"></table>
+      <svg id="hydro" viewBox="0 0 520 240" width="100%" style="margin-top:10px"></svg>
+      <p class="note">Débits des 7 derniers jours (m³/s), lus en direct sur Hub'Eau.</p>
+    </section>
+    <section class="bloc">
+      <h2>Habitants touchés selon le débit</h2>
+      <svg id="expo" viewBox="0 0 520 300" width="100%"></svg>
+      <p class="note">Habitants des bâtiments qui reçoivent au moins 20 cm d'eau, selon le débit à Aubagne (échelle logarithmique). Repères : crues de 2, 10, 30 et 100 ans.</p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc">
+      <h2>Les plus fortes crues mesurées à Aubagne</h2>
+      <svg id="maxima" viewBox="0 0 520 280" width="100%"></svg>
+      <p class="note" id="note_maxima"></p>
+    </section>
+    <section class="bloc">
+      <h2>Validation : la crue centennale du PPRI</h2>
+      <table id="validation"></table>
+      <p class="note" id="note_validation"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Terrain : MNT LiDAR HD de l'IGN à 3 m (Géoplateforme), RGE ALTI là où il manque. Rivière : tracé de l'Huveaune de la BD TOPO, de la station de Roquevaire à la plage du Prado ; fond du lit pris au point bas du LiDAR, jamais croissant vers l'aval. Terrain relatif : altitude de chaque point au-dessus du fond le plus proche ; seuil de connexion : hauteur d'eau minimale pour que l'eau atteigne le point depuis le lit (reconstruction morphologique), ce qui laisse au sec les creux protégés par une digue ou un remblai. Courbes de tarage synthétiques par bief de 500 m : formule de Manning sur la section mouillée tirée du terrain, coefficient calé à chaque station sur les hauteurs et débits maximaux journaliers mesurés depuis 2015. Débit le long de la rivière : rapports entre stations médians pendant les crues. Périodes de retour : loi de Gumbel (L-moments) sur les maximums annuels d'Aubagne. Habitants : carreaux de 200 m de l'Insee (Filosofi 2021) répartis entre les bâtiments résidentiels de la BD TOPO selon leurs logements. Le modèle est statique : il donne l'enveloppe d'une crue à son maximum, sans le temps de propagation ni les débordements des affluents. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-crues-huveaune">dépôt GitHub</a>.</p>
+  </section>
+</main>
+<script>
+const HUBEAU = "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr";
+const fmt = (x, d = 0) => x === null || x === undefined || !isFinite(x) ? "–" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d });
+let D, IMG, map, pixels = null, qCourant = 0, enDirect = true, direct = {}, attente = null;
+const QMIN = 2, QMAX = 1200, versCurseur = q => Math.round(1000 * Math.log(q / QMIN) / Math.log(QMAX / QMIN)), depuisCurseur = v => QMIN * Math.pow(QMAX / QMIN, v / 1000);
+
+function interp(x, xs, ys) {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) if (x <= xs[i]) { const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1] || 1); return ys[i - 1] + t * (ys[i] - ys[i - 1]); }
+  return NaN;
+}
+function hauteursBiefs(debits) {   // débit de chaque bief -> hauteur d'eau (m)
+  const B = D.biefs, H = D.hauteurs;
+  return B.q1.map((q1, k) => { const x = debits[k] * B.n[k]; if (x <= 0) return 0; return x > q1[q1.length - 1] ? H[H.length - 1] : interp(x, q1, H); });
+}
+function debitsScenario(qA) { return D.biefs.f.map(f => f * qA); }
+function debitsDirect() {
+  const st = D.stations.filter(s => direct[s.code] && direct[s.code].q > 0).sort((a, b) => a.s - b.s);
+  if (!st.length) return null;
+  const xs = st.map(s => s.s), ys = st.map(s => Math.log(direct[s.code].q));
+  return D.biefs.s.map(s0 => { const s = s0 + 250; return Math.exp(s <= xs[0] ? ys[0] : s >= xs[xs.length - 1] ? ys[ys.length - 1] : interp(s, xs, ys)); });
+}
+function chargerImages() {
+  const lire = src => new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(im, 0, 0); ok(cx.getImageData(0, 0, im.width, im.height).data); }; im.src = src; });
+  return Promise.all([lire("seuil.png"), lire("terrain.png")]).then(([a, b]) => { pixels = { s: a, t: b }; });
+}
+const toile = document.createElement("canvas");
+function dessinerEau(h) {
+  if (!pixels || !map || !map.getSource("eau")) return;
+  const W = IMG.largeur, Ht = IMG.hauteur; toile.width = W; toile.height = Ht;
+  const cx = toile.getContext("2d"), out = cx.createImageData(W, Ht), o = out.data, S = pixels.s, T = pixels.t;
+  const hc = h.map(x => Math.round(x * 100)); let n = 0;
+  for (let i = 0; i < W * Ht; i++) {
+    const j = i * 4; if (S[j + 3] === 0) continue;
+    const seuil = S[j] * 256 + S[j + 1], hb = hc[S[j + 2]];
+    if (hb === undefined || seuil >= hb) continue;
+    const prof = hb - (T[j] * 256 + T[j + 1] - 500); if (prof <= 0) continue;
+    const c = prof < 50 ? [147, 197, 253] : prof < 100 ? [59, 130, 246] : prof < 200 ? [29, 78, 216] : [30, 58, 138];
+    o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = 200; n++;
+  }
+  cx.putImageData(out, 0, 0);
+  map.getSource("eau").updateImage({ url: toile.toDataURL(), coordinates: IMG.coins });
+  return n;
+}
+function bilan(qA, sourceTxt) {
+  const E = D.exposition, xs = E.map(e => e.q), v = k => qA < xs[0] ? 0 : interp(Math.min(qA, xs[xs.length - 1]), xs, E.map(e => e[k]));
+  document.getElementById("q_affiche").textContent = fmt(qA, qA < 20 ? 1 : 0) + " m³/s";
+  document.getElementById("bilan").innerHTML = `${sourceTxt} : <b>${fmt(v("batiments"))}</b> bâtiments avec au moins 20 cm d'eau, <b>${fmt(v("logements"))}</b> logements, <b>${fmt(v("habitants"))}</b> habitants.`;
+  if (map && map.getLayer("bat")) map.setPaintProperty("bat", "fill-extrusion-color", ["case", ["<=", ["get", "q"], qA], "#dc2626", "#d4d8de"]);
+}
+function appliquer(qA, mode) {
+  qCourant = qA; enDirect = mode === "direct";
+  document.getElementById("curseur").value = versCurseur(Math.max(qA, QMIN));
+  document.querySelectorAll("#scenarios button").forEach(b => b.classList.toggle("actif", b.dataset.k === mode));
+  clearTimeout(attente);
+  attente = setTimeout(() => {
+    const dq = enDirect ? (debitsDirect() || debitsScenario(qA)) : debitsScenario(qA);
+    dessinerEau(hauteursBiefs(dq));
+    const st = D.stations.find(s => s.nom === "Aubagne");
+    bilan(qA, enDirect ? `En direct, ${fmt(qA, 1)} m³/s à Aubagne` : `Avec ${fmt(qA)} m³/s à Aubagne`);
+  }, 60);
+}
+function scenarios() {
+  const S = D.scenarios, lib = { T2: "Crue de 2 ans", T10: "10 ans", T30: "30 ans", T100: "100 ans", PHE: "Crue de référence du PPRI", record: "Plus forte crue mesurée" };
+  const bt = [`<button data-k="direct" class="actif">En direct</button>`].concat(Object.keys(lib).filter(k => S[k]).map(k => `<button data-k="${k}">${lib[k]}</button>`));
+  document.getElementById("scenarios").innerHTML = bt.join("");
+  document.querySelectorAll("#scenarios button").forEach(b => b.onclick = () => b.dataset.k === "direct" ? appliquer(direct.Y442404001 ? direct.Y442404001.q : 1, "direct") : appliquer(S[b.dataset.k].q_aubagne, b.dataset.k));
+  document.getElementById("curseur").oninput = e => appliquer(depuisCurseur(+e.target.value), "manuel");
+}
+async function lireDirect() {
+  for (const s of D.stations) {
+    try {
+      const [q, h] = await Promise.all(["Q", "H"].map(g => fetch(`${HUBEAU}?code_entite=${s.code}&grandeur_hydro=${g}&size=1&sort=desc`).then(r => r.json())));
+      direct[s.code] = { q: q.data[0] ? q.data[0].resultat_obs / 1000 : null, h: h.data[0] ? h.data[0].resultat_obs / 1000 : null, t: q.data[0] ? q.data[0].date_obs : null };
+    } catch (e) { direct[s.code] = direct[s.code] || {}; }
+  }
+  const T = D.periodes_de_retour.quantiles;
+  document.getElementById("stations").innerHTML = "<tr><th>Station</th><th class='n'>Débit</th><th class='n'>Hauteur</th><th class='n'>Mesure</th></tr>" +
+    D.stations.map(s => { const d = direct[s.code] || {}; return `<tr><td>${s.nom}</td><td class="n">${fmt(d.q, 2)} m³/s</td><td class="n">${fmt(d.h, 2)} m</td><td class="n">${d.t ? new Date(d.t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–"}</td></tr>`; }).join("");
+  const qa = direct.Y442404001 && direct.Y442404001.q;
+  document.getElementById("kpi_direct").textContent = qa ? fmt(qa, 1) + " m³/s" : "–";
+  document.getElementById("kpi_direct_l").textContent = qa ? (qa < T["2"] ? `à Aubagne en ce moment : sous la crue de 2 ans (${fmt(T["2"])} m³/s)` : `à Aubagne en ce moment : au-delà de la crue de 2 ans`) : "débit à Aubagne indisponible pour l'instant";
+  if (enDirect) appliquer(qa || 1, "direct");
+  hydrogramme();
+}
+async function hydrogramme() {
+  const debut = new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 19), series = [];
+  for (const [code, col] of [["Y442404001", "#1d4ed8"], ["Y442501301", "#0f766e"], ["Y441403001", "#9aa3af"]]) {
+    try { const j = await fetch(`${HUBEAU}?code_entite=${code}&grandeur_hydro=Q&size=5000&sort=asc&date_debut_obs=${debut}`).then(r => r.json());
+      series.push({ nom: D.stations.find(s => s.code === code).nom, col, p: j.data.map(d => [Date.parse(d.date_obs), d.resultat_obs / 1000]) }); } catch (e) {}
+  }
+  const tous = series.flatMap(s => s.p); if (!tous.length) return;
+  const W = 520, H = 240, g = 40, b = 24, t0 = Math.min(...tous.map(p => p[0])), t1 = Math.max(...tous.map(p => p[0])), mx = Math.max(1, ...tous.map(p => p[1])) * 1.1;
+  const x = t => g + (t - t0) / (t1 - t0) * (W - g - 80), y = v => H - b - v / mx * (H - b - 10);
+  let h = "";
+  for (let k = 0; k <= 4; k++) { const v = mx * k / 4; h += `<line x1="${g}" x2="${W - 80}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 4}" y="${y(v) + 4}" text-anchor="end">${fmt(v, v < 10 ? 1 : 0)}</text>`; }
+  for (let d = new Date(t0).setHours(0, 0, 0, 0) + 86400e3; d < t1; d += 86400e3) h += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle">${new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</text>`;
+  for (const s of series) if (s.p.length) { h += `<polyline fill="none" stroke="${s.col}" stroke-width="1.6" points="${s.p.map(p => x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join(" ")}"/>`;
+    const l = s.p[s.p.length - 1]; h += `<text x="${x(l[0]) + 4}" y="${y(l[1]) + 4}" style="fill:${s.col}">${s.nom}</text>`; }
+  document.getElementById("hydro").innerHTML = h;
+}
+function courbeExposition() {
+  const E = D.exposition.filter(e => e.q >= 5), W = 520, H = 300, g = 56, b = 30, l0 = Math.log(5), l1 = Math.log(E[E.length - 1].q), mx = Math.max(...E.map(e => e.habitants)) * 1.08 || 1;
+  const x = q => g + (Math.log(q) - l0) / (l1 - l0) * (W - g - 14), y = v => H - b - v / mx * (H - b - 12);
+  let h = "";
+  for (let k = 0; k <= 4; k++) { const v = mx * k / 4; h += `<line x1="${g}" x2="${W - 14}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 4}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  for (const q of [5, 10, 20, 50, 100, 200, 500, 1000]) if (q <= E[E.length - 1].q) h += `<text x="${x(q)}" y="${H - 8}" text-anchor="middle">${q}</text>`;
+  for (const [k, t] of Object.entries(D.periodes_de_retour.quantiles)) h += `<line x1="${x(t)}" x2="${x(t)}" y1="10" y2="${H - b}" stroke="#9aa3af" stroke-dasharray="3 3"/><text x="${x(t) + 3}" y="20">${k} ans</text>`;
+  h += `<polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="${E.map(e => x(e.q).toFixed(1) + "," + y(e.habitants).toFixed(1)).join(" ")}"/>`;
+  document.getElementById("expo").innerHTML = h;
+}
+function maxima() {
+  const P = D.periodes_de_retour, M = P.maxima, W = 520, H = 280, g = 44, b = 28, mx = Math.max(P.quantiles["100"], ...M.map(m => m.q)) * 1.08, bw = (W - g - 10) / M.length;
+  const y = v => H - b - v / mx * (H - b - 12);
+  let h = "";
+  for (let k = 0; k <= 4; k++) { const v = mx * k / 4; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 4}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  M.forEach((m, i) => { h += `<rect x="${g + i * bw + 1}" y="${y(m.q)}" width="${bw - 2}" height="${y(0) - y(m.q)}" fill="#3b82f6"><title>${m.jour} : ${fmt(m.q)} m³/s</title></rect>`;
+    if (i % 5 === 0) h += `<text x="${g + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${m.annee}</text>`; });
+  for (const [k, t] of Object.entries(P.quantiles)) h += `<line x1="${g}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#dc2626" stroke-dasharray="4 3"/><text x="${W - 12}" y="${y(t) - 3}" text-anchor="end" style="fill:#dc2626">${k} ans : ${fmt(t)} m³/s</text>`;
+  document.getElementById("maxima").innerHTML = h;
+  const top = [...M].sort((a, b) => b.q - a.q).slice(0, 3);
+  document.getElementById("note_maxima").textContent = `Débit maximal de chaque année (m³/s), ${P.annees} années complètes depuis 1997. Plus fortes crues : ${top.map(m => `${new Date(m.jour).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} (${fmt(m.q)} m³/s)`).join(", ")}. Lignes rouges : débits de crue de 2, 10, 30 et 100 ans selon la loi de Gumbel (crue de 100 ans : ${fmt(P.q100_ic[0])} à ${fmt(P.q100_ic[1])} m³/s, intervalle à 90 %).`;
+}
+function validation() {
+  const V = D.validation, C = Object.fromEntries(D.stations.map(s => [s.nom, s]));
+  document.getElementById("validation").innerHTML = [
+    ["Points de cote des plus hautes eaux comparés", fmt(V.points)],
+    ["Débit à Aubagne qui reproduit le mieux ces cotes", fmt(V.q_reproduisant_phe) + " m³/s"],
+    ["Écart absolu médian à ces cotes", fmt(V.ecart_absolu_median_phe * 100) + " cm"],
+    ["Points à moins de 50 cm / 1 m", fmt(V.part_a_50cm_phe * 100) + " % / " + fmt(V.part_a_1m_phe * 100) + " %"],
+    ["Points situés dans la zone inondée simulée", fmt(V.dans_zone_phe * 100) + " %"],
+    ["Avec la crue de 100 ans de la loi de Gumbel (" + fmt(V.q100_gumbel) + " m³/s)", "écart médian " + (V.erreur_mediane_q100 >= 0 ? "+" : "") + fmt(V.erreur_mediane_q100, 2) + " m"],
+  ].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("") +
+    D.stations.map(s => `<tr><td>Calage à ${s.nom} : coefficient de Manning, ${fmt(s.paires)} crues</td><td class="n">${fmt(s.n, 3)}${s.r2 !== null && s.r2 !== undefined ? ` (R² ${fmt(s.r2, 2)})` : ""}</td></tr>`).join("");
+  document.getElementById("note_validation").textContent = "La DDTM des Bouches-du-Rhône publie, pour le plan de prévention du risque d'inondation, la cote atteinte par l'eau lors de la crue centennale de référence en des centaines de points. On compare la surface de l'eau simulée à ces cotes, pour les points à moins de 300 m de l'Huveaune.";
+}
+function kpis() {
+  const S = D.scenarios, V = D.validation, t100 = S.T100 || {};
+  document.getElementById("kpis").innerHTML = [
+    [`<span id="kpi_direct">…</span>`, `<span id="kpi_direct_l">débit à Aubagne en ce moment</span>`],
+    [fmt(t100.habitants), `habitants dans des bâtiments touchés par une crue de 100 ans (${fmt(t100.q_aubagne)} m³/s à Aubagne), ${fmt(t100.batiments)} bâtiments`],
+    [fmt(V.ecart_absolu_median_phe * 100) + " cm", `d'écart médian avec les cotes officielles de la crue de référence du PPRI, sur ${fmt(V.points)} points`],
+    [fmt(D.grille.cellules / 1e6, 1) + " M", `de cellules de terrain LiDAR à 3 m sur ${fmt(D.grille.riviere_km, 1)} km de rivière`],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+}
+function carte() {
+  map = new maplibregl.Map({ container: "carte", center: [5.50, 43.29], zoom: 11.6, pitch: 50, bearing: -15, maxPitch: 70,
+    style: { version: 8, sources: { plan: { type: "raster", tileSize: 256, attribution: "© IGN, Plan IGN",
+      tiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"] } },
+      layers: [{ id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.7, "raster-opacity": 0.9 } }] } });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
+  map.on("load", () => {
+    const vide = document.createElement("canvas"); vide.width = vide.height = 1;
+    map.addSource("eau", { type: "image", url: vide.toDataURL(), coordinates: IMG.coins });
+    map.addLayer({ id: "eau", type: "raster", source: "eau", paint: { "raster-opacity": 0.85, "raster-resampling": "nearest", "raster-fade-duration": 0 } });
+    map.addSource("riviere", { type: "geojson", data: "riviere.geojson" });
+    map.addLayer({ id: "riviere", type: "line", source: "riviere", paint: { "line-color": "#1d4ed8", "line-width": 2 } });
+    map.addSource("bat", { type: "geojson", data: "batiments.geojson" });
+    map.addLayer({ id: "bat", type: "fill-extrusion", source: "bat", paint: { "fill-extrusion-color": "#d4d8de", "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.9 } });
+    map.on("click", "bat", e => { const p = e.features[0].properties;
+      new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`Touché à partir de <b>${fmt(p.q)} m³/s</b> à Aubagne<br>${fmt(p.log)} logements, ${fmt(p.hab, 0)} habitants estimés`).addTo(map); });
+    appliquer(qCourant || 1, enDirect ? "direct" : "manuel");
+  });
+}
+Promise.all([fetch("donnees.json").then(r => r.json()), fetch("image.json").then(r => r.json())]).then(([d, im]) => {
+  D = d; IMG = im; kpis(); scenarios(); courbeExposition(); maxima(); validation(); carte();
+  chargerImages().then(() => appliquer(qCourant || 1, enDirect ? "direct" : "manuel"));
+  lireDirect(); setInterval(lireDirect, 10 * 60 * 1000);
+}).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+</script>
+</body>
+</html>
