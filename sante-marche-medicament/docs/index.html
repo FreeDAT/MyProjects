@@ -126,7 +126,7 @@ function marche() {
 }
 function pv() {
   const P = D.prix_volume, etapes = [["Départ " + P.debut, P.rem_debut, "base"], ["Volume", P.volume], ["Prix et gamme", P.prix], ["Nouvelles substances", P.entrees], ["Sorties", P.sorties], ["Arrivée " + P.fin, P.rem_fin, "base"]];
-  const W = 520, H = 280, g = 56, b = 50, d = 12, bw = (W - g - 20) / etapes.length; let cum = 0, vals = [];
+  const W = 520, H = 280, g = 68, b = 50, d = 12, bw = (W - g - 20) / etapes.length; let cum = 0, vals = [];
   etapes.forEach(([l, v, t]) => { if (t) { vals.push([0, v]); cum = v; } else { vals.push([cum, cum + v]); cum += v; } });
   const mn = Math.min(...vals.flat()) * 0.9, mx = Math.max(...vals.flat()) * 1.05; let [y, h] = axes(W, H, g, b, d, mn, mx, v => fmt(v / 1e9, 1) + " Md€");
   etapes.forEach(([l, v, t], i) => { const [a, c] = vals[i], x = g + i * bw, col = t ? "var(--c)" : v >= 0 ? "var(--rouge)" : "var(--vert)";
