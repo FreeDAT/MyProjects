@@ -32,7 +32,7 @@ URL_CARREAUX = "https://www.insee.fr/fr/statistiques/fichier/8735162/Filosofi202
 POLES = {"Gare Saint-Jean": (44.8256, -0.5562), "Hôtel de Ville": (44.8378, -0.5790), "Quinconces": (44.8447, -0.5745),
          "Mériadeck": (44.8380, -0.5880), "Stalingrad (Bastide)": (44.8410, -0.5600), "Campus (Peixotto)": (44.8075, -0.5915)}
 COUPURE = ("A", "porte de bourgogne", "stalingrad")
-FENETRE = (7 * 3600 + 30 * 60, 9 * 3600)   # départs étudiés, heure locale
+FENETRE = (7 * 3600 + 30 * 60, 9 * 3600)   # départs étudiés par défaut, heure locale (recalée sur la dernière capture)
 PAS_DEPART = 600
 
 
@@ -178,11 +178,22 @@ def carreaux(zone=ZONE) -> pd.DataFrame:
     return d[d["pop"] > 0].reset_index(drop=True)
 
 
-def temps_moyens(r: Reseau, conn: pd.DataFrame, xy_c: np.ndarray, pop: np.ndarray) -> tuple[np.ndarray, dict]:
+def fenetre_capture(dossier: Path) -> tuple[int, int]:
+    """Départs étudiés : 90 minutes à partir d'un quart d'heure après le début de la capture (heure locale), pour que
+    les trajets se fassent pendant la période observée."""
+    meta = json.loads((dossier / "meta.json").read_text())
+    debut = datetime.fromisoformat(meta["debut"]).astimezone(PARIS)
+    fin = datetime.fromisoformat(meta["fin"]).astimezone(PARIS)
+    t0 = debut.hour * 3600 + debut.minute * 60 + 15 * 60
+    t1 = min(t0 + 90 * 60, fin.hour * 3600 + fin.minute * 60 - 60 * 60)
+    return (t0, t1) if t1 - t0 >= 30 * 60 else FENETRE
+
+
+def temps_moyens(r: Reseau, conn: pd.DataFrame, xy_c: np.ndarray, pop: np.ndarray, fenetre=FENETRE) -> tuple[np.ndarray, dict]:
     """Temps moyen (min) depuis les six pôles vers chaque carreau, départs toutes les 10 min dans la fenêtre."""
     it, acces = Itineraires(r, conn), Acces(r.xy, xy_c)
     cumul, par_pole = np.zeros(len(xy_c)), {}
-    departs = range(FENETRE[0], FENETRE[1] + 1, PAS_DEPART)
+    departs = range(fenetre[0], fenetre[1] + 1, PAS_DEPART)
     for nom, (la, lo) in POLES.items():
         xo = projeter([la], [lo])[0]
         acc = np.zeros(len(xy_c))
@@ -321,16 +332,18 @@ def main() -> None:
     conn_prevu = r.connexions()
     conn_reel = r.connexions(horaires_observes(r, p_jour, supprimees))
     conn_coupe, n_coupees = connexions_coupees(r, conn_prevu, lignes)
-    t_prevu, poles_prevu = temps_moyens(r, conn_prevu, xy_c, pop)
-    t_reel, poles_reel = temps_moyens(r, conn_reel, xy_c, pop)
-    jumeau = {"jour": jour.isoformat(), "habitants": float(pop.sum()), "carreaux": int(len(c)),
+    fen = fenetre_capture(derniere)
+    t_prevu, poles_prevu = temps_moyens(r, conn_prevu, xy_c, pop, fen)
+    t_reel, poles_reel = temps_moyens(r, conn_reel, xy_c, pop, fen)
+    jumeau = {"jour": jour.isoformat(), "fenetre": [f"{fen[0] // 3600:02d}:{fen[0] % 3600 // 60:02d}", f"{fen[1] // 3600:02d}:{fen[1] % 3600 // 60:02d}"],
+              "habitants": float(pop.sum()), "carreaux": int(len(c)),
               "temps_prevu_min": float(np.average(t_prevu, weights=pop)), "temps_reel_min": float(np.average(t_reel, weights=pop)),
               "poles_prevu": poles_prevu, "poles_reel": poles_reel, "courses_supprimees": len(supprimees),
               "habitants_plus_5_min_reel": float(pop[(t_reel - t_prevu) > 5].sum())}
     carte = {"lat": c["lat"].round(5).tolist(), "lon": c["lon"].round(5).tolist(), "pop": c["pop"].round(0).tolist(),
              "prevu": np.round(t_prevu, 1).tolist(), "reel": np.round(t_reel, 1).tolist()}
     if n_coupees:
-        t_coupe, poles_coupe = temps_moyens(r, conn_coupe, xy_c, pop)
+        t_coupe, poles_coupe = temps_moyens(r, conn_coupe, xy_c, pop, fen)
         ecart = t_coupe - t_prevu
         jumeau["coupure"] = {"ligne": COUPURE[0], "entre": [COUPURE[1], COUPURE[2]], "connexions_retirees": n_coupees,
                              "temps_min": float(np.average(t_coupe, weights=pop)), "poles": poles_coupe,
