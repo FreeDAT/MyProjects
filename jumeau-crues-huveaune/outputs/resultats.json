@@ -13,14 +13,7 @@
    "lon": 5.604937081,
    "lat": 43.35143716,
    "s": 64.5,
-   "bief": 0,
-   "n": 0.02,
-   "n_brut": 0.01729064140922001,
-   "paires": 400,
-   "r2": 0.8535803149444054,
-   "q_max_cale": 54.629,
-   "erreur_mediane_debit": 0.13546792941440816,
-   "rapport": 0.7829374474910257
+   "bief": 0
   },
   {
    "code": "Y442404001",
@@ -28,14 +21,7 @@
    "lon": 5.55694706,
    "lat": 43.289520786,
    "s": 10900.5,
-   "bief": 21,
-   "n": 0.02,
-   "n_brut": 0.0026505205292002274,
-   "paires": 710,
-   "r2": -15.436286787976833,
-   "q_max_cale": 53.317,
-   "erreur_mediane_debit": 0.8674739474280114,
-   "rapport": 1.0
+   "bief": 21
   },
   {
    "code": "Y442501301",
@@ -43,14 +29,7 @@
    "lon": 5.409312879,
    "lat": 43.275222249,
    "s": 25518.0,
-   "bief": 51,
-   "n": 0.02,
-   "n_brut": 0.010189911316118978,
-   "paires": 320,
-   "r2": -0.24435273384462053,
-   "q_max_cale": 76.996,
-   "erreur_mediane_debit": 0.4905039487842983,
-   "rapport": 1.0496350336354867
+   "bief": 51
   }
  ],
  "periodes_de_retour": {
@@ -203,62 +182,68 @@
  },
  "validation": {
   "points": 589,
-  "q100_gumbel": 69.86942018246171,
-  "erreur_mediane_q100": -3.084835394934969,
-  "ecart_absolu_median_q100": 3.084835394934969,
-  "dans_zone_q100": 0.006791171477079796,
-  "q_reproduisant_phe": 1499.2413986992892,
-  "ecart_absolu_median_phe": 0.725233095004171,
-  "part_a_50cm_phe": 0.3599320882852292,
-  "part_a_1m_phe": 0.6553480475382003,
-  "dans_zone_phe": 0.7130730050933786
+  "n_cale": 0.0761890077317384,
+  "n_litterature": 0.05,
+  "ecart_absolu_median": 0.7079093745685867,
+  "part_a_50cm": 0.3633276740237691,
+  "part_a_1m": 0.6638370118845501,
+  "dans_zone": 0.6994906621392191,
+  "erreur_mediane_litterature": -0.36764682197318166,
+  "ecart_absolu_median_litterature": 0.6646610152279919,
+  "dans_zone_litterature": 0.5908319185059423,
+  "s_entree_marseille": 15202.5,
+  "q_reference_aubagne": {
+   "frequent": 130.76455793416565,
+   "moyen": 350.3813962695626,
+   "extreme": 626.9492436598504
+  }
  },
  "scenarios": {
-  "T2": {
-   "q_aubagne": 25.65934540617782,
-   "batiments": 80,
-   "logements": 74.0,
-   "habitants": 95.30041663877337,
-   "surface_km2": 0.352161
+  "frequent": {
+   "q_aubagne": 130.76455793416565,
+   "batiments": 4316,
+   "logements": 7771.0,
+   "habitants": 15444.337777776529,
+   "surface_km2": 6.63084
+  },
+  "moyen": {
+   "q_aubagne": 350.3813962695626,
+   "batiments": 8588,
+   "logements": 14558.0,
+   "habitants": 31297.592123232305,
+   "surface_km2": 10.668627
+  },
+  "extreme": {
+   "q_aubagne": 626.9492436598504,
+   "batiments": 11069,
+   "logements": 18233.0,
+   "habitants": 38164.62808169477,
+   "surface_km2": 13.397202
   },
   "T10": {
    "q_aubagne": 45.33164084339607,
-   "batiments": 115,
-   "logements": 91.0,
-   "habitants": 118.3300782231688,
-   "surface_km2": 0.420696
-  },
-  "T30": {
-   "q_aubagne": 57.17276303299551,
-   "batiments": 134,
-   "logements": 97.0,
-   "habitants": 126.74251352837688,
-   "surface_km2": 0.448524
+   "batiments": 1037,
+   "logements": 1497.0,
+   "habitants": 3252.6704964760074,
+   "surface_km2": 1.406673
   },
   "T100": {
    "q_aubagne": 69.86942018246171,
-   "batiments": 185,
-   "logements": 136.0,
-   "habitants": 232.51451186015578,
-   "surface_km2": 0.498726
-  },
-  "PHE": {
-   "q_aubagne": 1499.2413986992892,
-   "batiments": 8618,
-   "logements": 14433.0,
-   "habitants": 31075.341140201388,
-   "surface_km2": 10.618317
+   "batiments": 1972,
+   "logements": 3389.0,
+   "habitants": 7036.257021618933,
+   "surface_km2": 3.758643
   },
   "record": {
    "q_aubagne": 63.775,
-   "batiments": 143,
-   "logements": 109.0,
-   "habitants": 144.1432626755505,
-   "surface_km2": 0.461097
+   "batiments": 1767,
+   "logements": 3173.0,
+   "habitants": 6783.047487794691,
+   "surface_km2": 3.577662
   }
  },
  "batiments": {
   "total_couloir": 169691,
-  "jamais_touches_1500": 161071
+  "jamais_touches_2000": 153636
  }
 }
