@@ -4,7 +4,7 @@ on:
   push:
     paths: ["jumeau-transport-bordeaux/**", ".github/workflows/jumeau-transport-bordeaux.yml"]
   schedule:
-    - cron: "0 6 * * *"   # 7 h à Paris (8 h en été) : trois heures de capture pendant la pointe du matin
+    - cron: "17 5 * * *"  # 6 h 17 à Paris (7 h 17 en été) : trois heures de capture pendant la pointe du matin
   workflow_dispatch:
     inputs:
       minutes:
