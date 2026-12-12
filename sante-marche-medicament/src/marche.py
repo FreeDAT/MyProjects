@@ -102,6 +102,17 @@ def projeter(serie: pd.Series, ans: int = 4) -> dict | None:
             "croissance_tendance": float(np.exp(b) - 1)}
 
 
+def propre(o):
+    """Remplace les valeurs manquantes (NaN) par null : le JSON des navigateurs ne connaît pas NaN."""
+    if isinstance(o, float):
+        return None if not np.isfinite(o) else o
+    if isinstance(o, dict):
+        return {k: propre(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [propre(v) for v in o]
+    return o
+
+
 def main() -> None:
     s, ag, labels2 = charger()
     annees = sorted(s.annee.unique())
@@ -166,10 +177,11 @@ def main() -> None:
                  "prix_volume": pv, "prix_volume_recent": pv_recent, "top": top, "hausses": hausses, "baisses": baisses,
                  "classes": classes, "atc1": atc1, "glp1": focus, "profils": profils,
                  "codes_harmonises": getattr(charger, "changements", [])}
+    resultats, series = propre(resultats), propre(series)
     OUT.mkdir(exist_ok=True)
-    (OUT / "resultats.json").write_text(json.dumps({k: v for k, v in resultats.items() if k not in ("atc1",)}, ensure_ascii=False, indent=1))
+    (OUT / "resultats.json").write_text(json.dumps({k: v for k, v in resultats.items() if k not in ("atc1",)}, ensure_ascii=False, indent=1, allow_nan=False))
     DOCS.mkdir(exist_ok=True)
-    (DOCS / "donnees.json").write_text(json.dumps({**resultats, "series": series}, ensure_ascii=False, separators=(",", ":")))
+    (DOCS / "donnees.json").write_text(json.dumps({**resultats, "series": series}, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     print(json.dumps({"marche": marche, "pv": pv, "pv_recent": pv_recent, "top": [(t["nom"], round(t["rem"] / 1e6)) for t in top[:10]],
                       "hausses": [(t["nom"], round(t["variation"] / 1e6)) for t in hausses[:8]], "concentration": resultats["concentration"],
                       "glp1": [(f["nom"], f["rem"]) for f in focus]}, ensure_ascii=False, indent=1))

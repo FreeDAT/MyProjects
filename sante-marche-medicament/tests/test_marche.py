@@ -57,3 +57,8 @@ def test_deux_codes_la_meme_annee_restent_distincts():
                       "nbc": [1] * 4, "REM": [1.0, 2.0, 3.0, 4.0], "BSE": [1.0] * 4, "BOITES": [1] * 4, "annee": [2020, 2020, 2021, 2021]})
     h, ch = M.harmoniser(s)
     assert set(h.ATC5) == {"A07EA02", "H02AB09"} and ch == []
+
+
+def test_json_sans_nan():
+    import math
+    assert M.propre({"a": [1.0, float("nan")], "b": {"c": math.inf}}) == {"a": [1.0, None], "b": {"c": None}}
