@@ -50,3 +50,10 @@ def test_entetes_en_majuscules():
     txt = "ATC5;L_ATC5;NBC;REM;BSE;BOITES\nA01AA01;SODIUM FLUORURE;7042;8.735,78;26.031,27;20113\n".encode("latin-1")
     d = D.lire_csv(txt)
     assert list(d.columns) == ["ATC5", "l_atc5", "nbc", "REM", "BSE", "BOITES"] and d.REM[0] == pytest.approx(8735.78)
+
+
+def test_deux_codes_la_meme_annee_restent_distincts():
+    s = pd.DataFrame({"ATC5": ["A07EA02", "H02AB09", "A07EA02", "H02AB09"], "l_atc5": ["HYDROCORTISONE"] * 4,
+                      "nbc": [1] * 4, "REM": [1.0, 2.0, 3.0, 4.0], "BSE": [1.0] * 4, "BOITES": [1] * 4, "annee": [2020, 2020, 2021, 2021]})
+    h, ch = M.harmoniser(s)
+    assert set(h.ATC5) == {"A07EA02", "H02AB09"} and ch == []

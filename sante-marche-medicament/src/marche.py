@@ -25,17 +25,25 @@ def normaliser_nom(x: pd.Series) -> pd.Series:
 
 def harmoniser(s: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
     """La classification ATC change (2020 : analogues du GLP-1 de A10BX vers A10BJ ; 2022 : inhibiteurs de protéines
-    kinases de L01XE vers L01E…). Une même substance, reconnue à son nom, est ramenée à son code le plus récent."""
+    kinases de L01XE vers L01E…). Un ancien code est ramené au code le plus récent de la même substance (même nom)
+    seulement s'ils ne coexistent jamais la même année : une substance présente sous deux codes la même année
+    (hydrocortisone digestive et systémique, par exemple) garde ses deux codes."""
     s = s.copy()
     s["cle"] = normaliser_nom(s.l_atc5)
-    recent = s[s.cle != ""].sort_values("annee").groupby("cle").ATC5.last()
-    nouveau = s.cle.map(recent).where(s.cle != "", s.ATC5)
-    changes = s.loc[nouveau != s.ATC5, ["ATC5", "l_atc5"]].assign(vers=nouveau[nouveau != s.ATC5]).drop_duplicates("ATC5")
-    s["ATC5"] = nouveau
+    annees = s.groupby("ATC5").annee.apply(set)
+    ambigus = set(s[s.cle != ""].groupby(["cle", "annee"]).ATC5.nunique().loc[lambda x: x > 1].index.get_level_values(0))
+    recent = s[(s.cle != "") & ~s.cle.isin(ambigus)].sort_values("annee").groupby("cle").ATC5.last()
+    carte = {}
+    for cle, code_recent in recent.items():
+        for code in s.loc[s.cle == cle, "ATC5"].unique():
+            if code != code_recent and not (annees[code] & annees[code_recent]):
+                carte[code] = code_recent
+    changes = s[s.ATC5.isin(carte)].drop_duplicates("ATC5")
+    s["ATC5"] = s.ATC5.replace(carte)
     noms = s.sort_values("annee").groupby("ATC5").l_atc5.last()
     s = s.groupby(["ATC5", "annee"], as_index=False)[["nbc", "REM", "BSE", "BOITES"]].sum()
     s["l_atc5"] = s.ATC5.map(noms)
-    return s, [{"ancien": a, "nouveau": v, "nom": str(n).capitalize()} for a, n, v in changes.itertuples(index=False)]
+    return s, [{"ancien": a, "nouveau": carte[a], "nom": str(n).capitalize()} for a, n in zip(changes.ATC5, changes.l_atc5)]
 
 
 def charger() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
