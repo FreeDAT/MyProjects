@@ -27,7 +27,7 @@
 <body>
 <main>
   <h1>Les réponses IA de Google envoient-elles moins de lecteurs à Wikipédia ?</h1>
-  <p class="sous" id="sous">Google a lancé ses aperçus IA en mai 2024 aux États-Unis, le 25 mars 2025 en Allemagne, en Espagne, en Italie et en Pologne, et le 22 juillet 2026 en France : une expérience naturelle, mesurée sur le clickstream de Wikipédia dans sept langues.</p>
+  <p class="sous" id="sous">Google a lancé ses aperçus IA en mai 2024 aux États-Unis, en août et octobre 2024 dans plus de 100 pays (Amérique latine comprise), le 25 mars 2025 en Allemagne, en Espagne, en Italie et en Pologne, et le 22 juillet 2026 en France : une expérience naturelle, mesurée sur le clickstream de Wikipédia dans sept langues.</p>
   <div class="kpis" id="kpis"></div>
 
   <section class="bloc">
@@ -40,7 +40,13 @@
   <section class="bloc">
     <h2>Toutes les comparaisons</h2>
     <table id="tableau"></table>
-    <p class="note">Rupture = écart sur un an après le lancement moins le même écart les 12 mois précédents ; placebo = même calcul un an plus tôt, sans lancement, qui doit être nul. Intervalles à 95 % (Newey-West).</p>
+    <p class="note">Rupture = écart sur un an après le lancement moins le même écart les 12 mois précédents ; placebo = même calcul un an plus tôt, sans lancement, qui doit être nul. Intervalles à 95 % (Newey-West). Seules les comparaisons dont le placebo est nul (✓) sont interprétables : ailleurs, l'écart entre langues bougeait déjà sans lancement. La Wikipédia en russe, témoin naturel puisque Google n'y propose pas d'aperçus IA, échoue à ce test.</p>
+  </section>
+
+  <section class="bloc">
+    <h2>Visites venues des moteurs de recherche, de janvier à novembre (milliards de pages vues)</h2>
+    <table id="baisse"></table>
+    <p class="note">La baisse touche toutes les langues, y compris le russe : elle ne vient pas seulement des aperçus IA (agents conversationnels, reclassement des robots par Wikimedia en 2025, recul général des pages vues). La comparaison entre langues lancées à des dates différentes sert à isoler la part des aperçus IA.</p>
   </section>
 
   <div class="grille">
@@ -66,17 +72,29 @@ const pct = (x, d = 1) => { if (x === null || x === undefined || isNaN(x)) retur
 const COUL = { frwiki: "#1d4ed8", dewiki: "#111827", eswiki: "#c2410c", itwiki: "#15803d", plwiki: "#be185d", ruwiki: "#9aa3af", enwiki: "#d99a00" };
 let D, choix = 0;
 fetch("donnees.json").then(r => r.json()).then(d => { D = d; init(); }).catch(() => document.getElementById("kpis").innerHTML = "<p>Données en cours de génération par le CI.</p>");
+function ok(c) { return c.placebo && c.placebo.ic_bas !== null && c.placebo.ic_bas <= 0 && c.placebo.ic_haut >= 0; }
+function baisse() {
+  // Visites depuis les moteurs de recherche, janvier à novembre de chaque année
+  const T = {};
+  D.parts.forEach(p => { const a = +p.mois.slice(0, 4), m = +p.mois.slice(5, 7); if (m > 11) return; (T[p.wiki] = T[p.wiki] || {})[a] = ((T[p.wiki] || {})[a] || 0) + (p["other-search"] || 0); });
+  const fin = +D.dernier_mois.slice(0, 4);
+  return Object.keys(COUL).filter(w => T[w]).map(w => ({ wiki: w, a2019: T[w][2019], a2023: T[w][2023], fin: T[w][fin], evol: T[w][fin] / T[w][2023] - 1 }));
+}
 function init() {
-  const v = D.volumes, C = D.comparaisons, g = C[0] || {}, plc = C.find(c => c.comparaison.startsWith("Placebo")), fr = C.find(c => c.comparaison.startsWith("Français (juillet 2026) contre russe"));
-  const pf = D.parts.filter(p => p.wiki === "frwiki").sort((a, b) => a.mois.localeCompare(b.mois)).pop();
+  const v = D.volumes, C = D.comparaisons, en = C.find(c => c.comparaison.startsWith("Anglais")), fr = C.find(c => c.comparaison.startsWith("Français (juillet 2026) contre allemand"));
+  const B = baisse(), ev = B.map(b => b.evol), mn = Math.min(...ev), mx = Math.max(...ev);
+  const k = (c, txt) => [c && c.rupture ? pct(c.rupture.effet) : "–", txt + (c && c.rupture ? ` (de ${pct(c.rupture.ic_bas)} à ${pct(c.rupture.ic_haut)} ; placebo ${ok(c) ? "nul" : "non nul"})` : "")];
   document.getElementById("kpis").innerHTML = [
     [fmt(v.lignes / 1e9, 2) + " Md", `lignes lues dans ${fmt(v.fichiers)} fichiers mensuels (${fmt(v.octets / 1e9)} Go), sept langues`],
-    [g.rupture ? pct(g.rupture.effet) : "–", `lecteurs envoyés par les moteurs de recherche vers les wikipédias allemande, espagnole, italienne et polonaise dans l'année suivant le lancement, par rapport à la française${g.rupture ? ` (de ${pct(g.rupture.ic_bas)} à ${pct(g.rupture.ic_haut)})` : ""}`],
-    [fr && fr.rupture ? pct(fr.rupture.effet) : "–", `pour la Wikipédia en français depuis le lancement de juillet 2026, par rapport à la russe (${fr ? fr.mois_apres : 0} mois de recul)`],
-    [pf ? fmt(pf["part_other-search"] * 100) + " %" : "–", `des pages vues de la Wikipédia en français arrivent par un moteur de recherche (${pf ? pf.mois : ""})`],
+    k(en, `lecteurs envoyés par les moteurs de recherche vers la Wikipédia en anglais dans les ${en ? en.mois_apres : ""} mois suivant le lancement américain de mai 2024, par rapport à la française`),
+    k(fr, `pour la Wikipédia en français dans les ${fr ? fr.mois_apres : ""} mois suivant le lancement de juillet 2026, par rapport aux wikipédias déjà équipées`),
+    [`${pct(mx, 0)} à ${pct(mn, 0)}`, `de visites venues des moteurs de recherche entre 2023 et ${D.dernier_mois.slice(0, 4)} (janvier à novembre) selon la langue, y compris en russe, sans aperçus IA`],
   ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  document.getElementById("baisse").innerHTML = `<tr><th>Wikipédia</th><th class='n'>2019</th><th class='n'>2023</th><th class='n'>${D.dernier_mois.slice(0, 4)}</th><th class='n'>Évolution depuis 2023</th></tr>` +
+    [...B].sort((a, b) => a.evol - b.evol).map(b => `<tr><td>${D.noms[b.wiki]}${D.lancements[b.wiki] ? "" : " (pas d'aperçus IA)"}</td><td class="n">${fmt(b.a2019 / 1e9, 2)}</td><td class="n">${fmt(b.a2023 / 1e9, 2)}</td><td class="n">${fmt(b.fin / 1e9, 2)}</td><td class="n"><b>${pct(b.evol, 0)}</b></td></tr>`).join("");
+  choix = Math.max(0, C.indexOf(en));
   const sel = document.getElementById("choix");
-  sel.innerHTML = C.map((c, i) => `<option value="${i}">${c.comparaison}</option>`).join("");
+  sel.innerHTML = C.map((c, i) => `<option value="${i}"${i === choix ? " selected" : ""}>${c.comparaison}</option>`).join("");
   sel.onchange = () => { choix = +sel.value; serie(); };
   serie(); tableau(); parts(); articlesTop();
 }
@@ -98,8 +116,8 @@ function serie() {
 }
 function tableau() {
   const f = (o, gras) => o && o.effet !== null ? (gras ? "<b>" + pct(o.effet) + "</b>" : pct(o.effet)) + (o.se ? ` <span class="note">± ${fmt(1.96 * o.se * 100, 1)}</span>` : "") : "–";
-  document.getElementById("tableau").innerHTML = "<tr><th>Comparaison</th><th class='n'>Lancement</th><th class='n'>Après</th><th class='n'>Tendance avant</th><th class='n'>Rupture</th><th class='n'>Placebo</th><th class='n'>Mois</th></tr>" +
-    D.comparaisons.map(c => `<tr><td>${c.comparaison}</td><td class="n">${c.lancement}</td><td class="n">${f(c.apres)}</td><td class="n">${f(c.tendance_avant)}</td><td class="n">${f(c.rupture, true)}</td><td class="n">${f(c.placebo)}</td><td class="n">${c.mois_apres}</td></tr>`).join("");
+  document.getElementById("tableau").innerHTML = "<tr><th>Comparaison</th><th class='n'>Lancement</th><th class='n'>Après</th><th class='n'>Tendance avant</th><th class='n'>Rupture</th><th class='n'>Placebo</th><th class='n'>Mois</th><th class='n'>Placebo nul</th></tr>" +
+    D.comparaisons.map(c => `<tr style="${ok(c) ? "" : "opacity:.5"}"><td>${c.comparaison}</td><td class="n">${c.lancement}</td><td class="n">${f(c.apres)}</td><td class="n">${f(c.tendance_avant)}</td><td class="n">${f(c.rupture, true)}</td><td class="n">${f(c.placebo)}</td><td class="n">${c.mois_apres}</td><td class="n">${ok(c) ? "✓" : "✗"}</td></tr>`).join("");
 }
 function parts() {
   const P = D.parts.filter(p => p["part_other-search"] !== null), W = 520, H = 320, g = 40, b = 28, mois = [...new Set(P.map(p => p.mois))].sort();
@@ -113,9 +131,9 @@ function parts() {
   document.getElementById("legende_parts").innerHTML = Object.entries(COUL).map(([w, c]) => `<span style="color:${c}">■ ${D.noms[w]}</span>`).join(" &nbsp; ");
 }
 function articlesTop() {
-  document.getElementById("titre_top").textContent = `Les articles les plus atteints depuis un moteur de recherche (${D.dernier_mois}, Wikipédia en français)`;
+  document.getElementById("titre_top").textContent = `Les articles les plus atteints depuis un moteur de recherche (${D.dernier_mois}, Wikipédia en français, hors sites pour adultes)`;
   document.getElementById("top").innerHTML = "<tr><th>Article</th><th class='n'>Pages vues</th></tr>" +
-    D.top_fr.slice(0, 15).map(t => `<tr><td>${t.article.replaceAll("_", " ")}</td><td class="n">${fmt(t.vues)}</td></tr>`).join("");
+    D.top_fr.filter(t => !/^(xxx|xnxx|xvideos|pornhub|xhamster|youporn|pornographie)$/i.test(t.article)).slice(0, 15).map(t => `<tr><td>${t.article.replaceAll("_", " ")}</td><td class="n">${fmt(t.vues)}</td></tr>`).join("");
 }
 </script>
 </body>
