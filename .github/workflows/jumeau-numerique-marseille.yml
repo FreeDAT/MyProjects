@@ -1,0 +1,131 @@
+name: Jumeau numérique de Marseille (ville entière)
+
+on:
+  push:
+    paths: ["jumeau-numerique-marseille/**", ".github/workflows/jumeau-numerique-marseille.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: jumeau-numerique-marseille
+
+jobs:
+  sources:
+    name: Sources légères (Insee, météo, Landsat, transports, espaces verts, emplois)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jumeau-numerique-marseille/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Restaurer les sources
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            jumeau-numerique-marseille/data/sources
+            jumeau-numerique-marseille/data/commune.geojson
+          key: jnm-sources-v1-${{ github.run_id }}
+          restore-keys: jnm-sources-v1-
+      - name: Sources
+        run: python src/donnees.py sources
+      - name: Manifeste
+        if: always()
+        run: mkdir -p data/sources && ls -l --time-style=+ data/sources | awk '{print $5, $6}' > data/manifeste_sources.txt && cat data/manifeste_sources.txt
+      - name: Garder les sources
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            jumeau-numerique-marseille/data/sources
+            jumeau-numerique-marseille/data/commune.geojson
+          key: jnm-sources-v1-${{ hashFiles('jumeau-numerique-marseille/data/manifeste_sources.txt') }}
+
+  lidar:
+    name: LiDAR HD et bâtiments, tuile par tuile
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jumeau-numerique-marseille/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Restaurer les tuiles
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            jumeau-numerique-marseille/data/rasters
+            jumeau-numerique-marseille/data/bati
+          key: jnm-tuiles-v1-${{ github.run_id }}
+          restore-keys: jnm-tuiles-v1-
+      - name: Tuiles
+        run: python src/donnees.py tuiles
+      - name: Manifeste
+        if: always()
+        run: mkdir -p data/rasters data/bati && ls -l --time-style=+ data/rasters data/bati | awk '{print $5, $6}' > data/manifeste_tuiles.txt && wc -l data/manifeste_tuiles.txt && du -sh data/rasters data/bati
+      - name: Garder les tuiles
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            jumeau-numerique-marseille/data/rasters
+            jumeau-numerique-marseille/data/bati
+          key: jnm-tuiles-v1-${{ hashFiles('jumeau-numerique-marseille/data/manifeste_tuiles.txt') }}
+
+  jumeau:
+    name: Superposition, indicateurs, tuiles vectorielles
+    needs: [sources, lidar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jumeau-numerique-marseille/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: pytest -q -p no:warnings
+      - name: Restaurer les sources
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            jumeau-numerique-marseille/data/sources
+            jumeau-numerique-marseille/data/commune.geojson
+          key: jnm-sources-v1-${{ github.run_id }}
+          restore-keys: jnm-sources-v1-
+      - name: Restaurer les tuiles
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            jumeau-numerique-marseille/data/rasters
+            jumeau-numerique-marseille/data/bati
+          key: jnm-tuiles-v1-${{ github.run_id }}
+          restore-keys: jnm-tuiles-v1-
+      - name: Bâtiments, toits, arbres (tuile par tuile)
+        if: hashFiles('jumeau-numerique-marseille/src/batiments.py') != ''
+        run: python src/batiments.py
+      - name: Superposition et indicateurs
+        if: hashFiles('jumeau-numerique-marseille/src/jumeau.py') != ''
+        run: python src/jumeau.py
+      - name: Publier
+        if: hashFiles('jumeau-numerique-marseille/src/jumeau.py') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats jumeau numérique de Marseille" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

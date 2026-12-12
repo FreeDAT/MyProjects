@@ -1,0 +1,553 @@
+"""Données du jumeau numérique de Marseille : toute la commune, 240 km², seize arrondissements.
+
+Deux étapes, lancées séparément pour pouvoir les mettre en cache :
+
+    python src/donnees.py sources     # fichiers légers : Insee, relief, météo, Landsat, transports, espaces verts, emplois
+    python src/donnees.py tuiles      # LiDAR HD et bâtiments, tuile d'un kilomètre par tuile
+
+Sources
+- IGN, LiDAR HD : modèle numérique de surface (toits et arbres compris) et de hauteur, au pas d'un mètre.
+- IGN, BD TOPO : bâtiments (emprise, usage, logements, hauteur), arrondissements.
+- IGN, RGE ALTI : relief à 50 m jusqu'à 15 km autour de la ville, pour l'horizon lointain (collines).
+- Insee, Filosofi 2021 : habitants, âges et revenus au carreau de 200 m.
+- Insee, Sirene : établissements employeurs géolocalisés et leur tranche d'effectifs.
+- PVGIS (Commission européenne) : année météorologique type, heure par heure.
+- Landsat 8 et 9 (Planetary Computer) : température de surface des étés 2022 à 2025.
+- RTM (transport.data.gouv.fr) : horaires théoriques au format GTFS.
+- OpenStreetMap (Overpass) : parcs, jardins publics et espaces naturels.
+
+Chaque tuile LiDAR est gardée sous forme compacte (entiers de 16 bits, au décimètre) : 1,4 km de côté, soit le kilomètre de
+la tuile et 200 m de marge pour les ombres portées par les voisins.
+"""
+from __future__ import annotations
+
+import gzip
+import io
+import json
+import os
+import re
+import sys
+import time
+import traceback
+import zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+from pyproj import Transformer
+from shapely.geometry import LineString, Polygon, box, mapping, shape
+from shapely.ops import polygonize, transform as stransform, unary_union
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+SOURCES, RASTERS, BATI = DATA / "sources", DATA / "rasters", DATA / "bati"
+CODE_COMMUNE = "13055"
+CENTRE = (43.2965, 5.3698)                       # Vieux-Port, pour l'année météorologique type
+COTE, HALO, RES = 1000, 200, 1.0                 # m
+N = int((COTE + 2 * HALO) / RES)                 # pixels par côté d'une tuile avec sa marge
+SANS = 65535                                     # valeur « sans donnée » des rasters compacts
+WMS = "https://data.geopf.fr/wms-r"
+WFS = "https://data.geopf.fr/wfs/ows"
+COUCHE_MNH = "IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93"
+COUCHE_MNS = "IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93"
+COUCHE_RELIEF = "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"
+RES_RELIEF, MARGE_RELIEF = 50.0, 15_000.0
+URL_CARREAUX = "https://www.insee.fr/fr/statistiques/fichier/8735162/Filosofi2021_carreaux_200m_csv.zip"
+PVGIS = "https://re.jrc.ec.europa.eu/api/v5_3"
+STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
+API_TRANSPORT = "https://transport.data.gouv.fr/api/datasets"
+API_SIRENE = "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"
+API_SIRENE_GEO = "https://www.data.gouv.fr/api/1/datasets/61d5e2d372a52d9f9411ff88/"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter"]
+ENTETES = {"User-Agent": "Mozilla/5.0 (projet data open source)"}
+VERS_L93 = Transformer.from_crs("EPSG:4326", "EPSG:2154", always_xy=True)
+VERS_WGS = Transformer.from_crs("EPSG:2154", "EPSG:4326", always_xy=True)
+PROPRIETES = ["cleabs", "nature", "usage_1", "usage_2", "construction_legere", "etat_de_l_objet", "date_d_apparition",
+              "nombre_de_logements", "nombre_d_etages", "materiaux_de_la_toiture", "hauteur", "altitude_minimale_sol",
+              "altitude_maximale_toit"]
+COLONNES_INSEE = ["idcar_200m", "idcar_1km", "i_est_200", "lcog_geo", "ind", "men", "men_pauv", "men_1ind", "men_5ind", "men_prop",
+                  "men_fmp", "ind_snv", "men_surf", "men_coll", "men_mais", "log_av45", "log_45_70", "log_70_90", "log_ap90", "log_inc",
+                  "log_soc", "ind_0_3", "ind_4_5", "ind_6_10", "ind_11_17", "ind_18_24", "ind_25_39", "ind_40_54", "ind_55_64",
+                  "ind_65_79", "ind_80p"]
+# milieu, bas et haut de chaque tranche d'effectifs salariés du répertoire Sirene
+TRANCHES = {"01": (1, 2), "02": (3, 5), "03": (6, 9), "11": (10, 19), "12": (20, 49), "21": (50, 99), "22": (100, 199),
+            "31": (200, 249), "32": (250, 499), "41": (500, 999), "42": (1000, 1999), "51": (2000, 4999), "52": (5000, 9999),
+            "53": (10000, 15000)}
+
+
+def obtenir(url: str, params: dict | None = None, essais: int = 6, timeout: float = 240, **kw) -> requests.Response:
+    for k in range(essais):
+        try:
+            r = requests.get(url, params=params, timeout=timeout, headers=ENTETES, **kw)
+            if r.status_code in (200, 206):
+                return r
+            print("HTTP", r.status_code, url[:90], r.text[:120].replace("\n", " "), flush=True)
+        except requests.RequestException as e:
+            print("erreur réseau :", type(e).__name__, url[:70], flush=True)
+        time.sleep(4 * (k + 1))
+    raise RuntimeError(f"échec : {url[:120]}")
+
+
+# ---------- Rasters compacts ----------
+def coder(z: np.ndarray, decalage: float = 0.0) -> np.ndarray:
+    """Altitude ou hauteur en décimètres sur 16 bits ; 65535 pour une valeur absente."""
+    a = np.round((np.clip(np.nan_to_num(z, nan=0.0), -decalage, 6000.0) + decalage) * 10)
+    return np.where(np.isnan(z), SANS, a).astype(np.uint16)
+
+
+def decoder(a: np.ndarray, decalage: float = 0.0) -> np.ndarray:
+    z = a.astype(np.float32) / 10 - decalage
+    z[a == SANS] = np.nan
+    return z
+
+
+# ---------- Limites administratives ----------
+def vers_l93(geom):
+    return stransform(lambda x, y, z=None: VERS_L93.transform(x, y), geom)
+
+
+def commune():
+    """Contour de la commune en Lambert-93 (îles comprises)."""
+    f = DATA / "commune.geojson"
+    if not f.exists():
+        DATA.mkdir(exist_ok=True)
+        f.write_text(obtenir(f"https://geo.api.gouv.fr/communes/{CODE_COMMUNE}", {"geometry": "contour", "format": "geojson"}).text)
+    g = json.loads(f.read_text())
+    return vers_l93(shape(g["geometry"] if "geometry" in g else g["features"][0]["geometry"]))
+
+
+def arrondissements() -> None:
+    """Contours des seize arrondissements. Trois services possibles, dans l'ordre ; le premier qui répond est gardé."""
+    f = SOURCES / "arrondissements.geojson"
+    if f.exists():
+        return
+    essais = [
+        ("geo.api.gouv.fr", lambda: obtenir("https://geo.api.gouv.fr/communes", {"codeParent": CODE_COMMUNE, "type": "arrondissement-municipal",
+                                                                                "geometry": "contour", "format": "geojson", "fields": "nom,code"},
+                                            essais=2).json()["features"]),
+        ("ADMIN EXPRESS", lambda: [en_wgs(x) for x in wfs("ADMINEXPRESS-COG-CARTO.LATEST:arrondissement_municipal", boite_commune())]),
+        ("BD TOPO", lambda: [en_wgs(x) for x in wfs("BDTOPO_V3:arrondissement_municipal", boite_commune())]),
+    ]
+    for nom, appel in essais:
+        try:
+            feats = appel()
+            out = []
+            for ft in feats:
+                p = ft.get("properties", {})
+                code = next((str(v) for v in p.values() if re.fullmatch(r"132(0[1-9]|1[0-6])", str(v))), None)
+                if code and ft.get("geometry"):
+                    out.append({"type": "Feature", "properties": {"code": code}, "geometry": ft["geometry"]})
+            print(f"arrondissements via {nom} : {len(out)} contours ; attributs {list(feats[0].get('properties', {}))[:12] if feats else []}")
+            if len(out) >= 16:
+                f.write_text(json.dumps({"type": "FeatureCollection", "features": out}))
+                return
+        except Exception as e:
+            print(f"arrondissements via {nom} : échec ({type(e).__name__}: {str(e)[:120]})")
+    print("arrondissements : aucun contour, le code de l'Insee au carreau servira")
+
+
+def en_wgs(ft: dict) -> dict:
+    g = stransform(lambda x, y, z=None: VERS_WGS.transform(x, y), shape(ft["geometry"]))
+    return {"type": "Feature", "properties": ft.get("properties", {}), "geometry": mapping(g)}
+
+
+def boite_commune(marge: float = 0.0) -> tuple[float, float, float, float]:
+    x0, y0, x1, y1 = commune().bounds
+    return (x0 - marge, y0 - marge, x1 + marge, y1 + marge)
+
+
+def tuiles() -> list[tuple[int, int]]:
+    """Tuiles d'un kilomètre (Lambert-93) qui touchent la commune."""
+    c = commune()
+    x0, y0, x1, y1 = c.bounds
+    return [(i, j) for i in range(int(x0 // COTE), int(x1 // COTE) + 1) for j in range(int(y0 // COTE), int(y1 // COTE) + 1)
+            if c.intersects(box(i * COTE, j * COTE, (i + 1) * COTE, (j + 1) * COTE))]
+
+
+# ---------- IGN : WFS et WMS ----------
+def wfs(couche: str, bbox: tuple[float, float, float, float], page: int = 5000) -> list[dict]:
+    out, debut = [], 0
+    while True:
+        j = obtenir(WFS, {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": couche, "outputFormat": "application/json",
+                          "srsName": "EPSG:2154", "BBOX": ",".join(f"{v:.1f}" for v in bbox) + ",EPSG:2154", "count": page, "startIndex": debut}).json()
+        f = j.get("features", [])
+        out += f
+        if len(f) < page:
+            return out
+        debut += page
+
+
+def image_wms(couche: str, bbox: tuple[float, float, float, float], largeur: int, hauteur: int) -> np.ndarray:
+    r = obtenir(WMS, {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap", "LAYERS": couche, "STYLES": "", "CRS": "EPSG:2154",
+                      "BBOX": ",".join(f"{v:.1f}" for v in bbox), "WIDTH": largeur, "HEIGHT": hauteur, "FORMAT": "image/x-bil;bits=32"})
+    if "bil" not in r.headers.get("content-type", "") or len(r.content) != largeur * hauteur * 4:
+        raise RuntimeError(f"réponse inattendue ({r.headers.get('content-type')}, {len(r.content)} octets) : {r.content[:160]!r}")
+    z = np.frombuffer(r.content, dtype="<f4").reshape(hauteur, largeur).copy()
+    z[(z < -500) | (z > 9000)] = np.nan
+    return z
+
+
+def anneaux_plats(geom: dict) -> list[list[list[list[float]]]]:
+    """Polygones d'une géométrie GeoJSON, en deux dimensions et au centimètre."""
+    if not geom:
+        return []
+    polys = [geom["coordinates"]] if geom["type"] == "Polygon" else list(geom["coordinates"]) if geom["type"] == "MultiPolygon" else []
+    return [[[[round(p[0], 2), round(p[1], 2)] for p in anneau] for anneau in poly] for poly in polys]
+
+
+def batiments_boite(bbox: tuple[float, float, float, float]) -> list[dict]:
+    out = []
+    for ft in wfs("BDTOPO_V3:batiment", bbox):
+        g = anneaux_plats(ft.get("geometry"))
+        if g:
+            out.append({"p": {k: ft["properties"].get(k) for k in PROPRIETES}, "g": g})
+    return out
+
+
+def boite_tuile(i: int, j: int) -> tuple[float, float, float, float]:
+    x0, y0 = i * COTE - HALO, j * COTE - HALO
+    return (x0, y0, x0 + N * RES, y0 + N * RES)
+
+
+def lire_bati(i: int, j: int) -> list[dict]:
+    with gzip.open(BATI / f"{i}_{j}.json.gz", "rt") as f:
+        return json.load(f)
+
+
+def lire_rasters(i: int, j: int) -> tuple[np.ndarray, np.ndarray | None]:
+    """Hauteur au-dessus du sol et altitude de la surface (None sans bâtiment), en mètres, nord en haut."""
+    with np.load(RASTERS / f"{i}_{j}.npz") as z:
+        return decoder(z["mnh"]), (decoder(z["mns"], 100.0) if "mns" in z.files else None)
+
+
+def telecharger_tuile(i: int, j: int) -> str:
+    fb, fr = BATI / f"{i}_{j}.json.gz", RASTERS / f"{i}_{j}.npz"
+    if fb.exists() and fr.exists():
+        return "cache"
+    bbox = boite_tuile(i, j)
+    if fb.exists():
+        feats = lire_bati(i, j)
+    else:
+        feats = batiments_boite(bbox)
+        tmp = fb.with_suffix(".tmp")
+        with gzip.open(tmp, "wt") as f:
+            json.dump(feats, f, separators=(",", ":"))
+        os.replace(tmp, fb)
+    mnh = image_wms(COUCHE_MNH, bbox, N, N)
+    champs = {"mnh": coder(mnh)}
+    if feats:
+        champs["mns"] = coder(image_wms(COUCHE_MNS, bbox, N, N), 100.0)
+    tmp = RASTERS / f"{i}_{j}.tmp.npz"
+    np.savez_compressed(tmp, **champs)
+    os.replace(tmp, fr)
+    return f"{len(feats)} bâtiments, {np.isnan(mnh).mean():.0%} sans hauteur{'' if feats else ', sans surface'}"
+
+
+def etape_tuiles(fils: int = 6) -> None:
+    RASTERS.mkdir(parents=True, exist_ok=True)
+    BATI.mkdir(parents=True, exist_ok=True)
+    liste = tuiles()
+    print(f"{len(liste)} tuiles d'un kilomètre touchent la commune", flush=True)
+    t0, echecs, faits = time.time(), [], 0
+    with ThreadPoolExecutor(fils) as ex:
+        futurs = {ex.submit(telecharger_tuile, i, j): (i, j) for i, j in liste}
+        for k, fu in enumerate(as_completed(futurs), 1):
+            try:
+                msg = fu.result()
+                faits += msg != "cache"
+            except Exception as e:
+                echecs.append(list(futurs[fu]))
+                msg = f"échec : {e}"[:200]
+            if k % 15 == 0 or msg.startswith("échec") or k == len(liste):
+                print(f"{k}/{len(liste)} {futurs[fu]} {msg} ({(time.time() - t0) / 60:.1f} min)", flush=True)
+    manifeste = sorted(f"{p.name} {p.stat().st_size}" for d in (RASTERS, BATI) for p in d.glob("*") if ".tmp" not in p.name)
+    (DATA / "manifeste_tuiles.txt").write_text("\n".join(manifeste))
+    (DATA / "tuiles.json").write_text(json.dumps({"tuiles": len(liste), "telechargees": faits, "echecs": echecs, "date": time.strftime("%Y-%m-%d")}))
+    taille = sum(p.stat().st_size for d in (RASTERS, BATI) for p in d.glob("*")) / 1e6
+    print(f"{len(liste) - len(echecs)} tuiles disponibles, {len(echecs)} en échec, {taille:.0f} Mo sur disque")
+    if len(echecs) > 0.05 * len(liste):
+        raise SystemExit("trop de tuiles en échec : relancer l'étape")
+
+
+# ---------- Sources légères ----------
+def carreaux() -> None:
+    cible = SOURCES / "carreaux.parquet"
+    if cible.exists():
+        return
+    f = DATA / "filosofi2021_200m.zip"
+    if not f.exists():
+        f.write_bytes(obtenir(URL_CARREAUX, timeout=900).content)
+    morceaux = []
+    with zipfile.ZipFile(f) as z:
+        for nom in [n for n in z.namelist() if n.lower().endswith(".csv")]:
+            sep = ";" if b";" in z.open(nom).readline() else ","
+            for ch in pd.read_csv(io.TextIOWrapper(z.open(nom), encoding="utf-8"), sep=sep, chunksize=500_000, dtype=str):
+                ch.columns = [c.lower() for c in ch.columns]
+                # un carreau à cheval sur deux communes porte plusieurs codes : le premier est celui de sa commune principale
+                ch = ch[ch["idcar_200m"].str.startswith("CRS3035") & ch["lcog_geo"].fillna("").str.startswith("132")]
+                morceaux.append(ch[[c for c in COLONNES_INSEE if c in ch.columns]])
+    d = pd.concat(morceaux, ignore_index=True)
+    for c in d.columns:
+        if c not in ("idcar_200m", "idcar_1km", "lcog_geo"):
+            d[c] = pd.to_numeric(d[c], errors="coerce")
+    ne = d["idcar_200m"].str.extract(r"N(\d+)E(\d+)").astype(float)
+    d["x3035"], d["y3035"] = ne[1], ne[0]
+    d["arrondissement"] = d["lcog_geo"].str[:5]
+    d.to_parquet(cible, index=False)
+    f.unlink()
+    print(f"{len(d)} carreaux habités à Marseille, {d['ind'].sum():,.0f} habitants")
+
+
+def relief() -> None:
+    f = SOURCES / "relief.npz"
+    if f.exists():
+        return
+    x0, y0, x1, y1 = boite_commune(MARGE_RELIEF)
+    bbox = tuple(np.floor(np.array([x0, y0]) / RES_RELIEF) * RES_RELIEF) + tuple(np.ceil(np.array([x1, y1]) / RES_RELIEF) * RES_RELIEF)
+    w, h = int((bbox[2] - bbox[0]) / RES_RELIEF), int((bbox[3] - bbox[1]) / RES_RELIEF)
+    z = image_wms(COUCHE_RELIEF, bbox, w, h)
+    np.savez_compressed(f, z=np.nan_to_num(z, nan=0.0).astype(np.float32), bbox=np.array(bbox), mer=np.isnan(z))
+    print(f"relief {w} × {h} pixels de {RES_RELIEF:.0f} m, de {np.nanmin(z):.0f} à {np.nanmax(z):.0f} m, {np.isnan(z).mean():.0%} en mer")
+
+
+def meteo() -> None:
+    lat, lon = CENTRE
+    f = SOURCES / "tmy.csv"
+    if not f.exists():
+        j = obtenir(f"{PVGIS}/tmy", {"lat": lat, "lon": lon, "outputformat": "json", "usehorizon": 1}).json()
+        d = pd.DataFrame(j["outputs"]["tmy_hourly"])
+        d.to_csv(f, index=False)
+        print(f"année type : {len(d)} heures, rayonnement global {d['G(h)'].sum() / 1000:.0f} kWh/m²")
+    f = SOURCES / "pvgis_reference.json"
+    if not f.exists():
+        j = obtenir(f"{PVGIS}/PVcalc", {"lat": lat, "lon": lon, "peakpower": 1, "loss": 14, "angle": 0, "aspect": 0, "outputformat": "json"}).json()
+        f.write_text(json.dumps({"horizontal": j["outputs"]["totals"]["fixed"]}, indent=1))
+        print("référence PVGIS, plan horizontal :", j["outputs"]["totals"]["fixed"])
+
+
+def landsat() -> None:
+    """Température de surface des étés 2022 à 2025 sur une grille de 30 m en Lambert-93 couvrant la commune : pour chaque
+    scène sans nuage, écart à la médiane des terres de la grille, puis moyenne des écarts."""
+    f = SOURCES / "lst.npz"
+    if f.exists():
+        return
+    import planetary_computer
+    import pystac_client
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.transform import from_origin
+    from rasterio.vrt import WarpedVRT
+    x0, y0, x1, y1 = boite_commune(600.0)
+    x0, y0 = np.floor(x0 / 30) * 30, np.floor(y0 / 30) * 30
+    w, h = int(np.ceil((x1 - x0) / 30)), int(np.ceil((y1 - y0) / 30))
+    transform = from_origin(x0, y0 + h * 30, 30, 30)
+    lo0, la0 = VERS_WGS.transform(x0, y0)
+    lo1, la1 = VERS_WGS.transform(x0 + w * 30, y0 + h * 30)
+
+    def lire(href, methode):
+        with rasterio.open(href) as src, WarpedVRT(src, crs="EPSG:2154", transform=transform, width=w, height=h, resampling=methode, nodata=0) as vrt:
+            return vrt.read(1)
+
+    cat = pystac_client.Client.open(STAC, modifier=planetary_computer.sign_inplace)
+    items = []
+    for a in (2022, 2023, 2024, 2025):
+        items += list(cat.search(collections=["landsat-c2-l2"], bbox=[lo0, la0, lo1, la1], datetime=f"{a}-06-15/{a}-08-31",
+                                 query={"eo:cloud_cover": {"lt": 10}, "platform": {"in": ["landsat-8", "landsat-9"]}}).items())
+    ecarts, dates = [], []
+    for it in sorted(items, key=lambda x: x.datetime):
+        try:
+            dn = lire(it.assets["lwir11"].href, Resampling.bilinear).astype(np.float32)
+            qa = lire(it.assets["qa_pixel"].href, Resampling.nearest).astype(np.uint16)
+        except Exception as e:
+            print("scène ignorée :", it.id, type(e).__name__)
+            continue
+        terre = (qa > 1) & ((qa & (1 << 7)) == 0)
+        ok = terre & (dn > 0) & ((qa & ((1 << 1) | (1 << 3) | (1 << 4) | (1 << 5))) == 0)
+        if terre.sum() == 0 or ok.sum() / terre.sum() < 0.8:
+            print(f"scène écartée {it.id} : {ok.sum() / max(terre.sum(), 1):.0%} des terres sans nuage")
+            continue
+        st = np.where(ok, dn * 0.00341802 + 149.0 - 273.15, np.nan)
+        ecarts.append(st - np.nanmedian(st))
+        dates.append(str(it.datetime.date()))
+        print(f"{it.id} : médiane {np.nanmedian(st):.1f} °C", flush=True)
+    if not ecarts:
+        raise RuntimeError("aucune scène Landsat exploitable")
+    np.savez_compressed(f, ecart=np.nanmean(np.array(ecarts), axis=0).astype(np.float32), bbox=np.array([x0, y0, x0 + w * 30, y0 + h * 30]),
+                        scenes=len(ecarts), dates=np.array(dates))
+    print(f"Landsat : {len(ecarts)} scènes, grille {w} × {h}")
+
+
+def gtfs() -> None:
+    f = SOURCES / "rtm_gtfs.zip"
+    if f.exists():
+        return
+    for jeu in obtenir(API_TRANSPORT, timeout=120).json():
+        if "aix-marseille" not in (jeu.get("title") or "").lower():
+            continue
+        for res in jeu.get("resources", []):
+            if (res.get("format") or "").upper() == "GTFS" and "RTM" in (res.get("title") or ""):
+                f.write_bytes(obtenir(res.get("original_url") or res["url"], timeout=300).content)
+                with zipfile.ZipFile(f) as z:
+                    print(f"GTFS « {res['title']} » : {len(z.namelist())} fichiers, {f.stat().st_size / 1e6:.1f} Mo")
+                return
+    raise RuntimeError("GTFS RTM introuvable sur transport.data.gouv.fr")
+
+
+def espaces_verts() -> None:
+    """Parcs et jardins publics, bois et espaces naturels d'OpenStreetMap, en Lambert-93.
+    Les parcs et jardins comptent à partir de 0,5 ha, les espaces naturels (bois, garrigue) à partir de 5 ha d'un seul tenant."""
+    f = SOURCES / "espaces_verts.json"
+    if f.exists():
+        return
+    x0, y0, x1, y1 = boite_commune(1500.0)
+    lo0, la0 = VERS_WGS.transform(x0, y0)
+    lo1, la1 = VERS_WGS.transform(x1, y1)
+    b = f"({la0:.4f},{lo0:.4f},{la1:.4f},{lo1:.4f})"
+    filtres = ['["leisure"~"^(park|garden|nature_reserve)$"]', '["landuse"~"^(forest|recreation_ground|village_green)$"]',
+               '["natural"~"^(wood|scrub|heath|grassland)$"]']
+    requete = "[out:json][timeout:240];(" + "".join(f"way{q}{b};relation{q}{b};" for q in filtres) + ");out geom;"
+    elements = None
+    for url in OVERPASS * 2:
+        try:
+            r = requests.post(url, data={"data": requete}, timeout=300, headers=ENTETES)
+            if r.status_code == 200 and r.headers.get("content-type", "").startswith("application/json"):
+                elements = r.json()["elements"]
+                print(f"OpenStreetMap via {url.split('/')[2]} : {len(elements)} objets")
+                break
+            print("Overpass", r.status_code, url.split("/")[2], r.text[:100].replace("\n", " "))
+        except requests.RequestException as e:
+            print("Overpass :", type(e).__name__, url.split("/")[2])
+        time.sleep(20)
+    if elements is None:
+        raise RuntimeError("OpenStreetMap injoignable")
+
+    def ligne(geo):
+        return [VERS_L93.transform(p["lon"], p["lat"]) for p in geo]
+
+    parcs, nature = [], []
+    for e in elements:
+        t = e.get("tags", {})
+        if t.get("access") in ("private", "no", "customers") or t.get("garden:type") in ("residential", "private"):
+            continue
+        if t.get("leisure") == "garden" and not (t.get("name") or t.get("access") in ("yes", "public", "permissive")):
+            continue                              # un jardin sans nom ni accès déclaré est le plus souvent privé
+        polys = []
+        if e["type"] == "way" and len(e.get("geometry", [])) >= 4:
+            pts = ligne(e["geometry"])
+            if pts[0] == pts[-1]:
+                polys = [Polygon(pts)]
+        elif e["type"] == "relation":
+            lignes = [LineString(ligne(m["geometry"])) for m in e.get("members", [])
+                      if m.get("type") == "way" and m.get("role") != "inner" and len(m.get("geometry", [])) >= 2]
+            polys = list(polygonize(unary_union(lignes))) if lignes else []
+        polys = [p.buffer(0) for p in polys if p.is_valid or p.buffer(0).area > 0]
+        (parcs if t.get("leisure") in ("park", "garden") or t.get("landuse") in ("recreation_ground", "village_green") else nature).extend(polys)
+
+    def fusion(polys, seuil):
+        u = unary_union(polys) if polys else Polygon()
+        return [g for g in (u.geoms if hasattr(u, "geoms") else [u]) if g.area >= seuil]
+
+    gp, gn = fusion(parcs, 5_000), fusion(nature, 50_000)
+    out = {"source": "OpenStreetMap (Overpass)", "date": time.strftime("%Y-%m-%d"),
+           "parcs": [mapping(g.simplify(1.0)) for g in gp], "nature": [mapping(g.simplify(2.0)) for g in gn]}
+    f.write_text(json.dumps(out, separators=(",", ":")))
+    print(f"espaces verts : {len(gp)} parcs et jardins d'au moins 0,5 ha ({sum(g.area for g in gp) / 1e4:.0f} ha), "
+          f"{len(gn)} espaces naturels d'au moins 5 ha ({sum(g.area for g in gn) / 1e6:.0f} km²)")
+
+
+def telecharger(url: str, chemin: Path) -> None:
+    with requests.get(url, stream=True, timeout=600, headers=ENTETES) as r:
+        r.raise_for_status()
+        with open(chemin, "wb") as f:
+            for bloc in r.iter_content(1 << 22):
+                f.write(bloc)
+
+
+def emplois() -> None:
+    """Établissements actifs de Marseille qui emploient des salariés (répertoire Sirene de l'Insee), avec leur position et
+    leur tranche d'effectifs. Le nombre d'emplois de chaque établissement n'est connu que par sa tranche : on garde le bas,
+    le haut et le milieu de la tranche."""
+    f = SOURCES / "emplois.parquet"
+    if f.exists():
+        return
+    import duckdb
+    tmp = DATA / "tmp"
+    tmp.mkdir(exist_ok=True)
+    res = obtenir(API_SIRENE, timeout=120).json()["resources"]
+    stock = next(x for x in res if x["url"].endswith(".parquet") and "Fichier StockEtablissement -" in x["title"])
+    geo = [x for x in obtenir(API_SIRENE_GEO, timeout=120).json()["resources"] if x["url"].endswith(".parquet")]
+    if not geo:
+        raise RuntimeError("fichier de géolocalisation Sirene introuvable au format parquet")
+    print("Sirene :", stock["title"], "|", geo[0]["title"], flush=True)
+    telecharger(stock["url"], tmp / "stock.parquet")
+    telecharger(geo[0]["url"], tmp / "geo.parquet")
+    con = duckdb.connect()
+    cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{tmp / 'geo.parquet'}')").fetchall()]
+    print("colonnes de la géolocalisation :", cols)
+    cx = next(c for c in cols if c.lower() in ("x", "x_l93", "x_lambert"))
+    cy = next(c for c in cols if c.lower() in ("y", "y_l93", "y_lambert"))
+    cq = next((c for c in cols if c.lower() == "qualite_xy"), None)
+    ce = next((c for c in cols if c.lower() == "epsg"), None)
+    d = con.execute(f"""
+        SELECT e.siret, e.trancheEffectifsEtablissement AS tranche, e.codeCommuneEtablissement AS commune,
+               e.activitePrincipaleEtablissement AS naf, TRY_CAST(g.{cx} AS DOUBLE) AS x, TRY_CAST(g.{cy} AS DOUBLE) AS y
+               {', CAST(g.' + cq + ' AS VARCHAR) AS qualite' if cq else ''} {', CAST(g.' + ce + ' AS VARCHAR) AS epsg' if ce else ''}
+        FROM read_parquet('{tmp / 'stock.parquet'}') e
+        LEFT JOIN read_parquet('{tmp / 'geo.parquet'}') g ON LPAD(CAST(g.siret AS VARCHAR), 14, '0') = LPAD(CAST(e.siret AS VARCHAR), 14, '0')
+        WHERE e.codeCommuneEtablissement BETWEEN '13201' AND '13216' AND e.etatAdministratifEtablissement = 'A'
+          AND e.trancheEffectifsEtablissement IN ({','.join(repr(t) for t in TRANCHES)})""").df()
+    d["bas"], d["haut"] = d["tranche"].map(lambda t: TRANCHES[t][0]), d["tranche"].map(lambda t: TRANCHES[t][1])
+    d["milieu"] = (d["bas"] + d["haut"]) / 2
+    d.to_parquet(f, index=False)
+    for p in tmp.glob("*.parquet"):
+        p.unlink()
+    print(f"{len(d)} établissements employeurs actifs à Marseille, {d['x'].notna().mean():.1%} géolocalisés ; emplois salariés entre "
+          f"{d['bas'].sum():,.0f} et {d['haut'].sum():,.0f} (milieu des tranches : {d['milieu'].sum():,.0f})")
+    if "epsg" in d:
+        print("projections :", d["epsg"].value_counts().head(3).to_dict(), "| qualité :", d.get("qualite", pd.Series(dtype=str)).value_counts().head(5).to_dict())
+
+
+def diagnostic_bd_topo() -> None:
+    """Une petite requête pour connaître les attributs réellement servis (la liste change selon les versions)."""
+    x, y = VERS_L93.transform(CENTRE[1], CENTRE[0])
+    f = wfs("BDTOPO_V3:batiment", (x - 150, y - 150, x + 150, y + 150))
+    if f:
+        print(f"BD TOPO : {len(f)} bâtiments autour du Vieux-Port ; attributs : {list(f[0]['properties'])}")
+        d = pd.DataFrame([x["properties"] for x in f])
+        for c in ("usage_1", "nature", "etat_de_l_objet", "construction_legere"):
+            if c in d:
+                print(f"  {c} : {d[c].value_counts(dropna=False).head(6).to_dict()}")
+
+
+def etape_sources() -> None:
+    SOURCES.mkdir(parents=True, exist_ok=True)
+    commune()
+    obligatoires = {"carreaux": carreaux, "relief": relief, "meteo": meteo}
+    facultatives = {"arrondissements": arrondissements, "bd_topo": diagnostic_bd_topo, "gtfs": gtfs, "espaces_verts": espaces_verts,
+                    "landsat": landsat, "emplois": emplois}
+    etat = {}
+    for nom, fn in {**obligatoires, **facultatives}.items():
+        t0 = time.time()
+        try:
+            fn()
+            etat[nom] = "ok"
+        except Exception as e:
+            etat[nom] = f"échec : {type(e).__name__} : {str(e)[:200]}"
+            traceback.print_exc()
+            if nom in obligatoires:
+                raise
+        print(f"[{nom}] {etat[nom]} ({time.time() - t0:.0f} s)", flush=True)
+    (SOURCES / "etat.json").write_text(json.dumps(etat, ensure_ascii=False, indent=1))
+    manifeste = sorted(f"{p.name} {p.stat().st_size}" for p in SOURCES.glob("*") if p.name != "manifeste.txt")
+    (DATA / "manifeste_sources.txt").write_text("\n".join(manifeste))
+
+
+if __name__ == "__main__":
+    etape = sys.argv[1] if len(sys.argv) > 1 else "tout"
+    if etape in ("sources", "tout"):
+        etape_sources()
+    if etape in ("tuiles", "tout"):
+        etape_tuiles()
