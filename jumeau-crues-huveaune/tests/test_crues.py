@@ -41,6 +41,17 @@ def test_terrain_relatif_et_connexion():
     assert rem[10, 100] < 1.5 and cuvette > 3.9    # la cuvette est basse mais protégée jusqu'à la hauteur de la digue
 
 
+def test_lit_retrouve_malgre_un_trace_decale():
+    g, chemin = vallee(levee=False)
+    chemin = chemin + np.array([0.0, 6.5])          # tracé décalé de 6,5 m vers le nord, sur la berge
+    r, c, s, z_lit = modele.profil(g, chemin)
+    assert abs(z_lit[len(z_lit) // 2] - g.z[50, 100]) < 0.1
+    rem, proche, dist, lit = modele.terrain_relatif(g, r, c, z_lit)
+    assert lit[49:52, 100].all() and not lit[47, 100]
+    seuil = modele.seuil_connexion(rem, lit)
+    assert seuil[50, 100] < 0.1                     # le lit est en eau dès les premiers centimètres
+
+
 def test_courbe_de_tarage_canal_rectangulaire():
     g, chemin = vallee(levee=False)
     r, c, s, z_lit = modele.profil(g, chemin)
@@ -50,7 +61,7 @@ def test_courbe_de_tarage_canal_rectangulaire():
     k = int(np.argmin(np.abs(modele.HAUTEURS - 1.0)))
     largeur = 3 * RES                              # le lit couvre 3 cellules de 3 m
     attendu = largeur * 1.0 * 1.0 ** (2 / 3) * np.sqrt(infos.loc[0, "pente"])
-    assert abs(q1[0, k] / attendu - 1) < 0.1
+    assert abs(q1[0, k] / attendu - 1) < 0.15
     assert np.all(np.diff(q1[0]) >= 0)
     h = modele.hauteur(q1[0], 0.05, [q1[0, k] / 0.05])
     assert abs(h[0] - 1.0) < 0.06

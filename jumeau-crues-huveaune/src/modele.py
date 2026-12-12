@@ -30,6 +30,8 @@ from donnees import DATA, RES, ROOT, STATIONS, TUILE, ZONE
 
 OUT, DOCS = ROOT / "outputs", ROOT / "docs"
 BIEF = 500.0                                      # m
+RAYON_LIT = 3                                     # cellules : le tracé BD TOPO peut s'écarter du lit de quelques mètres
+TOLERANCE_LIT = 0.5                               # m au-dessus du fond : cellules en eau à l'étiage
 COULOIR = 1500.0                                  # m de part et d'autre de la rivière
 HAUTEURS = np.round(np.arange(0.05, 20.001, 0.05), 3)
 N_DEFAUT = 0.05
@@ -134,7 +136,7 @@ def profil(g: Grille, chemin: np.ndarray):
     r, c, s = r[ok], c[ok], s[ok]
     garde = np.r_[True, (np.diff(r) != 0) | (np.diff(c) != 0)]
     r, c, s = r[garde], c[garde], s[garde]
-    zmin = ndimage.minimum_filter(np.where(np.isnan(g.z), np.inf, g.z), size=3)[r, c]
+    zmin = ndimage.minimum_filter(np.where(np.isnan(g.z), np.inf, g.z), size=2 * RAYON_LIT + 1)[r, c]
     zmin[~np.isfinite(zmin)] = np.nan
     v = ~np.isnan(zmin)
     zmin = np.interp(s, s[v], zmin[v])
@@ -145,13 +147,24 @@ def profil(g: Grille, chemin: np.ndarray):
 
 
 def terrain_relatif(g: Grille, r, c, z_lit):
-    lit = np.zeros(g.z.shape, bool)
-    lit[r, c] = True
+    """Lit mouillé : cellules à moins de 9 m du tracé et à moins de 50 cm au-dessus du fond. Terrain relatif :
+    altitude au-dessus du fond du point de lit le plus proche."""
+    trace = np.zeros(g.z.shape, bool)
+    trace[r, c] = True
     num = np.full(g.z.shape, -1, np.int32)
     num[r, c] = np.arange(len(r))
-    dist, (ir, ic) = ndimage.distance_transform_edt(~lit, return_indices=True)
-    proche = num[ir, ic]
+    d_trace, (ir, ic) = ndimage.distance_transform_edt(~trace, return_indices=True)
+    pres = num[ir, ic]
     del ir, ic
+    z0 = np.nan_to_num(g.z, nan=1e4)
+    lit = (d_trace <= RAYON_LIT) & (z0 - z_lit[pres] <= TOLERANCE_LIT)
+    lit[r, c] |= z0[r, c] - z_lit <= TOLERANCE_LIT
+    if lit.sum() < len(r) // 2:            # repli : le tracé lui-même
+        lit = trace
+    del d_trace
+    dist, (ir, ic) = ndimage.distance_transform_edt(~lit, return_indices=True)
+    proche = pres[ir, ic]
+    del ir, ic, pres
     dist = (dist * RES).astype(np.float32)
     rem = (g.z - z_lit[proche]).astype(np.float32)
     rem[dist > COULOIR] = np.nan
