@@ -1,9 +1,9 @@
 {
- "sha256": "357c023a3b51f83fbcef671a227239e3bb323686fe8f66e4b9b0b387d8dab258",
+ "sha256": "357c023a3b51f83fbcef671a227239e3bb323686fe8f66e4b9b0b387d8dab258-Z10-z15",
  "batiments": 259226,
- "octets": 23224030,
- "zoom_min": 11,
+ "octets": 23774570,
+ "zoom_min": 10,
  "zoom_max": 15,
  "couche": "batiments",
- "tuiles": 468
+ "tuiles": 472
 }
