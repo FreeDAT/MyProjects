@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le marché immobilier français</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --green:#0F766E; --bg:#F8F9FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1200px; margin:auto; padding-left:24px; padding-right:24px; }
+  header { padding-top:20px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  select { padding:9px; border:1px solid var(--line); border-radius:6px; font-size:15px; min-width:280px; }
+  main { padding-top:16px; padding-bottom:20px; display:grid; gap:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns:repeat(2,1fr);} .row { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .kpi b { display:block; font-size:26px; color:var(--accent); }
+  .kpi span { font-size:13px; color:var(--muted); }
+  .kpi small { display:block; font-size:12px; margin-top:4px; font-weight:600; }
+  .up { color:#0F766E; } .down { color:#B91C1C; }
+  svg text { font-size:11px; fill:var(--muted); }
+  canvas { width:100%; display:block; cursor:crosshair; }
+  #info { font-size:13px; min-height:38px; color:var(--muted); margin-top:6px; }
+  .seg { display:flex; gap:6px; margin-bottom:10px; }
+  .seg button { padding:6px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-size:13px; }
+  .seg button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .leg { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  .leg .scale { flex:1; height:10px; border-radius:2px; }
+  footer { font-size:12px; color:var(--muted); padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Le marché immobilier français, de la hausse des taux à la reprise</h1>
+    <p id="intro"></p>
+  </div>
+  <select id="dep"></select>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="row">
+    <div class="panel"><h2>Ventes de logements par trimestre</h2><svg id="trim" width="100%" height="240"></svg></div>
+    <div class="panel"><h2>Prix médian au m²</h2><svg id="prix" width="100%" height="240"></svg></div>
+  </div>
+  <div class="panel">
+    <h2 id="carte-titre"></h2>
+    <div class="seg" id="mode"><button data-m="evol" class="on">Évolution du prix</button><button data-m="prix">Prix au m²</button></div>
+    <canvas id="carte" height="620"></canvas>
+    <div class="leg"><span id="leg-min"></span><div class="scale" id="scale"></div><span id="leg-max"></span></div>
+    <div id="info">Survolez une commune pour voir ses chiffres.</div>
+  </div>
+</main>
+<footer>Données : Demandes de valeurs foncières géolocalisées (DGFiP / Etalab), ventes d'un seul logement. L'Alsace, la Moselle et Mayotte ne sont pas couvertes par DVF.</footer>
+<script>
+const D = /*__DONNEES__*/null;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("fr-FR");
+const A = D.annees, N = A.length;
+$("intro").textContent = `Ventes de logements enregistrées par l'administration fiscale de ${A[0]} à ${A[N-1]} : ${fmt(D.france.ventes.reduce((a,b)=>a+b,0))} ventes analysées.`;
+$("dep").add(new Option("France entière", "FR"));
+Object.keys(D.departements).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true})).forEach(c => $("dep").add(new Option(`${c} – ${D.noms[c] || c}`, c)));
+let mode = "evol";
+$("dep").onchange = () => maj();
+document.querySelectorAll("#mode button").forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll("#mode button").forEach(x => x.classList.toggle("on", x === b)); carte(); });
+const NS = "http://www.w3.org/2000/svg";
+function el(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
+const var_ = (a, b) => { const v = b / a - 1; return `<small class="${v >= 0 ? "up" : "down"}">${v >= 0 ? "+" : ""}${(v*100).toFixed(1).replace(".", ",")} % vs ${A[N-2]}</small>`; };
+
+function maj() {
+  const c = $("dep").value, X = c === "FR" ? D.france : D.departements[c];
+  const v = X.ventes, m = X.montant;
+  $("kpis").innerHTML = `
+    <div class="panel kpi"><b>${fmt(v[N-1])}</b><span>ventes de logements en ${A[N-1]}</span>${var_(v[N-2], v[N-1])}</div>
+    <div class="panel kpi"><b>${m[N-1] >= 1000 ? (m[N-1]/1000).toFixed(1).replace(".", ",") + " Md€" : fmt(m[N-1]) + " M€"}</b><span>échangés en ${A[N-1]}</span>${var_(m[N-2], m[N-1])}</div>
+    <div class="panel kpi"><b>${X.prix_appart[N-1] ? fmt(X.prix_appart[N-1]) + " €" : "–"}</b><span>prix médian au m², appartements</span>${X.prix_appart[N-2] ? var_(X.prix_appart[N-2], X.prix_appart[N-1]) : ""}</div>
+    <div class="panel kpi"><b>${X.prix_maison[N-1] ? fmt(X.prix_maison[N-1]) + " €" : "–"}</b><span>prix médian au m², maisons</span>${X.prix_maison[N-2] ? var_(X.prix_maison[N-2], X.prix_maison[N-1]) : ""}</div>`;
+  trimestres(X); prix(X); carte();
+}
+function trimestres(X) {
+  const s = $("trim"); s.innerHTML = ""; const W = s.clientWidth || 500, H = 240, L = 8, B = 26, T = 18;
+  const t = X.trimestres, max = Math.max(...t, 1), w = (W - 2 * L) / t.length;
+  t.forEach((v, i) => { const h = (H - B - T) * v / max; el("rect", { x: L + i * w + 2, y: H - B - h, width: w - 4, height: h, rx: 2, fill: i >= t.length - 4 ? "#0F766E" : "#243B6B" }, s); });
+  A.forEach((a, k) => el("text", { x: L + (k * 4 + 2) * w, y: H - 8, "text-anchor": "middle" }, s).textContent = a);
+  el("text", { x: L, y: 11 }, s).textContent = "max " + fmt(max) + " ventes";
+}
+function prix(X) {
+  const s = $("prix"); s.innerHTML = ""; const W = s.clientWidth || 500, H = 240, L = 50, R = 80, B = 26, T = 14;
+  const series = [["Appartements", X.prix_appart, "#243B6B"], ["Maisons", X.prix_maison, "#0F766E"]];
+  const vals = series.flatMap(x => x[1]).filter(v => v); if (!vals.length) return;
+  const lo = Math.min(...vals) * 0.9, hi = Math.max(...vals) * 1.05, sx = i => L + i * (W - L - R) / (N - 1), sy = v => H - B - (H - B - T) * (v - lo) / (hi - lo);
+  [lo, (lo + hi) / 2, hi].forEach(v => { el("line", { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: "#EEF0F3" }, s); el("text", { x: L - 6, y: sy(v) + 4, "text-anchor": "end" }, s).textContent = fmt(v) + " €"; });
+  A.forEach((a, i) => el("text", { x: sx(i), y: H - 8, "text-anchor": "middle" }, s).textContent = a);
+  series.forEach(([nom, v, c]) => { const pts = v.map((y, i) => y ? `${sx(i)},${sy(y)}` : null).filter(Boolean); el("polyline", { points: pts.join(" "), fill: "none", stroke: c, "stroke-width": 2.5 }, s);
+    v.forEach((y, i) => y && el("circle", { cx: sx(i), cy: sy(y), r: 3.5, fill: c }, s)); const last = v[N - 1]; if (last) el("text", { x: sx(N - 1) + 8, y: sy(last) + 4, style: `fill:${c}` }, s).textContent = nom; });
+}
+// Carte des communes
+const cv = $("carte"), ctx = cv.getContext("2d"); let pts = [];
+function couleur(v, lo, hi, stops) { const x = Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (stops.length - 1), i = Math.min(Math.floor(x), stops.length - 2), f = x - i; return stops[i].map((c, k) => Math.round(c + (stops[i + 1][k] - c) * f)); }
+const DIV = [[33,102,172],[146,197,222],[247,247,247],[244,165,130],[178,24,43]], SEQ = [[255,247,188],[254,196,79],[236,112,20],[153,52,4],[44,22,10]];
+function carte() {
+  const c = $("dep").value, W = cv.clientWidth; cv.width = W * devicePixelRatio; cv.height = 620 * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  let liste = D.communes.filter(x => c === "FR" || x[1] === c);
+  $("carte-titre").textContent = `${liste.length.toLocaleString("fr-FR")} communes d'au moins 30 ventes par an — ` + (mode === "evol" ? `évolution du prix médian au m² ${A[0]} → ${A[N-1]}` : `prix médian au m² ${A[N-1]}`);
+  const lons = liste.map(x => x[2]), lats = liste.map(x => x[3]);
+  let [x0, x1, y0, y1] = c === "FR" ? [-5.2, 9.7, 41.3, 51.2] : [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+  const k = Math.cos((y0 + y1) / 2 * Math.PI / 180), pad = 20, sc = Math.min((W - 2 * pad) / ((x1 - x0) * k || 1), (620 - 2 * pad) / ((y1 - y0) || 1));
+  const ox = (W - (x1 - x0) * k * sc) / 2, oy = (620 - (y1 - y0) * sc) / 2;
+  const lo = mode === "evol" ? -0.2 : 1000, hi = mode === "evol" ? 0.2 : 7000, stops = mode === "evol" ? DIV : SEQ;
+  $("leg-min").textContent = mode === "evol" ? "−20 %" : "1 000 €"; $("leg-max").textContent = mode === "evol" ? "+20 %" : "7 000 € et plus";
+  $("scale").style.background = "linear-gradient(90deg," + stops.map(s => `rgb(${s})`).join(",") + ")";
+  ctx.clearRect(0, 0, W, 620);
+  pts = liste.sort((a, b) => b[4] - a[4]).map(x => { const px = ox + (x[2] - x0) * k * sc, py = 620 - (oy + (x[3] - y0) * sc), r = Math.max(2.5, Math.sqrt(x[4]) * (c === "FR" ? 0.22 : 0.6));
+    const rgb = couleur(mode === "evol" ? x[6] : x[5], lo, hi, stops); ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fillStyle = `rgba(${rgb},0.9)`; ctx.fill(); ctx.lineWidth = 0.4; ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.stroke(); return [px, py, r, x]; });
+}
+cv.onmousemove = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, d0 = 1e9;
+  for (const p of pts) { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < Math.max(p[2] ** 2, 36) && d < d0) { d0 = d; best = p[3]; } }
+  $("info").innerHTML = best ? `<b style="color:#1B1F24">${best[0]}</b> (${best[1]}) · ${fmt(best[4])} ventes en ${A[N-1]} · prix médian ${fmt(best[5])} €/m² · <span class="${best[6] >= 0 ? "up" : "down"}">${best[6] >= 0 ? "+" : ""}${(best[6]*100).toFixed(1).replace(".", ",")} % depuis ${A[0]}</span>` : "Survolez une commune pour voir ses chiffres."; };
+window.onresize = () => maj();
+maj();
+</script>
+</body>
+</html>

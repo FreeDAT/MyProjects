@@ -72,6 +72,10 @@ Les trams et bus de Bordeaux Métropole : horaires théoriques (GTFS) et flux te
 Le stock complet du répertoire Sirene : **75 millions de lignes** lues en quelques secondes. Une société commerciale sur deux passe le cap des 10 ans ; à secteur égal, la Seine-Saint-Denis perd 6 points de survie à 3 ans. Confrontée à l'enquête Sine de l'Insee, la survie au répertoire surestime la survie réelle de 9 à 13 points.
 `DuckDB` `Parquet` `Analyse de cohortes` `Standardisation indirecte` `Validation` · [Tableau de bord](https://freedat.github.io/MyProjects/survie-entreprises/docs/)
 
+### [Le marché immobilier français de 2022 à 2025 : de la hausse des taux à la reprise](marche-immobilier-france)
+Toutes les ventes immobilières de France sur quatre ans : **15,8 millions de lignes** DVF agrégées au niveau de la vente (5,76 millions de mutations). Avec la remontée des taux, le marché perd **29 % de ses ventes** entre 2022 et 2024 puis rebondit de 13 % en 2025 ; les volumes absorbent le choc, pas les prix (−4 % au plus bas pour les appartements). Isolation Forest pour écarter les 1 % de ventes atypiques des indices de prix.
+`Ingestion par blocs` `SQLite` `Indicateurs business` `Isolation Forest` · [Tableau de bord](https://freedat.github.io/MyProjects/marche-immobilier-france/docs/)
+
 ## Politiques publiques et inférence causale
 
 ### [Interdire de louer les passoires énergétiques : quels effets ?](passoires-interdiction-location)

@@ -1,0 +1,33 @@
+{
+  "fichiers": [
+    {
+      "fichier": "dvf-full-2022.csv.gz",
+      "lignes": 4676488,
+      "secondes": 20.9,
+      "lignes_par_seconde": 224177
+    },
+    {
+      "fichier": "dvf-full-2023.csv.gz",
+      "lignes": 3819188,
+      "secondes": 16.5,
+      "lignes_par_seconde": 230924
+    },
+    {
+      "fichier": "dvf-full-2024.csv.gz",
+      "lignes": 3505340,
+      "secondes": 15.1,
+      "lignes_par_seconde": 231419
+    },
+    {
+      "fichier": "dvf-full-2025.csv.gz",
+      "lignes": 3793113,
+      "secondes": 16.0,
+      "lignes_par_seconde": 237292
+    }
+  ],
+  "lignes_lues": 15794129,
+  "secondes_totales": 76.2,
+  "mutations": 5757221,
+  "ventes_logement": 3587359,
+  "taille_base_mo": 1136
+}

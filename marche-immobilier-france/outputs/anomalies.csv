@@ -1,0 +1,501 @@
+id_mutation,commune,type,valeur,surface,prix_m2,ecart_log,sens,score
+2025-1347584,Paris 02,Appartement,7000.0,9.0,777.778,-2.66,trop bon marché,0.771
+2025-546177,Villefontaine,Maison,1918.0,9.0,213.111,-2.426,trop bon marché,0.771
+2025-1364700,Paris 11,Appartement,4000.0,10.0,400.0,-3.211,trop bon marché,0.77
+2025-1343289,Paris 17,Appartement,5000.0,10.0,500.0,-3.002,trop bon marché,0.77
+2025-1352814,Paris 10,Appartement,5000.0,12.0,416.667,-3.103,trop bon marché,0.77
+2025-1373481,Paris 14,Appartement,7200.0,10.0,720.0,-2.571,trop bon marché,0.77
+2025-1342568,Paris 09,Appartement,7000.0,12.0,583.333,-2.922,trop bon marché,0.77
+2025-1357072,Paris 18,Appartement,6000.0,11.0,545.455,-2.786,trop bon marché,0.77
+2025-1360108,Paris 02,Appartement,5000.0,12.0,416.667,-3.284,trop bon marché,0.77
+2025-1362292,Paris 16,Appartement,6000.0,12.0,500.0,-3.081,trop bon marché,0.77
+2025-1346235,Paris 19,Appartement,4000.0,12.0,333.333,-3.181,trop bon marché,0.77
+2025-343222,Propriano,Appartement,4000.0,12.0,333.333,-2.639,trop bon marché,0.769
+2025-1364008,Paris 16,Appartement,3000.0,13.0,230.769,-3.854,trop bon marché,0.768
+2025-1362671,Paris 06,Appartement,6000.0,13.0,461.538,-3.415,trop bon marché,0.768
+2025-359899,Nimes,Maison,2825.0,10.0,282.5,-2.256,trop bon marché,0.768
+2025-1372169,Paris 06,Appartement,9200.0,11.0,836.364,-2.821,trop bon marché,0.768
+2025-1345948,Paris 04,Appartement,9000.0,11.0,818.182,-2.741,trop bon marché,0.768
+2025-360411,Nimes,Maison,2825.0,10.0,282.5,-2.256,trop bon marché,0.768
+2025-1355054,Paris 10,Appartement,8214.28,11.0,746.753,-2.519,trop bon marché,0.767
+2025-1360237,Paris 09,Appartement,10000.0,10.0,1000.0,-2.383,trop bon marché,0.767
+2025-47797,Saint-Etienne-de-Tinee,Appartement,8000.0,12.0,666.667,-2.171,trop bon marché,0.766
+2025-1343284,Paris 19,Appartement,10000.0,13.0,769.231,-2.345,trop bon marché,0.765
+2025-1346528,Paris 10,Appartement,7250.0,14.0,517.857,-2.885,trop bon marché,0.765
+2025-1381410,Paris 12,Appartement,6700.0,14.0,478.571,-2.937,trop bon marché,0.765
+2025-1359809,Paris 18,Appartement,5000.0,14.0,357.143,-3.21,trop bon marché,0.765
+2025-1384206,Paris 15,Appartement,2850.0,14.0,203.571,-3.843,trop bon marché,0.765
+2025-1372716,Paris 15,Appartement,3750.0,14.0,267.857,-3.569,trop bon marché,0.765
+2025-1370594,Paris 07,Appartement,9900.0,14.0,707.143,-2.972,trop bon marché,0.763
+2025-496322,Rennes,Appartement,5000.0,10.0,500.0,-2.004,trop bon marché,0.763
+2025-1384226,Paris 15,Appartement,3000.0,15.0,200.0,-3.861,trop bon marché,0.762
+2025-1368509,Paris 06,Appartement,7000.0,15.0,466.667,-3.404,trop bon marché,0.762
+2025-1369492,Paris 15,Appartement,12000.0,10.0,1200.0,-2.069,trop bon marché,0.761
+2025-1347617,Paris 18,Appartement,12800.0,13.0,984.615,-2.195,trop bon marché,0.761
+2025-482217,Laille,Maison,5000.0,12.0,416.667,-1.852,trop bon marché,0.76
+2025-1382244,Paris 11,Appartement,10000.0,15.0,666.667,-2.701,trop bon marché,0.76
+2025-1082874,Viroflay,Appartement,9000.0,12.0,750.0,-1.945,trop bon marché,0.759
+2025-1331638,Fort de France,Appartement,6000.0,12.0,500.0,-1.676,trop bon marché,0.759
+2025-71475,Carros,Maison,8000.0,10.0,800.0,-1.759,trop bon marché,0.759
+2025-1371961,Paris 16,Appartement,12700.0,14.0,907.143,-2.485,trop bon marché,0.759
+2025-1348288,Paris 17,Appartement,13400.0,10.0,1340.0,-2.016,trop bon marché,0.759
+2025-1247137,Colombes,Appartement,9100.0,10.0,910.0,-1.712,trop bon marché,0.759
+2025-42431,Briancon,Appartement,6000.0,14.0,428.571,-2.016,trop bon marché,0.758
+2025-1374149,Paris 13,Appartement,11300.0,15.0,753.333,-2.438,trop bon marché,0.758
+2025-1364666,Paris 07,Appartement,4000.0,16.0,250.0,-4.011,trop bon marché,0.757
+2025-1349735,Paris 09,Appartement,4500.0,16.0,281.25,-3.651,trop bon marché,0.757
+2025-463974,Montpellier,Appartement,7725.0,13.0,594.231,-1.743,trop bon marché,0.757
+2025-631814,Orleans,Appartement,6500.0,12.0,541.667,-1.549,trop bon marché,0.756
+2025-567619,Chatillon-sur-Cher,Maison,3000.0,12.0,250.0,-1.58,trop bon marché,0.756
+2025-1372699,Paris 15,Appartement,15000.0,9.0,1666.667,-1.741,trop bon marché,0.756
+2025-1358215,Paris 18,Appartement,15000.0,9.0,1666.667,-1.669,trop bon marché,0.755
+2025-1246733,Levallois-Perret,Appartement,15000.0,9.0,1666.667,-1.69,trop bon marché,0.755
+2025-1345814,Paris 09,Appartement,5800.0,17.0,341.176,-3.458,trop bon marché,0.755
+2025-1294595,Saint-Mande,Appartement,7000.0,17.0,411.765,-3.034,trop bon marché,0.755
+2025-44355,Nice,Appartement,5000.0,18.0,277.778,-2.86,trop bon marché,0.754
+2025-1363589,Paris 15,Appartement,5700.0,18.0,316.667,-3.402,trop bon marché,0.754
+2025-1018622,Rouen,Appartement,6380.0,10.0,638.0,-1.441,trop bon marché,0.754
+2025-1062757,Provins,Appartement,5000.0,10.0,500.0,-1.433,trop bon marché,0.754
+2025-1249333,Neuilly-sur-Seine,Appartement,8000.0,17.0,470.588,-3.096,trop bon marché,0.754
+2025-1370833,Paris 12,Appartement,8290.0,17.0,487.647,-2.918,trop bon marché,0.754
+2025-525494,Les Adrets,Appartement,4500.0,17.0,264.706,-2.401,trop bon marché,0.754
+2025-367611,Aubais,Maison,6000.0,14.0,428.571,-1.748,trop bon marché,0.754
+2025-1349699,Paris 03,Appartement,8000.0,18.0,444.444,-3.296,trop bon marché,0.753
+2025-1343348,Paris 18,Appartement,8500.0,18.0,472.222,-2.93,trop bon marché,0.753
+2025-1364134,Paris 13,Appartement,8000.0,18.0,444.444,-2.966,trop bon marché,0.753
+2025-1359148,Paris 10,Appartement,17100.0,13.0,1315.385,-1.953,trop bon marché,0.752
+2025-139081,Marseille 6Eme,Appartement,8000.0,16.0,500.0,-2.047,trop bon marché,0.751
+2025-475650,Villeneuve-les-Beziers,Maison,5600.0,15.0,373.333,-1.727,trop bon marché,0.751
+2025-450830,Montpellier,Appartement,4000.0,19.0,210.526,-2.78,trop bon marché,0.75
+2025-1380685,Paris 07,Appartement,5000.0,19.0,263.158,-3.96,trop bon marché,0.75
+2025-1364526,Paris 16,Appartement,12000.0,17.0,705.882,-2.736,trop bon marché,0.749
+2025-1260458,Boulogne-Billancourt,Appartement,7500.0,19.0,394.737,-3.043,trop bon marché,0.749
+2025-992965,La Plagne Tarentaise,Appartement,5500.0,21.0,261.905,-3.022,trop bon marché,0.749
+2025-1344720,Paris 02,Appartement,12795.36,18.0,710.853,-2.75,trop bon marché,0.749
+2025-1345531,Paris 18,Appartement,4000.0,20.0,200.0,-3.789,trop bon marché,0.749
+2025-359476,Arpaillargues-Et-Aureilhac,Maison,4000.0,20.0,200.0,-2.846,trop bon marché,0.749
+2025-1363258,Paris 12,Appartement,6250.0,22.0,284.091,-3.459,trop bon marché,0.749
+2025-981442,Les Allues,Appartement,5000.0,20.0,250.0,-3.784,trop bon marché,0.749
+2025-1352280,Paris 04,Appartement,5000.0,23.0,217.391,-4.067,trop bon marché,0.749
+2025-1251105,Clichy,Appartement,5000.0,20.0,250.0,-3.337,trop bon marché,0.749
+2025-1374645,Paris 15,Appartement,5000.0,23.0,217.391,-3.778,trop bon marché,0.749
+2025-1348136,Paris 20,Appartement,6450.0,22.0,293.182,-3.347,trop bon marché,0.749
+2025-1375200,Paris 11,Appartement,8960.0,19.0,471.579,-3.047,trop bon marché,0.749
+2025-1353351,Paris 09,Appartement,13000.0,17.0,764.706,-2.651,trop bon marché,0.749
+2025-1368232,Paris 11,Appartement,12000.0,17.0,705.882,-2.643,trop bon marché,0.749
+2025-1382324,Paris 16,Appartement,12800.0,17.0,752.941,-2.672,trop bon marché,0.749
+2025-1297100,Villiers-sur-Marne,Appartement,6000.0,25.0,240.0,-2.798,trop bon marché,0.748
+2025-1372720,Paris 15,Appartement,5600.0,25.0,224.0,-3.748,trop bon marché,0.748
+2025-1345289,Paris 18,Appartement,7000.0,25.0,280.0,-3.453,trop bon marché,0.748
+2025-1347121,Paris 17,Appartement,5500.0,25.0,220.0,-3.822,trop bon marché,0.748
+2025-1278697,Montreuil,Appartement,14000.0,14.0,1000.0,-1.792,trop bon marché,0.748
+2025-1383926,Paris 15,Appartement,10000.0,19.0,526.316,-2.894,trop bon marché,0.748
+2025-1381660,Paris 16,Appartement,7800.0,23.0,339.13,-3.469,trop bon marché,0.748
+2025-1344512,Paris 09,Appartement,7800.0,25.0,312.0,-3.547,trop bon marché,0.748
+2025-235806,Dijon,Appartement,5000.0,25.0,200.0,-2.607,trop bon marché,0.748
+2025-291788,Valence,Appartement,4500.0,17.0,264.706,-2.009,trop bon marché,0.748
+2025-524944,Froges,Maison,5500.0,20.0,275.0,-2.507,trop bon marché,0.748
+2025-999813,Seyssel,Appartement,5000.0,22.0,227.273,-2.56,trop bon marché,0.748
+2025-172969,Courseulles-sur-Mer,Appartement,7000.0,23.0,304.348,-2.428,trop bon marché,0.748
+2025-386025,Toulouse,Appartement,7000.0,22.0,318.182,-2.331,trop bon marché,0.748
+2025-1343592,Paris 18,Appartement,9057.4,23.0,393.8,-3.112,trop bon marché,0.747
+2025-59544,Beausoleil,Appartement,9500.0,21.0,452.381,-2.734,trop bon marché,0.747
+2025-1360302,Paris 09,Appartement,9600.0,25.0,384.0,-3.34,trop bon marché,0.747
+2025-1330979,Diamant,Appartement,10000.0,19.0,526.316,-2.417,trop bon marché,0.747
+2025-853199,Le Touquet Paris Plage,Appartement,10000.0,23.0,434.783,-2.989,trop bon marché,0.747
+2025-437618,Arveyres,Maison,6017.0,22.0,273.5,-2.282,trop bon marché,0.747
+2025-1350863,Paris 17,Appartement,10500.0,23.0,456.522,-3.092,trop bon marché,0.747
+2025-170194,Courseulles-sur-Mer,Appartement,8000.0,25.0,320.0,-2.377,trop bon marché,0.747
+2025-1369285,Paris 12,Appartement,10000.0,25.0,400.0,-3.117,trop bon marché,0.747
+2025-49954,Nice,Appartement,8000.0,20.0,400.0,-2.495,trop bon marché,0.747
+2025-1363578,Paris 16,Appartement,10000.0,20.0,500.0,-3.081,trop bon marché,0.747
+2025-989011,Cruet,Maison,7500.0,16.0,468.75,-1.902,trop bon marché,0.746
+2025-1366551,Paris 11,Appartement,5000.0,24.0,208.333,-3.864,trop bon marché,0.746
+2025-1358685,Paris 10,Appartement,6800.0,24.0,283.333,-3.488,trop bon marché,0.746
+2025-1292552,Saint-Maur-des-Fosses,Appartement,9000.0,20.0,450.0,-2.472,trop bon marché,0.746
+2025-931885,Lyon 6Eme,Appartement,10000.0,25.0,400.0,-2.613,trop bon marché,0.746
+2025-1383184,Paris 12,Appartement,11375.0,23.0,494.565,-2.904,trop bon marché,0.746
+2025-1359500,Paris 01,Appartement,10680.0,26.0,410.769,-3.379,trop bon marché,0.745
+2025-862199,Mozac,Maison,5000.0,24.0,208.333,-2.435,trop bon marché,0.745
+2025-1358830,Paris 10,Appartement,20000.0,13.0,1538.462,-1.796,trop bon marché,0.745
+2025-933007,Lyon 3Eme,Appartement,13873.0,13.0,1067.154,-1.439,trop bon marché,0.745
+2025-990800,La Plagne Tarentaise,Appartement,10000.0,26.0,384.615,-2.637,trop bon marché,0.745
+2025-126353,Marseille 14Eme,Appartement,4000.0,18.0,222.222,-1.919,trop bon marché,0.745
+2025-487659,Rennes,Appartement,9600.0,16.0,600.0,-1.822,trop bon marché,0.745
+2025-1344597,Paris 04,Appartement,10000.0,24.0,416.667,-3.416,trop bon marché,0.745
+2025-1357742,Paris 18,Appartement,15750.0,17.0,926.471,-2.256,trop bon marché,0.744
+2025-73659,Grasse,Appartement,8000.0,25.0,320.0,-2.262,trop bon marché,0.744
+2025-25170,Vichy,Appartement,4500.0,20.0,225.0,-2.088,trop bon marché,0.744
+2025-1291509,Vincennes,Appartement,16000.0,17.0,941.176,-2.209,trop bon marché,0.744
+2025-1269766,Boulogne-Billancourt,Appartement,18000.0,15.0,1200.0,-1.931,trop bon marché,0.744
+2025-484592,Rennes,Appartement,10000.0,10.0,1000.0,-1.311,trop bon marché,0.744
+2025-1380792,Paris 11,Appartement,19572.0,9.0,2174.667,-1.518,trop bon marché,0.744
+2025-513746,Chinon,Maison,5000.0,17.0,294.118,-1.797,trop bon marché,0.744
+2025-1342448,Paris 10,Appartement,6000.0,27.0,222.222,-3.731,trop bon marché,0.744
+2025-286105,Besancon,Maison,7000.0,9.0,777.778,-1.244,trop bon marché,0.744
+2025-350136,Calvi,Appartement,10000.0,24.0,416.667,-2.463,trop bon marché,0.744
+2025-519598,Chinon,Maison,5000.0,23.0,217.391,-2.099,trop bon marché,0.743
+2025-597489,Beauzac,Maison,5000.0,22.0,227.273,-2.106,trop bon marché,0.743
+2025-1377536,Paris 14,Appartement,12000.0,25.0,480.0,-2.976,trop bon marché,0.743
+2025-1366650,Paris 11,Appartement,12000.0,25.0,480.0,-3.029,trop bon marché,0.743
+2025-769951,Armentieres,Maison,6000.0,25.0,240.0,-2.053,trop bon marché,0.743
+2025-1035756,Le Havre,Appartement,5500.0,24.0,229.167,-2.262,trop bon marché,0.743
+2025-1035643,Le Havre,Appartement,5500.0,24.0,229.167,-2.262,trop bon marché,0.743
+2025-445369,Cambes,Maison,7200.0,19.0,378.947,-1.999,trop bon marché,0.743
+2025-1058956,Citry,Maison,8000.0,15.0,533.333,-1.411,trop bon marché,0.743
+2025-448184,Montpellier,Appartement,7000.0,27.0,259.259,-2.572,trop bon marché,0.743
+2025-63710,Villeneuve-Loubet,Appartement,6000.0,28.0,214.286,-3.345,trop bon marché,0.743
+2025-945221,Lyon 8Eme,Appartement,10000.0,18.0,555.556,-1.974,trop bon marché,0.743
+2025-1291383,Choisy-le-Roi,Appartement,9000.0,22.0,409.091,-2.141,trop bon marché,0.742
+2025-1028812,Rouen,Appartement,9000.0,12.0,750.0,-1.279,trop bon marché,0.742
+2025-1363567,Paris 05,Appartement,15000.0,22.0,681.818,-2.847,trop bon marché,0.742
+2025-1348461,Paris 18,Appartement,13500.0,20.0,675.0,-2.573,trop bon marché,0.742
+2025-1357906,Paris 08,Appartement,14000.0,22.0,636.364,-2.936,trop bon marché,0.742
+2025-1364665,Paris 15,Appartement,6521.24,29.0,224.87,-3.744,trop bon marché,0.742
+2025-1379905,Paris 11,Appartement,10000.0,27.0,370.37,-3.288,trop bon marché,0.742
+2025-1343360,Paris 18,Appartement,10000.0,27.0,370.37,-3.173,trop bon marché,0.742
+2025-1346986,Paris 17,Appartement,11000.0,27.0,407.407,-3.206,trop bon marché,0.742
+2025-126624,Marseille 14Eme,Appartement,5000.0,18.0,277.778,-1.696,trop bon marché,0.742
+2025-135980,Marseille 14Eme,Appartement,5000.0,18.0,277.778,-1.696,trop bon marché,0.742
+2025-130843,Marseille 14Eme,Appartement,5000.0,18.0,277.778,-1.696,trop bon marché,0.742
+2025-1366568,Paris 05,Appartement,9875.25,28.0,352.688,-3.506,trop bon marché,0.742
+2025-1372236,Paris 15,Appartement,15000.0,21.0,714.286,-2.588,trop bon marché,0.742
+2025-448679,Montpellier,Appartement,10000.0,23.0,434.783,-2.055,trop bon marché,0.741
+2025-202902,Saint-Pierre-D'Oleron,Maison,10000.0,23.0,434.783,-2.074,trop bon marché,0.741
+2025-1369297,Paris 16,Appartement,15000.0,20.0,750.0,-2.676,trop bon marché,0.741
+2025-1371765,Paris 12,Appartement,7924.79,29.0,273.269,-3.498,trop bon marché,0.741
+2025-1256019,Neuilly-sur-Seine,Appartement,7500.0,29.0,258.621,-3.695,trop bon marché,0.741
+2025-74484,Cannes,Appartement,8000.0,29.0,275.862,-3.028,trop bon marché,0.741
+2025-1355547,Paris 08,Appartement,11000.0,28.0,392.857,-3.418,trop bon marché,0.741
+2025-1357513,Paris 01,Appartement,10000.0,28.0,357.143,-3.519,trop bon marché,0.741
+2025-1381695,Paris 14,Appartement,10000.0,28.0,357.143,-3.272,trop bon marché,0.741
+2025-1076057,Versailles,Appartement,10000.0,28.0,357.143,-2.888,trop bon marché,0.741
+2025-681306,Granville,Appartement,10000.0,24.0,416.667,-2.198,trop bon marché,0.741
+2025-1330755,Fort de France,Maison,5400.0,24.0,225.0,-2.056,trop bon marché,0.741
+2025-1327247,Sainte Rose,Maison,6706.0,24.0,279.417,-2.065,trop bon marché,0.741
+2025-1373480,Paris 14,Appartement,20700.0,10.0,2070.0,-1.515,trop bon marché,0.741
+2025-75205,Cannes,Maison,7619000.0,286.0,26639.86,1.491,trop cher,0.741
+2025-251890,Plevenon,Maison,10000.0,25.0,400.0,-2.025,trop bon marché,0.74
+2025-1348418,Paris 10,Appartement,14000.0,24.0,583.333,-2.766,trop bon marché,0.74
+2025-148577,Salon-de-Provence,Maison,10000.0,20.0,500.0,-2.016,trop bon marché,0.74
+2025-1249188,Suresnes,Appartement,15000.0,26.0,576.923,-2.476,trop bon marché,0.74
+2025-985864,Les Avanchers Valmorel,Appartement,13500.0,10.0,1350.0,-1.283,trop bon marché,0.74
+2025-243399,Beaune,Appartement,10000.0,15.0,666.667,-1.366,trop bon marché,0.74
+2025-151506,Aix en Provence,Appartement,10000.0,29.0,344.828,-2.637,trop bon marché,0.739
+2025-1007427,Sallanches,Appartement,10000.0,29.0,344.828,-2.394,trop bon marché,0.739
+2025-1365193,Paris 07,Appartement,25000.0,15.0,1666.667,-2.114,trop bon marché,0.739
+2025-35029,Digne-les-Bains,Appartement,5000.0,20.0,250.0,-1.903,trop bon marché,0.739
+2025-339102,Brest,Appartement,6464.0,29.0,222.897,-2.271,trop bon marché,0.739
+2025-749916,Quiberon,Appartement,8000.0,37.0,216.216,-3.246,trop bon marché,0.739
+2025-1376850,Paris 11,Appartement,16245.0,20.0,812.25,-2.503,trop bon marché,0.739
+2025-1037244,Rogerville,Maison,8000.0,28.0,285.714,-2.216,trop bon marché,0.739
+2025-605475,Nantes,Appartement,10000.0,9.0,1111.111,-1.115,trop bon marché,0.739
+2025-1382133,Paris 06,Appartement,7000.0,30.0,233.333,-4.097,trop bon marché,0.738
+2025-1354091,Paris 08,Appartement,6150.0,30.0,205.0,-4.069,trop bon marché,0.738
+2025-1344680,Paris 20,Appartement,7000.0,30.0,233.333,-3.576,trop bon marché,0.738
+2025-1361084,Paris 17,Appartement,6500.0,30.0,216.667,-3.838,trop bon marché,0.738
+2025-1070467,Montesson,Appartement,6000.0,30.0,200.0,-3.035,trop bon marché,0.738
+2025-69037,Mougins,Maison,10000000.0,447.0,22371.365,1.185,trop cher,0.738
+2025-996863,Manigod,Maison,7296580.0,372.0,19614.462,1.18,trop cher,0.738
+2025-1347585,Paris 02,Appartement,23000.0,9.0,2555.556,-1.471,trop bon marché,0.738
+2025-1382060,Paris 15,Appartement,8700.0,37.0,235.135,-3.699,trop bon marché,0.738
+2025-1260686,Issy-les-Moulineaux,Appartement,13500.0,27.0,500.0,-2.738,trop bon marché,0.738
+2025-652789,Agen,Maison,5800.0,24.0,241.667,-2.002,trop bon marché,0.738
+2025-236107,Dijon,Appartement,8000.0,21.0,380.952,-1.963,trop bon marché,0.738
+2025-523612,Le Gua,Maison,10000.0,12.0,833.333,-1.137,trop bon marché,0.738
+2025-1035766,Le Havre,Appartement,7000.0,27.0,259.259,-2.138,trop bon marché,0.738
+2025-1035617,Le Havre,Appartement,7000.0,23.0,304.348,-1.978,trop bon marché,0.738
+2025-1368946,Paris 05,Appartement,8000.0,31.0,258.065,-3.818,trop bon marché,0.738
+2025-1015814,Megeve,Appartement,7000.0,32.0,218.75,-3.783,trop bon marché,0.738
+2025-1131722,Roquebrune-sur-Argens,Appartement,6900.0,32.0,215.625,-3.016,trop bon marché,0.738
+2025-9634,Oyonnax,Appartement,5000.0,25.0,200.0,-1.937,trop bon marché,0.738
+2025-1154328,Bonnieux,Maison,4625000.0,250.0,18500.0,1.642,trop cher,0.738
+2025-1371869,Paris 13,Appartement,7500.0,30.0,250.0,-3.541,trop bon marché,0.738
+2025-1353411,Paris 18,Appartement,8000.0,30.0,266.667,-3.502,trop bon marché,0.738
+2025-1313217,Champagne sur-Oise,Maison,10000.0,28.0,357.143,-2.187,trop bon marché,0.738
+2025-511425,Vouvray,Maison,6000.0,30.0,200.0,-2.552,trop bon marché,0.737
+2025-1304372,Vitry-sur-Seine,Appartement,7000.0,33.0,212.121,-2.949,trop bon marché,0.737
+2025-778343,Lille,Appartement,7000.0,33.0,212.121,-2.861,trop bon marché,0.737
+2025-574184,Lamotte Beuvron,Maison,6500.0,18.0,361.111,-1.496,trop bon marché,0.737
+2025-153665,Aix en Provence,Appartement,9500.0,31.0,306.452,-2.755,trop bon marché,0.737
+2025-1364351,Paris 12,Appartement,18000.0,20.0,900.0,-2.306,trop bon marché,0.737
+2025-205083,Royan,Appartement,7500.0,35.0,214.286,-2.901,trop bon marché,0.737
+2025-450483,Palavas-les-Flots,Appartement,8000.0,32.0,250.0,-2.974,trop bon marché,0.737
+2025-1360263,Paris 19,Appartement,8000.0,32.0,250.0,-3.469,trop bon marché,0.737
+2025-703847,Reims,Appartement,8500.0,22.0,386.364,-1.925,trop bon marché,0.737
+2025-1068478,Versailles,Appartement,10630.0,31.0,342.903,-2.928,trop bon marché,0.737
+2025-988042,Villarembert,Appartement,7500.0,31.0,241.935,-2.321,trop bon marché,0.737
+2025-1380380,Paris 15,Appartement,15500.0,28.0,553.571,-2.843,trop bon marché,0.737
+2025-1269085,Boulogne-Billancourt,Appartement,14000.0,28.0,500.0,-2.807,trop bon marché,0.737
+2025-930855,Saint-Romain-de-Popey,Maison,8000.0,9.0,888.889,-1.0,trop bon marché,0.737
+2025-1083785,Maurepas,Appartement,7000.0,33.0,212.121,-2.603,trop bon marché,0.737
+2025-1381285,Paris 11,Appartement,8000.0,33.0,242.424,-3.712,trop bon marché,0.737
+2025-1359499,Paris 01,Appartement,8054.0,33.0,244.061,-3.9,trop bon marché,0.737
+2025-1368891,Paris 15,Appartement,9765.0,32.0,305.156,-3.439,trop bon marché,0.737
+2025-1344909,Paris 19,Appartement,10000.0,36.0,277.778,-3.363,trop bon marché,0.737
+2025-358412,Aimargues,Maison,8000.0,36.0,222.222,-2.55,trop bon marché,0.737
+2025-1294318,Saint-Maur-des-Fosses,Appartement,10000.0,36.0,277.778,-2.955,trop bon marché,0.737
+2025-1371082,Paris 11,Appartement,10000.0,36.0,277.778,-3.576,trop bon marché,0.737
+2025-1195946,Scorbe-Clairvaux,Maison,6000.0,25.0,240.0,-1.8,trop bon marché,0.737
+2025-978399,La Plagne Tarentaise,Appartement,14166.67,27.0,524.691,-2.327,trop bon marché,0.737
+2025-158376,Eguilles,Maison,16000.0,25.0,640.0,-2.23,trop bon marché,0.736
+2025-75565,Le Cannet,Appartement,8000.0,34.0,235.294,-2.831,trop bon marché,0.736
+2025-345274,Lecci,Maison,6201500.0,280.0,22148.214,1.209,trop cher,0.736
+2025-1348460,Paris 18,Appartement,16500.0,24.0,687.5,-2.555,trop bon marché,0.736
+2025-1363408,Paris 15,Appartement,8000.0,39.0,205.128,-3.836,trop bon marché,0.736
+2025-1353938,Paris 09,Appartement,10500.0,35.0,300.0,-3.587,trop bon marché,0.736
+2025-768757,Lille,Appartement,13000.0,12.0,1083.333,-1.23,trop bon marché,0.736
+2025-1323408,St Gratien,Appartement,9667.0,30.0,322.233,-2.336,trop bon marché,0.736
+2025-709185,Bologne,Maison,5000.0,20.0,250.0,-1.709,trop bon marché,0.736
+2025-139852,La Ciotat,Appartement,9322.25,33.0,282.492,-2.91,trop bon marché,0.736
+2025-1368882,Paris 15,Appartement,10500.0,32.0,328.125,-3.366,trop bon marché,0.736
+2025-1368902,Paris 15,Appartement,10343.0,32.0,323.219,-3.381,trop bon marché,0.736
+2025-1368880,Paris 15,Appartement,10080.0,32.0,315.0,-3.407,trop bon marché,0.736
+2025-1363883,Paris 11,Appartement,11000.0,32.0,343.75,-3.363,trop bon marché,0.736
+2025-1354432,Paris 19,Appartement,10000.0,32.0,312.5,-3.246,trop bon marché,0.736
+2025-1337461,Saint Denis,Maison,9000.0,36.0,250.0,-2.528,trop bon marché,0.736
+2025-1338029,Saint Denis,Maison,8678.64,35.0,247.961,-2.537,trop bon marché,0.736
+2025-124097,Livinhac-le-Haut,Maison,4000.0,20.0,200.0,-1.675,trop bon marché,0.736
+2025-1321212,Magny-en-Vexin,Appartement,7900.0,25.0,316.0,-1.799,trop bon marché,0.736
+2025-1069949,Le Chesnay-Rocquencourt,Appartement,8000.0,40.0,200.0,-3.239,trop bon marché,0.736
+2025-1083014,Poissy,Appartement,8000.0,40.0,200.0,-2.923,trop bon marché,0.736
+2025-1375676,Paris 06,Appartement,8000.0,40.0,200.0,-4.251,trop bon marché,0.736
+2025-1379654,Paris 13,Appartement,8000.0,40.0,200.0,-3.765,trop bon marché,0.736
+2025-748355,Caudan,Maison,9000.0,35.0,257.143,-2.378,trop bon marché,0.736
+2025-66394,Grasse,Appartement,10000.0,20.0,500.0,-1.815,trop bon marché,0.736
+2025-845647,Guines,Maison,5000.0,24.0,208.333,-1.902,trop bon marché,0.736
+2025-1348618,Paris 10,Appartement,10000.0,42.0,238.095,-3.662,trop bon marché,0.736
+2025-1365541,Paris 16,Appartement,19200.0,21.0,914.286,-2.478,trop bon marché,0.736
+2025-1318114,Taverny,Appartement,11500.0,12.0,958.333,-1.141,trop bon marché,0.736
+2025-1294341,Arcueil,Appartement,10000.0,34.0,294.118,-2.837,trop bon marché,0.735
+2025-1136348,Lorgues,Appartement,9580.5,23.0,416.543,-1.809,trop bon marché,0.735
+2025-1361696,Paris 11,Appartement,9100.0,44.0,206.818,-3.871,trop bon marché,0.735
+2025-1374095,Paris 05,Appartement,9500.0,44.0,215.909,-3.997,trop bon marché,0.735
+2025-220972,Saint-Florent-sur-Cher,Maison,5000.0,25.0,200.0,-1.789,trop bon marché,0.735
+2025-683934,Cherbourg-en-Cotentin,Appartement,9400.0,25.0,376.0,-1.825,trop bon marché,0.735
+2025-1379005,Paris 15,Appartement,10000.0,38.0,263.158,-3.587,trop bon marché,0.735
+2025-1368691,Paris 05,Appartement,9000.0,40.0,225.0,-3.956,trop bon marché,0.735
+2025-939936,Villeurbanne,Appartement,9000.0,40.0,225.0,-2.763,trop bon marché,0.735
+2025-565835,Seignosse,Appartement,11200.0,38.0,294.737,-2.9,trop bon marché,0.735
+2025-58368,Saint-Martin-Vesubie,Appartement,10000.0,17.0,588.235,-1.474,trop bon marché,0.735
+2025-129332,Marseille 14Eme,Appartement,6500.0,18.0,361.111,-1.433,trop bon marché,0.735
+2025-144466,Cassis,Maison,8097500.0,290.0,27922.414,1.155,trop cher,0.735
+2025-1145453,Hyeres,Maison,4650000.0,296.0,15709.459,1.145,trop cher,0.735
+2025-714796,Mayenne,Maison,7000.0,25.0,280.0,-1.724,trop bon marché,0.735
+2025-978725,St Jean de Maurienne,Maison,8500.0,20.0,425.0,-1.688,trop bon marché,0.735
+2025-1348851,Paris 08,Appartement,12600.0,31.0,406.452,-3.384,trop bon marché,0.735
+2025-1245604,Levallois-Perret,Appartement,8290.0,41.0,202.195,-3.8,trop bon marché,0.735
+2025-1342562,Paris 02,Appartement,10000.0,44.0,227.273,-3.891,trop bon marché,0.735
+2025-1361101,Paris 01,Appartement,10000.0,44.0,227.273,-3.971,trop bon marché,0.735
+2025-198550,La Rochelle,Maison,10000.0,44.0,227.273,-2.933,trop bon marché,0.735
+2025-339103,Brest,Appartement,8452.0,42.0,201.238,-2.373,trop bon marché,0.735
+2025-887656,Hendaye,Appartement,10000.0,40.0,250.0,-2.951,trop bon marché,0.735
+2025-1373942,Paris 06,Appartement,11000.0,40.0,275.0,-3.933,trop bon marché,0.735
+2025-1377120,Paris 12,Appartement,10000.0,40.0,250.0,-3.587,trop bon marché,0.735
+2025-1355919,Paris 03,Appartement,10000.0,40.0,250.0,-3.871,trop bon marché,0.735
+2025-464298,Villeneuve-les-Maguelone,Maison,10000.0,40.0,250.0,-2.742,trop bon marché,0.735
+2025-1355078,Paris 18,Appartement,10000.0,40.0,250.0,-3.566,trop bon marché,0.735
+2025-25581,Vichy,Appartement,8000.0,12.0,666.667,-1.002,trop bon marché,0.735
+2025-451221,Montpellier,Appartement,10000.0,33.0,303.03,-2.416,trop bon marché,0.735
+2025-1275286,Aubervilliers,Maison,15000.0,18.0,833.333,-1.669,trop bon marché,0.735
+2025-509575,Beaumont en Veron,Maison,6000.0,26.0,230.769,-1.8,trop bon marché,0.735
+2025-524991,Meylan,Maison,15000.0,16.0,937.5,-1.55,trop bon marché,0.734
+2025-1327639,Sainte Rose,Maison,8730.0,23.0,379.565,-1.758,trop bon marché,0.734
+2025-112366,La Palme,Maison,10000.0,26.0,384.615,-1.895,trop bon marché,0.734
+2025-315671,Gasville Oiseme,Maison,8250.0,14.0,589.286,-1.227,trop bon marché,0.734
+2025-889906,Bagneres-de-Bigorre,Appartement,8500.0,15.0,566.667,-1.265,trop bon marché,0.734
+2025-41356,Puy Saint Vincent,Appartement,10000.0,24.0,416.667,-1.907,trop bon marché,0.734
+2025-144024,Marseille 11Eme,Appartement,11000.0,42.0,261.905,-2.337,trop bon marché,0.734
+2025-1176970,Landeronde,Maison,10000.0,42.0,238.095,-2.322,trop bon marché,0.734
+2025-1381707,Paris 13,Appartement,16500.0,27.0,611.111,-2.648,trop bon marché,0.734
+2025-1342348,Paris 17,Appartement,10000.0,49.0,204.082,-3.898,trop bon marché,0.734
+2025-52799,Nice,Appartement,10000.0,48.0,208.333,-3.147,trop bon marché,0.734
+2025-749656,Saint-Pierre-Quiberon,Maison,11000.0,49.0,224.49,-2.969,trop bon marché,0.734
+2025-1076610,Jouy en Josas,Appartement,13500.0,26.0,519.231,-2.021,trop bon marché,0.734
+2025-1066271,Conflans Sainte Honorine,Appartement,10000.0,47.0,212.766,-2.682,trop bon marché,0.734
+2025-142459,La Ciotat,Maison,5000000.0,250.0,20000.0,1.216,trop cher,0.733
+2025-1337177,Saint-Paul,Maison,4210000.0,240.0,17541.667,1.492,trop cher,0.733
+2025-382106,Toulouse,Appartement,11500.0,17.0,676.471,-1.576,trop bon marché,0.733
+2025-502137,Rennes,Appartement,11500.0,20.0,575.0,-1.864,trop bon marché,0.733
+2025-1337111,Le Port,Maison,10000.0,42.0,238.095,-2.28,trop bon marché,0.733
+2025-43929,Valdeblore,Maison,11000.0,40.0,275.0,-2.41,trop bon marché,0.733
+2025-111501,Limoux,Appartement,5060.0,24.0,210.833,-1.757,trop bon marché,0.733
+2025-1364781,Paris 06,Appartement,12000.0,43.0,279.07,-3.918,trop bon marché,0.733
+2025-1368481,Paris 11,Appartement,10000.0,45.0,222.222,-3.799,trop bon marché,0.733
+2025-1146488,Sanary sur Mer,Maison,6670220.0,371.0,17979.03,1.097,trop cher,0.733
+2025-197940,Rochefort,Appartement,8500.0,30.0,283.333,-2.116,trop bon marché,0.733
+2025-732749,Nancy,Appartement,10000.0,14.0,714.286,-1.155,trop bon marché,0.733
+2025-158389,Aix en Provence,Maison,15000.0,30.0,500.0,-2.464,trop bon marché,0.733
+2025-1382218,Paris 13,Appartement,12500.0,38.0,328.947,-3.267,trop bon marché,0.732
+2025-1360085,Paris 10,Appartement,15000.0,35.0,428.571,-3.074,trop bon marché,0.732
+2025-990050,Notre-Dame-de-Bellecombe,Appartement,15278.75,24.0,636.615,-2.01,trop bon marché,0.732
+2025-454243,Sete,Appartement,11500.0,22.0,522.727,-1.876,trop bon marché,0.732
+2025-676126,Angers,Appartement,12500.0,18.0,694.444,-1.51,trop bon marché,0.732
+2025-1376559,Paris 13,Appartement,24000.0,12.0,2000.0,-1.462,trop bon marché,0.732
+2025-989526,La Tour-en-Maurienne,Maison,10000.0,25.0,400.0,-1.675,trop bon marché,0.732
+2025-369441,Toulouse,Appartement,10000.0,45.0,222.222,-2.69,trop bon marché,0.732
+2025-830994,Bourlon,Maison,7000.0,24.0,291.667,-1.666,trop bon marché,0.732
+2025-63808,Cagnes sur Mer,Appartement,16000.0,25.0,640.0,-2.011,trop bon marché,0.732
+2025-1316121,Beaumont-sur-Oise,Appartement,12000.0,18.0,666.667,-1.493,trop bon marché,0.732
+2025-1357927,Paris 08,Appartement,12000.0,44.0,272.727,-3.783,trop bon marché,0.732
+2025-1379352,Paris 05,Appartement,12000.0,44.0,272.727,-3.763,trop bon marché,0.732
+2025-1249814,Levallois-Perret,Appartement,21583.33,16.0,1348.958,-1.902,trop bon marché,0.732
+2025-1382702,Paris 16,Appartement,20000.0,20.0,1000.0,-2.388,trop bon marché,0.732
+2025-342771,Porto-Vecchio,Appartement,15000.0,32.0,468.75,-2.424,trop bon marché,0.732
+2025-561018,Capbreton,Appartement,15000.0,35.0,428.571,-2.666,trop bon marché,0.732
+2025-1354017,Paris 09,Appartement,20350.0,25.0,814.0,-2.588,trop bon marché,0.732
+2025-1353213,Paris 19,Appartement,15000.0,34.0,441.176,-2.901,trop bon marché,0.732
+2025-1347231,Paris 17,Appartement,14000.0,33.0,424.242,-3.166,trop bon marché,0.731
+2025-537135,Villard-de-Lans,Appartement,13000.0,23.0,565.217,-1.798,trop bon marché,0.731
+2025-1150474,Hyeres,Appartement,15000.0,12.0,1250.0,-1.176,trop bon marché,0.731
+2025-1367001,Paris 11,Appartement,14400.0,42.0,342.857,-3.366,trop bon marché,0.731
+2025-1368310,Paris 11,Appartement,22000.0,16.0,1375.0,-1.977,trop bon marché,0.731
+2025-1364397,Paris 11,Appartement,13000.0,40.0,325.0,-3.419,trop bon marché,0.731
+2025-1134606,Sainte Maxime,Appartement,15500.0,35.0,442.857,-2.542,trop bon marché,0.731
+2025-124049,Onet le Chateau,Appartement,10000.0,45.0,222.222,-2.369,trop bon marché,0.731
+2025-1350091,Paris 02,Appartement,12000.0,49.0,244.898,-3.816,trop bon marché,0.731
+2025-1353423,Paris 10,Appartement,20000.0,21.0,952.381,-2.276,trop bon marché,0.731
+2025-992497,Courchevel,Appartement,15000.0,39.0,384.615,-3.399,trop bon marché,0.731
+2025-143859,Marseille 8Eme,Appartement,13000.0,39.0,333.333,-2.554,trop bon marché,0.731
+2025-1191336,Poitiers,Appartement,10000.0,18.0,555.556,-1.363,trop bon marché,0.731
+2025-1010486,La Chapelle-D'Abondance,Appartement,11083.0,51.0,217.314,-3.066,trop bon marché,0.731
+2025-1327670,Sainte Rose,Maison,8625.0,30.0,287.5,-2.036,trop bon marché,0.731
+2025-1360768,Paris 17,Appartement,16000.0,36.0,444.444,-3.119,trop bon marché,0.731
+2025-1343782,Paris 10,Appartement,17000.0,35.0,485.714,-2.949,trop bon marché,0.731
+2025-631044,Batz-sur-Mer,Maison,15000.0,30.0,500.0,-2.2,trop bon marché,0.731
+2025-142990,Marseille 3Eme,Appartement,8000.0,22.0,363.636,-1.549,trop bon marché,0.731
+2025-976861,Le Mans,Appartement,9000.0,23.0,391.304,-1.596,trop bon marché,0.731
+2025-143234,Marseille 3Eme,Appartement,8000.0,22.0,363.636,-1.549,trop bon marché,0.731
+2025-114340,Narbonne,Appartement,10000.0,11.0,909.091,-0.928,trop bon marché,0.73
+2025-811838,Labosse,Maison,9000.0,30.0,300.0,-2.026,trop bon marché,0.73
+2025-899146,Argeles sur Mer,Appartement,11428.57,56.0,204.082,-2.842,trop bon marché,0.73
+2025-1264582,Chaville,Appartement,14000.0,46.0,304.348,-2.904,trop bon marché,0.73
+2025-927963,Lyon 2Eme,Appartement,14000.0,39.0,358.974,-2.624,trop bon marché,0.73
+2025-533491,La Mure,Maison,7000.0,28.0,250.0,-1.966,trop bon marché,0.73
+2025-1354774,Paris 18,Appartement,25000.0,15.0,1666.667,-1.669,trop bon marché,0.73
+2025-941249,Lyon 6Eme,Appartement,17000.0,37.0,459.459,-2.475,trop bon marché,0.73
+2025-346447,Bastelicaccia,Maison,17000.0,37.0,459.459,-2.339,trop bon marché,0.73
+2025-1328271,Baie Mahault,Maison,11550.0,36.0,320.833,-2.25,trop bon marché,0.73
+2025-463640,Montpellier,Appartement,13527.0,13.0,1040.538,-1.182,trop bon marché,0.73
+2025-986048,Courchevel,Appartement,15000.0,46.0,326.087,-3.564,trop bon marché,0.73
+2025-1379145,Paris 11,Appartement,15000.0,46.0,326.087,-3.416,trop bon marché,0.73
+2025-1252964,Suresnes,Appartement,15000.0,46.0,326.087,-3.046,trop bon marché,0.73
+2025-433894,Arcachon,Appartement,15000.0,46.0,326.087,-3.136,trop bon marché,0.73
+2025-348016,Borgo,Appartement,12000.0,40.0,300.0,-2.441,trop bon marché,0.73
+2025-1339333,L Etang Sale,Maison,12000.0,50.0,240.0,-2.792,trop bon marché,0.73
+2025-720190,Nancy,Appartement,10000.0,20.0,500.0,-1.511,trop bon marché,0.73
+2025-1360099,Paris 18,Appartement,17625.0,31.0,568.548,-2.745,trop bon marché,0.73
+2025-1358481,Paris 17,Appartement,16000.0,43.0,372.093,-3.297,trop bon marché,0.73
+2025-893843,Bagneres-de-Bigorre,Appartement,10000.0,26.0,384.615,-1.652,trop bon marché,0.73
+2025-1295828,Ivry-sur-Seine,Appartement,15400.0,38.0,405.263,-2.498,trop bon marché,0.73
+2025-510975,Beaumont-Louestault,Maison,7000.0,27.0,259.259,-1.799,trop bon marché,0.73
+2025-11509,Amberieu-en-Bugey,Appartement,11000.0,54.0,203.704,-2.526,trop bon marché,0.73
+2025-462090,Sete,Appartement,13000.0,40.0,325.0,-2.351,trop bon marché,0.73
+2025-1130550,Grimaud,Appartement,22000.0,13.0,1692.308,-1.349,trop bon marché,0.73
+2025-664256,Angers,Appartement,12000.0,29.0,413.793,-2.028,trop bon marché,0.729
+2025-1330920,Trois Ilets,Maison,16140.0,37.0,436.216,-2.277,trop bon marché,0.729
+2025-1349197,Paris 03,Appartement,15000.0,41.0,365.854,-3.49,trop bon marché,0.729
+2025-204077,La Rochelle,Maison,15000.0,42.0,357.143,-2.481,trop bon marché,0.729
+2025-1033855,Le Havre,Appartement,10000.0,41.0,243.902,-2.199,trop bon marché,0.729
+2025-106420,Narbonne,Appartement,10000.0,41.0,243.902,-2.244,trop bon marché,0.729
+2025-1339700,Saint-Leu,Appartement,15500.0,46.0,336.957,-2.627,trop bon marché,0.729
+2025-1089118,Niort,Maison,9000.0,10.0,900.0,-0.83,trop bon marché,0.729
+2025-1321950,Domont,Maison,12500.0,45.0,277.778,-2.546,trop bon marché,0.729
+2025-1313098,Chaumontel,Maison,12500.0,50.0,250.0,-2.558,trop bon marché,0.729
+2025-1258066,Puteaux,Appartement,13805.0,45.0,306.778,-3.148,trop bon marché,0.729
+2025-1381223,Paris 16,Appartement,16500.0,38.0,434.211,-3.222,trop bon marché,0.729
+2025-614139,Villepot,Maison,7000.0,24.0,291.667,-1.551,trop bon marché,0.729
+2025-1269736,Garches,Appartement,16500.0,78.0,211.538,-3.209,trop bon marché,0.729
+2025-848017,Houlle,Maison,8000.0,38.0,210.526,-2.143,trop bon marché,0.729
+2025-883301,Bayonne,Appartement,15050.0,36.0,418.056,-2.258,trop bon marché,0.729
+2025-1122737,Draguignan,Appartement,9000.0,33.0,272.727,-2.031,trop bon marché,0.729
+2025-1335175,Saint Pierre,Appartement,12640.0,60.0,210.667,-2.765,trop bon marché,0.729
+2025-462774,Montpellier,Appartement,12000.0,60.0,200.0,-2.832,trop bon marché,0.729
+2025-820932,Lamorlaye,Maison,15000.0,44.0,340.909,-2.415,trop bon marché,0.729
+2025-1289410,Aulnay sous Bois,Appartement,12000.0,32.0,375.0,-2.143,trop bon marché,0.729
+2025-518432,Amboise,Appartement,11000.0,43.0,255.814,-2.169,trop bon marché,0.729
+2025-859896,Clermont Ferrand,Appartement,10000.0,45.0,222.222,-2.255,trop bon marché,0.729
+2025-1336390,Saint-Paul,Maison,14800.0,40.0,370.0,-2.367,trop bon marché,0.729
+2025-110870,Sigean,Maison,10000.0,22.0,454.545,-1.49,trop bon marché,0.729
+2025-1186339,Mouzeuil-Saint-Martin,Maison,5000.0,24.0,208.333,-1.579,trop bon marché,0.729
+2025-386834,Toulouse,Appartement,13600.0,17.0,800.0,-1.409,trop bon marché,0.728
+2025-746323,Sene,Maison,15000.0,49.0,306.122,-2.526,trop bon marché,0.728
+2025-1283032,Bondy,Appartement,12075.0,45.0,268.333,-2.38,trop bon marché,0.728
+2025-701944,Reims,Appartement,12000.0,45.0,266.667,-2.296,trop bon marché,0.728
+2025-137823,Marseille 10Eme,Appartement,11500.0,45.0,255.556,-2.338,trop bon marché,0.728
+2025-694759,Reims,Appartement,12000.0,50.0,240.0,-2.401,trop bon marché,0.728
+2025-44388,Roquebrune Cap Martin,Appartement,15000.0,50.0,300.0,-3.025,trop bon marché,0.728
+2025-900850,Perpignan,Appartement,6900.0,17.0,405.882,-1.308,trop bon marché,0.728
+2025-495553,Gosne,Maison,10000.0,20.0,500.0,-1.458,trop bon marché,0.728
+2025-366633,Nimes,Appartement,11000.0,48.0,229.167,-2.257,trop bon marché,0.728
+2025-1210090,Les Forges,Maison,10000.0,48.0,208.333,-2.267,trop bon marché,0.728
+2025-124429,Millau,Maison,9000.0,29.0,310.345,-1.986,trop bon marché,0.728
+2025-687340,Donville-les-Bains,Appartement,12300.0,55.0,223.636,-2.807,trop bon marché,0.728
+2025-1123079,Grimaud,Appartement,20000.0,11.0,1818.182,-1.277,trop bon marché,0.728
+2025-1312026,Arnouville,Appartement,16500.0,78.0,211.538,-2.575,trop bon marché,0.728
+2025-984921,Viviers-du-Lac,Appartement,12000.0,51.0,235.294,-2.828,trop bon marché,0.728
+2025-1343447,Paris 17,Appartement,15800.0,41.0,385.366,-3.262,trop bon marché,0.728
+2025-990655,Aix les Bains,Appartement,15000.0,68.0,220.588,-2.931,trop bon marché,0.728
+2025-1308437,Joinville-le-Pont,Appartement,14994.0,68.0,220.5,-3.214,trop bon marché,0.728
+2025-732897,Chaligny,Maison,8500.0,24.0,354.167,-1.578,trop bon marché,0.728
+2025-501681,Rennes,Appartement,14000.0,30.0,466.667,-2.073,trop bon marché,0.728
+2025-51374,Levens,Appartement,15000.0,47.0,319.149,-2.437,trop bon marché,0.728
+2025-374094,Toulouse,Appartement,15000.0,47.0,319.149,-2.328,trop bon marché,0.728
+2025-918060,Lyon 2Eme,Appartement,17000.0,28.0,607.143,-2.098,trop bon marché,0.728
+2025-176525,Herouville-Saint-Clair,Appartement,10500.0,52.0,201.923,-2.275,trop bon marché,0.728
+2025-203772,La Rochelle,Appartement,16600.0,46.0,360.87,-2.592,trop bon marché,0.727
+2025-196285,Ars-en-Re,Maison,17000.0,48.0,354.167,-2.804,trop bon marché,0.727
+2025-1190288,Poitiers,Appartement,10000.0,9.0,1111.111,-0.67,trop bon marché,0.727
+2025-1125524,Lorgues,Maison,13000.0,54.0,240.741,-2.868,trop bon marché,0.727
+2025-474468,La Salvetat-sur-Agout,Maison,10000.0,50.0,200.0,-2.182,trop bon marché,0.727
+2025-107711,Bizanet,Maison,10000.0,50.0,200.0,-2.254,trop bon marché,0.727
+2025-464125,Saint-Aunes,Appartement,11500.0,57.0,201.754,-3.033,trop bon marché,0.727
+2025-1331626,Sainte Anne,Maison,12040.0,57.0,211.228,-2.848,trop bon marché,0.727
+2025-743202,Vannes,Appartement,16000.0,44.0,363.636,-2.381,trop bon marché,0.727
+2025-1207566,Remiremont,Appartement,7900.0,26.0,303.846,-1.507,trop bon marché,0.727
+2025-1275937,Gagny,Appartement,13667.0,45.0,303.711,-2.414,trop bon marché,0.727
+2025-1338215,Saint Denis,Maison,15245.0,49.0,311.122,-2.31,trop bon marché,0.727
+2025-1338039,Saint Denis,Maison,15245.0,49.0,311.122,-2.31,trop bon marché,0.727
+2025-1338027,Saint Denis,Maison,15245.0,49.0,311.122,-2.31,trop bon marché,0.727
+2025-247738,Ploeuc-L'Hermitage,Maison,8200.0,37.0,221.622,-2.018,trop bon marché,0.727
+2025-1351118,Paris 17,Appartement,17700.0,40.0,442.5,-3.124,trop bon marché,0.727
+2025-644316,Martel,Maison,9000.0,24.0,375.0,-1.522,trop bon marché,0.727
+2025-473218,Lezignan-la-Cebe,Maison,10000.0,39.0,256.41,-2.129,trop bon marché,0.727
+2025-1321217,Magny-en-Vexin,Appartement,9100.0,29.0,313.793,-1.806,trop bon marché,0.727
+2025-900124,Sainte-Marie-la-Mer,Maison,14000.0,60.0,233.333,-2.718,trop bon marché,0.727
+2025-496133,Rennes,Appartement,15000.0,32.0,468.75,-2.069,trop bon marché,0.727
+2025-1149438,Pierrefeu-du-Var,Appartement,13375.0,32.0,417.969,-2.036,trop bon marché,0.727
+2025-497761,Vitre,Appartement,14000.0,63.0,222.222,-2.529,trop bon marché,0.727
+2025-38748,Gap,Appartement,11000.0,10.0,1100.0,-0.729,trop bon marché,0.727
+2025-1067640,Saint-Germain-en-Laye,Appartement,17250.0,38.0,453.947,-2.649,trop bon marché,0.727
+2025-1359251,Paris 19,Appartement,19000.0,30.0,633.333,-2.539,trop bon marché,0.727
+2025-1335281,Saint-Paul,Maison,15517.18,72.0,215.516,-2.907,trop bon marché,0.727
+2025-1334437,La Possession,Maison,14818.14,70.0,211.688,-2.857,trop bon marché,0.727
+2025-373237,Toulouse,Maison,15000.0,70.0,214.286,-2.847,trop bon marché,0.727
+2025-1335174,Saint-Paul,Maison,15000.0,70.0,214.286,-2.913,trop bon marché,0.727
+2025-127505,Marseille 4Eme,Appartement,18000.0,89.0,202.247,-2.659,trop bon marché,0.727
+2025-1362941,Paris 14,Appartement,12500.0,58.0,215.517,-3.777,trop bon marché,0.727
+2025-1371108,Paris 16,Appartement,11600.0,58.0,200.0,-3.997,trop bon marché,0.727
+2025-1088134,Les Forges,Maison,9000.0,25.0,360.0,-1.444,trop bon marché,0.727
+2025-589904,Ambierle,Maison,7700.0,25.0,308.0,-1.416,trop bon marché,0.727
+2025-125608,Olemps,Appartement,12200.0,13.0,938.462,-0.948,trop bon marché,0.727
+2025-463951,Montpellier,Appartement,14000.0,66.0,212.121,-2.773,trop bon marché,0.727
+2025-67941,Grasse,Appartement,12000.0,52.0,230.769,-2.588,trop bon marché,0.727
+2025-49507,Roquebrune Cap Martin,Appartement,20002.83,17.0,1176.637,-1.659,trop bon marché,0.727
+2025-459835,Mauguio,Appartement,16500.0,63.0,261.905,-2.87,trop bon marché,0.726
+2025-1329098,Deshaies,Maison,17190.0,63.0,272.857,-2.885,trop bon marché,0.726
+2025-479332,Sainte-Anne-sur-Vilaine,Maison,8410.0,27.0,311.481,-1.689,trop bon marché,0.726
+2025-39346,Orcieres,Appartement,12500.0,12.0,1041.667,-0.905,trop bon marché,0.726
+2025-1364347,Paris 14,Appartement,65000.0,273.0,238.095,-3.678,trop bon marché,0.726
+2025-71882,Cagnes sur Mer,Appartement,17000.0,34.0,500.0,-2.258,trop bon marché,0.726
+2025-985754,Les Belleville,Maison,4850000.0,322.0,15062.112,1.058,trop cher,0.726
+2025-463935,Fabregues,Appartement,15000.0,69.0,217.391,-2.768,trop bon marché,0.726
+2025-1276545,Villemomble,Appartement,15000.0,69.0,217.391,-2.789,trop bon marché,0.726
+2025-1362668,Paris 12,Appartement,13750.0,61.0,225.41,-3.69,trop bon marché,0.726
+2025-986350,Chambery,Appartement,14900.0,44.0,338.636,-2.191,trop bon marché,0.726
+2025-1309036,Champigny-sur-Marne,Maison,14400.0,65.0,221.538,-2.979,trop bon marché,0.726
+2025-1321013,Montmorency,Appartement,15000.0,40.0,375.0,-2.264,trop bon marché,0.726
+2025-1341091,Saint Denis,Maison,14908.91,50.0,298.178,-2.352,trop bon marché,0.726
+2025-103778,Vendeuvre sur Barse,Maison,6000.0,24.0,250.0,-1.437,trop bon marché,0.726
+2025-357425,Villevieille,Maison,15000.0,75.0,200.0,-2.708,trop bon marché,0.726
+2025-996917,Annecy,Appartement,18892.0,84.0,224.905,-3.135,trop bon marché,0.726

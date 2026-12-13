@@ -1,0 +1,63 @@
+{
+  "periode": [
+    2022,
+    2025
+  ],
+  "ventes_par_an": {
+    "2022": 928000,
+    "2023": 729864,
+    "2024": 658580,
+    "2025": 746560
+  },
+  "montant_mds_par_an": {
+    "2022": 226.3,
+    "2023": 173.5,
+    "2024": 151.6,
+    "2025": 175.9
+  },
+  "evol_ventes_2022_2025": -0.196,
+  "evol_ventes_2024_2025": 0.134,
+  "prix_m2_median": {
+    "Appartement": {
+      "2022": 3457.0,
+      "2023": 3429.0,
+      "2024": 3326.0,
+      "2025": 3346.0
+    },
+    "Maison": {
+      "2022": 2208.0,
+      "2023": 2188.0,
+      "2024": 2125.0,
+      "2025": 2181.0
+    }
+  },
+  "communes_suivies": 3567,
+  "communes_en_baisse_de_prix": 0.576,
+  "anomalies_detectees": 6609,
+  "anomalies_par_sens": {
+    "trop bon marché": 4944,
+    "trop cher": 1665
+  },
+  "departements_top5_montant": {
+    "75": {
+      "montant_2025_M€": 16460.816,
+      "part_du_marche_2025": 0.094
+    },
+    "92": {
+      "montant_2025_M€": 8540.48,
+      "part_du_marche_2025": 0.049
+    },
+    "06": {
+      "montant_2025_M€": 7314.257,
+      "part_du_marche_2025": 0.042
+    },
+    "13": {
+      "montant_2025_M€": 6783.78,
+      "part_du_marche_2025": 0.039
+    },
+    "69": {
+      "montant_2025_M€": 5696.754,
+      "part_du_marche_2025": 0.032
+    }
+  }
+}
