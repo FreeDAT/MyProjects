@@ -632,12 +632,247 @@ def diagnostic_bd_topo() -> None:
                 print(f"  {c} : {d[c].value_counts(dropna=False).head(6).to_dict()}")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Sources du volet « territoires »
+# ---------------------------------------------------------------------------------------------------------------------
+def couches_wfs(motif: str) -> list[str]:
+    """Noms des couches du WFS de la Géoplateforme qui contiennent le motif (les noms changent d'une version à l'autre)."""
+    txt = obtenir(WFS, {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetCapabilities"}, timeout=300).text
+    return sorted(set(n for n in re.findall(r"<(?:wfs:)?Name>([^<]+)</(?:wfs:)?Name>", txt) if motif.lower() in n.lower()))
+
+
+def ecrire_geojson(feats: list[dict], f: Path) -> None:
+    f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")))
+
+
+def zonage_old() -> None:
+    """Zonage informatif des obligations légales de débroussaillement (IGN, base DÉBROUSSAILLEMENT) : massifs exposés et
+    bande de 200 m. La commune reste couverte par l'arrêté préfectoral des Bouches-du-Rhône du 15 octobre 2025."""
+    f = SOURCES / "zonage_old.geojson"
+    if f.exists():
+        return
+    couches = couches_wfs("DEBROUSSAILLEMENT")
+    print("couches WFS « débroussaillement » :", couches)
+    if not couches:
+        raise RuntimeError("couche DÉBROUSSAILLEMENT introuvable dans le WFS")
+    bbox = boite_commune(1000.0)
+    feats = []
+    for c in couches:
+        try:
+            fs = wfs(c, bbox)
+        except Exception as e:
+            print("couche ignorée :", c, type(e).__name__)
+            continue
+        for ft in fs:
+            ft["properties"]["_couche"] = c
+        feats += fs
+        print(f"{c} : {len(fs)} objets ; attributs {list(fs[0]['properties'])[:12] if fs else []}")
+    if not feats:
+        raise RuntimeError("zonage DÉBROUSSAILLEMENT vide sur la commune")
+    ecrire_geojson(feats, f)
+
+
+def hydrographie() -> None:
+    """Tronçons hydrographiques de la BD TOPO : référence indépendante pour les axes d'écoulement calculés sur le relief."""
+    f = SOURCES / "hydrographie.geojson"
+    if f.exists():
+        return
+    couches = [c for c in couches_wfs("troncon_hydrographique") if c.startswith("BDTOPO")]
+    print("couches hydrographiques :", couches)
+    fs = wfs(couches[0], boite_commune(500.0))
+    print(f"{len(fs)} tronçons ; attributs {list(fs[0]['properties'])[:15] if fs else []}")
+    ecrire_geojson([{"type": "Feature", "geometry": ft["geometry"], "properties": {k: ft["properties"].get(k) for k in
+                     ("nature", "persistance", "position_par_rapport_au_sol", "fictif", "cpx_toponyme_de_cours_d_eau", "etat_de_l_objet")}} for ft in fs], f)
+
+
+def categorie_parking(t: dict) -> bool:
+    """Parc de stationnement de surface : pas souterrain, pas en ouvrage, pas couvert."""
+    if t.get("amenity") != "parking":
+        return False
+    if t.get("parking") in ("underground", "multi-storey", "rooftop") or t.get("location") in ("underground", "rooftop"):
+        return False
+    return t.get("covered") not in ("yes",) and t.get("building") is None
+
+
+def parkings() -> None:
+    """Parkings de surface d'OpenStreetMap (polygones) avec leurs attributs utiles : capacité déclarée, accès, nom."""
+    f = SOURCES / "parkings.geojson"
+    if f.exists():
+        return
+    x0, y0, x1, y1 = boite_commune(300.0)
+    lo0, la0 = VERS_WGS.transform(x0, y0)
+    lo1, la1 = VERS_WGS.transform(x1, y1)
+    garder = ("parking", "capacity", "access", "name", "operator", "fee", "surface", "landuse")
+    feats = []
+    requete = (f'[out:json][timeout:240];(way["amenity"="parking"]({la0:.4f},{lo0:.4f},{la1:.4f},{lo1:.4f});'
+               f'relation["amenity"="parking"]({la0:.4f},{lo0:.4f},{la1:.4f},{lo1:.4f}););out geom;')
+    elements = None
+    for url in OVERPASS:
+        try:
+            r = requests.post(url, data={"data": requete}, timeout=300, headers={"User-Agent": "jumeau-numerique-marseille (github.com/FreeDAT/MyProjects)"})
+            if r.status_code == 200 and "json" in r.headers.get("content-type", ""):
+                elements = r.json()["elements"]
+                source = f"OpenStreetMap (Overpass, {url.split('/')[2]})"
+                break
+            print("Overpass", r.status_code, url.split("/")[2])
+        except requests.RequestException as e:
+            print("Overpass :", type(e).__name__, url.split("/")[2])
+        time.sleep(10)
+    if elements is not None:
+        for e in elements:
+            t = e.get("tags", {})
+            if not categorie_parking(t):
+                continue
+            polys = []
+            if e["type"] == "way" and len(e.get("geometry", [])) >= 4:
+                pts = [VERS_L93.transform(p["lon"], p["lat"]) for p in e["geometry"]]
+                if pts[0] == pts[-1]:
+                    polys = [Polygon(pts)]
+            elif e["type"] == "relation":
+                lignes = [LineString([VERS_L93.transform(p["lon"], p["lat"]) for p in m["geometry"]]) for m in e.get("members", [])
+                          if m.get("type") == "way" and m.get("role") != "inner" and len(m.get("geometry", [])) >= 2]
+                polys = list(polygonize(unary_union(lignes))) if lignes else []
+            for g in polys:
+                g = g.buffer(0)
+                if g.area >= 100:
+                    feats.append({"type": "Feature", "geometry": mapping(g), "properties": {"osm": f"{e['type'][0]}{e['id']}", **{k: t.get(k) for k in garder}}})
+    else:
+        import osmium
+        import shapely.wkb
+        tmp = DATA / "tmp"
+        tmp.mkdir(exist_ok=True)
+        pbf = tmp / "region.osm.pbf"
+        telecharger(URL_PBF, pbf)
+        fabrique = osmium.geom.WKBFactory()
+
+        class Lecteur(osmium.SimpleHandler):
+            def area(self, a):
+                t = {x.k: x.v for x in a.tags}
+                if not categorie_parking(t):
+                    return
+                try:
+                    g = shapely.wkb.loads(fabrique.create_multipolygon(a), hex=True)
+                except Exception:
+                    return
+                bx = g.bounds
+                if bx[2] < lo0 or bx[0] > lo1 or bx[3] < la0 or bx[1] > la1:
+                    return
+                g = vers_l93(g).buffer(0)
+                if g.area >= 100:
+                    feats.append({"type": "Feature", "geometry": mapping(g), "properties": {"osm": f"a{a.id}", **{k: t.get(k) for k in garder}}})
+
+        Lecteur().apply_file(str(pbf), locations=True, idx="flex_mem")
+        pbf.unlink()
+        source = "OpenStreetMap (extrait Geofabrik)"
+    ecrire_geojson(feats, f)
+    print(f"parkings de surface ({source}) : {len(feats)}, dont {sum(1 for x in feats if x['properties'].get('capacity'))} avec une capacité déclarée")
+
+
+def pvgis_incline() -> None:
+    """Référence PVGIS pour un plan incliné à 30° plein sud : contrôle du soleil calculé sur les pans de toit."""
+    f = SOURCES / "pvgis_incline.json"
+    if f.exists():
+        return
+    lat, lon = CENTRE
+    out = {}
+    for nom, angle, aspect in (("sud_30", 30, 0), ("est_30", 30, -90), ("ouest_30", 30, 90)):
+        j = obtenir(f"{PVGIS}/PVcalc", {"lat": lat, "lon": lon, "peakpower": 1, "loss": 14, "angle": angle, "aspect": aspect, "outputformat": "json"}).json()
+        out[nom] = j["outputs"]["totals"]["fixed"]
+    f.write_text(json.dumps(out, indent=1))
+    print("PVGIS, plans inclinés :", {k: v["H(i)_y"] for k, v in out.items()})
+
+
+def occupation_annuelle() -> None:
+    """Occupation du sol annuelle à 10 m (Impact Observatory, Sentinel-2), 2017 à 2023, ramenée sur une grille Lambert-93."""
+    f = SOURCES / "occupation_annuelle.npz"
+    if f.exists():
+        return
+    import planetary_computer
+    import pystac_client
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.transform import from_origin
+    from rasterio.vrt import WarpedVRT
+    x0, y0, x1, y1 = boite_commune(200.0)
+    x0, y0 = np.floor(x0 / 10) * 10, np.floor(y0 / 10) * 10
+    w, h = int(np.ceil((x1 - x0) / 10)), int(np.ceil((y1 - y0) / 10))
+    transform = from_origin(x0, y0 + h * 10, 10, 10)
+    lo0, la0 = VERS_WGS.transform(x0, y0)
+    lo1, la1 = VERS_WGS.transform(x0 + w * 10, y0 + h * 10)
+    cat = pystac_client.Client.open(STAC, modifier=planetary_computer.sign_inplace)
+    annees, couches = [], []
+    for a in range(2017, 2024):
+        items = list(cat.search(collections=["io-lulc-annual-v02"], bbox=[lo0, la0, lo1, la1], datetime=f"{a}-01-01/{a}-12-31").items())
+        if not items:
+            print("pas d'occupation du sol pour", a)
+            continue
+        img = np.zeros((h, w), np.uint8)
+        for it in items:
+            with rasterio.open(it.assets["data"].href) as src, WarpedVRT(src, crs="EPSG:2154", transform=transform, width=w, height=h,
+                                                                       resampling=Resampling.nearest, nodata=0) as vrt:
+                v = vrt.read(1)
+            img = np.where(img == 0, v, img)
+        annees.append(a)
+        couches.append(img)
+        print(f"occupation du sol {a} : {len(items)} tuiles, bâti {(img == 7).mean():.1%} de la grille", flush=True)
+    np.savez_compressed(f, classes=np.array(couches), annees=np.array(annees), bbox=np.array([x0, y0, x0 + w * 10, y0 + h * 10]))
+
+
+def consommation_cerema() -> None:
+    """Consommation annuelle d'espaces naturels, agricoles et forestiers de la commune (Cerema, fichiers fonciers) : la
+    référence officielle du « zéro artificialisation nette »."""
+    f = SOURCES / "conso_enaf.json"
+    if f.exists():
+        return
+    import sqlite3
+    res = obtenir("https://www.data.gouv.fr/api/1/datasets/6a01b9280dd2d45907e5fc61/", timeout=120).json()["resources"]
+    print("ressources Cerema :", [(r["title"], r.get("format"), r.get("filesize")) for r in res])
+    tmp = DATA / "tmp"
+    tmp.mkdir(exist_ok=True)
+    choix = [r for r in res if (r.get("format") or "").lower() in ("csv", "gpkg")]
+    choix.sort(key=lambda r: ((r.get("format") or "").lower() != "csv", -(r.get("filesize") or 0)))
+    ligne = None
+    for r in choix:
+        chemin = tmp / ("conso." + r["format"].lower())
+        try:
+            telecharger(r["url"], chemin)
+            if chemin.suffix == ".csv":
+                d = pd.read_csv(chemin, sep=None, engine="python", dtype=str)
+            else:
+                con = sqlite3.connect(chemin)
+                tables = [t for (t,) in con.execute("select table_name from gpkg_contents")]
+                d = None
+                for t in tables:
+                    cols = [c[1] for c in con.execute(f'pragma table_info("{t}")')]
+                    cle = next((c for c in cols if c.lower() in ("idcom", "codgeo", "insee_com", "code_insee")), None)
+                    if cle:
+                        d = pd.read_sql(f'select * from "{t}" where "{cle}" = ?', con, params=(CODE_COMMUNE,)).astype(str)
+                        d = d.rename(columns={cle: "idcom"})
+                        break
+                con.close()
+                if d is None:
+                    continue
+            cle = next((c for c in d.columns if c.lower() in ("idcom", "codgeo", "insee_com", "code_insee")), None)
+            sel = d[d[cle].astype(str) == CODE_COMMUNE] if cle else d.iloc[0:0]
+            print(f"{r['title']} : {len(d)} lignes, colonnes {list(d.columns)[:40]}")
+            if len(sel):
+                ligne = sel.iloc[0].to_dict()
+                break
+        finally:
+            chemin.unlink(missing_ok=True)
+    if ligne is None:
+        raise RuntimeError("commune absente des données Cerema")
+    f.write_text(json.dumps({k: (None if v in ("None", "nan") else v) for k, v in ligne.items() if k.lower() not in ("geom", "geometry")}, ensure_ascii=False, indent=1))
+    print("Cerema :", {k: v for k, v in list(ligne.items())[:30]})
+
+
 def etape_sources() -> None:
     SOURCES.mkdir(parents=True, exist_ok=True)
     commune()
     obligatoires = {"carreaux": carreaux, "relief": relief, "meteo": meteo}
     facultatives = {"arrondissements": arrondissements, "bd_topo": diagnostic_bd_topo, "gtfs": gtfs, "espaces_verts": espaces_verts,
-                    "landsat": landsat, "emplois": emplois}
+                    "landsat": landsat, "emplois": emplois, "parkings": parkings, "pvgis_incline": pvgis_incline, "zonage_old": zonage_old,
+                    "hydrographie": hydrographie, "occupation_annuelle": occupation_annuelle, "conso_enaf": consommation_cerema}
     etat = {}
     for nom, fn in {**obligatoires, **facultatives}.items():
         t0 = time.time()

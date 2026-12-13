@@ -15,7 +15,10 @@ RIEN_AU_LOIN = np.zeros((1, B.N_AZ), np.uint8)
 def soleil_sur(dsm, i, j, loin=RIEN_AU_LOIN):
     # un soleil au sud à 30° (100 Wh), un au sud à 10° (50 Wh), un à l'est à 20° (25 Wh)
     az, el, w = np.array([180.0, 180.0, 90.0]), np.array([30.0, 10.0, 20.0]), np.array([100.0, 50.0, 25.0])
-    d, c = B.soleil_toits(dsm.astype(np.float64), np.array([i]), np.array([j]), np.array([0]), loin, az, el, w, B.N_AZ, 200.0, 1.0, 0.2)
+    wn = w / np.sin(np.radians(el))
+    zero = np.zeros(1)
+    d, dh, c = B.soleil_toits(dsm.astype(np.float64), np.array([i]), np.array([j]), np.array([0]), loin, az, el, wn, zero, zero, B.N_AZ, 200.0, 1.0, 0.2)
+    assert float(d[0]) == pytest.approx(float(dh[0]), rel=1e-5)          # un plan horizontal : les deux calculs coïncident
     return float(d[0]), float(c[0])
 
 
@@ -154,3 +157,42 @@ def test_paquets_de_soleil():
     a, e, p = B.paquets(az, el, w)
     assert len(a) == 2 and p.sum() == 8.0                     # les deux premières heures tombent dans le même paquet, la nuit est écartée
     assert pd.Series(p).max() == 5.0
+
+
+def test_pan_sud_recoit_plus_que_pan_nord():
+    # toit à deux pans de 30°, faîtage est-ouest : le pan sud reçoit plus que le plat, le pan nord moins
+    dsm = np.full((60, 60), 0.0)
+    ident = np.zeros((60, 60), np.int32)
+    ident[10:50, 10:50] = 1
+    rows = np.arange(60)[:, None]
+    toitz = 10 + np.tan(np.radians(30)) * (20 - np.abs(rows - 30))     # le faîtage au milieu
+    dsm = np.where(ident > 0, np.broadcast_to(toitz, (60, 60)), 0.0)
+    pente, orient = B.pentes_toits(dsm, ident > 0, ident)
+    assert pente[40, 30] == pytest.approx(30, abs=2) and orient[40, 30] == pytest.approx(180, abs=3)   # pan sud
+    assert pente[20, 30] == pytest.approx(30, abs=2) and orient[20, 30] == pytest.approx(0, abs=3)     # pan nord
+    az, el = np.array([180.0, 135.0, 225.0]), np.array([40.0, 25.0, 25.0])
+    wn = np.array([800.0, 500.0, 500.0])
+    rr, cc = np.array([40, 20, 40]), np.array([30, 30, 30])
+    pp, oo = np.array([pente[40, 30], pente[20, 30], 0.0]), np.array([orient[40, 30], orient[20, 30], 180.0])
+    d, dh, _ = B.soleil_toits(dsm + 0.0, rr, cc, np.zeros(3, np.int64), RIEN_AU_LOIN, az, el, wn, pp, oo, B.N_AZ, 200.0, 1.0, 0.2)
+    assert d[0] > d[2] > d[1] and dh[0] == pytest.approx(dh[2], rel=0.05)
+
+
+def test_ombre_au_sol():
+    dsm = np.zeros((100, 100))
+    dsm[40:60, 60:62] = 10.0                                   # mur de 10 m à l'est du point
+    r, c = np.array([50, 50]), np.array([55, 30])
+    az, el = np.array([90.0, 270.0]), np.array([45.0, 45.0])     # soleil à l'est puis à l'ouest, à 45°
+    m = B.ombre_au_sol(dsm, r, c, np.zeros(2), az, el, 1.0, 200.0)
+    assert m[0] == 1 and m[1] == 0                             # le point à 5 m du mur est à l'ombre le matin seulement
+
+
+def test_vehicules_comptes_et_mats_ecartes():
+    mnh = np.zeros((B.N, B.N), np.float32)
+    c0 = int(B.HALO / B.RES)
+    mnh[c0 + 100:c0 + 102, c0 + 100:c0 + 105] = 1.5            # une voiture de 2 × 5 m
+    mnh[c0 + 200:c0 + 205, c0 + 200:c0 + 220] = 1.6            # une file de 5 m × 20 m : une dizaine de voitures
+    mnh[c0 + 300:c0 + 330, c0 + 300:c0 + 330] = 1.8            # une grande tache de 30 × 30 m (un hangar bas) : écartée
+    mnh[c0 + 400, c0 + 400] = 1.5                              # un pixel isolé : écarté
+    v = B.vehicules(mnh, np.zeros((B.N, B.N), bool), None, (0.0, 0.0, B.N * B.RES, B.N * B.RES))
+    assert sorted(v["n"].tolist()) == [1, 11]

@@ -391,6 +391,9 @@ def controle_jumeau_detaille(b: pd.DataFrame, rendement: float) -> dict:
         return {"disponible": False, "rapproches": int(ok.sum())}
     p = pd.DataFrame([x["properties"] for x in feats])[ok].reset_index(drop=True)
     m = b.iloc[k[ok]].reset_index(drop=True)
+    # le jumeau détaillé suppose des toits plats : on le compare au calcul de la ville sur plan horizontal
+    if "irr_h" in m:
+        m = m.assign(irr=m["irr_h"], e_fav=m["e_fav_h"], fav_px=m["fav_px_h"])
     garde = m["irr"].notna() & (p["s"] >= 20) & (m["toit_px"] >= 20)
     p, m = p[garde], m[garde]
     prod = OCCUPATION * PUISSANCE_M2 * m["e_fav"] * rendement / 1000
@@ -674,7 +677,7 @@ def main() -> None:
     # 1. habitants
     b["habitants"], bilan_hab = repartir_habitants(b, c)
     # 2. soleil
-    b["kwc"] = OCCUPATION * PUISSANCE_M2 * b["fav_px"]
+    b["kwc"] = OCCUPATION * PUISSANCE_M2 * (b["fav_m2"] if "fav_m2" in b else b["fav_px"])     # surface de pan, pas d'emprise au sol
     b["mwh"] = OCCUPATION * PUISSANCE_M2 * b["e_fav"] * rendement / 1000
     b["retenu"] = ~b["leger"] & (b["fav_px"] >= TOIT_MIN_M2) & (b["toit_px"] > 0)
     # 3. arbres et espaces verts
@@ -862,6 +865,10 @@ def main() -> None:
                 "habitants_45": moyenne(x["habitants_45"], x["ind"]) if "habitants_45" in x else None} for k, x in m.groupby("decile")]
 
     tuiles_info = exporter_tuiles(b)
+    # table des bâtiments pour le volet « territoires » (reste dans data/, n'est pas publiée)
+    b[[k for k in ("cleabs", "tuile", "x", "y", "cle", "arr", "habitants", "usage", "aire", "h", "lst", "irr", "irr_h", "e_fav", "e_fav_h",
+                   "fav_px", "fav_px_h", "fav_m2", "pente", "part_incline", "part_sud", "kwc", "mwh", "retenu", "leger", "residentiel") if k in b]
+      ].to_parquet(DATA / "batiments_jumeau.parquet", index=False)
     ising_chaleur = chaleur_autologistique(c)
 
     superposition = [

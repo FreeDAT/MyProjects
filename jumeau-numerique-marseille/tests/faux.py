@@ -81,6 +81,16 @@ def main() -> None:
     a = np.asarray(arbres, dtype=np.float32)
     mnh = np.where(bati, mnh, a)
     mnh += np.where(~bati & (a == 0) & (rng.random((h, w)) < 0.08), rng.uniform(0.6, 2.0, (h, w)), 0).astype(np.float32)
+    # deux parkings de surface, vidés de leurs arbres, avec des voitures garées en files (2 × 5 m, 0,5 m d'écart)
+    parkings = [(892_300, 6_248_300, 892_380, 6_248_350, 120), (893_620, 6_248_420, 893_680, 6_248_460, 60)]
+    for px0, py0, px1, py1, cap in parkings:
+        r0, r1 = int((Y1 + marge) - py1), int((Y1 + marge) - py0)
+        q0, q1 = int(px0 - (X0 - marge)), int(px1 - (X0 - marge))
+        mnh[r0:r1, q0:q1] = np.where(bati[r0:r1, q0:q1], mnh[r0:r1, q0:q1], 0.0)
+        for rr in range(r0 + 3, r1 - 5, 12):
+            for cc in range(q0 + 2, q1 - 2, 3):
+                if rng.random() < 0.7 and not bati[rr:rr + 5, cc:cc + 2].any():
+                    mnh[rr:rr + 5, cc:cc + 2] = 1.5
     mns = sol + mnh
     # indice de végétation de l'orthophoto infrarouge : arbres et pelouses verts, toits et bitume non ; quelques mâts de 9 m
     herbe = ndimage_zoom(rng.random((h // 40 + 1, w // 40 + 1)) < 0.3, 40)[:h, :w]
@@ -190,6 +200,52 @@ def main() -> None:
             tampon = io.StringIO()
             d.to_csv(tampon, index=False)
             z.writestr(nom, tampon.getvalue())
+    # volet territoires : parkings, plans inclinés de PVGIS, zonage du débroussaillement, cours d'eau, occupation du sol
+    D.ecrire_geojson([{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[a, b], [c_, b], [c_, d], [a, d], [a, b]]]},
+                       "properties": {"osm": f"w{k}", "capacity": str(cap), "parking": "surface", "access": "yes", "name": f"Parking {k}"}}
+                      for k, (a, b, c_, d, cap) in enumerate(parkings)], D.SOURCES / "parkings.geojson")
+    (D.SOURCES / "pvgis_incline.json").write_text(json.dumps({"sud_30": {"E_y": 1520.0, "H(i)_y": 1990.0}, "est_30": {"E_y": 1230.0, "H(i)_y": 1610.0},
+                                                             "ouest_30": {"E_y": 1240.0, "H(i)_y": 1620.0}}))
+    zone = shape(bois).buffer(200)
+    D.ecrire_geojson([{"type": "Feature", "geometry": json.loads(json.dumps(zone.__geo_interface__)), "properties": {"type_zonage": "massif + 200 m"}}],
+                     D.SOURCES / "zonage_old.geojson")
+    D.ecrire_geojson([{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[893_950, 6_249_950], [893_000, 6_249_000], [892_050, 6_248_050]]},
+                       "properties": {"nature": "Ruisseau", "persistance": "Intermittent", "fictif": False}}], D.SOURCES / "hydrographie.geojson")
+    ob = D.boite_commune(200.0)
+    ow, oh = int(np.ceil((ob[2] - ob[0]) / 10)), int(np.ceil((ob[3] - ob[1]) / 10))
+    base = np.where(rng.random((oh, ow)) < 0.6, 7, 11).astype(np.uint8)
+    couches = []
+    for k in range(7):
+        base = np.where((base == 11) & (rng.random((oh, ow)) < 0.01), 7, base)
+        couches.append(base.copy())
+    np.savez_compressed(D.SOURCES / "occupation_annuelle.npz", classes=np.array(couches), annees=np.arange(2017, 2024),
+                        bbox=np.array([ob[0], ob[1], ob[0] + 10 * ow, ob[1] + 10 * oh]))
+    (D.SOURCES / "conso_enaf.json").write_text(json.dumps({"idcom": "13055", **{f"naf{a % 100:02d}art{(a + 1) % 100:02d}": str(30000 + 1000 * k)
+                                                                              for k, a in enumerate(range(2011, 2024))}}))
+    # nuages de points classés des dalles qui touchent le zonage : sol, bâti, houppiers et broussailles sous les arbres
+    import laspy
+    laz = D.DATA / "laz"
+    laz.mkdir(exist_ok=True)
+    for i in range(X0 // 1000, X1 // 1000):
+        for j in range(Y0 // 1000, Y1 // 1000):
+            if not zone.buffer(50).intersects(shape({"type": "Polygon", "coordinates": [[[i * 1000, j * 1000], [i * 1000 + 1000, j * 1000],
+                                                                                        [i * 1000 + 1000, j * 1000 + 1000], [i * 1000, j * 1000 + 1000], [i * 1000, j * 1000]]]})):
+                continue
+            r0, q0 = int((Y1 + marge) - (j * 1000 + 1000)), int(i * 1000 - (X0 - marge))
+            hz, sl, bt = mnh[r0:r0 + 1000, q0:q0 + 1000], sol[r0:r0 + 1000, q0:q0 + 1000], bati[r0:r0 + 1000, q0:q0 + 1000]
+            rr, cc = np.mgrid[0:1000, 0:1000]
+            xs, ys = i * 1000 + cc + 0.5, j * 1000 + 1000 - rr - 0.5
+            arbre_px = ~bt & (hz >= 3)
+            sous_bois = arbre_px & (rng.random(hz.shape) < 0.35)        # broussailles sous un tiers des arbres
+            px_ = [(xs[~bt], ys[~bt], sl[~bt], 2), (xs[bt], ys[bt], (sl + hz)[bt], 6), (xs[arbre_px], ys[arbre_px], (sl + hz)[arbre_px], 5),
+                   (xs[sous_bois], ys[sous_bois], (sl + 1.2)[sous_bois], 4)]
+            X = np.concatenate([p[0] for p in px_]); Y = np.concatenate([p[1] for p in px_]); Z = np.concatenate([p[2] for p in px_])
+            C = np.concatenate([np.full(len(p[0]), p[3], np.uint8) for p in px_])
+            entete = laspy.LasHeader(point_format=6, version="1.4")
+            entete.scales = np.array([0.01, 0.01, 0.01]); entete.offsets = np.array([i * 1000.0, j * 1000.0, 0.0])
+            nuage = laspy.LasData(entete)
+            nuage.x, nuage.y, nuage.z, nuage.classification = X, Y, Z, C
+            nuage.write(laz / f"{i}_{j}.laz")
     (D.SOURCES / "etat.json").write_text(json.dumps({"synthese": "ok"}))
     (D.RASTERS / "tuiles.json").write_text(json.dumps({"tuiles": 4, "telechargees": 4, "echecs": [], "date": "2026-01-01", "infrarouge": 4}))
     print(f"{len(feats)} bâtiments, {len(c)} carreaux, {len(e)} établissements, {len(st)} passages d'horaires")

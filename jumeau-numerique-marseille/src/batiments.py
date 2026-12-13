@@ -51,6 +51,13 @@ H_ARBRE_ETABLI = 5.0           # m : arbre « bien établi » de la règle 3-30-
 RAYON_ARBRES = 25.0            # m autour des murs
 RECUL_MUR = 2                  # m : un sommet d'arbre à moins de 2 m d'une emprise est écarté (bord de toit mal recalé)
 SEUIL_TOIT = 1100.0            # kWh/m²/an : toit retenu pour des panneaux (même seuil que le jumeau détaillé)
+PENTE_PLAT = 8.0               # degrés : en dessous, le toit est plat et les panneaux sont posés à plat
+PENTE_MAX = 60.0               # degrés : au-delà, c'est un bord ou un mur, pas un pan de toit
+H_VOITURE = (1.2, 2.6)         # m : hauteur d'un véhicule léger au LiDAR
+M2_PAR_VOITURE = 9.5           # m² de tache LiDAR par véhicule garé (1,8 × 4,5 m et l'écart entre deux véhicules)
+DZ_OMBRIERE = 3.0              # m : hauteur d'une ombrière de parking
+PAS_PARKING = 2                # un pixel sur deux dans chaque direction pour le soleil des parkings
+RES_MNT = 5                    # m : pas du relief pour le ruissellement
 VERS_3035 = Transformer.from_crs("EPSG:2154", "EPSG:3035", always_xy=True)
 
 
@@ -92,16 +99,28 @@ def soleil_annuel() -> dict:
     tmy = lire_tmy()
     el = tmy["el"].to_numpy()
     az_b, el_b, w_b = paquets(tmy["az"].to_numpy(), el, tmy["Gb(n)"].to_numpy(float) * np.sin(np.radians(np.maximum(el, 0))))
-    return {"az": az_b, "el": el_b, "w": w_b, "diffus": float(tmy["Gd(h)"].sum()), "global": float(tmy["G(h)"].sum())}
+    wn_b = w_b / np.sin(np.radians(el_b))                       # rayonnement direct normal de chaque paquet
+    return {"az": az_b, "el": el_b, "w": w_b, "wn": wn_b, "diffus": float(tmy["Gd(h)"].sum()), "global": float(tmy["G(h)"].sum())}
+
+
+def soleil_juillet() -> tuple[np.ndarray, np.ndarray, list[int]]:
+    """Positions du soleil le 21 juillet, de 9 h à 19 h (heure légale d'été) : la journée d'un piéton en été."""
+    heures = list(range(9, 20))
+    t = pd.DatetimeIndex([pd.Timestamp(f"2025-07-21 {h - 2:02d}:00", tz="UTC") for h in heures])
+    az, el = position_soleil(t, *CENTRE)
+    return az.astype(np.float64), el.astype(np.float64), heures
 
 
 @njit(parallel=True, cache=True)
-def soleil_toits(dsm, lignes, colonnes, bat, loin, az_b, el_b, w_b, n_az, d_max, res, dz):
-    """Pour chaque pixel de toit : soleil direct de l'année (somme des paquets au-dessus de l'horizon) et part de ciel visible.
-    L'horizon est le plus haut de l'horizon proche (modèle de surface, pas à pas jusqu'à d_max) et de l'horizon lointain du
-    bâtiment (demi-degrés, calculé à part sur le relief)."""
+def soleil_toits(dsm, lignes, colonnes, bat, loin, az_b, el_b, wn_b, pente, orient, n_az, d_max, res, dz):
+    """Pour chaque pixel : soleil direct de l'année sur le plan du pan de toit (pente et orientation du pixel) et sur un plan
+    horizontal, et part de ciel visible. wn_b est le rayonnement direct normal de chaque paquet de positions du soleil ; un
+    paquet compte s'il passe au-dessus de l'horizon, pondéré par le cosinus de son angle d'incidence sur le plan.
+    L'horizon est le plus haut de l'horizon proche (modèle de surface, pas à pas jusqu'à d_max) et de l'horizon lointain
+    (demi-degrés, calculé à part sur le relief)."""
     n = lignes.shape[0]
     direct = np.zeros(n, np.float32)
+    direct_h = np.zeros(n, np.float32)
     ciel = np.zeros(n, np.float32)
     ny, nx = dsm.shape
     zmax = dsm.max()
@@ -134,16 +153,54 @@ def soleil_toits(dsm, lignes, colonnes, bat, loin, az_b, el_b, w_b, n_az, d_max,
             c = np.cos(np.radians(h))
             s += c * c
         ciel[p] = s / n_az
-        tot = 0.0
+        cb, sb = np.cos(np.radians(pente[p])), np.sin(np.radians(pente[p]))
+        tot, tot_h = 0.0, 0.0
         for b in range(az_b.shape[0]):
             q = az_b[b] / pas
             k0 = int(q) % n_az
             k1 = (k0 + 1) % n_az
             f = q - int(q)
             if el_b[b] > (1 - f) * hz[k0] + f * hz[k1]:
-                tot += w_b[b]
+                se, ce = np.sin(np.radians(el_b[b])), np.cos(np.radians(el_b[b]))
+                tot_h += wn_b[b] * se
+                inc = se * cb + ce * sb * np.cos(np.radians(az_b[b] - orient[p]))
+                if inc > 0:
+                    tot += wn_b[b] * inc
         direct[p] = tot
-    return direct, ciel
+        direct_h[p] = tot_h
+    return direct, direct_h, ciel
+
+
+@njit(parallel=True, cache=True)
+def ombre_au_sol(dsm, lignes, colonnes, z0s, az, el, res, d_max):
+    """Masque d'ombre de chaque pixel cible pour une série de positions du soleil (bit h à 1 : à l'ombre à la position h).
+    On remonte vers le soleil jusqu'à d_max : le pixel est à l'ombre si un point du modèle de surface dépasse le rayon."""
+    n = lignes.shape[0]
+    out = np.zeros(n, np.uint32)
+    ny, nx = dsm.shape
+    zmax = dsm.max()
+    for p in prange(n):
+        i, j = lignes[p], colonnes[p]
+        z0 = z0s[p]
+        m = 0
+        for h in range(az.shape[0]):
+            a = np.radians(az[h])
+            dx, dy = np.sin(a), -np.cos(a)
+            t = np.tan(np.radians(el[h]))
+            d = 1.0
+            while d * res <= d_max:
+                zr = z0 + d * res * t
+                if zr >= zmax:
+                    break
+                ii, jj = int(round(i + dy * d)), int(round(j + dx * d))
+                if ii < 0 or ii >= ny or jj < 0 or jj >= nx:
+                    break
+                if dsm[ii, jj] > zr:
+                    m |= 1 << h
+                    break
+                d += 1.0
+        out[p] = m
+    return out
 
 
 @njit(parallel=True, cache=True)
@@ -403,7 +460,178 @@ def arbres_autour(polys: list, centres: np.ndarray, xy_arbres: np.ndarray, rayon
 
 
 # ---------- Une tuile ----------
-def traiter(i: int, j: int, relief: dict, soleil: dict, modele_veg: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+# ---------- Pans de toit, véhicules, parkings, relief pour le ruissellement, ombre des rues ----------
+def pentes_toits(mns: np.ndarray, toit: np.ndarray, ident: np.ndarray, res: float = RES) -> tuple[np.ndarray, np.ndarray]:
+    """Pente (degrés) et orientation (azimut vers lequel le pan descend, degrés depuis le nord) de chaque pixel de toit.
+    Le gradient est lu sur le modèle de surface filtré (médiane 3 × 3) aux pixels dont les 8 voisins sont du même toit ;
+    les pixels de bord prennent la valeur du pixel intérieur le plus proche. Pans de moins de 8° : plats."""
+    z = ndimage.median_filter(np.nan_to_num(mns, nan=0.0), size=3)
+    gy, gx = np.gradient(z, res)                               # gy : vers le sud (lignes croissantes), gx : vers l'est
+    meme = np.ones_like(toit)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            meme &= np.roll(np.roll(ident, di, 0), dj, 1) == ident
+    interieur = toit & meme
+    pente = np.degrees(np.arctan(np.hypot(gx, gy)))
+    orient = (np.degrees(np.arctan2(-gx, gy)) + 360) % 360    # descente : -gradient ; composante nord = +gy (gy vers le sud)
+    if interieur.any():
+        _, (ri, ci) = ndimage.distance_transform_edt(~interieur, return_indices=True)
+        pente, orient = pente[ri, ci], orient[ri, ci]
+    else:
+        pente = np.zeros_like(pente)
+    pente = np.where(toit, pente, 0.0)
+    plat = pente < PENTE_PLAT
+    pente = np.where(plat, 0.0, np.minimum(pente, PENTE_MAX))
+    orient = np.where(plat, 180.0, orient)
+    return pente.astype(np.float64), orient.astype(np.float64)
+
+
+def vehicules(mnh: np.ndarray, bati: np.ndarray, veg: np.ndarray | None, bbox) -> pd.DataFrame:
+    """Véhicules garés vus par le LiDAR sur le kilomètre central : taches de 1,2 à 2,6 m de haut hors bâti et hors
+    végétation, étroites (au plus 5,5 m de large : une file de voitures côte à côte). Une tache compte pour sa surface
+    divisée par 9,5 m² (au moins un véhicule). Une photographie à la date du vol, pas une occupation moyenne."""
+    c0, n = int(HALO / RES), int(COTE / RES)
+    hz = np.nan_to_num(mnh, nan=0.0)
+    m = (hz >= H_VOITURE[0]) & (hz <= H_VOITURE[1]) & ~ndimage.binary_dilation(bati, iterations=1)
+    if veg is not None:
+        m &= ~veg
+    lab, nb = ndimage.label(m, structure=np.ones((3, 3)))
+    if nb == 0:
+        return pd.DataFrame(columns=["x", "y", "n", "aire", "h"])
+    objets = ndimage.find_objects(lab)
+    out = []
+    for k, sl in enumerate(objets, start=1):
+        r, c = np.nonzero(lab[sl] == k)
+        aire = len(r)
+        if aire < 4 or aire > 400:
+            continue
+        r, c = r + sl[0].start, c + sl[1].start
+        rm, cm = r.mean(), c.mean()
+        if not (c0 <= rm < c0 + n and c0 <= cm < c0 + n):
+            continue
+        if aire >= 6:
+            vp = np.linalg.eigvalsh(np.cov(np.vstack([r, c])))
+            largeur = np.sqrt(12 * max(vp[0], 0) + 1) * RES          # largeur d'une bande uniforme de pixels
+            if largeur > 5.5:
+                continue
+        h = float(hz[r, c].mean())
+        if not (H_VOITURE[0] <= h <= 2.4):
+            continue
+        out.append((bbox[0] + RES * (cm + 0.5), bbox[3] - RES * (rm + 0.5), max(1, int(round(aire * RES * RES / M2_PAR_VOITURE))), aire, round(h, 2)))
+    return pd.DataFrame(out, columns=["x", "y", "n", "aire", "h"])
+
+
+_PARKINGS = None
+
+
+def parkings_osm() -> list[tuple[str, Polygon | MultiPolygon]]:
+    global _PARKINGS
+    if _PARKINGS is None:
+        f = SOURCES / "parkings.geojson"
+        from shapely.geometry import shape
+        _PARKINGS = [(ft["properties"]["osm"], shape(ft["geometry"])) for ft in json.loads(f.read_text())["features"]] if f.exists() else []
+    return _PARKINGS
+
+
+def soleil_parkings(i: int, j: int, mnh, mns, bati, veg, voitures: pd.DataFrame, relief: dict, soleil: dict) -> pd.DataFrame:
+    """Pour chaque parking de surface (OpenStreetMap) du kilomètre central : surface, canopée, véhicules, et soleil reçu à 3 m
+    du sol (hauteur d'une ombrière) sur la partie libre d'arbres, ombres des bâtiments, des arbres et des collines comprises."""
+    bbox = boite_tuile(i, j)
+    x0c, y0c = i * COTE, j * COTE
+    centre = Polygon([(x0c, y0c), (x0c + COTE, y0c), (x0c + COTE, y0c + COTE), (x0c, y0c + COTE)])
+    ici = [(o, g) for o, g in parkings_osm() if g.intersects(centre)]
+    cols = ["osm", "px", "libre_px", "arbre_px", "voitures", "soleil_somme", "soleil_px", "ciel_somme"]
+    if not ici or mns is None:
+        return pd.DataFrame(columns=cols)
+    feats = [{"g": [[list(r.exterior.coords)] + [list(t.coords) for t in r.interiors] for r in (g.geoms if hasattr(g, "geoms") else [g])], "p": {}}
+             for _, g in ici]
+    idp = rasteriser(feats, bbox)
+    c0, n = int(HALO / RES), int(COTE / RES)
+    coeur = np.zeros_like(bati)
+    coeur[c0:c0 + n, c0:c0 + n] = True
+    hz = np.nan_to_num(mnh, nan=0.0)
+    sol = np.nan_to_num(mns, nan=0.0) - hz
+    dans = (idp > 0) & coeur & ~bati
+    arbre = dans & (hz >= SEUIL_ARBRE) & (veg if veg is not None else True)
+    libre = dans & ~arbre
+    nb = len(ici)
+    px = np.bincount(idp[dans], minlength=nb + 1)[1:]
+    libre_px = np.bincount(idp[libre], minlength=nb + 1)[1:]
+    arbre_px = np.bincount(idp[arbre], minlength=nb + 1)[1:]
+    nv = np.zeros(nb)
+    if len(voitures):
+        cc = ((voitures["x"].to_numpy() - bbox[0]) / RES).astype(int)
+        rr = ((bbox[3] - voitures["y"].to_numpy()) / RES).astype(int)
+        k = idp[rr.clip(0, N - 1), cc.clip(0, N - 1)]
+        nv = np.bincount(k[k > 0], weights=voitures["n"].to_numpy()[k > 0], minlength=nb + 1)[1:]
+    ech = libre & (np.add.outer(np.arange(N) % PAS_PARKING, np.arange(N) % PAS_PARKING) == 0)
+    r, c = np.nonzero(ech)
+    som, nps, cie = np.zeros(nb), np.zeros(nb), np.zeros(nb)
+    if len(r):
+        surface = np.nan_to_num(mns, nan=0.0).astype(np.float64)
+        surface[dans & ~arbre] = sol[dans & ~arbre]             # les véhicules garés ne font pas d'ombre à une ombrière
+        k = idp[r, c] - 1
+        cx = np.array([g.centroid.x for _, g in ici])
+        cy = np.array([g.centroid.y for _, g in ici])
+        zc = np.array([np.nanmedian(sol[idp == q + 1]) if (idp == q + 1).any() else 0.0 for q in range(nb)])
+        loin = horizon_lointain(relief["z"], relief["x0"], relief["y1"], relief["res"], cx, cy, zc + DZ_OMBRIERE, N_AZ, D_PROCHE, D_LOIN)
+        zero = np.zeros(len(r))
+        d, _, ciel = soleil_toits(surface, r.astype(np.int64), c.astype(np.int64), k.astype(np.int64), loin, soleil["az"], soleil["el"],
+                                  soleil["wn"], zero, zero, N_AZ, D_PROCHE, RES, DZ_OMBRIERE)
+        annuel = d / 1000 + ciel * soleil["diffus"] / 1000
+        som = np.bincount(k, weights=annuel, minlength=nb)
+        nps = np.bincount(k, minlength=nb).astype(float)
+        cie = np.bincount(k, weights=ciel, minlength=nb)
+    return pd.DataFrame({"osm": [o for o, _ in ici], "px": px, "libre_px": libre_px, "arbre_px": arbre_px, "voitures": nv,
+                         "soleil_somme": som, "soleil_px": nps, "ciel_somme": cie})
+
+
+def relief_ruissellement(mnh, mns, bati, veg) -> dict:
+    """Sur le kilomètre central, au pas de 5 m : altitude du sol (modèle de surface moins hauteur), part de bâti et part
+    de sol minéral ras (surfaces imperméables probables), pour le calcul du ruissellement sur toute la commune."""
+    c0, n, k = int(HALO / RES), int(COTE / RES), RES_MNT
+    coupe = lambda a: a[c0:c0 + n, c0:c0 + n].reshape(n // k, k, n // k, k)
+    sol = (mns - np.nan_to_num(mnh, nan=0.0)) if mns is not None else np.full(mnh.shape, np.nan)
+    with np.errstate(invalid="ignore"):
+        z = np.nanmean(coupe(sol), axis=(1, 3)).astype(np.float32)
+    hz = np.nan_to_num(mnh, nan=0.0)
+    mineral = ~bati & (hz < SEUIL_BAS) & (~veg if veg is not None else True)
+    return {"z": z, "bati": coupe(bati).mean(axis=(1, 3)).astype(np.float16), "mineral": coupe(mineral).mean(axis=(1, 3)).astype(np.float16)}
+
+
+def ombre_rues(mnh, mns, bati, veg, bbox) -> pd.DataFrame:
+    """Ombre au sol des rues, cours et places (sol minéral ras hors bâti) le 21 juillet, heure par heure de 9 h à 19 h,
+    avec et sans les arbres : la part de l'ombre que donnent les arbres se lit dans la différence."""
+    c0, n = int(HALO / RES), int(COTE / RES)
+    if mns is None:
+        return pd.DataFrame()
+    hz = np.nan_to_num(mnh, nan=0.0)
+    surface = np.nan_to_num(mns, nan=0.0).astype(np.float64)
+    sol = surface - hz
+    rue = ~bati & (hz < SEUIL_BAS) & (~veg if veg is not None else True)
+    rue[:c0, :] = rue[c0 + n:, :] = False
+    rue[:, :c0] = rue[:, c0 + n:] = False
+    r, c = np.nonzero(rue)
+    if not len(r):
+        return pd.DataFrame()
+    az, el, heures = soleil_juillet()
+    z0 = sol[r, c] + 1.5                                           # à hauteur de tête
+    avec = ombre_au_sol(surface, r.astype(np.int64), c.astype(np.int64), z0, az, el, RES, D_PROCHE)
+    arbres = (hz >= SEUIL_ARBRE) & ~bati & (veg if veg is not None else True)
+    sans_arbres = np.where(arbres, sol, surface)
+    sans = ombre_au_sol(sans_arbres, r.astype(np.int64), c.astype(np.int64), z0, az, el, RES, D_PROCHE)
+    xs = bbox[0] + RES * (c + 0.5)
+    ys = bbox[3] - RES * (r + 0.5)
+    cle = cle_carreau(xs, ys)
+    bits = lambda m, h: ((m >> h) & 1).astype(np.float64)
+    i15 = heures.index(15)
+    journee = [heures.index(h) for h in range(10, 19)]
+    d = pd.DataFrame({"cle": cle, "rue_px": 1.0, "ombre_15h": bits(avec, i15), "ombre_15h_sans_arbres": bits(sans, i15),
+                      "heures_ombre": sum(bits(avec, h) for h in journee), "heures_ombre_sans_arbres": sum(bits(sans, h) for h in journee)})
+    return d.groupby("cle").sum().reset_index()
+
+
+def traiter(i: int, j: int, relief: dict, soleil: dict, modele_veg: dict | None = None) -> dict:
     bbox = boite_tuile(i, j)
     mnh, mns = lire_rasters(i, j)
     feats = lire_bati(i, j) if mns is not None else []
@@ -416,15 +644,18 @@ def traiter(i: int, j: int, relief: dict, soleil: dict, modele_veg: dict | None 
     veg_haut = ndimage.binary_dilation(veg, iterations=2) if veg is not None else None
     r_a, c_a, h_a = houppiers(mnh, bati, veg_haut)
     car = sommes_par_carreau(mnh, ident, bbox, (r_a, c_a, h_a), veg, veg_haut)
+    voit = vehicules(mnh, bati, veg_haut, bbox)
+    sortie = {"car": car, "bat": pd.DataFrame(), "voitures": voit, "ombre": ombre_rues(mnh, mns, bati, veg, bbox),
+              "parkings": soleil_parkings(i, j, mnh, mns, bati, veg_haut, voit, relief, soleil), "mnt": relief_ruissellement(mnh, mns, bati, veg)}
     if not feats:
-        return pd.DataFrame(), car
+        return sortie
 
     polys = [polygone(f["g"]) for f in feats]
     centres = np.array([[p.centroid.x, p.centroid.y] if not p.is_empty else [np.nan, np.nan] for p in polys])
     x0c, y0c = i * COTE, j * COTE
     ici = (centres[:, 0] >= x0c) & (centres[:, 0] < x0c + COTE) & (centres[:, 1] >= y0c) & (centres[:, 1] < y0c + COTE)
     if not ici.any():
-        return pd.DataFrame(), car
+        return sortie
     nb = len(feats)
     hz = np.nan_to_num(mnh, nan=0.0)
     toit = bati & (hz >= H_TOIT_MIN)
@@ -442,22 +673,45 @@ def traiter(i: int, j: int, relief: dict, soleil: dict, modele_veg: dict | None 
     local[1:][garde] = np.arange(garde.sum())
     sel = toit & (local[ident] >= 0)
     lignes, colonnes = np.nonzero(sel)
-    irr = np.full(nb, np.nan)
-    fav_px, e_fav, ciel_moy = np.zeros(nb), np.zeros(nb), np.full(nb, np.nan)
+    irr, irr_h = np.full(nb, np.nan), np.full(nb, np.nan)
+    fav_px, fav_m2, e_fav, ciel_moy = np.zeros(nb), np.zeros(nb), np.zeros(nb), np.full(nb, np.nan)
+    fav_px_h, e_fav_h, pente_med, part_incline, part_sud = np.zeros(nb), np.zeros(nb), np.full(nb, np.nan), np.full(nb, np.nan), np.full(nb, np.nan)
+    pixels_sud = []
     if len(lignes):
         loin = horizon_lointain(relief["z"], relief["x0"], relief["y1"], relief["res"], centres[garde, 0], centres[garde, 1],
                                 z_toit[garde].astype(np.float64), N_AZ, D_PROCHE, D_LOIN)
         b_loc = local[ident[lignes, colonnes]]
-        direct, ciel = soleil_toits(surface, lignes.astype(np.int64), colonnes.astype(np.int64), b_loc, loin, soleil["az"], soleil["el"],
-                                    soleil["w"], N_AZ, D_PROCHE, RES, DZ_TOIT)
-        annuel = direct / 1000 + ciel * soleil["diffus"] / 1000                 # kWh/m²/an, plan horizontal
+        pente, orient = pentes_toits(mns, toit, ident)
+        pp, oo = pente[lignes, colonnes], orient[lignes, colonnes]
+        direct, direct_h, ciel = soleil_toits(surface, lignes.astype(np.int64), colonnes.astype(np.int64), b_loc, loin, soleil["az"], soleil["el"],
+                                              soleil["wn"], pp, oo, N_AZ, D_PROCHE, RES, DZ_TOIT)
+        cb = np.cos(np.radians(pp))
+        # diffus isotrope : un pan incliné voit la part (1 + cos β) / 2 de son ciel
+        annuel = direct / 1000 + ciel * (1 + cb) / 2 * soleil["diffus"] / 1000      # kWh/m² de panneau posé sur le pan
+        annuel_h = direct_h / 1000 + ciel * soleil["diffus"] / 1000                 # kWh/m², plan horizontal (calcul précédent)
         ng = int(garde.sum())
         n_px = np.bincount(b_loc, minlength=ng)
-        bon = annuel >= SEUIL_TOIT
+        bon, bon_h = annuel >= SEUIL_TOIT, annuel_h >= SEUIL_TOIT
         irr[garde] = np.bincount(b_loc, weights=annuel, minlength=ng) / np.maximum(n_px, 1)
+        irr_h[garde] = np.bincount(b_loc, weights=annuel_h, minlength=ng) / np.maximum(n_px, 1)
         ciel_moy[garde] = np.bincount(b_loc, weights=ciel, minlength=ng) / np.maximum(n_px, 1)
         fav_px[garde] = np.bincount(b_loc[bon], minlength=ng)
-        e_fav[garde] = np.bincount(b_loc[bon], weights=annuel[bon], minlength=ng)
+        fav_m2[garde] = np.bincount(b_loc[bon], weights=(1 / cb)[bon], minlength=ng)
+        # un pixel d'un mètre carré au sol porte 1 / cos β mètres carrés de pan incliné
+        e_fav[garde] = np.bincount(b_loc[bon], weights=(annuel / cb)[bon], minlength=ng)
+        fav_px_h[garde] = np.bincount(b_loc[bon_h], minlength=ng)
+        e_fav_h[garde] = np.bincount(b_loc[bon_h], weights=annuel_h[bon_h], minlength=ng)
+        incl = pp > 0
+        part_incline[garde] = np.bincount(b_loc[incl], minlength=ng) / np.maximum(n_px, 1)
+        sud = incl & (np.abs(((oo - 180 + 180) % 360) - 180) <= 22.5)
+        part_sud[garde] = np.bincount(b_loc[sud], minlength=ng) / np.maximum(n_px, 1)
+        pente_med[garde] = np.bincount(b_loc, weights=pp, minlength=ng) / np.maximum(n_px, 1)
+        # contrôle PVGIS : pans dégagés de 25 à 35°, orientés sud (± 15°), est ou ouest
+        for nom, axe in (("sud", 180), ("est", 90), ("ouest", 270)):
+            m = (pp >= 25) & (pp <= 35) & (np.abs(((oo - axe + 180) % 360) - 180) <= 15) & (ciel >= 0.95)
+            if m.any():
+                pixels_sud.append(pd.DataFrame({"orientation": nom, "annuel": annuel[m], "ciel": ciel[m], "pente": pp[m]}))
+    sortie["controle_pans"] = pd.concat(pixels_sud, ignore_index=True) if pixels_sud else pd.DataFrame()
 
     etabli = h_a >= H_ARBRE_ETABLI
     xy_arbres = np.c_[bbox[0] + RES * (c_a[etabli] + 0.5), bbox[3] - RES * (r_a[etabli] + 0.5)]
@@ -469,14 +723,16 @@ def traiter(i: int, j: int, relief: dict, soleil: dict, modele_veg: dict | None 
         "cleabs": p["cleabs"].to_numpy(), "tuile": f"{i}_{j}", "rang": idx, "x": centres[idx, 0].round(1), "y": centres[idx, 1].round(1),
         "aire": np.array([polys[k].area for k in idx]).round(1), "px": px[idx], "toit_px": toit_px[idx],
         "h_lidar": h_lidar[idx].round(2), "z_toit": z_toit[idx].round(1), "irr": irr[idx].round(1), "ciel": ciel_moy[idx].round(3),
-        "fav_px": fav_px[idx], "e_fav": e_fav[idx].round(0), "arbres25": n_arbres, "cle": cle_carreau(centres[idx, 0], centres[idx, 1]),
+        "fav_px": fav_px[idx], "fav_m2": fav_m2[idx].round(1), "e_fav": e_fav[idx].round(0), "irr_h": irr_h[idx].round(1), "fav_px_h": fav_px_h[idx], "e_fav_h": e_fav_h[idx].round(0),
+        "pente": pente_med[idx].round(1), "part_incline": part_incline[idx].round(3), "part_sud": part_sud[idx].round(3), "arbres25": n_arbres, "cle": cle_carreau(centres[idx, 0], centres[idx, 1]),
         "usage_1": texte(p, "usage_1").to_numpy(), "usage_2": texte(p, "usage_2").to_numpy(), "nature": texte(p, "nature").to_numpy(),
         "leger": texte(p, "construction_legere").to_numpy(), "etat": texte(p, "etat_de_l_objet").to_numpy(),
         "logements": num(p, "nombre_de_logements").to_numpy(), "etages": num(p, "nombre_d_etages").to_numpy(),
         "hauteur_bdtopo": num(p, "hauteur").to_numpy(),
         "annee": pd.to_numeric(texte(p, "date_d_apparition").astype(str).str[:4], errors="coerce").to_numpy(),
         "toiture": texte(p, "materiaux_de_la_toiture").astype(str).to_numpy()})
-    return bat, car
+    sortie["bat"] = bat
+    return sortie
 
 
 def charger_relief() -> dict:
@@ -495,8 +751,13 @@ def main() -> None:
     print("végétation sur l'orthophoto infrarouge :", json.dumps(calage), flush=True)
     t0, nb_bat, nb_toit = time.time(), 0, 0
     for k, (i, j) in enumerate(liste, 1):
-        bat, car = traiter(i, j, relief, soleil, calage)
+        r = traiter(i, j, relief, soleil, calage)
+        bat, car = r["bat"], r["car"]
         car.assign(tuile=f"{i}_{j}").to_parquet(PRODUITS / f"{i}_{j}_car.parquet", index=False)
+        for nom in ("voitures", "parkings", "ombre", "controle_pans"):
+            if nom in r and len(r[nom]):
+                r[nom].assign(tuile=f"{i}_{j}").to_parquet(PRODUITS / f"{i}_{j}_{nom}.parquet", index=False)
+        np.savez_compressed(PRODUITS / f"{i}_{j}_mnt.npz", **r["mnt"])
         if len(bat):
             bat.to_parquet(PRODUITS / f"{i}_{j}_bat.parquet", index=False)
             nb_bat += len(bat)

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marseille : cinq usages du LiDAR pour le territoire</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --accent:#0f766e; --chaud:#c2410c; --bleu:#2457c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1240px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; } h3 { font-size:14px; margin:14px 0 6px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:960px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  @media (max-width:900px) { .kpis { grid-template-columns:1fr 1fr; } }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .g3 { display:grid; grid-template-columns:1.25fr 1fr; gap:18px; }
+  @media (max-width:900px) { .grille, .g3 { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; border-color:var(--texte); }
+  .outils select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--ligne); border-radius:8px; background:#fff; max-width:100%; }
+  .outils .sep { width:1px; height:22px; background:var(--ligne); margin:0 4px; } .outils label { font-size:13px; color:var(--doux); margin:0; display:inline-flex; gap:6px; align-items:center; }
+  #carte { height:680px; border-radius:8px; border:1px solid var(--ligne); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:12px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:8px; min-height:18px; }
+  .legende i { display:inline-block; width:18px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  label { display:block; font-size:13px; color:var(--doux); margin:8px 0 2px; } label b { color:var(--texte); }
+  input[type=range] { width:100%; }
+  svg text { font-size:11px; fill:var(--doux); }
+  .res { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  .res div { background:var(--fond); border-radius:8px; padding:8px 10px; } .res b { font-size:19px; font-variant-numeric:tabular-nums; }
+  .pastille { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .coches { display:flex; flex-wrap:wrap; gap:4px 14px; margin:4px 0 6px; } .coches label { display:inline-flex; gap:5px; align-items:center; margin:0; color:var(--texte); }
+  .barre { height:10px; border-radius:3px; background:var(--accent); opacity:.85; }
+  #controles td:first-child { width:56%; } #controles td.n { white-space:normal; }
+  #superposition td:first-child { width:30%; } #t_eff td.n { width:90px; }
+  a { color:var(--bleu); }
+  .maplibregl-popup-content { font-size:13px; line-height:1.45; max-width:300px; }
+  .deck-tooltip { font:13px/1.4 system-ui, sans-serif !important; background:#fff !important; color:var(--texte) !important; border:1px solid var(--ligne); border-radius:8px; padding:8px 10px !important; box-shadow:0 2px 10px rgba(0,0,0,.12); }
+</style>
+<style>
+  .onglets a { margin-right:14px; font-size:14px; }
+  .module h2 small { color:var(--doux); font-weight:400; font-size:13px; }
+  .chiffres { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:6px 0 10px; }
+  @media (max-width:900px) { .chiffres { grid-template-columns:1fr 1fr; } }
+  .chiffres div { background:var(--fond); border-radius:8px; padding:8px 10px; } .chiffres b { font-size:19px; display:block; font-variant-numeric:tabular-nums; }
+  .chiffres span { font-size:12.5px; color:var(--doux); }
+</style>
+</head>
+<body>
+<main>
+  <p class="onglets"><a href="./">← Jumeau de la ville</a><a href="#feu">Débroussaillement</a><a href="#parkings">Parkings</a><a href="#toits">Toits</a><a href="#ombre">Ombre des rues</a><a href="#eau">Ruissellement</a><a href="#sols">Artificialisation</a><a href="#plan">Plan d'actions</a></p>
+  <h1>Marseille : cinq usages du LiDAR pour le territoire</h1>
+  <p class="sous">Le LiDAR HD de l'IGN mesure la hauteur de tout ce qui couvre le sol, et ses échos traversent le feuillage. Chaque volet ci-dessous répond à une obligation légale ou à un risque que les communes doivent gérer, avec ce qu'une photographie aérienne ne peut pas voir. Chaque résultat est confronté à une source indépendante quand elle existe ; sinon, la limite est dite.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils" id="vues"></div>
+    <div class="outils"><select id="sel"></select><span class="sep"></span><span id="fonds"></span></div>
+    <div id="carte"></div>
+    <div class="legende" id="legende"></div>
+    <p class="note" id="note_carte"></p>
+  </section>
+
+  <section class="bloc module" id="feu">
+    <h2>1. Débroussaillement obligatoire <small>arrêté préfectoral des Bouches-du-Rhône du 15 octobre 2025</small></h2>
+    <div class="chiffres" id="c_feu"></div>
+    <div class="grille"><div><table id="t_feu"></table></div><div><table id="t_feu_classes"></table></div></div>
+    <p class="note" id="n_feu"></p>
+  </section>
+
+  <section class="bloc module" id="parkings">
+    <h2>2. Parkings de surface et loi APER <small>ombrières solaires sur la moitié des parcs de plus de 1 500 m²</small></h2>
+    <div class="chiffres" id="c_park"></div>
+    <table id="t_park"></table>
+    <p class="note" id="n_park"></p>
+  </section>
+
+  <div class="grille">
+    <section class="bloc module" id="toits">
+      <h2>3. Toits inclinés <small>la pente réelle de chaque pan</small></h2>
+      <div class="chiffres" id="c_toits" style="grid-template-columns:1fr 1fr"></div>
+      <table id="t_toits"></table>
+      <p class="note" id="n_toits"></p>
+    </section>
+    <section class="bloc module" id="ombre">
+      <h2>4. Ombre des rues <small>21 juillet, à hauteur de tête</small></h2>
+      <div class="chiffres" id="c_ombre" style="grid-template-columns:1fr 1fr"></div>
+      <svg id="g_ombre" viewBox="0 0 560 220" width="100%"></svg>
+      <p class="note" id="n_ombre"></p>
+    </section>
+  </div>
+
+  <div class="grille">
+    <section class="bloc module" id="eau">
+      <h2>5a. Ruissellement <small>relief LiDAR à 5 m, bâtiments en obstacle</small></h2>
+      <div class="chiffres" id="c_eau" style="grid-template-columns:1fr 1fr"></div>
+      <table id="t_eau"></table>
+      <p class="note" id="n_eau"></p>
+    </section>
+    <section class="bloc module" id="sols">
+      <h2>5b. Artificialisation <small>2017 à 2023</small></h2>
+      <div class="chiffres" id="c_sols" style="grid-template-columns:1fr 1fr"></div>
+      <svg id="g_sols" viewBox="0 0 560 200" width="100%"></svg>
+      <p class="note" id="n_sols"></p>
+    </section>
+  </div>
+
+  <section class="bloc module" id="plan">
+    <h2>Plan d'actions par carreau <small>quatre leviers, pondérations tirées au hasard</small></h2>
+    <div class="chiffres" id="c_plan"></div>
+    <div class="grille"><div><table id="t_arr"></table></div><div><p class="note" id="n_plan"></p></div></div>
+  </section>
+</main>
+<script>
+let D, C, carte, surcouche, vue = "plan", fond = "plan", attr = "priorite";
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "–" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || isNaN(v) ? "–" : fmt(100 * v, d) + " %";
+const arr100 = v => Math.round(v / 100) * 100;
+const VERTS = ["#f3efe2", "#d9ead3", "#a8d5a2", "#6db56d", "#2f7d4a", "#14532d"], ROUGES = ["#fff5eb", "#fdd0a2", "#fdae6b", "#f16913", "#d94801", "#8c2d04"];
+const BLEUS = ["#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"], VIOLETS = ["#f2f0f7", "#dadaeb", "#bcbddc", "#9e9ac8", "#756bb1", "#54278f"];
+const LEVIERS = { ombre: ["Ombrager les rues", "#d94801"], parkings: ["Parkings : ombrières ou arbres", "#7c3aed"], eau: ["Gérer le ruissellement", "#2563eb"], feu: ["Débroussailler", "#15803d"], aucun: ["Aucun levier marqué", "#d1d5db"] };
+const CAR = {
+  priorite: { nom: "Priorité d'action", f: v => fmt(v, 2), c: ROUGES, q: true, note: "Moyenne des quatre leviers (rangs). Les carreaux sûrs restent dans les 10 % prioritaires pour au moins 80 % des pondérations tirées." },
+  p_top10: { nom: "Probabilité d'être dans les 10 % prioritaires", f: v => pct(v), c: ROUGES, pas: [0.05, 0.2, 0.5, 0.8, 0.95], note: "Part des 2 000 pondérations tirées au hasard pour lesquelles le carreau est dans les 10 % prioritaires." },
+  levier: { nom: "Levier dominant", cat: true, note: "Le levier le plus fort du carreau." },
+  ombre_15h: { nom: "Rues à l'ombre à 15 h", f: v => pct(v), c: BLEUS, pas: [0.1, 0.2, 0.3, 0.45, 0.6], note: "Part des rues, places et cours à l'ombre à 15 h le 21 juillet (bâtiments, arbres et relief)." },
+  ombre_arbres_15h: { nom: "Ombre donnée par les arbres à 15 h", f: v => pct(v), c: VERTS, pas: [0.02, 0.05, 0.1, 0.2, 0.3] },
+  old_part: { nom: "Bande des 50 m non conforme", f: v => pct(v), c: ROUGES, pas: [0.05, 0.1, 0.25, 0.4, 0.6], note: "Part de la bande de 50 m autour des constructions du zonage où le nuage de points voit ce que l'arrêté demande de supprimer." },
+  ruis_hab_axe: { nom: "Habitants sur un axe d'écoulement", f: v => fmt(v), c: BLEUS, q: true },
+  aper_m2: { nom: "Parkings soumis à la loi APER", f: v => fmt(v) + " m²", c: VIOLETS, q: true },
+  artif_nouveau_m2: { nom: "Nouveau bâti depuis 2017", f: v => fmt(v) + " m²", c: ROUGES, q: true },
+  temperature: { nom: "Température de surface", f: v => (v > 0 ? "+" : "") + fmt(v, 1) + " °C", c: ["#2b6cb0", "#93c5fd", "#fef3c7", "#fdba74", "#f97316", "#c2410c", "#7c2d12"], pas: [-2, -1, 0, 1, 2, 3] },
+};
+const classe = (pas, v) => { let i = 0; while (i < pas.length && v >= pas[i]) i++; return i; };
+function quantiles(a, n) { const s = a.filter(v => v != null && !isNaN(v) && v > 0).sort((x, y) => x - y); return Array.from({ length: n - 1 }, (_, k) => s[Math.floor((k + 1) * s.length / n)]).filter((v, i, t) => i === 0 || v > t[i - 1]); }
+function couleur(i) {
+  const e = CAR[attr], v = C[attr][i];
+  if (e.cat) { const c = (LEVIERS[v] || LEVIERS.aucun)[1]; return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 200]; }
+  if (v == null || isNaN(v)) return [0, 0, 0, 0];
+  if (!e.bornes) e.bornes = e.pas || quantiles(C[attr], e.c.length);
+  const h = e.c[Math.min(classe(e.bornes, v), e.c.length - 1)];
+  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), v === 0 && e.q ? 40 : 205];
+}
+const coin = 0.00125;
+function polys() { return C.lon.map((lo, i) => ({ i, p: [[lo - coin * 1.37, C.lat[i] - coin], [lo + coin * 1.37, C.lat[i] - coin], [lo + coin * 1.37, C.lat[i] + coin], [lo - coin * 1.37, C.lat[i] + coin]] })); }
+let POLYS;
+function majCarte() {
+  if (!carte || !carte.getLayer("parkings")) return;
+  const vis = (id, ok) => carte.getLayer(id) && carte.setLayoutProperty(id, "visibility", ok ? "visible" : "none");
+  vis("parkings", vue === "parkings"); vis("parkings-ligne", vue === "parkings"); vis("axes", vue === "eau"); vis("cuvettes", vue === "eau");
+  vis("plan", fond === "plan"); vis("photo", fond === "photo");
+  POLYS = POLYS || polys();
+  surcouche.setProps({ layers: vue === "plan" ? [new deck.PolygonLayer({ id: "car-" + attr, data: POLYS, getPolygon: d => d.p, getFillColor: d => couleur(d.i), stroked: false, pickable: true, updateTriggers: { getFillColor: attr } })] : [] });
+  const e = CAR[attr], lg = document.getElementById("legende");
+  if (vue === "plan") lg.innerHTML = e.cat ? Object.values(LEVIERS).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("") : (e.bornes || []).length ? e.c.map((c, k) => `<span><i style="background:${c}"></i>${k === 0 ? "< " + e.f(e.bornes[0]) : k > e.bornes.length - 1 ? "≥ " + e.f(e.bornes[e.bornes.length - 1]) : e.f(e.bornes[k - 1])}</span>`).join("") : "";
+  else if (vue === "parkings") lg.innerHTML = `<span><i style="background:#7c3aed"></i>plus de 10 000 m²</span><span><i style="background:#a78bfa"></i>1 500 à 10 000 m²</span><span><i style="background:#16a34a"></i>exempté : ombragé par des arbres sur la moitié</span><span><i style="background:#d1d5db"></i>moins de 1 500 m²</span>`;
+  else lg.innerHTML = `<span><i style="background:#2563eb"></i>axe d'écoulement (épaisseur : surface drainée)</span><span><i style="background:#f59e0b"></i>cuvette du relief (30 cm et plus)</span>`;
+  document.getElementById("note_carte").textContent = vue === "plan" ? (e.note || "") : vue === "parkings" ? "Parkings de surface d'OpenStreetMap. Cliquez sur un parking : surface, arbres, véhicules garés le jour du vol LiDAR, soleil à hauteur d'ombrière, production des ombrières." : "Axes drainant au moins 20 ha sur le relief LiDAR à 5 m, bâtiments en obstacle : l'eau d'un orage suit les rues. Cuvettes du relief naturel d'au moins 30 cm et 500 m².";
+}
+function carteInit() {
+  maplibregl.addProtocol("pmtiles", new pmtiles.Protocol().tile);
+  const ign = (c, f) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${c}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${f}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+  carte = new maplibregl.Map({ container: "carte", center: [5.40, 43.30], zoom: 11.3, attributionControl: { compact: true },
+    style: { version: 8, sources: { plan: { type: "raster", tileSize: 256, tiles: [ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png")], attribution: "© IGN · © OpenStreetMap · Insee" },
+      photo: { type: "raster", tileSize: 256, tiles: [ign("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg")], attribution: "© IGN" } },
+      layers: [{ id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.8, "raster-opacity": 0.85 } }, { id: "photo", type: "raster", source: "photo", layout: { visibility: "none" } }] } });
+  carte.addControl(new maplibregl.NavigationControl());
+  surcouche = new deck.MapboxOverlay({ interleaved: false, layers: [], getTooltip: ({ object }) => object && { html: `<b>${CAR[attr].nom}</b><br>${CAR[attr].cat ? (LEVIERS[C[attr][object.i]] || LEVIERS.aucun)[0] : CAR[attr].f(C[attr][object.i])}<br>${fmt(C.ind[object.i])} habitants` } });
+  carte.addControl(surcouche);
+  let pret = false;
+  const demarrer = () => { if (pret) return; pret = true;
+    carte.addSource("t", { type: "vector", url: "pmtiles://" + new URL("territoires.pmtiles", location.href).href });
+    carte.addLayer({ id: "parkings", type: "fill", source: "t", "source-layer": "parkings", paint: { "fill-color": ["case", ["==", ["get", "e"], 1], "#16a34a", ["==", ["get", "k"], 2], "#7c3aed", ["==", ["get", "k"], 1], "#a78bfa", "#d1d5db"], "fill-opacity": 0.75 } });
+    carte.addLayer({ id: "parkings-ligne", type: "line", source: "t", "source-layer": "parkings", paint: { "line-color": "#3b0764", "line-width": 0.6 } });
+    carte.addLayer({ id: "cuvettes", type: "fill", source: "t", "source-layer": "cuvettes", paint: { "fill-color": "#f59e0b", "fill-opacity": 0.6 } });
+    carte.addLayer({ id: "axes", type: "line", source: "t", "source-layer": "axes", paint: { "line-color": "#2563eb", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["ln", ["max", ["get", "a"], 1]], 3, 0.8, 9, 5] } });
+    carte.on("click", "parkings", e => { const p = e.features[0].properties;
+      new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>${p.n && p.n !== "null" ? p.n : "Parking"}</b><br>${fmt(+p.a)} m² · ${["moins de 1 500 m²", "soumis à la loi APER", "soumis, plus de 10 000 m²"][+p.k]}${+p.e ? " (exempté : arbres)" : ""}<br>Arbres : ${fmt(+p.t)} % · véhicules vus : ${fmt(+p.v)}${p.c && p.c !== "null" ? " pour " + fmt(+p.c) + " places déclarées" : ""}<br>Soleil à 3 m : ${fmt(+p.s)} kWh/m² par an${+p.m ? "<br>Ombrières : " + fmt(+p.m) + " MWh par an" : ""}`).addTo(carte); });
+    majCarte(); };
+  carte.once("style.load", demarrer);
+  if (carte.style && carte.style._loaded) demarrer();
+}
+function tableau(id, entetes, lignes) { document.getElementById(id).innerHTML = (entetes ? "<tr>" + entetes.map((h, k) => `<th${k ? " class='n'" : ""}>${h}</th>`).join("") + "</tr>" : "") + lignes.map(l => "<tr>" + l.map((v, k) => `<td${k ? " class='n'" : ""}>${v}</td>`).join("") + "</tr>").join(""); }
+function chiffres(id, liste) { document.getElementById(id).innerHTML = liste.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(""); }
+function remplir() {
+  const F = D.debroussaillement, P = D.parkings, T = D.toits_inclines, O = D.ombre_rues, R = D.ruissellement, A = D.artificialisation, L = D.plan;
+  document.getElementById("kpis").innerHTML = [
+    [F.disponible ? fmt(F.par_classe.prioritaire.batiments) : "–", `constructions où le LiDAR voit le plus de végétation à supprimer dans les 50 m (sur ${F.disponible ? fmt(F.batiments) : "–"} du zonage)`],
+    [P.disponible ? fmt(P.ombrieres_mwc) + " MWc" : "–", `d'ombrières sur la moitié des ${P.disponible ? fmt(P.obliges) : "–"} parkings soumis à la loi APER`],
+    [O.disponible ? pct(O.ombre_15h) : "–", `des rues à l'ombre à 15 h un jour de juillet, dont ${O.disponible ? pct(O.part_ombre_des_arbres) : "–"} grâce aux arbres`],
+    [R.disponible ? fmt(arr100(R.habitants_sur_axe)) : "–", `habitants dans des bâtiments au bord d'un axe d'écoulement drainant 10 ha`],
+    [A.disponible ? fmt(A.nouveau_bati_ha) + " ha" : "–", `devenus bâtis de ${A.disponible ? A.annees.join(" à ") : ""} selon Sentinel-2${A.cerema && A.cerema.consommation_ha_periode != null ? " ; " + fmt(A.cerema.consommation_ha_periode) + " ha d'espaces consommés selon le Cerema" : ""}`],
+    [L ? fmt(L.carreaux_surs) : "–", `carreaux prioritaires quelle que soit la pondération des leviers (sur ${L ? fmt(L.carreaux) : "–"})`]
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  if (F.disponible) {
+    chiffres("c_feu", [[fmt(F.batiments), "constructions dans le zonage"], [fmt(F.bande_ha) + " ha", "de bande de 50 m mesurée"], [pct(F.part_non_conforme), "de la bande avec de la végétation à supprimer"], [fmt(F.surplomb_batiments), "toits surplombés par des branches"]]);
+    tableau("t_feu", ["Motif (article de l'arrêté)", "Surface"], [["Broussailles et branches basses sous les arbres (3.1 b1, c1)", fmt(F.motifs_ha.sous_couvert, 1) + " ha"], ["Broussailles à moins de 3 m d'un bâtiment ou d'un houppier (3.1 b2)", fmt(F.motifs_ha.hors_couvert, 1) + " ha"], ["Houppiers à moins de 3 m d'un bâtiment (3.1 c1)", fmt(F.motifs_ha.houppier_proche, 1) + " ha"], ["Houppiers non séparés de 3 m (3.1 c1)", fmt(F.motifs_ha.continu, 1) + " ha"]]);
+    tableau("t_feu_classes", ["Classe (part de la bande à reprendre)", "Constructions", "Habitants"], [["conforme probable (moins de 5 %)", "conforme probable"], ["à vérifier (5 à 25 %)", "à vérifier"], ["prioritaire (25 % et plus)", "prioritaire"]].map(([l, k]) => [l, fmt(F.par_classe[k].batiments), fmt(arr100(F.par_classe[k].habitants))]));
+    document.getElementById("n_feu").textContent = `Nuage de points LiDAR HD classé (${fmt(F.dalles)} dalle${F.dalles > 1 ? "s" : ""} d'un kilomètre, vols de ${(F.dates_vol || []).slice(0, 1).join("")} à ${(F.dates_vol || []).slice(-1).join("")}), confronté aux règles de l'arrêté dans les 50 m autour des constructions du zonage informatif de l'IGN ; pentes de plus de 40° exclues ; grands arbres de plus de 15 m sans végétation dessous exemptés. Contrôle : ${pct(F.controle_canopee.part_mnh_retrouvee_dans_le_nuage)} des houppiers du modèle de hauteur sont retrouvés dans le nuage de points. Un outil de ciblage des contrôles, pas une preuve : la végétation a pu être coupée depuis le vol, et le constat reste fait sur place. Les résultats sont publiés par carreau de 200 m, jamais maison par maison.`;
+  }
+  if (P.disponible) {
+    chiffres("c_park", [[fmt(P.parkings), "parkings de surface (" + fmt(P.surface_ha) + " ha)"], [fmt(P.obliges), "soumis à la loi APER, hors exemptés"], [fmt(P.ombrieres_gwh, 1) + " GWh", "par an sur les ombrières obligatoires"], [fmt(arr100(P.voitures)), "véhicules vus le jour du vol"]]);
+    const K = P.controle_capacite;
+    tableau("t_park", ["", "Parkings", "Surface", ""], [["Plus de 10 000 m² (échéance la plus proche)", fmt(P.aper["plus de 10 000 m²"].parkings), fmt(P.aper["plus de 10 000 m²"].surface_ha) + " ha", ""], ["1 500 à 10 000 m²", fmt(P.aper["1 500 à 10 000 m²"].parkings), fmt(P.aper["1 500 à 10 000 m²"].surface_ha) + " ha", ""], ["Exemptés : ombragés par des arbres sur la moitié", fmt(P.exemptes_arbres), "", ""], ["Contrôle : places estimées (25 m² par place) contre capacité déclarée", fmt(K.parkings), "corrélation " + fmt(K.correlation_places, 2), "rapport médian " + fmt(K.rapport_median_places, 2)], ["Contrôle : véhicules vus sous la capacité déclarée", "", pct(K.part_voitures_sous_capacite), "occupation médiane " + pct(K.occupation_mediane)]]);
+    document.getElementById("n_park").textContent = `Ombrières sur la moitié de chaque parc obligé, ${fmt(0.18, 2)} kWc par m², soleil calculé à 3 m de haut avec les ombres des bâtiments, des arbres et des collines (médiane ${fmt(P.soleil_median)} kWh/m² par an). Les véhicules sont des taches de 1,2 à 2,6 m de haut au LiDAR : une photographie du jour du vol, pas un taux d'occupation moyen. La surface retenue par la loi se calcule selon le décret du 13 novembre 2024 ; ici, l'emprise OpenStreetMap en donne l'ordre de grandeur.`;
+  }
+  if (T.disponible) {
+    chiffres("c_toits", [[pct(T.part_toits_inclines), "des surfaces de toit sont des pans inclinés"], [(T.ecart > 0 ? "+" : "") + pct(T.ecart, 1), "de production en suivant la pente réelle (" + fmt(T.gwh_incline) + " GWh)"]]);
+    tableau("t_toits", ["Pans dégagés de 25 à 35°", "Jumeau", "PVGIS 30°", "Écart"], Object.entries(T.controle_pvgis || {}).map(([k, v]) => [k, fmt(v.jumeau_median) + " kWh/m²", fmt(v.pvgis) + " kWh/m²", (v.ecart > 0 ? "+" : "") + pct(v.ecart, 1)]));
+    document.getElementById("n_toits").textContent = "Pente et orientation lues au mètre sur le modèle de surface ; soleil direct pondéré par l'angle d'incidence sur le pan, ciel diffus au prorata de la part de ciel vue. Les pans de moins de 8° sont plats. Le contrôle compare les pans entièrement dégagés au calcul de PVGIS pour un plan de 30° de même orientation.";
+  }
+  if (O.disponible) {
+    chiffres("c_ombre", [[pct(O.ombre_15h), "des rues à l'ombre à 15 h"], [fmt(O.heures_ombre, 1) + " h", "d'ombre par jour en moyenne, dont " + fmt(O.heures_ombre - O.heures_ombre_sans_arbres, 1) + " h grâce aux arbres"]]);
+    const Dc = D.deciles.filter(d => d.ombre_15h != null), W = 560, H = 220, g = 40, b = 30, x = k => g + (k - 0.5) * (W - g - 10) / 10, m = Math.max(...Dc.map(d => d.ombre_15h)) * 1.15, y = v => H - b - v / m * (H - b - 14);
+    document.getElementById("g_ombre").innerHTML = Dc.map(d => `<rect x="${x(d.decile) - 18}" y="${y(d.ombre_15h)}" width="36" height="${H - b - y(d.ombre_15h)}" fill="#93c5fd"/><rect x="${x(d.decile) - 18}" y="${y(d.ombre_arbres_15h)}" width="36" height="${H - b - y(d.ombre_arbres_15h)}" fill="#2f7d4a"/><text x="${x(d.decile)}" y="${H - b + 14}" text-anchor="middle">${d.decile}</text><text x="${x(d.decile)}" y="${y(d.ombre_15h) - 4}" text-anchor="middle">${pct(d.ombre_15h)}</text>`).join("") + `<text x="${(W + g) / 2}" y="${H - 2}" text-anchor="middle">dixièmes de niveau de vie des habitants (1 : le plus modeste) · vert : ombre des arbres</text>`;
+    document.getElementById("n_ombre").textContent = `Le 21 juillet de 10 h à 19 h, à 1,5 m du sol, sur ${fmt(O.rues_km2, 1)} km² de rues, places et cours ; ombre des bâtiments et des arbres lue sur le modèle de surface, puis recalculée sans les arbres. ${pct(O.part_ombre_des_arbres)} de l'ombre de 15 h vient des arbres.`;
+  }
+  if (R.disponible) {
+    chiffres("c_eau", [[fmt(R.axes_km) + " km", "d'axes drainant au moins 20 ha"], [fmt(R.batiments_en_cuvette), "bâtiments dans une cuvette (" + fmt(arr100(R.habitants_en_cuvette)) + " habitants)"]]);
+    const K = R.controle_bd_topo || {};
+    tableau("t_eau", ["Contrôle contre les cours d'eau de la BD TOPO", ""], [["Longueur de cours d'eau de référence", fmt(K.bd_topo_km) + " km"], ["Retrouvée à moins de 25 m d'un axe calculé (plus de 100 ha)", pct(K.rappel_25m)], ["… à moins de 50 m", pct(K.rappel_50m)], ["Axes calculés à moins de 25 m d'un cours d'eau", pct(K.precision_25m)]]);
+    document.getElementById("n_eau").textContent = `Relief du sol tiré du LiDAR (modèle de surface moins hauteurs), au pas de 5 m ; bâtiments rehaussés de 20 m pour que l'eau suive les rues ; dépressions comblées par inondation prioritaire, écoulement vers la plus forte pente. ${fmt(R.batiments_sur_axe)} bâtiments touchent un axe drainant au moins 10 ha. Un indicateur topographique, pas une simulation hydraulique : ni réseau d'égout, ni pluie.`;
+  }
+  if (A.disponible) {
+    const S = Object.entries(A.serie_part_batie), W = 560, H = 200, g = 44, b = 26, x = k => g + k * (W - g - 16) / (S.length - 1), vs = S.map(s => s[1]), lo = Math.min(...vs) * 0.98, hi = Math.max(...vs) * 1.02, y = v => H - b - (v - lo) / (hi - lo) * (H - b - 12);
+    document.getElementById("g_sols").innerHTML = `<polyline fill="none" stroke="#c2410c" stroke-width="2" points="${S.map((s, k) => x(k) + "," + y(s[1])).join(" ")}"/>` + S.map((s, k) => `<circle cx="${x(k)}" cy="${y(s[1])}" r="3.5" fill="#c2410c"/><text x="${x(k)}" y="${H - 8}" text-anchor="middle">${s[0]}</text><text x="${x(k)}" y="${y(s[1]) - 7}" text-anchor="middle">${pct(s[1], 1)}</text>`).join("");
+    chiffres("c_sols", [[fmt(A.nouveau_bati_ha) + " ha", "devenus bâtis (deux années de suite)"], [A.cerema && A.cerema.consommation_ha_periode != null ? fmt(A.cerema.consommation_ha_periode) + " ha" : "–", "consommés selon le Cerema, " + (A.cerema && A.cerema.periode ? A.cerema.periode.join("–") : "")]]);
+    document.getElementById("n_sols").textContent = `Part bâtie de la commune selon l'occupation du sol annuelle à 10 m tirée de Sentinel-2 (Impact Observatory). Contrôle : corrélation de ${fmt(A.correlation_lidar, 2)} avec le bâti et le sol minéral du LiDAR, par carreau. Le Cerema mesure, lui, la consommation d'espaces naturels, agricoles et forestiers par les fichiers fonciers : la référence légale du « zéro artificialisation nette ». Les deux mesures ne comptent pas la même chose.`;
+  }
+  if (L) {
+    chiffres("c_plan", [[fmt(L.carreaux_surs), "carreaux sûrs (dans les 10 % prioritaires pour 80 % des pondérations)"], [fmt(L.carreaux_top10), "carreaux dans les 10 % prioritaires (pondération égale)"], [pct(L.part_top10_robuste), "d'entre eux restent prioritaires pour la moitié des pondérations"], [fmt(arr100(L.habitants_top10 || 0)), "habitants dans ces carreaux"]]);
+    tableau("t_arr", ["", "Ombre à 15 h", "Constr. prioritaires (feu)", "Habitants exposés (eau)", "Parkings APER", "Carreaux prioritaires"], D.arrondissements.map(a => [a.n === 1 ? "1er" : a.n + "e", pct(a.ombre_15h), fmt(a.old_prioritaires), fmt(arr100(a.ruis_hab || 0)), fmt(a.aper_ha, 1) + " ha", fmt(a.top10)]));
+    document.getElementById("n_plan").textContent = "Chaque levier croise un besoin et ceux qui le subissent : chaleur, rues sans ombre et enfants ou personnes âgées pour l'ombre ; surface obligée par la loi APER et chaleur pour les parkings ; habitants sur un axe d'écoulement ou dans une cuvette et sols imperméables pour l'eau ; végétation à supprimer et habitants concernés pour le feu. La priorité est la moyenne des rangs ; 2 000 pondérations tirées au hasard (loi de Dirichlet) disent si elle dépend du choix des poids. Ce classement aide à cibler des diagnostics de terrain, il ne remplace pas la concertation.";
+  }
+}
+function init() {
+  const boutons = (id, liste, courant, action) => { const el = document.getElementById(id); el.innerHTML = liste.map(([k, n]) => `<button data-k="${k}" class="${k === courant ? "actif" : ""}">${n}</button>`).join(" ");
+    el.querySelectorAll("button").forEach(b => b.onclick = () => { el.querySelectorAll("button").forEach(x => x.classList.toggle("actif", x === b)); action(b.dataset.k); }); };
+  boutons("vues", [["plan", "Carreaux"], ["parkings", "Parkings et loi APER"], ["eau", "Ruissellement"]], vue, k => { vue = k; majCarte(); });
+  boutons("fonds", [["plan", "Plan"], ["photo", "Photo"]], fond, k => { fond = k; majCarte(); });
+  const dispo = Object.keys(CAR).filter(k => C[k] && C[k].some(v => v != null && v !== 0));
+  sel.innerHTML = dispo.map(k => `<option value="${k}">${CAR[k].nom}</option>`).join(""); sel.value = dispo.includes(attr) ? attr : dispo[0]; attr = sel.value;
+  sel.onchange = () => { attr = sel.value; vue = "plan"; document.querySelectorAll("#vues button").forEach(x => x.classList.toggle("actif", x.dataset.k === "plan")); majCarte(); };
+  remplir(); carteInit();
+}
+fetch("territoires.json").then(r => r.json()).then(d => { D = d; C = d.carreaux; init(); });
+</script>
+</body>
+</html>
