@@ -71,7 +71,12 @@ def dalles_utiles(bats: list) -> list[tuple[int, int]]:
 def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
     """Adresse de téléchargement de chaque dalle, lue dans le WFS de la Géoplateforme (le nom de la couche et de
     l'attribut varient : on prend la première valeur qui finit par .laz)."""
-    couches = [c for c in couches_wfs("NUAGES") if "LIDAR" in c.upper()] or couches_wfs("LIDARHD")
+    # nom publié par la Géoplateforme (data.gouv.fr), complété par ce que le service annonce
+    couches = ["IGNF_NUAGES-DE-POINTS-LIDAR-HD:dalle"]
+    try:
+        couches += [c for c in couches_wfs("LIDAR") if c not in couches and ("DALLE" in c.upper() or "NUAGE" in c.upper())]
+    except Exception as e:
+        print("capacités WFS illisibles :", type(e).__name__)
     print("couches WFS des nuages de points :", couches)
     out = {}
     for c in couches:
@@ -83,6 +88,8 @@ def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
             except Exception as e:
                 print("WFS :", c, type(e).__name__)
                 break
+            if fs and not out:
+                print("exemple de dalle :", {k: str(v)[:120] for k, v in fs[0]["properties"].items()})
             for ft in fs:
                 url = next((v for v in ft["properties"].values() if isinstance(v, str) and v.lower().split("?")[0].endswith(".laz")), None)
                 if not url:
