@@ -153,7 +153,7 @@ def main() -> None:
     # espaces verts
     parc = {"type": "Polygon", "coordinates": [[[892_900, 6_249_000], [893_050, 6_249_000], [893_050, 6_249_120], [892_900, 6_249_120], [892_900, 6_249_000]]]}
     bois = {"type": "Polygon", "coordinates": [[[893_500, 6_249_600], [893_900, 6_249_600], [893_900, 6_249_900], [893_500, 6_249_900], [893_500, 6_249_600]]]}
-    (D.SOURCES / "espaces_verts.json").write_text(json.dumps({"source": "synthèse", "date": "2026-01-01", "parcs": [parc], "nature": [bois]}))
+    (D.SOURCES / D.FICHIER_EV).write_text(json.dumps({"source": "synthèse", "date": "2026-01-01", "parcs": [parc], "nature": [bois]}))
 
     # emplois
     ne = 400

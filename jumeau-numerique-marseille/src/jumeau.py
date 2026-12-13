@@ -36,7 +36,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import shape
 
 from batiments import PRODUITS, SEUIL_TOIT
-from donnees import BATI, DATA, RASTERS, ROOT, SOURCES, VERS_L93, VERS_WGS, commune, vers_l93
+from donnees import BATI, DATA, FICHIER_EV, RASTERS, ROOT, SOURCES, VERS_L93, VERS_WGS, commune, vers_l93
 
 OUT, DOCS = ROOT / "outputs", ROOT / "docs"
 RACINE = ROOT.parent
@@ -136,7 +136,7 @@ def repartir_habitants(b: pd.DataFrame, c: pd.DataFrame) -> tuple[np.ndarray, di
 
 # ---------- 3. Espaces verts ----------
 def distance_espaces_verts(b: pd.DataFrame) -> tuple[np.ndarray, dict]:
-    f = SOURCES / "espaces_verts.json"
+    f = SOURCES / FICHIER_EV
     if not f.exists():
         return np.full(len(b), np.nan), {"source": None}
     j = json.loads(f.read_text())

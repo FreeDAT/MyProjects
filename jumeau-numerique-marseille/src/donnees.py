@@ -447,6 +447,9 @@ def gtfs() -> None:
     raise RuntimeError("GTFS RTM introuvable sur transport.data.gouv.fr")
 
 
+FICHIER_EV = "espaces_verts_terre.json"    # nom changé avec la définition : le cache des sources est alors ignoré
+
+
 def categorie_osm(t: dict) -> str | None:
     """« parc » (parc, jardin public), « nature » (bois, garrigue, réserve) ou rien, d'après les attributs d'OpenStreetMap."""
     if t.get("access") in ("private", "no", "customers") or t.get("garden:type") in ("residential", "private"):
@@ -456,7 +459,8 @@ def categorie_osm(t: dict) -> str | None:
         return None                                   # un jardin sans nom ni accès déclaré est le plus souvent privé
     if loisir in ("park", "garden") or sol in ("recreation_ground", "village_green"):
         return "parc"
-    if loisir == "nature_reserve" or sol == "forest" or naturel in ("wood", "scrub", "heath", "grassland"):
+    # pas les réserves ni les parcs nationaux : leur périmètre est réglementaire et celui des Calanques couvre surtout la mer
+    if sol == "forest" or naturel in ("wood", "scrub", "heath", "grassland"):
         return "nature"
     return None
 
@@ -464,7 +468,7 @@ def categorie_osm(t: dict) -> str | None:
 def osm_overpass(boite_wgs: tuple[float, float, float, float]) -> dict:
     lo0, la0, lo1, la1 = boite_wgs
     b = f"({la0:.4f},{lo0:.4f},{la1:.4f},{lo1:.4f})"
-    filtres = ['["leisure"~"^(park|garden|nature_reserve)$"]', '["landuse"~"^(forest|recreation_ground|village_green)$"]',
+    filtres = ['["leisure"~"^(park|garden)$"]', '["landuse"~"^(forest|recreation_ground|village_green)$"]',
                '["natural"~"^(wood|scrub|heath|grassland)$"]']
     requete = "[out:json][timeout:240];(" + "".join(f"way{q}{b};relation{q}{b};" for q in filtres) + ");out geom;"
     elements = None
@@ -541,7 +545,7 @@ def osm_extrait(boite_wgs: tuple[float, float, float, float]) -> dict:
 def espaces_verts() -> None:
     """Parcs et jardins publics, bois et espaces naturels d'OpenStreetMap, en Lambert-93.
     Les parcs et jardins comptent à partir de 0,5 ha, les espaces naturels (bois, garrigue) à partir de 5 ha d'un seul tenant."""
-    f = SOURCES / "espaces_verts.json"
+    f = SOURCES / FICHIER_EV
     if f.exists():
         return
     x0, y0, x1, y1 = boite_commune(1500.0)
