@@ -609,11 +609,11 @@ def exporter_tuiles(b: pd.DataFrame) -> dict:
                 n += 1
     DOCS.mkdir(exist_ok=True)
     cible, meta = DOCS / "batiments.pmtiles", DOCS / "batiments.json"
-    empreinte = sha.hexdigest()
+    empreinte = sha.hexdigest() + "-Z10-z15"           # les options de tippecanoe font partie de l'empreinte
     if cible.exists() and meta.exists() and json.loads(meta.read_text()).get("sha256") == empreinte:
         print("tuiles vectorielles inchangées")
         return json.loads(meta.read_text())
-    subprocess.run(["tippecanoe", "-o", str(cible), "-l", "batiments", "-Z11", "-z15", "--drop-smallest-as-needed", "--simplify-only-low-zooms",
+    subprocess.run(["tippecanoe", "-o", str(cible), "-l", "batiments", "-Z10", "-z15", "--drop-smallest-as-needed", "--simplify-only-low-zooms",
                     "--no-tiny-polygon-reduction", "-f", "-P", "--no-progress-indicator", "-n", "Bâtiments de Marseille",
                     "-A", "IGN BD TOPO et LiDAR HD, Insee, Landsat", str(chemin)], check=True)
     info = {"sha256": empreinte, "batiments": n, "octets": cible.stat().st_size, "zoom_min": 11, "zoom_max": 15, "couche": "batiments"}

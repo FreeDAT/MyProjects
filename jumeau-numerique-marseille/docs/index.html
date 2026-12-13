@@ -250,24 +250,26 @@ function fondCarte() {
 }
 function carteInit() {
   maplibregl.addProtocol("pmtiles", new pmtiles.Protocol().tile);
-  carte = new maplibregl.Map({ container: "carte", style: fondCarte(), center: [5.39, 43.295], zoom: 11.4, pitch: 52, bearing: -18, maxPitch: 72, attributionControl: { compact: true } });
+  carte = new maplibregl.Map({ container: "carte", style: fondCarte(), center: [5.383, 43.293], zoom: 12.3, pitch: 55, bearing: -18, maxPitch: 72, attributionControl: { compact: true } });
   carte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
   carte.addControl(new maplibregl.ScaleControl({ unit: "metric" }));
   surcouche = new deck.MapboxOverlay({ interleaved: false, layers: [], getTooltip: infoCarreau });
   carte.addControl(surcouche);
-  carte.on("load", () => {
+  // « style.load » et non « load » : « load » attend toutes les tuiles du fond IGN, et une seule tuile lente bloquerait les bâtiments
+  let pret = false;
+  const demarrer = () => { if (pret) return; pret = true;
     carte.addSource("batiments", { type: "vector", url: "pmtiles://" + new URL("batiments.pmtiles", location.href).href });
     carte.addLayer({ id: "batiments", type: "fill-extrusion", source: "batiments", "source-layer": "batiments",
       paint: { "fill-extrusion-color": exprCouleur(attrBat), "fill-extrusion-height": ["coalesce", ["get", "h"], 3], "fill-extrusion-opacity": 0.92, "fill-extrusion-vertical-gradient": true } });
     carte.addSource("arrondissements", { type: "geojson", data: D.contours });
     carte.addLayer({ id: "arrondissements", type: "line", source: "arrondissements", paint: { "line-color": "#1d2433", "line-width": 1.3, "line-opacity": 0.55, "line-dasharray": [3, 2] } });
-    if (C.lon.length) { const b = C.lon.reduce((a, lo, i) => [[Math.min(a[0][0], lo), Math.min(a[0][1], C.lat[i])], [Math.max(a[1][0], lo), Math.max(a[1][1], C.lat[i])]], [[180, 90], [-180, -90]]);
-      carte.fitBounds(b, { padding: 30, duration: 0, pitch: 52, bearing: -18 }); }
     carte.on("click", "batiments", e => new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setHTML(ficheBatiment(e.features[0].properties)).addTo(carte));
     carte.on("mouseenter", "batiments", () => carte.getCanvas().style.cursor = "pointer");
     carte.on("mouseleave", "batiments", () => carte.getCanvas().style.cursor = "");
     majCarte();
-  });
+  };
+  carte.once("style.load", demarrer);
+  if (carte.style && carte.style._loaded) demarrer();
 }
 function majCarte() {
   if (!carte || !carte.getLayer("batiments")) return;
