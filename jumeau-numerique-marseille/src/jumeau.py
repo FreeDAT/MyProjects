@@ -452,8 +452,10 @@ def kpi_efficients(t: pd.DataFrame, colonnes: list[str], k_max: int = 10) -> dic
 # ---------------------------------------------------------------------------------------------------------------------
 # Modèle autologistique (Ising avec variables explicatives) : les carreaux les plus chauds
 # ---------------------------------------------------------------------------------------------------------------------
-VARIABLES_CHALEUR = {"canopee": "Canopée", "vegetation_basse": "Herbe et végétation basse", "mineral": "Sol minéral", "emprise": "Emprise bâtie",
-                     "hauteur_bati": "Hauteur du bâti"}
+# Les parts de surface du carreau somment à un : le sol minéral sert de référence et n'entre pas dans le modèle (sinon les
+# coefficients ne sont pas identifiables). Chaque effet se lit « à la place de la même surface de sol minéral ».
+VARIABLES_CHALEUR = {"canopee": "Canopée", "vegetation_basse": "Herbe et végétation basse", "emprise": "Emprise bâtie",
+                     "hauteur_bati": "Hauteur du bâti", "altitude": "Altitude"}
 
 
 def logit_irls(X: np.ndarray, y: np.ndarray, iterations: int = 50) -> tuple[np.ndarray, np.ndarray]:
@@ -721,6 +723,12 @@ def main() -> None:
     c["canopee"], c["emprise"], c["mineral"] = c["arbre"] / v, c["bati"] / v, c["mineral"] / v
     c["vegetation"] = (c["arbre"] + c["bas"] + c["herbe"]) / v
     c["vegetation_basse"] = (c["bas"] + c["herbe"]) / v
+    if (SOURCES / "relief.npz").exists():                       # altitude du centre du carreau, sur le relief à 50 m
+        from batiments import charger_relief
+        rel = charger_relief()
+        lig = ((rel["y1"] - c["y"].to_numpy()) / rel["res"]).astype(int).clip(0, rel["z"].shape[0] - 1)
+        col = ((c["x"].to_numpy() - rel["x0"]) / rel["res"]).astype(int).clip(0, rel["z"].shape[1] - 1)
+        c["altitude"] = rel["z"][lig, col]
     c["hauteur_bati"] = (c["h_bati"] / c["bati_haut"].where(c["bati_haut"] > 0)).fillna(0)
     c["arbres_m2_hab"] = c["arbre"] / c["ind"].where(c["ind"] > 0)
     c["densite"] = c["ind"] / (v / 10_000)
