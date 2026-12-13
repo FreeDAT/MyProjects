@@ -42,12 +42,16 @@ Open Medic de l'Assurance maladie, substance par substance de 2018 à 2025. Les 
 
 ## Jumeaux numériques
 
+### [Jumeau numérique de Marseille, ville entière](jumeau-numerique-marseille)
+Les 240 km² de la commune reconstruits à partir de **330 tuiles LiDAR HD**, puis superposés à neuf sources (BD TOPO, orthophoto infrarouge, Insee, Landsat, PVGIS, RTM, Sirene, OpenStreetMap, jumeau des crues) pour créer ce qu'aucune ne contient seule : habitants, soleil et arbres de chacun des **259 226 bâtiments**, occupation du sol au mètre en six classes, emplois accessibles en transports. Soleil validé contre le jumeau détaillé (r = 0,98) et PVGIS (−1,3 %). Deux **modèles d'Ising** : masque de végétation régularisé par coupe minimale, et modèle autologistique des carreaux chauds (bootstrap par échantillonneur de Gibbs). 7,8 % des habitants remplissent la règle 3-30-300 ; 10 indicateurs en reconstruisent 16 à 82 %.
+`LiDAR HD` `Numba` `Modèle d'Ising` `Coupe minimale` `Autologistique` `PMTiles` `MapLibre 3D` `deck.gl` · [Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-numerique-marseille/docs/)
+
 ### [Jumeau des crues de l'Huveaune](jumeau-crues-huveaune)
 La vallée de l'Huveaune, de Roquevaire à la mer, reconstruite à 3 m à partir du LiDAR HD de l'IGN (**9,6 millions de cellules**) et reliée en direct aux débits mesurés par Hub'Eau. Courbes de tarage synthétiques tirées du terrain, rugosité calée sur les cotes officielles de la crue centennale du PPRI : **76 cm d'écart médian, 71 % des points dans la zone simulée**. La crue centennale toucherait 8 700 bâtiments et 31 000 habitants. La carte 3D recalcule les hauteurs d'eau dans le navigateur pour n'importe quel débit, ou pour celui du moment.
 `LiDAR HD` `Hydraulique` `Hub'Eau temps réel` `MapLibre 3D` `Validation PPRI` · [Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-crues-huveaune/docs/)
 
 ### [Jumeau soleil et chaleur d'un quartier de Marseille](jumeau-soleil-chaleur-marseille)
-Saint-Mauront et la Belle de Mai reconstruits mètre par mètre (**2,6 millions de cellules LiDAR**), puis le soleil d'une année type rejoué heure par heure : ombres portées, énergie reçue par chaque toit (**65 GWh** solaires possibles par an), rues au soleil près de 6 heures par jour en juillet, que 600 arbres ne réduisent que de 20 minutes. Le calcul du soleil retrouve PVGIS à 1,8 % près.
+Le zoom détaillé du jumeau de la ville, et sa référence de validation. Saint-Mauront et la Belle de Mai reconstruits mètre par mètre (**2,6 millions de cellules LiDAR**), puis le soleil d'une année type rejoué heure par heure : ombres portées, énergie reçue par chaque toit (**65 GWh** solaires possibles par an), rues au soleil près de 6 heures par jour en juillet, que 600 arbres ne réduisent que de 20 minutes. Le calcul du soleil retrouve PVGIS à 1,8 % près.
 `LiDAR HD` `Numba` `Ombres portées` `PVGIS` `Landsat` `MapLibre 3D` · [Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-soleil-chaleur-marseille/docs/)
 
 ### [Jumeau du réseau TBM en temps réel](jumeau-transport-bordeaux)
