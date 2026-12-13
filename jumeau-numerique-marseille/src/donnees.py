@@ -7,6 +7,7 @@ Deux étapes, lancées séparément pour pouvoir les mettre en cache :
 
 Sources
 - IGN, LiDAR HD : modèle numérique de surface (toits et arbres compris) et de hauteur, au pas d'un mètre.
+- IGN, BD ORTHO infrarouge couleur : indice de végétation au mètre, pour séparer un arbre d'un mât, l'herbe du bitume.
 - IGN, BD TOPO : bâtiments (emprise, usage, logements, hauteur), arrondissements.
 - IGN, RGE ALTI : relief à 50 m jusqu'à 15 km autour de la ville, pour l'horizon lointain (collines).
 - Insee, Filosofi 2021 : habitants, âges et revenus au carreau de 200 m.
@@ -53,6 +54,8 @@ WFS = "https://data.geopf.fr/wfs/ows"
 COUCHE_MNH = "IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93"
 COUCHE_MNS = "IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93"
 COUCHE_RELIEF = "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"
+COUCHE_IRC = "ORTHOIMAGERY.ORTHOPHOTOS.IRC"       # orthophoto infrarouge couleur : proche infrarouge, rouge, vert
+INCONNU = -128                                   # indice de végétation absent (pas d'image)
 RES_RELIEF, MARGE_RELIEF = 50.0, 15_000.0
 URL_CARREAUX = "https://www.insee.fr/fr/statistiques/fichier/8735162/Filosofi2021_carreaux_200m_csv.zip"
 PVGIS = "https://re.jrc.ec.europa.eu/api/v5_3"
@@ -62,6 +65,7 @@ API_SIRENE = "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"
 API_SIRENE_GEO = "https://www.data.gouv.fr/api/1/datasets/61d5e2d372a52d9f9411ff88/"
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
             "https://overpass.private.coffee/api/interpreter"]
+URL_PBF = "https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur-latest.osm.pbf"
 ENTETES = {"User-Agent": "Mozilla/5.0 (projet data open source)"}
 VERS_L93 = Transformer.from_crs("EPSG:4326", "EPSG:2154", always_xy=True)
 VERS_WGS = Transformer.from_crs("EPSG:2154", "EPSG:4326", always_xy=True)
@@ -190,6 +194,33 @@ def image_wms(couche: str, bbox: tuple[float, float, float, float], largeur: int
     return z
 
 
+def indice_vegetation(img: np.ndarray) -> np.ndarray:
+    """Indice de végétation (NDVI × 100, sur 8 bits) d'une image infrarouge couleur : canal 1 proche infrarouge, canal 2 rouge.
+    Un pixel uniformément blanc ou noir n'a pas d'image : il vaut INCONNU."""
+    pir, rouge = img[..., 0].astype(np.float32), img[..., 1].astype(np.float32)
+    out = np.round(100 * (pir - rouge) / (pir + rouge + 1e-6)).astype(np.int8)
+    vide = (img.max(axis=2) == img.min(axis=2)) & ((img[..., 0] >= 254) | (img[..., 0] <= 1))
+    out[vide] = INCONNU
+    return out
+
+
+def image_irc(bbox: tuple[float, float, float, float], largeur: int, hauteur: int, essais: int = 4) -> np.ndarray:
+    from PIL import Image
+    r = obtenir(WMS, {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap", "LAYERS": COUCHE_IRC, "STYLES": "", "CRS": "EPSG:2154",
+                      "BBOX": ",".join(f"{v:.1f}" for v in bbox), "WIDTH": largeur, "HEIGHT": hauteur, "FORMAT": "image/jpeg"}, essais=essais)
+    if "image" not in r.headers.get("content-type", ""):
+        raise RuntimeError(f"réponse inattendue ({r.headers.get('content-type')}) : {r.content[:160]!r}")
+    return np.asarray(Image.open(io.BytesIO(r.content)).convert("RGB"))
+
+
+def lire_irc(i: int, j: int) -> np.ndarray | None:
+    f = RASTERS / f"{i}_{j}_irc.npz"
+    if not f.exists():
+        return None
+    with np.load(f) as z:
+        return z["ndvi"]
+
+
 def anneaux_plats(geom: dict) -> list[list[list[list[float]]]]:
     """Polygones d'une géométrie GeoJSON, en deux dimensions et au centimètre."""
     if not geom:
@@ -223,11 +254,21 @@ def lire_rasters(i: int, j: int) -> tuple[np.ndarray, np.ndarray | None]:
         return decoder(z["mnh"]), (decoder(z["mns"], 100.0) if "mns" in z.files else None)
 
 
-def telecharger_tuile(i: int, j: int) -> str:
-    fb, fr = BATI / f"{i}_{j}.json.gz", RASTERS / f"{i}_{j}.npz"
-    if fb.exists() and fr.exists():
-        return "cache"
+def telecharger_tuile(i: int, j: int, infrarouge: bool = True) -> str:
+    fb, fr, fi = BATI / f"{i}_{j}.json.gz", RASTERS / f"{i}_{j}.npz", RASTERS / f"{i}_{j}_irc.npz"
     bbox = boite_tuile(i, j)
+    msg_irc = ""
+    if infrarouge and not fi.exists():
+        try:
+            ndvi = indice_vegetation(image_irc(bbox, N, N))
+            tmp = RASTERS / f"{i}_{j}_irc.tmp.npz"
+            np.savez_compressed(tmp, ndvi=ndvi)
+            os.replace(tmp, fi)
+            msg_irc = f", infrarouge lu ({(ndvi == INCONNU).mean():.0%} sans image)"
+        except Exception as e:
+            msg_irc = f", infrarouge en échec ({type(e).__name__})"
+    if fb.exists() and fr.exists():
+        return "cache" + msg_irc
     if fb.exists():
         feats = lire_bati(i, j)
     else:
@@ -243,7 +284,7 @@ def telecharger_tuile(i: int, j: int) -> str:
     tmp = RASTERS / f"{i}_{j}.tmp.npz"
     np.savez_compressed(tmp, **champs)
     os.replace(tmp, fr)
-    return f"{len(feats)} bâtiments, {np.isnan(mnh).mean():.0%} sans hauteur{'' if feats else ', sans surface'}"
+    return f"{len(feats)} bâtiments, {np.isnan(mnh).mean():.0%} sans hauteur{'' if feats else ', sans surface'}" + msg_irc
 
 
 def etape_tuiles(fils: int = 6) -> None:
@@ -251,21 +292,31 @@ def etape_tuiles(fils: int = 6) -> None:
     BATI.mkdir(parents=True, exist_ok=True)
     liste = tuiles()
     print(f"{len(liste)} tuiles d'un kilomètre touchent la commune", flush=True)
+    # l'orthophoto infrarouge est d'abord essayée sur un petit carré : si la couche ne répond pas, on s'en passe
+    infrarouge = False
+    try:
+        x, y = VERS_L93.transform(CENTRE[1], CENTRE[0])
+        essai = image_irc((x - 300, y + 600, x + 300, y + 1200), 300, 300, essais=2)
+        ndvi = indice_vegetation(essai)
+        infrarouge = bool((ndvi != INCONNU).mean() > 0.5 and essai.std() > 5)
+        print(f"orthophoto infrarouge : moyennes des canaux {essai.reshape(-1, 3).mean(0).round(0).tolist()}, indice de végétation de "
+              f"{int(np.percentile(ndvi, 5))} à {int(np.percentile(ndvi, 95))} (5e au 95e centile) → {'utilisée' if infrarouge else 'écartée'}", flush=True)
+    except Exception as e:
+        print(f"orthophoto infrarouge indisponible ({type(e).__name__} : {str(e)[:120]})", flush=True)
     t0, echecs, faits = time.time(), [], 0
     with ThreadPoolExecutor(fils) as ex:
-        futurs = {ex.submit(telecharger_tuile, i, j): (i, j) for i, j in liste}
+        futurs = {ex.submit(telecharger_tuile, i, j, infrarouge): (i, j) for i, j in liste}
         for k, fu in enumerate(as_completed(futurs), 1):
             try:
                 msg = fu.result()
-                faits += msg != "cache"
+                faits += not msg.startswith("cache")
             except Exception as e:
                 echecs.append(list(futurs[fu]))
                 msg = f"échec : {e}"[:200]
             if k % 15 == 0 or msg.startswith("échec") or k == len(liste):
                 print(f"{k}/{len(liste)} {futurs[fu]} {msg} ({(time.time() - t0) / 60:.1f} min)", flush=True)
-    manifeste = sorted(f"{p.name} {p.stat().st_size}" for d in (RASTERS, BATI) for p in d.glob("*") if ".tmp" not in p.name)
-    (DATA / "manifeste_tuiles.txt").write_text("\n".join(manifeste))
-    (DATA / "tuiles.json").write_text(json.dumps({"tuiles": len(liste), "telechargees": faits, "echecs": echecs, "date": time.strftime("%Y-%m-%d")}))
+        (RASTERS / "tuiles.json").write_text(json.dumps({"tuiles": len(liste), "telechargees": faits, "echecs": echecs, "date": time.strftime("%Y-%m-%d"),
+                                                 "infrarouge": len(list(RASTERS.glob("*_irc.npz")))}))
     taille = sum(p.stat().st_size for d in (RASTERS, BATI) for p in d.glob("*")) / 1e6
     print(f"{len(liste) - len(echecs)} tuiles disponibles, {len(echecs)} en échec, {taille:.0f} Mo sur disque")
     if len(echecs) > 0.05 * len(liste):
@@ -396,44 +447,49 @@ def gtfs() -> None:
     raise RuntimeError("GTFS RTM introuvable sur transport.data.gouv.fr")
 
 
-def espaces_verts() -> None:
-    """Parcs et jardins publics, bois et espaces naturels d'OpenStreetMap, en Lambert-93.
-    Les parcs et jardins comptent à partir de 0,5 ha, les espaces naturels (bois, garrigue) à partir de 5 ha d'un seul tenant."""
-    f = SOURCES / "espaces_verts.json"
-    if f.exists():
-        return
-    x0, y0, x1, y1 = boite_commune(1500.0)
-    lo0, la0 = VERS_WGS.transform(x0, y0)
-    lo1, la1 = VERS_WGS.transform(x1, y1)
+def categorie_osm(t: dict) -> str | None:
+    """« parc » (parc, jardin public), « nature » (bois, garrigue, réserve) ou rien, d'après les attributs d'OpenStreetMap."""
+    if t.get("access") in ("private", "no", "customers") or t.get("garden:type") in ("residential", "private"):
+        return None
+    loisir, sol, naturel = t.get("leisure"), t.get("landuse"), t.get("natural")
+    if loisir == "garden" and not (t.get("name") or t.get("access") in ("yes", "public", "permissive")):
+        return None                                   # un jardin sans nom ni accès déclaré est le plus souvent privé
+    if loisir in ("park", "garden") or sol in ("recreation_ground", "village_green"):
+        return "parc"
+    if loisir == "nature_reserve" or sol == "forest" or naturel in ("wood", "scrub", "heath", "grassland"):
+        return "nature"
+    return None
+
+
+def osm_overpass(boite_wgs: tuple[float, float, float, float]) -> dict:
+    lo0, la0, lo1, la1 = boite_wgs
     b = f"({la0:.4f},{lo0:.4f},{la1:.4f},{lo1:.4f})"
     filtres = ['["leisure"~"^(park|garden|nature_reserve)$"]', '["landuse"~"^(forest|recreation_ground|village_green)$"]',
                '["natural"~"^(wood|scrub|heath|grassland)$"]']
     requete = "[out:json][timeout:240];(" + "".join(f"way{q}{b};relation{q}{b};" for q in filtres) + ");out geom;"
     elements = None
-    for url in OVERPASS * 2:
+    for url in OVERPASS:
         try:
-            r = requests.post(url, data={"data": requete}, timeout=300, headers=ENTETES)
-            if r.status_code == 200 and r.headers.get("content-type", "").startswith("application/json"):
+            r = requests.post(url, data={"data": requete}, timeout=300, headers={"User-Agent": "jumeau-numerique-marseille (github.com/FreeDAT/MyProjects)"})
+            if r.status_code == 200 and "json" in r.headers.get("content-type", ""):
                 elements = r.json()["elements"]
                 print(f"OpenStreetMap via {url.split('/')[2]} : {len(elements)} objets")
                 break
-            print("Overpass", r.status_code, url.split("/")[2], r.text[:100].replace("\n", " "))
+            print("Overpass", r.status_code, url.split("/")[2], re.sub(r"<[^>]+>|\s+", " ", r.text)[:260])
         except requests.RequestException as e:
             print("Overpass :", type(e).__name__, url.split("/")[2])
-        time.sleep(20)
+        time.sleep(10)
     if elements is None:
-        raise RuntimeError("OpenStreetMap injoignable")
+        raise RuntimeError("Overpass injoignable")
 
     def ligne(geo):
         return [VERS_L93.transform(p["lon"], p["lat"]) for p in geo]
 
-    parcs, nature = [], []
+    out = {"parc": [], "nature": []}
     for e in elements:
-        t = e.get("tags", {})
-        if t.get("access") in ("private", "no", "customers") or t.get("garden:type") in ("residential", "private"):
+        cat = categorie_osm(e.get("tags", {}))
+        if cat is None:
             continue
-        if t.get("leisure") == "garden" and not (t.get("name") or t.get("access") in ("yes", "public", "permissive")):
-            continue                              # un jardin sans nom ni accès déclaré est le plus souvent privé
         polys = []
         if e["type"] == "way" and len(e.get("geometry", [])) >= 4:
             pts = ligne(e["geometry"])
@@ -443,18 +499,68 @@ def espaces_verts() -> None:
             lignes = [LineString(ligne(m["geometry"])) for m in e.get("members", [])
                       if m.get("type") == "way" and m.get("role") != "inner" and len(m.get("geometry", [])) >= 2]
             polys = list(polygonize(unary_union(lignes))) if lignes else []
-        polys = [p.buffer(0) for p in polys if p.is_valid or p.buffer(0).area > 0]
-        (parcs if t.get("leisure") in ("park", "garden") or t.get("landuse") in ("recreation_ground", "village_green") else nature).extend(polys)
+        out[cat] += [p.buffer(0) for p in polys]
+    return out
 
-    def fusion(polys, seuil):
-        u = unary_union(polys) if polys else Polygon()
+
+def osm_extrait(boite_wgs: tuple[float, float, float, float]) -> dict:
+    """Même sélection, lue dans l'extrait régional d'OpenStreetMap (Geofabrik) quand Overpass ne répond pas."""
+    import osmium
+    import shapely.wkb
+    lo0, la0, lo1, la1 = boite_wgs
+    tmp = DATA / "tmp"
+    tmp.mkdir(exist_ok=True)
+    f = tmp / "region.osm.pbf"
+    telecharger(URL_PBF, f)
+    print(f"extrait OpenStreetMap : {f.stat().st_size / 1e6:.0f} Mo", flush=True)
+    fabrique = osmium.geom.WKBFactory()
+    out = {"parc": [], "nature": []}
+
+    class Lecteur(osmium.SimpleHandler):
+        def area(self, a):
+            t = a.tags
+            if not ("leisure" in t or "landuse" in t or "natural" in t):
+                return
+            cat = categorie_osm({x.k: x.v for x in t})
+            if cat is None:
+                return
+            try:
+                g = shapely.wkb.loads(fabrique.create_multipolygon(a), hex=True)
+            except Exception:
+                return
+            x0, y0, x1, y1 = g.bounds
+            if x1 < lo0 or x0 > lo1 or y1 < la0 or y0 > la1:
+                return
+            out[cat].append(vers_l93(g).buffer(0))
+
+    Lecteur().apply_file(str(f), locations=True, idx="flex_mem")
+    f.unlink()
+    return out
+
+
+def espaces_verts() -> None:
+    """Parcs et jardins publics, bois et espaces naturels d'OpenStreetMap, en Lambert-93.
+    Les parcs et jardins comptent à partir de 0,5 ha, les espaces naturels (bois, garrigue) à partir de 5 ha d'un seul tenant."""
+    f = SOURCES / "espaces_verts.json"
+    if f.exists():
+        return
+    x0, y0, x1, y1 = boite_commune(1500.0)
+    lo0, la0 = VERS_WGS.transform(x0, y0)
+    lo1, la1 = VERS_WGS.transform(x1, y1)
+    try:
+        polys, source = osm_overpass((lo0, la0, lo1, la1)), "OpenStreetMap (Overpass)"
+    except Exception as e:
+        print("Overpass :", str(e)[:120], "→ lecture de l'extrait régional")
+        polys, source = osm_extrait((lo0, la0, lo1, la1)), "OpenStreetMap (extrait Geofabrik)"
+
+    def fusion(liste, seuil):
+        u = unary_union([p for p in liste if not p.is_empty]) if liste else Polygon()
         return [g for g in (u.geoms if hasattr(u, "geoms") else [u]) if g.area >= seuil]
 
-    gp, gn = fusion(parcs, 5_000), fusion(nature, 50_000)
-    out = {"source": "OpenStreetMap (Overpass)", "date": time.strftime("%Y-%m-%d"),
-           "parcs": [mapping(g.simplify(1.0)) for g in gp], "nature": [mapping(g.simplify(2.0)) for g in gn]}
+    gp, gn = fusion(polys["parc"], 5_000), fusion(polys["nature"], 50_000)
+    out = {"source": source, "date": time.strftime("%Y-%m-%d"), "parcs": [mapping(g.simplify(1.0)) for g in gp], "nature": [mapping(g.simplify(2.0)) for g in gn]}
     f.write_text(json.dumps(out, separators=(",", ":")))
-    print(f"espaces verts : {len(gp)} parcs et jardins d'au moins 0,5 ha ({sum(g.area for g in gp) / 1e4:.0f} ha), "
+    print(f"espaces verts ({source}) : {len(gp)} parcs et jardins d'au moins 0,5 ha ({sum(g.area for g in gp) / 1e4:.0f} ha), "
           f"{len(gn)} espaces naturels d'au moins 5 ha ({sum(g.area for g in gn) / 1e6:.0f} km²)")
 
 

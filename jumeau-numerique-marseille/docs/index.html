@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumeau numérique de Marseille : la ville entière, bâtiment par bâtiment</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --accent:#0f766e; --chaud:#c2410c; --bleu:#2457c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1240px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; } h3 { font-size:14px; margin:14px 0 6px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:960px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  @media (max-width:900px) { .kpis { grid-template-columns:1fr 1fr; } }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .bloc { margin-bottom:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .g3 { display:grid; grid-template-columns:1.25fr 1fr; gap:18px; }
+  @media (max-width:900px) { .grille, .g3 { grid-template-columns:1fr; } }
+  .outils { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
+  .outils button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--ligne); background:#fff; border-radius:99px; cursor:pointer; }
+  .outils button.actif { background:var(--texte); color:#fff; border-color:var(--texte); }
+  .outils select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--ligne); border-radius:8px; background:#fff; max-width:100%; }
+  .outils .sep { width:1px; height:22px; background:var(--ligne); margin:0 4px; } .outils label { font-size:13px; color:var(--doux); margin:0; display:inline-flex; gap:6px; align-items:center; }
+  #carte { height:680px; border-radius:8px; border:1px solid var(--ligne); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:5px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .note { color:var(--doux); font-size:13px; }
+  .legende { display:flex; gap:12px; align-items:center; font-size:12px; color:var(--doux); flex-wrap:wrap; margin-top:8px; min-height:18px; }
+  .legende i { display:inline-block; width:18px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  label { display:block; font-size:13px; color:var(--doux); margin:8px 0 2px; } label b { color:var(--texte); }
+  input[type=range] { width:100%; }
+  svg text { font-size:11px; fill:var(--doux); }
+  .res { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  .res div { background:var(--fond); border-radius:8px; padding:8px 10px; } .res b { font-size:19px; font-variant-numeric:tabular-nums; }
+  .pastille { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .coches { display:flex; flex-wrap:wrap; gap:4px 14px; margin:4px 0 6px; } .coches label { display:inline-flex; gap:5px; align-items:center; margin:0; color:var(--texte); }
+  .barre { height:10px; border-radius:3px; background:var(--accent); opacity:.85; }
+  #controles td:first-child { width:56%; } #controles td.n { white-space:normal; }
+  #superposition td:first-child { width:30%; } #t_eff td.n { width:90px; }
+  a { color:var(--bleu); }
+  .maplibregl-popup-content { font-size:13px; line-height:1.45; max-width:300px; }
+  .deck-tooltip { font:13px/1.4 system-ui, sans-serif !important; background:#fff !important; color:var(--texte) !important; border:1px solid var(--ligne); border-radius:8px; padding:8px 10px !important; box-shadow:0 2px 10px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jumeau numérique de Marseille : la ville entière, bâtiment par bâtiment</h1>
+  <p class="sous" id="intro">Les 240 km² de la commune reconstruits à partir du LiDAR HD de l'IGN, puis superposés aux bâtiments de la BD TOPO, aux carreaux de l'Insee, aux images Landsat, aux horaires de la RTM et au répertoire Sirene. Chaque superposition crée une donnée qu'aucune source ne contient seule : les habitants de chaque bâtiment, le soleil reçu par chaque toit, les arbres visibles de chaque logement, les emplois accessibles depuis chaque quartier.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <div class="outils">
+      <span id="vues"></span><span class="sep"></span>
+      <select id="sel_bat" aria-label="Couleur des bâtiments"></select>
+      <select id="sel_car" aria-label="Couleur des carreaux" style="display:none"></select>
+      <span id="deux" style="display:none"><select id="sel_x" aria-label="Première variable"></select> × <select id="sel_y" aria-label="Deuxième variable"></select></span>
+      <span class="sep"></span><span id="fonds"></span>
+      <label><input type="checkbox" id="c_arr" checked> arrondissements</label>
+    </div>
+    <div id="carte"></div>
+    <div class="legende" id="legende"></div>
+    <p class="note" id="note_carte"></p>
+  </section>
+
+  <section class="bloc">
+    <h2>Ce que la superposition crée</h2>
+    <table id="superposition"></table>
+    <p class="note">Chaque ligne est une donnée nouvelle, absente de toutes les sources prises une à une. Elle naît du croisement de leurs supports : le mètre carré du LiDAR, le bâtiment de la BD TOPO, le carreau de 200 m de l'Insee, le pixel de 30 m de Landsat, l'arrêt de la RTM, l'adresse de Sirene.</p>
+  </section>
+
+  <section class="grille">
+    <div class="bloc">
+      <h2>La règle 3-30-300 : des arbres, de l'ombre, un parc</h2>
+      <svg id="g_regle" viewBox="0 0 560 330" width="100%"></svg>
+      <p class="note" id="note_regle"></p>
+    </div>
+    <div class="bloc">
+      <h2>Le soleil sur les toits : où poser les panneaux d'abord</h2>
+      <svg id="g_pareto" viewBox="0 0 560 250" width="100%"></svg>
+      <div class="coches" id="c_usages"></div>
+      <div class="grille" style="gap:4px 16px">
+        <label>Surface favorable minimale du toit : <b id="v_taille"></b><input type="range" id="c_taille" min="0" max="5" value="0"></label>
+        <label>Part des toits retenus réellement équipés : <b id="v_part"></b><input type="range" id="c_part" min="5" max="100" step="5" value="100"></label>
+      </div>
+      <div class="res" id="res_pv"></div>
+      <p class="note" id="note_pv"></p>
+    </div>
+  </section>
+
+  <section class="grille">
+    <div class="bloc">
+      <h2>Emplois accessibles en transports en commun</h2>
+      <svg id="g_emplois" viewBox="0 0 560 300" width="100%"></svg>
+      <p class="note" id="note_emplois"></p>
+    </div>
+    <div class="bloc">
+      <h2>Les ressources du cadre de vie selon le niveau de vie</h2>
+      <div class="outils"><select id="sel_dec" aria-label="Ressource"></select></div>
+      <svg id="g_deciles" viewBox="0 0 560 260" width="100%"></svg>
+      <p class="note" id="note_deciles"></p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>Des indicateurs efficients : peu nombreux, non redondants</h2>
+    <div class="g3">
+      <div>
+        <svg id="g_eff" viewBox="0 0 620 300" width="100%"></svg>
+        <p class="note" id="note_eff"></p>
+      </div>
+      <div><table id="t_eff"></table></div>
+    </div>
+  </section>
+
+  <section class="grille">
+    <div class="bloc">
+      <h2>Modèle d'Ising (1) : un masque de végétation sans bruit</h2>
+      <table id="t_ising_veg"></table>
+      <svg id="g_ising_veg" viewBox="0 0 560 170" width="100%"></svg>
+      <p class="note" id="note_ising_veg"></p>
+    </div>
+    <div class="bloc">
+      <h2>Modèle d'Ising (2) : pourquoi les carreaux chauds se regroupent</h2>
+      <svg id="g_ising_chaleur" viewBox="0 0 560 250" width="100%"></svg>
+      <p class="note" id="note_ising_chaleur"></p>
+    </div>
+  </section>
+
+  <section class="grille">
+    <div class="bloc"><h2>Par arrondissement</h2><div style="overflow-x:auto"><table id="arrondissements"></table></div></div>
+    <div class="bloc"><h2>Contrôles</h2><table id="controles"></table><p class="note" id="note_controles"></p></div>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note" id="methode"></p>
+  </section>
+</main>
+<script>
+let D, C, carte, surcouche, vue = "batiments", attrBat = "h", attrCar = "canopee_voisinage", biX = "temperature", biY = "fragiles", fond = "plan", POLYS = null;
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "–" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || isNaN(v) ? "–" : fmt(100 * v, d) + " %";
+const deg = (v, d = 1) => v == null || isNaN(v) ? "–" : (v > 0 ? "+" : "") + fmt(v, d) + " °C";
+const arrondi = (v, pas) => Math.round(v / pas) * pas;
+const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const VERTS = ["#f3efe2", "#d9ead3", "#a8d5a2", "#6db56d", "#2f7d4a", "#14532d"], CHAUDS = ["#2b6cb0", "#93c5fd", "#fef3c7", "#fdba74", "#f97316", "#c2410c", "#7c2d12"];
+const VIOLETS = ["#f2f0f7", "#dadaeb", "#bcbddc", "#9e9ac8", "#756bb1", "#54278f", "#3f007d"], BLEUS = ["#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"];
+const ORANGES = ["#fff7ec", "#fdd49e", "#fdbb84", "#fc8d59", "#e34a33", "#b30000"];
+const USAGES = { 0: ["Indifférencié", "#b8bec8"], 1: ["Résidentiel", "#4e79a7"], 2: ["Commerces et services", "#f28e2b"], 3: ["Industrie", "#9c755f"], 4: ["Annexes", "#d4d7dd"], 5: ["Autres", "#59a14f"] };
+// Bâtiments : attribut des tuiles vectorielles, bornes des classes, couleurs (une de plus que de bornes)
+const BAT = {
+  h: { nom: "Hauteur mesurée", pas: [6, 9, 12, 18, 25, 40], c: VIOLETS, f: v => fmt(v) + " m", note: "Hauteur moyenne du toit au-dessus du sol, mesurée par le LiDAR HD sur l'emprise de la BD TOPO." },
+  s: { nom: "Soleil reçu par le toit", pas: [800, 1000, 1100, 1300, 1500], c: ["#313695", "#4575b4", "#abd9e9", "#fee090", "#f46d43", "#a50026"], f: v => fmt(v), unite: "kWh/m² par an", note: "Rayonnement annuel moyen sur le toit, plan horizontal, ombres des voisins, des arbres et des collines comprises." },
+  p: { nom: "Production solaire possible", pas: [5, 15, 40, 100, 300], c: ORANGES, f: v => fmt(v), unite: "MWh par an", note: "Production photovoltaïque annuelle si 60 % de la surface de toit recevant au moins 1 100 kWh/m² est couverte de panneaux." },
+  r: { nom: "Habitants estimés", pas: [0.5, 5, 15, 40, 100], c: ["#e5e7eb", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"], f: v => fmt(v), note: "Habitants du carreau de l'Insee répartis entre ses bâtiments d'habitation, au prorata des logements. C'est une estimation." },
+  a: { nom: "Arbres à moins de 25 m", pas: [1, 3, 6, 12, 25], c: ["#b91c1c", "#f59e0b", "#a8d5a2", "#6db56d", "#2f7d4a", "#14532d"], f: v => fmt(v), note: "Houppiers de 5 m et plus détectés par le LiDAR à moins de 25 m des murs. La règle 3-30-300 en demande au moins trois." },
+  g: { nom: "Distance à un espace vert", pas: [150, 300, 500, 800, 1200], c: ["#14532d", "#6db56d", "#fde68a", "#f59e0b", "#dc2626", "#7f1d1d"], f: v => fmt(v) + " m", note: "Distance à vol d'oiseau au parc ou jardin public d'au moins 0,5 ha, ou à l'espace naturel d'au moins 5 ha, le plus proche (OpenStreetMap)." },
+  t: { nom: "Température de surface", pas: [-2, -1, 0, 1, 2, 3], c: CHAUDS, f: v => deg(v, 0), note: "Écart de la température de surface l'été (Landsat, 30 m) à la médiane des carreaux habités. Température du sol et des toits, pas de l'air." },
+  y: { nom: "Année de construction", pas: [1900, 1946, 1971, 1991, 2006], c: ["#7f2704", "#d94801", "#fd8d3c", "#fdd0a2", "#c7e9c0", "#41ab5d"], f: v => String(v), note: "Année d'apparition du bâtiment dans la BD TOPO, quand elle est connue." },
+  u: { nom: "Usage", cat: USAGES, note: "Usage principal du bâtiment dans la BD TOPO." },
+  c: { nom: "Crue de l'Huveaune", cat: { 1: ["20 cm d'eau ou plus pour la crue centennale", "#1d4ed8"], 0: ["hors d'eau, ou hors du couloir modélisé", "#d9dce2"] }, note: "Bâtiments atteints par au moins 20 cm d'eau lors de la crue centennale de référence, d'après le jumeau des crues de l'Huveaune. Les autres cours d'eau ne sont pas modélisés." },
+};
+const CAR = {
+  canopee_voisinage: { nom: "Canopée du voisinage", f: v => pct(v), c: VERTS, pas: [0.05, 0.1, 0.2, 0.3, 0.45], note: "Part de canopée du carreau et de ses huit voisins (600 m de côté). La règle 3-30-300 demande 30 %." },
+  temperature: { nom: "Température de surface", f: v => deg(v, 1), c: CHAUDS, pas: [-2, -1, 0, 1, 2, 3], note: "Écart à la médiane des carreaux habités, étés 2022 à 2025." },
+  part_3_30_300: { nom: "Habitants respectant les trois critères", f: v => pct(v), c: VERTS, pas: [0.01, 0.1, 0.25, 0.5, 0.75], note: "Part des habitants du carreau qui ont 3 arbres à 25 m, 30 % de canopée dans le voisinage et un espace vert à moins de 300 m." },
+  part_3_arbres: { nom: "Habitants avec 3 arbres à 25 m", f: v => pct(v), c: VERTS, pas: [0.2, 0.4, 0.6, 0.8, 0.95] },
+  distance_espace_vert: { nom: "Distance à un espace vert", f: v => fmt(v) + " m", c: ["#14532d", "#6db56d", "#fde68a", "#f59e0b", "#dc2626", "#7f1d1d"], pas: [150, 300, 500, 800, 1200] },
+  emplois_45: { nom: "Emplois accessibles en 45 min", f: v => fmt(arrondi(v, 1000)), c: BLEUS, q: true, note: "Emplois salariés atteints en 45 minutes porte à porte en transports en commun, départ entre 7 h 30 et 8 h 20 un mardi." },
+  habitants_45: { nom: "Habitants accessibles en 45 min", f: v => fmt(arrondi(v, 1000)), c: BLEUS, q: true },
+  pv_kwh_hab: { nom: "Potentiel solaire par habitant", f: v => fmt(arrondi(v, 10)) + " kWh", c: ORANGES, q: true, note: "Production possible des toits du carreau, rapportée à ses habitants." },
+  irradiation: { nom: "Soleil reçu par les toits", f: v => fmt(v) + " kWh/m²", c: ["#313695", "#4575b4", "#abd9e9", "#fee090", "#f46d43", "#a50026"], pas: [1100, 1200, 1300, 1400, 1500] },
+  arbres_m2_hab: { nom: "Arbres par habitant", f: v => fmt(v) + " m²", c: VERTS, pas: [5, 10, 20, 40, 80] },
+  densite: { nom: "Densité de population", f: v => fmt(v) + " hab./ha", c: VIOLETS.slice(0, 6), q: true },
+  fragiles: { nom: "Enfants de moins de 6 ans et 65 ans et plus", f: v => fmt(v), c: VIOLETS.slice(0, 6), q: true },
+  niveau_vie: { nom: "Niveau de vie", f: v => fmt(arrondi(v, 100)) + " €", c: BLEUS, q: true, note: "Niveau de vie moyen des habitants du carreau (Insee, Filosofi 2021)." },
+  mineral: { nom: "Sol minéral", f: v => pct(v), c: ["#f5f5f4", "#e7e5e4", "#d6d3d1", "#a8a29e", "#78716c", "#44403c"], pas: [0.2, 0.3, 0.4, 0.5, 0.6], note: "Part du carreau en sol ras non végétal (voirie, cours, parkings, sol nu), d'après le LiDAR et l'orthophoto infrarouge." },
+  vegetation: { nom: "Végétation (toutes strates)", f: v => pct(v), c: VERTS, pas: [0.1, 0.2, 0.3, 0.45, 0.6], note: "Arbres, végétation basse et herbe : part du carreau, d'après le LiDAR et l'orthophoto infrarouge." },
+  part_crue: { nom: "Habitants exposés à la crue de l'Huveaune", f: v => pct(v), c: BLEUS, pas: [0.01, 0.1, 0.25, 0.5, 0.75] },
+};
+// Carte à deux variables : terciles de chacune, palette 3 × 3 (du gris au violet, en passant par le rose et le bleu)
+const BIV = [["#e8e8e8", "#ace4e4", "#5ac8c8"], ["#dfb0d6", "#a5add3", "#5698b9"], ["#be64ac", "#8c62aa", "#3b4994"]];
+
+if (location.protocol === "file:") document.getElementById("note_carte").textContent = "Ouvrez cette page depuis un serveur web : les tuiles ne se chargent pas depuis un fichier local.";
+fetch("donnees.json").then(r => r.json()).then(d => { D = d; C = d.carreaux; init(); });
+
+const classe = (pas, v) => { let i = 0; while (i < pas.length && v >= pas[i]) i++; return i; };
+function quantiles(a, n) { const s = a.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y); return Array.from({ length: n - 1 }, (_, k) => s[Math.floor((k + 1) * s.length / n)]).filter((v, i, t) => i === 0 || v > t[i - 1]); }
+function echelle(k) { const e = CAR[k]; if (!e.bornes) e.bornes = e.pas || quantiles(C[k], e.c.length); return e; }
+
+// ---------- Carte ----------
+function exprCouleur(k) {
+  const e = BAT[k];
+  if (e.cat) return ["match", ["coalesce", ["get", k], 0], ...Object.entries(e.cat).flatMap(([v, [, c]]) => [+v, c]), "#c8ccd4"];
+  const pas = ["step", ["get", k], e.c[0]]; e.pas.forEach((b, i) => pas.push(b, e.c[i + 1]));
+  return ["case", ["has", k], pas, "#c8ccd4"];
+}
+function polygones() {
+  if (POLYS) return POLYS;
+  const c = D.coins;
+  return POLYS = C.lon.map((lo, i) => ({ i, poly: c.map(([a, b]) => [lo + a, C.lat[i] + b]) }));
+}
+function couleurCar(i) {
+  if (vue === "deux") {
+    const x = C[biX][i], y = C[biY][i]; if (x == null || y == null) return [215, 218, 224, 120];
+    return [...hex(BIV[classe(BX, y)][classe(BY, x)]), 215];
+  }
+  const e = echelle(attrCar), v = C[attrCar][i];
+  return v == null ? [215, 218, 224, 120] : [...hex(e.c[classe(e.bornes, v)]), 225];
+}
+let BX = [], BY = [];
+function couches() {
+  if (vue === "batiments") return [];
+  if (vue === "deux") { BY = quantiles(C[biX], 3); BX = quantiles(C[biY], 3); }
+  const colonnes = vue === "carreaux";
+  return [new deck.PolygonLayer({ id: "carreaux-" + vue, data: polygones(), getPolygon: d => d.poly, extruded: colonnes, getElevation: d => (C.ind[d.i] || 0) * 0.7,
+    getFillColor: d => couleurCar(d.i), getLineColor: [255, 255, 255, 90], lineWidthMinPixels: 0.5, stroked: !colonnes, pickable: true,
+    material: colonnes ? { ambient: 0.8, diffuse: 0.35, shininess: 4, specularColor: [20, 20, 20] } : false,
+    updateTriggers: { getFillColor: [vue, attrCar, biX, biY] } })];
+}
+function infoCarreau({ object }) {
+  if (!object) return null; const i = object.i, li = (k, f) => C[k] && C[k][i] != null ? f(C[k][i]) : "–";
+  return { html: `<b>Carreau de 200 m, ${C.arr[i] === 1 ? "1er" : C.arr[i] + "e"} arrondissement</b><br>${fmt(C.ind[i])} habitants, dont ${li("fragiles", fmt)} enfants de moins de 6 ans ou personnes de 65 ans et plus<br>` +
+    `Canopée du voisinage ${li("canopee_voisinage", pct)} · ${li("arbres_m2_hab", v => fmt(v))} m² d'arbres par habitant<br>` +
+    `3 arbres à 25 m : ${li("part_3_arbres", pct)} des habitants · espace vert à ${li("distance_espace_vert", v => fmt(v))} m<br>` +
+    `Température de surface ${li("temperature", v => deg(v))}<br>Toits : ${li("irradiation", v => fmt(v))} kWh/m² par an, ${li("pv_kwh_hab", v => fmt(arrondi(v, 10)))} kWh possibles par habitant<br>` +
+    `En 45 min de transports : ${li("emplois_45", v => fmt(arrondi(v, 100)))} emplois, ${li("habitants_45", v => fmt(arrondi(v, 100)))} habitants` };
+}
+function ficheBatiment(p) {
+  const u = USAGES[p.u || 0][0], l = [`<b>${u}</b>${p.y ? ", construit vers " + p.y : ""}, ${p.z === 1 ? "1er" : p.z + "e"} arrondissement`];
+  l.push(`Hauteur mesurée : ${fmt(p.h, 1)} m${p.l ? " · " + fmt(p.l) + " logement" + (p.l > 1 ? "s" : "") : ""}${p.r ? " · environ " + fmt(p.r) + " habitant" + (p.r >= 2 ? "s" : "") : ""}`);
+  if (p.s != null) l.push(`Toit : ${fmt(p.s)} kWh/m² par an${p.f ? ", " + fmt(p.f) + " m² favorables, " + fmt(p.p, 1) + " MWh par an possibles" : ""}`);
+  l.push(`Arbres à moins de 25 m : ${fmt(p.a || 0)}${p.g != null ? " · espace vert à " + fmt(p.g) + " m" : ""}`);
+  if (p.t != null) l.push(`Température de surface : ${deg(p.t)}`);
+  if (p.c) l.push("Atteint par la crue centennale de l'Huveaune (20 cm d'eau ou plus)");
+  return l.join("<br>");
+}
+function fondCarte() {
+  const ign = (couche, format) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${couche}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${format}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+  return { version: 8, sources: {
+      plan: { type: "raster", tileSize: 256, maxzoom: 18, attribution: "© IGN (Plan IGN, LiDAR HD, BD TOPO) · Insee · Landsat · RTM · © OpenStreetMap", tiles: [ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png")] },
+      photo: { type: "raster", tileSize: 256, maxzoom: 19, attribution: "© IGN (BD ORTHO)", tiles: [ign("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg")] } },
+    layers: [{ id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.75, "raster-opacity": 0.8 } },
+             { id: "photo", type: "raster", source: "photo", layout: { visibility: "none" } }] };
+}
+function carteInit() {
+  maplibregl.addProtocol("pmtiles", new pmtiles.Protocol().tile);
+  carte = new maplibregl.Map({ container: "carte", style: fondCarte(), center: [5.39, 43.295], zoom: 11.4, pitch: 52, bearing: -18, maxPitch: 72, attributionControl: { compact: true } });
+  carte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
+  carte.addControl(new maplibregl.ScaleControl({ unit: "metric" }));
+  surcouche = new deck.MapboxOverlay({ interleaved: false, layers: [], getTooltip: infoCarreau });
+  carte.addControl(surcouche);
+  carte.on("load", () => {
+    carte.addSource("batiments", { type: "vector", url: "pmtiles://" + new URL("batiments.pmtiles", location.href).href });
+    carte.addLayer({ id: "batiments", type: "fill-extrusion", source: "batiments", "source-layer": "batiments",
+      paint: { "fill-extrusion-color": exprCouleur(attrBat), "fill-extrusion-height": ["coalesce", ["get", "h"], 3], "fill-extrusion-opacity": 0.92, "fill-extrusion-vertical-gradient": true } });
+    carte.addSource("arrondissements", { type: "geojson", data: D.contours });
+    carte.addLayer({ id: "arrondissements", type: "line", source: "arrondissements", paint: { "line-color": "#1d2433", "line-width": 1.3, "line-opacity": 0.55, "line-dasharray": [3, 2] } });
+    if (C.lon.length) { const b = C.lon.reduce((a, lo, i) => [[Math.min(a[0][0], lo), Math.min(a[0][1], C.lat[i])], [Math.max(a[1][0], lo), Math.max(a[1][1], C.lat[i])]], [[180, 90], [-180, -90]]);
+      carte.fitBounds(b, { padding: 30, duration: 0, pitch: 52, bearing: -18 }); }
+    carte.on("click", "batiments", e => new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setHTML(ficheBatiment(e.features[0].properties)).addTo(carte));
+    carte.on("mouseenter", "batiments", () => carte.getCanvas().style.cursor = "pointer");
+    carte.on("mouseleave", "batiments", () => carte.getCanvas().style.cursor = "");
+    majCarte();
+  });
+}
+function majCarte() {
+  if (!carte || !carte.getLayer("batiments")) return;
+  carte.setLayoutProperty("batiments", "visibility", vue === "batiments" ? "visible" : "none");
+  if (vue === "batiments") carte.setPaintProperty("batiments", "fill-extrusion-color", exprCouleur(attrBat));
+  carte.setLayoutProperty("arrondissements", "visibility", c_arr.checked ? "visible" : "none");
+  carte.setLayoutProperty("plan", "visibility", fond === "plan" ? "visible" : "none");
+  carte.setLayoutProperty("photo", "visibility", fond === "photo" ? "visible" : "none");
+  surcouche.setProps({ layers: couches() });
+  sel_bat.style.display = vue === "batiments" ? "" : "none"; sel_car.style.display = vue === "carreaux" ? "" : "none"; deux.style.display = vue === "deux" ? "" : "none";
+  const L = document.getElementById("legende"), N = document.getElementById("note_carte");
+  const bornes = (e, pas) => e.c.slice(0, pas.length + 1).map((c, k) => `<span><i style="background:${c}"></i>${k === 0 ? "< " + e.f(pas[0]) : k === pas.length ? "≥ " + e.f(pas[k - 1]) : e.f(pas[k - 1]) + " à " + e.f(pas[k])}</span>`).join("");
+  if (vue === "batiments") { const e = BAT[attrBat];
+    L.innerHTML = (e.cat ? Object.values(e.cat).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("") : bornes(e, e.pas) + (e.unite ? `<span>${e.unite}</span>` : "")) + `<span><i style="background:#c8ccd4"></i>non calculé</span>`;
+    N.textContent = `${fmt(D.ville.batiments)} bâtiments en 3D, à leur hauteur mesurée. ${e.note} Cliquez un bâtiment pour sa fiche. Les plus petits bâtiments n'apparaissent qu'en zoomant.`;
+  } else if (vue === "carreaux") { const e = echelle(attrCar);
+    L.innerHTML = bornes(e, e.bornes) + `<span><i style="background:#d7dae0"></i>non calculé</span><span>Hauteur des colonnes : habitants du carreau</span>`;
+    N.textContent = `${fmt(C.lon.length)} carreaux habités de 200 m. ${e.note || ""} Survolez un carreau pour le détail.`;
+  } else { const nx = echelle(biX).nom, ny = echelle(biY).nom;
+    L.innerHTML = `<svg width="92" height="92" viewBox="0 0 92 92" style="flex:none">${BIV.map((l, r) => l.map((c, k) => `<rect x="${20 + k * 24}" y="${48 - r * 24}" width="24" height="24" fill="${c}"/>`).join("")).join("")}<text x="56" y="88" text-anchor="middle">→</text><text x="8" y="40" text-anchor="middle" transform="rotate(-90 8 40)">→</text></svg>` +
+      `<span>Vers la droite : <b>${nx.toLowerCase()}</b> plus élevé(e).<br>Vers le haut : <b>${ny.toLowerCase()}</b> plus élevé(e).<br>Violet foncé : les deux à la fois (tiers supérieur de chacun).</span>`;
+    N.textContent = "Carte à deux variables : chaque carreau est classé dans le tiers bas, moyen ou haut de chacune. Elle montre où deux phénomènes se superposent.";
+  }
+}
+
+// ---------- Graphiques ----------
+function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
+  const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
+  for (let k = 0; k <= n; k++) { const v = ymin + k * (ymax - ymin) / n; h += `<line x1="${g}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  return [y, h];
+}
+const nomArr = n => n === 1 ? "1er" : n + "e";
+function regle() {
+  const A = D.arrondissements.slice().sort((a, b) => a.n - b.n), W = 560, H = 330, g = 36, b = 50, d = 14, bw = (W - g - 14) / A.length;
+  let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v));
+  const S = [["regle_3", "#6db56d", "3 arbres à 25 m"], ["regle_30", "#14532d", "30 % de canopée"], ["regle_300", "#2457c5", "espace vert à 300 m"]];
+  A.forEach((a, i) => { S.forEach(([k, c], j) => { const x = g + i * bw + 3 + j * (bw - 6) / 3, w = (bw - 6) / 3 - 1; h += `<rect x="${x}" y="${y(a[k] || 0)}" width="${w}" height="${H - b - y(a[k] || 0)}" fill="${c}"/>`; });
+    h += `<circle cx="${g + i * bw + bw / 2}" cy="${y(a.regle_3_30_300 || 0)}" r="3.5" fill="#c2410c" stroke="#fff"/><text x="${g + i * bw + bw / 2}" y="${H - b + 15}" text-anchor="middle">${nomArr(a.n)}</text>`; });
+  h += S.map(([, c, n], j) => `<rect x="${g + j * 150}" y="${H - 16}" width="10" height="10" fill="${c}"/><text x="${g + 14 + j * 150}" y="${H - 7}">${n}</text>`).join("") + `<circle cx="${g + 455}" cy="${H - 11}" r="3.5" fill="#c2410c"/><text x="${g + 463}" y="${H - 7}">les trois</text>`;
+  document.getElementById("g_regle").innerHTML = h;
+  const V = D.ville, R = D.regle;
+  document.getElementById("note_regle").innerHTML = `Part des habitants de chaque arrondissement qui respectent chaque critère. Sur toute la ville : <b>${pct(V.regle_3)}</b> ont au moins ${R.arbres} arbres bien établis à moins de ${R.rayon_m} m de leur immeuble, <b>${pct(V.regle_30)}</b> vivent dans un voisinage couvert à ${pct(R.canopee)} par la canopée, <b>${pct(V.regle_300)}</b> sont à moins de ${fmt(R.distance_m)} m d'un espace vert. <b>${pct(V.regle_3_30_300, 1)}</b> cumulent les trois, ${pct(V.regle_aucune)} n'en ont aucun. La règle, proposée par Cecil Konijnendijk, est un repère d'urbanisme : les arbres visibles sont approchés ici par les houppiers de 5 m et plus détectés par le LiDAR, la distance est à vol d'oiseau.`;
+}
+function pareto() {
+  const P = D.solaire.pareto, W = 560, H = 250, g = 44, b = 38, d = 12, x = v => g + Math.sqrt(v) * (W - g - 16);
+  let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v));
+  [0.01, 0.05, 0.1, 0.2, 0.5, 1].forEach(v => h += `<text x="${x(v)}" y="${H - b + 15}" text-anchor="middle">${pct(v)}</text><line x1="${x(v)}" x2="${x(v)}" y1="${d}" y2="${H - b}" stroke="#f3f4f6"/>`);
+  h += `<text x="${(g + W) / 2}" y="${H - 5}" text-anchor="middle">part des toits équipés, des plus productifs aux moins productifs</text>`;
+  h += `<polyline fill="none" stroke="var(--chaud)" stroke-width="2.2" points="${[[0, 0]].concat(P.map(p => [p.part_toits, p.part_production])).map(([a, c]) => `${x(a).toFixed(1)},${y(c).toFixed(1)}`).join(" ")}"/>`;
+  P.forEach(p => h += `<circle cx="${x(p.part_toits)}" cy="${y(p.part_production)}" r="3" fill="var(--chaud)"/>`);
+  document.getElementById("g_pareto").innerHTML = h;
+}
+const TAILLES = [20, 100, 250, 500, 1000, 2500];
+function simulateur() {
+  const us = [...document.querySelectorAll("#c_usages input")].filter(i => i.checked).map(i => +i.value), kmin = +c_taille.value, part = +c_part.value / 100;
+  v_taille.textContent = fmt(TAILLES[kmin]) + " m²"; v_part.textContent = pct(part);
+  let n = 0, mwh = 0, kwc = 0; D.simulateur.forEach(([u, k, a, nb, m, kw]) => { if (us.includes(u) && k >= kmin) { n += nb; mwh += m; kwc += kw; } });
+  document.getElementById("res_pv").innerHTML = [[fmt(Math.round(n * part)), "toits équipés"], [fmt(kwc * part / 1000) + " MWc", "de puissance installée"], [fmt(mwh * part / 1000) + " GWh", "par an, soit " + fmt(arrondi(mwh * part * 1000 / D.ville.habitants, 10)) + " kWh par habitant"]]
+    .map(([v, l]) => `<div><b>${v}</b><br><span class="note">${l}</span></div>`).join("");
+  const V = D.ville, S = D.solaire;
+  document.getElementById("note_pv").innerHTML = `Potentiel de tous les toits retenus : <b>${fmt(V.pv_gwh)} GWh par an</b> pour ${fmt(V.pv_mwc)} MWc sur ${fmt(V.pv_toits_retenus)} toits. Il est très concentré : les 1 % de toits les plus productifs fournissent ${pct(V.pv_part_des_1pct_plus_grands)} de la production, et ${fmt(V.pv_toits_pour_la_moitie)} toits suffisent à en produire la moitié. Hypothèses : toit retenu s'il offre au moins ${S.toit_min_m2} m² recevant ${fmt(S.seuil_kwh_m2)} kWh/m² par an, ${pct(S.occupation)} de cette surface couverte, ${fmt(S.kwc_par_m2 * 1000)} Wc par m² de panneau, rendement du système tiré de PVGIS (${fmt(V.pv_rendement_kwh_par_kwc)} kWh par kWc). Rayonnement sur un plan horizontal : l'inclinaison des toits n'est pas prise en compte.`;
+}
+function emplois() {
+  const A = D.arrondissements.filter(a => a.emplois_45 != null).sort((a, b) => b.emplois_45 - a.emplois_45), W = 560, H = 300, g = 52, b = 34, d = 12;
+  if (!A.length) { document.getElementById("note_emplois").textContent = "Les horaires de la RTM ou le répertoire Sirene n'ont pas pu être chargés lors de ce calcul."; return; }
+  const mx = Math.max(...A.map(a => a.emplois_45)) * 1.12, bw = (W - g - 14) / A.length; let [y, h] = axes(W, H, g, b, d, 0, mx, v => fmt(v / 1000) + " k");
+  A.forEach((a, i) => { const x = g + i * bw + bw * 0.16, w = bw * 0.68; h += `<rect x="${x}" y="${y(a.emplois_45)}" width="${w}" height="${H - b - y(a.emplois_45)}" fill="var(--bleu)" opacity=".85"/><text x="${x + w / 2}" y="${H - b + 15}" text-anchor="middle">${nomArr(a.n)}</text>`; });
+  const tot = D.ville.emplois; if (tot) h += `<line x1="${g}" x2="${W - 10}" y1="${y(D.ville.emplois_45_mediane)}" y2="${y(D.ville.emplois_45_mediane)}" stroke="var(--chaud)" stroke-dasharray="5 4"/><text x="${W - 12}" y="${y(D.ville.emplois_45_mediane) - 5}" text-anchor="end" style="fill:var(--chaud)">habitant médian de la ville</text>`;
+  document.getElementById("g_emplois").innerHTML = h;
+  const V = D.ville, T = D.transports, E = D.emplois;
+  document.getElementById("note_emplois").innerHTML = `Emplois salariés atteints en 45 minutes par l'habitant médian de chaque arrondissement, porte à porte, marche et attente comprises. L'habitant médian de Marseille atteint <b>${fmt(arrondi(V.emplois_45_mediane, 1000))} emplois</b>, soit ${pct(V.emplois_45_mediane / V.emplois)} des ${fmt(arrondi(V.emplois, 1000))} emplois localisés dans la commune. Un dixième des habitants en atteint moins de ${fmt(arrondi(V.emplois_45_p10, 1000))}, un dixième plus de ${fmt(arrondi(V.emplois_45_p90, 1000))}. Horaires théoriques de la RTM du ${T.jour ? new Date(T.jour).toLocaleDateString("fr-FR") : "–"}, départs de ${(T.departs || []).join(", ")}, ${fmt(T.marche_acces_m)} m de marche au plus vers un arrêt à ${fmt(T.vitesse_marche_kmh, 1)} km/h. Emplois : milieu de la tranche d'effectifs de chaque établissement employeur du répertoire Sirene (entre ${fmt(arrondi(E.emplois_bas, 1000))} et ${fmt(arrondi(E.emplois_haut, 1000))} au total) ; un employeur qui déclare tous ses salariés à son siège les concentre à cette adresse.`;
+}
+const DEC = { arbres_m2_hab: ["m² d'arbres par habitant", v => fmt(v) + " m²", "var(--accent)"], canopee_voisinage: ["canopée du voisinage", v => pct(v), "var(--accent)"], part_3_arbres: ["habitants avec 3 arbres à 25 m", v => pct(v), "var(--accent)"],
+  part_300m: ["habitants à moins de 300 m d'un espace vert", v => pct(v), "var(--accent)"], temperature: ["température de surface", v => deg(v), "var(--chaud)"], pv_kwh_hab: ["potentiel solaire par habitant", v => fmt(arrondi(v, 10)) + " kWh", "#b45309"],
+  emplois_45: ["emplois accessibles en 45 min", v => fmt(arrondi(v, 1000)), "var(--bleu)"], habitants_45: ["habitants accessibles en 45 min", v => fmt(arrondi(v, 1000)), "var(--bleu)"] };
+function deciles() {
+  const k = sel_dec.value, [nom, f, coul] = DEC[k], Q = D.deciles.filter(q => q[k] != null), W = 560, H = 260, g = 62, b = 38, d = 12;
+  if (!Q.length) return;
+  const mn = Math.min(0, ...Q.map(q => q[k])), mx = Math.max(...Q.map(q => q[k])) * 1.12 || 1, bw = (W - g - 14) / Q.length; let [y, h] = axes(W, H, g, b, d, mn, mx, f);
+  Q.forEach((q, i) => { const x = g + i * bw + bw * 0.16, w = bw * 0.68, y0 = y(Math.max(0, mn)), y1 = y(q[k]); h += `<rect x="${x}" y="${Math.min(y0, y1)}" width="${w}" height="${Math.abs(y0 - y1)}" fill="${coul}" opacity=".85"/><text x="${x + w / 2}" y="${H - b + 15}" text-anchor="middle">${q.decile}</text>`; });
+  h += `<text x="${(g + W) / 2}" y="${H - 5}" text-anchor="middle">décile de niveau de vie du carreau (1 = les plus modestes)</text>`;
+  document.getElementById("g_deciles").innerHTML = h;
+  const a = Q[0], z = Q[Q.length - 1];
+  document.getElementById("note_deciles").innerHTML = `Chaque décile regroupe un dixième des habitants, classés selon le niveau de vie moyen de leur carreau. ${nom.charAt(0).toUpperCase() + nom.slice(1)} : <b>${f(a[k])}</b> pour le premier décile, <b>${f(z[k])}</b> pour le dernier. Ces écarts décrivent ce que les lieux offrent (ombre, fraîcheur, desserte, soleil), pas leurs habitants : ils tiennent à la forme de la ville, à son relief et à l'histoire de ses réseaux.`;
+}
+function efficients() {
+  const E = D.efficients, P = E.courbe, W = 620, H = 300, g = 44, b = 110, d = 14, x = k => g + (k - 0.5) * (W - g - 12) / P.length;
+  let [y, h] = axes(W, H, g, b, d, 0, 1, v => pct(v));
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(0.8)}" y2="${y(0.8)}" stroke="var(--chaud)" stroke-dasharray="5 4"/>`;
+  h += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${P.map(p => `${x(p.k)},${y(p.variance_reconstruite)}`).join(" ")}"/>`;
+  P.forEach(p => { const ok = p.k <= E.k_80; h += `<circle cx="${x(p.k)}" cy="${y(p.variance_reconstruite)}" r="4" fill="${ok ? "var(--accent)" : "#b8bec8"}"/>` +
+    `<text x="${x(p.k)}" y="${H - b + 12}" text-anchor="end" transform="rotate(-38 ${x(p.k)} ${H - b + 12})" style="${ok ? "fill:var(--texte);font-weight:600" : ""}">${D.libelles[p.indicateur]}</text>`; });
+  document.getElementById("g_eff").innerHTML = h;
+  document.getElementById("note_eff").innerHTML = `${E.indicateurs} indicateurs sont calculés pour chaque carreau habité. Beaucoup se répètent : on ajoute un par un celui qui, avec les précédents, reconstruit le mieux l'ensemble du tableau (part de la variance de tous les indicateurs expliquée par régression). <b>${E.k_80} indicateurs suffisent à en reconstruire ${pct(P[E.k_80 - 1].variance_reconstruite)}</b> : c'est le tableau de bord minimal. Les indicateurs sont comparés en rangs, pour que ni les unités ni les valeurs extrêmes ne pèsent.`;
+  const R = E.reconstruction, hors = Object.keys(R).filter(k => !E.retenus.includes(k)).sort((a, c) => R[c] - R[a]);
+  document.getElementById("t_eff").innerHTML = "<tr><th>Les paires les plus redondantes</th><th class='n'>Corrélation</th></tr>" +
+    E.redondances.slice(0, 6).map(p => `<tr><td>${D.libelles[p.a]} et ${D.libelles[p.b].toLowerCase()}</td><td class="n">${fmt(p.r, 2)}</td></tr>`).join("") +
+    "<tr><th style='padding-top:14px'>Indicateurs non retenus</th><th class='n' style='padding-top:14px'>Reconstruits à</th></tr>" +
+    hors.slice(0, 7).map(k => `<tr><td>${D.libelles[k]}</td><td class="n">${pct(R[k])}</td></tr>`).join("");
+}
+function ising() {
+  const V = D.controles.vegetation || {}, tv = document.getElementById("t_ising_veg"), nv = document.getElementById("note_ising_veg");
+  if (V.a == null) { tv.innerHTML = ""; nv.textContent = "Orthophoto infrarouge indisponible : la végétation n'est pas séparée des autres objets hauts."; }
+  else {
+    const S = V.test_seuil, I = V.test_ising;
+    tv.innerHTML = "<tr><th>Tuiles de test</th><th class='n'>Seuil seul</th><th class='n'>Ising, β = " + fmt(V.beta, 2) + "</th></tr>" +
+      [["Justesse équilibrée", "justesse", 2], ["Toits classés non végétaux", "toits_bien_classes", 2], ["Arbres classés végétaux", "arbres_bien_classes", 2], ["Végétation en taches de moins de 5 m²", "part_en_miettes", 2]]
+        .map(([l, k, d]) => `<tr><td>${l}</td><td class="n">${pct(S[k], d)}</td><td class="n">${pct(I[k], d)}</td></tr>`).join("");
+    const R = V.reglage, W = 560, H = 170, g = 50, b = 34, d = 12, j = R.map(r => r.justesse), lo = Math.min(...j), hi = Math.max(...j), pad = Math.max((hi - lo) * 0.2, 0.0005);
+    const x = k => g + k * (W - g - d) / (R.length - 1), y = v => H - b - (v - lo + pad) / (hi - lo + 2 * pad) * (H - b - 10);
+    document.getElementById("g_ising_veg").innerHTML = `<polyline fill="none" stroke="#2f7d4a" stroke-width="2" points="${R.map((r, k) => x(k) + "," + y(r.justesse)).join(" ")}"/>` +
+      R.map((r, k) => `<circle cx="${x(k)}" cy="${y(r.justesse)}" r="${r.beta === V.beta ? 6 : 3.5}" fill="${r.beta === V.beta ? "#14532d" : "#6db56d"}"/><text x="${x(k)}" y="${H - b + 16}" text-anchor="middle" font-size="11">${fmt(r.beta, 2)}</text>`).join("") +
+      `<text x="${(W + g) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#555">β, coût d'un désaccord entre deux pixels voisins (tuiles de réglage)</text>` +
+      `<text x="${g - 6}" y="${y(hi) + 4}" text-anchor="end" font-size="11">${pct(hi, 2)}</text>` + (y(lo) - y(hi) > 14 ? `<text x="${g - 6}" y="${y(lo) + 4}" text-anchor="end" font-size="11">${pct(lo, 2)}</text>` : "");
+    nv.textContent = `Chaque pixel reçoit de l'orthophoto infrarouge une cote « végétal contre non végétal » (régression logistique, nulle à l'indice ${V.seuil}). ` +
+      `Le modèle d'Ising y ajoute un coût β pour chaque paire de voisins de classes différentes ; la carte la plus probable est calculée exactement par coupe minimale de graphe. ` +
+      `β = 0 redonne le seuil pixel par pixel. β est choisi sur ${V.tuiles_reglage} tuiles de réglage (le plus faible à un demi-millième près du meilleur) et le tableau compare les deux masques sur ${V.tuiles_test} autres tuiles ; la cote est calée sur ${V.tuiles_calage} tuiles encore différentes.`;
+  }
+  const A = D.ising_chaleur || {}, gc = document.getElementById("g_ising_chaleur"), nc = document.getElementById("note_ising_chaleur");
+  if (!A.disponible) { gc.innerHTML = ""; nc.textContent = "Température de surface indisponible."; return; }
+  const L = A.coefficients, W = 560, H = 250, g = 190, d = 14, haut = 22, ligne = (H - 40) / L.length;
+  const tous = L.flatMap(c => [...c.independant, ...c.autologistique]), m = Math.max(...tous.map(Math.abs)) * 1.1, x = v => g + (v + m) / (2 * m) * (W - g - d);
+  gc.innerHTML = `<line x1="${x(0)}" x2="${x(0)}" y1="${haut - 10}" y2="${H - 26}" stroke="#999"/>` + L.map((c, k) => { const y0 = haut + k * ligne;
+    return `<text x="${g - 8}" y="${y0 + 9}" text-anchor="end" font-size="12">${c.variable}</text>` +
+      [[c.independant, "#9ca3af", 0], [c.autologistique, "#c2410c", 12]].map(([v, col, dy]) => `<line x1="${x(v[1])}" x2="${x(v[2])}" y1="${y0 + dy}" y2="${y0 + dy}" stroke="${col}" stroke-width="3"/><circle cx="${x(v[0])}" cy="${y0 + dy}" r="4.5" fill="${col}"/>`).join(""); }).join("") +
+    `<text x="${x(-m * 0.95)}" y="${H - 8}" font-size="11" fill="#555">rafraîchit</text><text x="${x(m * 0.95)}" y="${H - 8}" text-anchor="end" font-size="11" fill="#555">réchauffe</text>` +
+    `<circle cx="10" cy="8" r="4" fill="#9ca3af"/><text x="18" y="12" font-size="11">logistique ordinaire</text><circle cx="150" cy="8" r="4" fill="#c2410c"/><text x="158" y="12" font-size="11">autologistique (Ising)</text>`;
+  nc.textContent = `Variable expliquée : le carreau est-il parmi les ${pct(A.part_chaude)} les plus chauds (écart d'au moins ${deg(A.seuil_ecart_c)} à la médiane) ? Effets en log-cote pour un écart-type de chaque variable, avec intervalles à 95 %. ` +
+    `Les résidus du modèle ordinaire restent regroupés dans l'espace (indice de Moran ${fmt(A.moran_residus, 2)}, p = ${fmt(A.moran_p, 3)}) : ses intervalles supposent à tort des carreaux indépendants. ` +
+    `Le modèle autologistique, un modèle d'Ising dont le champ extérieur dépend des variables, mesure ce regroupement : η = ${fmt(A.eta[0], 2)} [${fmt(A.eta[1], 2)} ; ${fmt(A.eta[2], 2)}] par voisin chaud au-delà de ce qu'attendaient ses variables (${fmt(A.voisins_moyens, 1)} voisins en moyenne). ` +
+    `Intervalles par bootstrap paramétrique (${A.tirages} tirages de Gibbs du modèle ajusté, réestimés par pseudo-vraisemblance). Lecture : des associations entre lieux, pas des effets causaux.`;
+}
+function tables() {
+  document.getElementById("superposition").innerHTML = "<tr><th>Donnée créée</th><th>Sources superposées</th><th class='n'>Objets</th></tr>" +
+    D.superposition.map(s => `<tr><td><b>${s.donnee}</b></td><td>${s.sources}</td><td class="n">${fmt(s.objets)} ${s.unite}</td></tr>`).join("");
+  const A = D.arrondissements.slice().sort((a, b) => a.n - b.n);
+  document.getElementById("arrondissements").innerHTML = "<tr><th></th><th class='n'>Habitants</th><th class='n'>Canopée</th><th class='n'>3 arbres</th><th class='n'>Espace vert à 300 m</th><th class='n'>Température</th><th class='n'>Solaire</th><th class='n'>Emplois en 45 min</th></tr>" +
+    A.map(a => `<tr><td>${nomArr(a.n)}</td><td class="n">${fmt(a.habitants / 1000)} k</td><td class="n">${pct(a.canopee)}</td><td class="n">${pct(a.regle_3)}</td><td class="n">${pct(a.regle_300)}</td><td class="n">${deg(a.temperature)}</td><td class="n">${fmt(a.pv_gwh)} GWh</td><td class="n">${a.emplois_45 == null ? "–" : fmt(a.emplois_45 / 1000) + " k"}</td></tr>`).join("");
+  const K = D.controles, H = K.hauteur, P = K.habitants, L = K.logements_contre_menages, S = K.soleil_pvgis, J = K.soleil_jumeau_detaille;
+  const lignes = [["Tuiles LiDAR d'un kilomètre lues, en échec", `${fmt(K.tuiles)}, ${fmt(K.tuiles_en_echec)}`], ["Surface couverte, part des pixels avec une hauteur", `${fmt(K.pixels_km2)} km², ${pct(K.part_pixels_valides, 1)}`],
+    ["Hauteur LiDAR contre BD TOPO : corrélation", `${fmt(H.correlation, 2)} sur ${fmt(H.batiments)} bâtiments`], ["… écart médian, part à moins de 3 m", `${fmt(H.ecart_median_m, 1)} m, ${pct(H.part_moins_3m)}`],
+    ["Habitants de l'Insee répartis entre les bâtiments", pct(P.part_repartie, 1)], ["Logements de la BD TOPO contre ménages de l'Insee, par carreau", `corrélation ${fmt(L.correlation, 2)}`],
+    ["Végétation : seuil seul, puis modèle d'Ising (justesse sur tuiles de test)", K.vegetation && K.vegetation.a != null ? `${pct(K.vegetation.test_seuil.justesse, 2)}, puis ${pct(K.vegetation.test_ising.justesse, 2)}` : "–"],
+    ["Objets hauts non végétaux, part des pixels hauts hors bâti", pct(K.hauts_non_vegetaux, 1)],
+    ["Toits dégagés contre PVGIS (plan horizontal)", `${fmt(S.rayonnement_toits_degages)} contre ${fmt(S.pvgis_horizontal)} kWh/m²`]];
+  if (J.disponible) lignes.push(["Rayonnement par toit contre le jumeau détaillé du 3e", `corrélation ${fmt(J.correlation_rayonnement, 2)} sur ${fmt(J.batiments_compares)} toits`], ["… écart médian, production totale", `${(J.ecart_median_rayonnement > 0 ? "+" : "") + fmt(100 * J.ecart_median_rayonnement, 1)} %, ${fmt(100 * J.production_ville_sur_detail)} % de celle du jumeau détaillé`]);
+  document.getElementById("controles").innerHTML = lignes.map(([l, v]) => `<tr><td>${l}</td><td class="n">${v}</td></tr>`).join("");
+  document.getElementById("note_controles").textContent = "Chaque donnée créée est confrontée à une source indépendante : la hauteur de la BD TOPO pour le LiDAR, les ménages de l'Insee pour les logements, PVGIS et le jumeau détaillé du 3e arrondissement (calcul heure par heure à 1 m) pour le soleil.";
+  const T = D.temperature, EV = D.espaces_verts, U = D.tuiles || {};
+  document.getElementById("methode").innerHTML = `<b>Géométrie.</b> LiDAR HD de l'IGN : modèles numériques de surface et de hauteur au pas d'un mètre, lus par tuiles d'un kilomètre avec 200 m de marge. Emprises des bâtiments : BD TOPO. ` +
+    `<b>Habitants.</b> Insee, Filosofi 2021 (${fmt(D.ville.habitants)} habitants des ménages fiscaux) ; répartition par bâtiment au prorata des logements, ou du volume quand le nombre de logements manque (${fmt(P.volume_median_par_logement_m3)} m³ par logement en médiane). ` +
+    `<b>Soleil.</b> Horizon de chaque mètre carré de toit dans 72 directions jusqu'à 200 m sur le modèle de surface, complété par l'horizon des collines sur le relief à 50 m jusqu'à 15 km ; soleil heure par heure de l'année type PVGIS, ciel diffus au prorata du ciel visible. ` +
+    `<b>Occupation du sol.</b> Six classes au mètre : bâti (BD TOPO), arbre, végétation basse, herbe, sol minéral et objet haut non végétal, en croisant la hauteur LiDAR et l'indice de végétation de l'orthophoto infrarouge de l'IGN, régularisé par un modèle d'Ising (${pct(D.ville.part_infrarouge)} des pixels couverts par l'infrarouge). ` +
+    `<b>Arbres.</b> Houppiers : maxima locaux du modèle de hauteur lissé, sur de la végétation et à 2 m au moins des murs (${fmt(D.ville.arbres_detectes)} détectés, ${fmt(D.ville.m2_canopee_par_arbre)} m² de canopée par houppier). ` +
+    `<b>Espaces verts.</b> ${EV.source || "–"} : ${fmt(EV.parcs)} parcs et jardins publics d'au moins 0,5 ha, ${fmt(EV.espaces_naturels)} espaces naturels d'au moins 5 ha. ` +
+    `<b>Température.</b> ${T.source || "–"}${T.scenes ? " (" + T.scenes + " scènes sans nuage)" : ""}. ` +
+    `<b>Accessibilité.</b> Connection Scan Algorithm sur les horaires théoriques de la RTM, depuis le centre de chaque carreau habité. ` +
+    `<b>Carte.</b> Tuiles vectorielles PMTiles produites par tippecanoe (${fmt((U.octets || 0) / 1e6, 1)} Mo, lues par requêtes partielles), MapLibre GL JS pour les bâtiments en 3D, deck.gl pour les carreaux. ` +
+    `Code, tests et limites sur <a href="https://github.com/FreeDAT/MyProjects/tree/main/jumeau-numerique-marseille">GitHub</a>.`;
+}
+function init() {
+  const V = D.ville;
+  document.getElementById("kpis").innerHTML = [
+    [fmt(V.batiments), `bâtiments en 3D sur ${fmt(D.controles.pixels_km2)} km², dont ${fmt(V.batiments_habites)} habités par ${fmt(arrondi(V.habitants, 1000))} personnes`],
+    [pct(V.regle_3_30_300, 1), `des habitants ont à la fois 3 arbres en vue, 30 % de canopée et un espace vert à 300 m (${pct(V.regle_3)}, ${pct(V.regle_30)} et ${pct(V.regle_300)} pour chaque critère)`],
+    [fmt(V.pv_gwh) + " GWh", `d'électricité solaire possibles par an sur les toits, soit ${fmt(arrondi(V.pv_kwh_par_habitant, 10))} kWh par habitant ; la moitié tient sur ${fmt(V.pv_toits_pour_la_moitie)} toits`],
+    [V.emplois_45_mediane == null ? "–" : pct(V.emplois_45_mediane / V.emplois), `des emplois de la ville sont à moins de 45 min de transports pour l'habitant médian ; ${V.emplois_45_p10 == null ? "–" : pct(V.emplois_45_p10 / V.emplois)} pour le dixième le moins bien desservi`],
+    [deg(V.temperature_p90 - V.temperature_p10).replace("+", ""), `d'écart de température de surface entre le dixième des habitants le plus au chaud et le dixième le plus au frais`],
+    [fmt(arrondi(V.crue_habitants, 100)), `habitants dans les ${fmt(V.crue_batiments)} bâtiments atteints par la crue centennale de l'Huveaune`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const boutons = (id, liste, courant, action) => { const el = document.getElementById(id); el.innerHTML = liste.map(([k, n]) => `<button data-k="${k}" class="${k === courant ? "actif" : ""}">${n}</button>`).join(" ");
+    el.querySelectorAll("button").forEach(b => b.onclick = () => { el.querySelectorAll("button").forEach(x => x.classList.toggle("actif", x === b)); action(b.dataset.k); }); };
+  boutons("vues", [["batiments", "Bâtiments en 3D"], ["carreaux", "Carreaux en colonnes"], ["deux", "Deux variables"]], vue, k => { vue = k; majCarte(); });
+  boutons("fonds", [["plan", "Plan"], ["photo", "Photo aérienne"]], fond, k => { fond = k; majCarte(); });
+  const dispo = Object.keys(CAR).filter(k => C[k] && C[k].some(v => v != null));
+  sel_bat.innerHTML = Object.entries(BAT).map(([k, e]) => `<option value="${k}">${e.nom}</option>`).join("");
+  [sel_car, sel_x, sel_y].forEach(s => s.innerHTML = dispo.map(k => `<option value="${k}">${CAR[k].nom}</option>`).join(""));
+  if (!dispo.includes(attrCar)) attrCar = dispo[0]; if (!dispo.includes(biX)) biX = dispo[0]; if (!dispo.includes(biY)) biY = dispo[1] || dispo[0];
+  sel_car.value = attrCar; sel_x.value = biX; sel_y.value = biY;
+  sel_bat.onchange = () => { attrBat = sel_bat.value; majCarte(); }; sel_car.onchange = () => { attrCar = sel_car.value; majCarte(); };
+  sel_x.onchange = () => { biX = sel_x.value; majCarte(); }; sel_y.onchange = () => { biY = sel_y.value; majCarte(); }; c_arr.onchange = majCarte;
+  document.getElementById("c_usages").innerHTML = D.solaire.par_usage.map(u => { const k = Object.entries(USAGES).find(([, [n]]) => n === u.usage)[0]; return `<label><input type="checkbox" value="${k}" checked> ${u.usage} (${fmt(u.gwh)} GWh)</label>`; }).join("");
+  document.querySelectorAll("#c_usages input, #c_taille, #c_part").forEach(i => i.addEventListener("input", simulateur));
+  sel_dec.innerHTML = Object.entries(DEC).filter(([k]) => D.deciles.some(q => q[k] != null)).map(([k, [n]]) => `<option value="${k}">${n.charAt(0).toUpperCase() + n.slice(1)}</option>`).join(""); sel_dec.onchange = deciles;
+  carteInit(); regle(); pareto(); simulateur(); emplois(); deciles(); efficients(); ising(); tables();
+}
+</script>
+</body>
+</html>
