@@ -8,8 +8,8 @@
   "communes": 32733
  },
  "questions": 48,
- "exactitude": 0.75,
- "exactitude_dans_perimetre": 0.7073170731707317,
+ "exactitude": 1.0,
+ "exactitude_dans_perimetre": 1.0,
  "refus_corrects": 1.0,
  "refus_a_tort": 0,
  "derniere_annee": 2025
