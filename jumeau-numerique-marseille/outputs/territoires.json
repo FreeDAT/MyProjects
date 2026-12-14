@@ -56,7 +56,7 @@
    "batiments_prioritaires_habites": 8482,
    "part_batiments_a_visiter": 0.899321
   },
-  "duree_min": 1.3
+  "duree_min": 1.5
  },
  "parkings": {
   "disponible": true,
@@ -141,7 +141,18 @@
   "jour": "21 juillet",
   "heures": "10 h à 19 h (heure légale), tête à 1,5 m",
   "perimetre": "rues, places et cours des carreaux habités",
-  "part_ombre_des_arbres": 0.87807
+  "part_ombre_des_arbres": 0.87807,
+  "rues_minerales": {
+   "km2": 32.220942,
+   "ombre_15h": 0.05605,
+   "ombre_15h_sans_arbres": 0.049043,
+   "heures_ombre": 1.123573,
+   "heures_ombre_sans_arbres": 0.900803,
+   "habitants_ombre_15h": 0.11433,
+   "carreaux_moins_de_10pct": 2706,
+   "habitants_moins_de_10pct": 478670.0,
+   "part_ombre_des_arbres": 0.125011
+  }
  },
  "ruissellement": {
   "disponible": true,
@@ -212,7 +223,7 @@
     "precision_25m": 0.2064
    }
   },
-  "duree_min": 1.7,
+  "duree_min": 1.8,
   "seuils": {
    "axe_reseau_ha": 20.0,
    "axe_batiment_ha": 10.0,
@@ -273,36 +284,37 @@
    "feu"
   ],
   "tirages": 2000,
-  "carreaux_surs": 13,
+  "carreaux_surs": 15,
   "carreaux_top10": 317,
-  "part_top10_robuste": 0.602524,
-  "habitants_top10": 96301.5,
+  "part_top10_robuste": 0.596215,
+  "habitants_top10": 60852.0,
   "levier_dominant_top10": {
-   "feu": 152,
-   "parkings": 86,
-   "eau": 79
+   "feu": 192,
+   "parkings": 90,
+   "eau": 34,
+   "ombre": 1
   },
   "correlations_leviers": {
    "ombre": {
     "ombre": 1.0,
-    "parkings": 0.09,
-    "eau": 0.53,
-    "feu": -0.45
+    "parkings": 0.06,
+    "eau": 0.25,
+    "feu": -0.28
    },
    "parkings": {
-    "ombre": 0.09,
+    "ombre": 0.06,
     "parkings": 1.0,
     "eau": 0.06,
     "feu": -0.08
    },
    "eau": {
-    "ombre": 0.53,
+    "ombre": 0.25,
     "parkings": 0.06,
     "eau": 1.0,
     "feu": -0.32
    },
    "feu": {
-    "ombre": -0.45,
+    "ombre": -0.28,
     "parkings": -0.08,
     "eau": -0.32,
     "feu": 1.0
@@ -312,62 +324,72 @@
  "deciles": [
   {
    "decile": 1,
-   "ombre_15h": 0.367674,
-   "ombre_arbres_15h": 0.244424,
+   "ombre_15h": 0.127408,
+   "ombre_arbres_15h": 0.006949,
+   "ombre_sol_15h": 0.367674,
    "hab_axe": 0.01846
   },
   {
    "decile": 2,
-   "ombre_15h": 0.412779,
-   "ombre_arbres_15h": 0.299098,
+   "ombre_15h": 0.111301,
+   "ombre_arbres_15h": 0.010343,
+   "ombre_sol_15h": 0.412779,
    "hab_axe": 0.019441
   },
   {
    "decile": 3,
-   "ombre_15h": 0.417341,
-   "ombre_arbres_15h": 0.291836,
+   "ombre_15h": 0.119504,
+   "ombre_arbres_15h": 0.007734,
+   "ombre_sol_15h": 0.417341,
    "hab_axe": 0.041293
   },
   {
    "decile": 4,
-   "ombre_15h": 0.42969,
-   "ombre_arbres_15h": 0.306837,
+   "ombre_15h": 0.120101,
+   "ombre_arbres_15h": 0.007194,
+   "ombre_sol_15h": 0.42969,
    "hab_axe": 0.034766
   },
   {
    "decile": 5,
-   "ombre_15h": 0.444724,
-   "ombre_arbres_15h": 0.30428,
+   "ombre_15h": 0.137807,
+   "ombre_arbres_15h": 0.006963,
+   "ombre_sol_15h": 0.444724,
    "hab_axe": 0.027762
   },
   {
    "decile": 6,
-   "ombre_15h": 0.501921,
-   "ombre_arbres_15h": 0.3733,
+   "ombre_15h": 0.127648,
+   "ombre_arbres_15h": 0.00769,
+   "ombre_sol_15h": 0.501921,
    "hab_axe": 0.033787
   },
   {
    "decile": 7,
-   "ombre_15h": 0.518323,
-   "ombre_arbres_15h": 0.376173,
+   "ombre_15h": 0.14848,
+   "ombre_arbres_15h": 0.007462,
+   "ombre_sol_15h": 0.518323,
    "hab_axe": 0.028939
   },
   {
    "decile": 8,
-   "ombre_15h": 0.512964,
-   "ombre_arbres_15h": 0.408545,
+   "ombre_15h": 0.100683,
+   "ombre_arbres_15h": 0.009614,
+   "ombre_sol_15h": 0.512964,
    "hab_axe": 0.022397
   },
   {
    "decile": 9,
-   "ombre_15h": 0.542921,
-   "ombre_arbres_15h": 0.453072,
+   "ombre_15h": 0.08203,
+   "ombre_arbres_15h": 0.009827,
+   "ombre_sol_15h": 0.542921,
    "hab_axe": 0.023921
   },
   {
    "decile": 10,
-   "ombre_15h": 0.605098,
-   "ombre_arbres_15h": 0.525194,
+   "ombre_15h": 0.068388,
+   "ombre_arbres_15h": 0.011534,
+   "ombre_sol_15h": 0.605098,
    "hab_axe": 0.024531
   }
  ],
@@ -375,7 +397,7 @@
   {
    "n": 1,
    "habitants": 29368.0,
-   "ombre_15h": 0.503324,
+   "ombre_15h": 0.332355,
    "old_prioritaires": 0,
    "ruis_hab": 786.754497,
    "aper_ha": 0.194142,
@@ -385,7 +407,7 @@
   {
    "n": 2,
    "habitants": 19304.5,
-   "ombre_15h": 0.369794,
+   "ombre_15h": 0.259711,
    "old_prioritaires": 0,
    "ruis_hab": 387.587236,
    "aper_ha": 0.263543,
@@ -395,37 +417,37 @@
   {
    "n": 3,
    "habitants": 42628.0,
-   "ombre_15h": 0.381245,
+   "ombre_15h": 0.15491,
    "old_prioritaires": 0,
    "ruis_hab": 1470.162295,
    "aper_ha": 1.423003,
    "artif_ha": 0.0,
-   "top10": 11
+   "top10": 0
   },
   {
    "n": 4,
    "habitants": 44858.0,
-   "ombre_15h": 0.466975,
+   "ombre_15h": 0.150558,
    "old_prioritaires": 0,
    "ruis_hab": 5218.984905,
    "aper_ha": 0.156084,
    "artif_ha": 0.0,
-   "top10": 11
+   "top10": 1
   },
   {
    "n": 5,
    "habitants": 38859.5,
-   "ombre_15h": 0.536402,
+   "ombre_15h": 0.267887,
    "old_prioritaires": 0,
    "ruis_hab": 4086.782676,
    "aper_ha": 0.745963,
    "artif_ha": 0.0,
-   "top10": 9
+   "top10": 1
   },
   {
    "n": 6,
    "habitants": 35818.5,
-   "ombre_15h": 0.570333,
+   "ombre_15h": 0.259706,
    "old_prioritaires": 0,
    "ruis_hab": 699.685642,
    "aper_ha": 0.201473,
@@ -435,7 +457,7 @@
   {
    "n": 7,
    "habitants": 33402.5,
-   "ombre_15h": 0.472458,
+   "ombre_15h": 0.158671,
    "old_prioritaires": 0,
    "ruis_hab": 1629.556306,
    "aper_ha": 0.16073,
@@ -445,87 +467,87 @@
   {
    "n": 8,
    "habitants": 74037.0,
-   "ombre_15h": 0.540314,
+   "ombre_15h": 0.076069,
    "old_prioritaires": 1102,
    "ruis_hab": 2907.770727,
    "aper_ha": 8.405937,
    "artif_ha": 1.26,
-   "top10": 19
+   "top10": 21
   },
   {
    "n": 9,
    "habitants": 68262.5,
-   "ombre_15h": 0.552037,
+   "ombre_15h": 0.064925,
    "old_prioritaires": 4641,
    "ruis_hab": 2682.759904,
    "aper_ha": 11.129296,
    "artif_ha": 2.5,
-   "top10": 40
+   "top10": 44
   },
   {
    "n": 10,
    "habitants": 54255.0,
-   "ombre_15h": 0.443079,
+   "ombre_15h": 0.054723,
    "old_prioritaires": 1046,
    "ruis_hab": 3238.364739,
    "aper_ha": 3.305572,
    "artif_ha": 0.01,
-   "top10": 23
+   "top10": 18
   },
   {
    "n": 11,
    "habitants": 54364.5,
-   "ombre_15h": 0.51035,
+   "ombre_15h": 0.059056,
    "old_prioritaires": 10129,
    "ruis_hab": 2607.704181,
    "aper_ha": 6.867474,
    "artif_ha": 5.62,
-   "top10": 73
+   "top10": 91
   },
   {
    "n": 12,
    "habitants": 60032.0,
-   "ombre_15h": 0.580279,
+   "ombre_15h": 0.053537,
    "old_prioritaires": 2003,
    "ruis_hab": 1913.048826,
    "aper_ha": 2.602378,
    "artif_ha": 0.78,
-   "top10": 13
+   "top10": 21
   },
   {
    "n": 13,
    "habitants": 82577.0,
-   "ombre_15h": 0.457289,
+   "ombre_15h": 0.065593,
    "old_prioritaires": 2436,
    "ruis_hab": 2342.914997,
    "aper_ha": 11.272009,
    "artif_ha": 5.94,
-   "top10": 38
+   "top10": 44
   },
   {
    "n": 14,
    "habitants": 51252.5,
-   "ombre_15h": 0.36637,
+   "ombre_15h": 0.073573,
    "old_prioritaires": 737,
    "ruis_hab": 1852.889485,
    "aper_ha": 4.509326,
    "artif_ha": 13.51,
-   "top10": 20
+   "top10": 13
   },
   {
    "n": 15,
    "habitants": 68643.0,
-   "ombre_15h": 0.376511,
+   "ombre_15h": 0.083024,
    "old_prioritaires": 2090,
    "ruis_hab": 2176.0223,
    "aper_ha": 7.665032,
    "artif_ha": 5.53,
-   "top10": 26
+   "top10": 29
   },
   {
    "n": 16,
    "habitants": 14925.0,
-   "ombre_15h": 0.298544,
+   "ombre_15h": 0.056462,
    "old_prioritaires": 1337,
    "ruis_hab": 366.140842,
    "aper_ha": 3.16525,
