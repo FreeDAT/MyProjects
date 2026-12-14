@@ -33,6 +33,10 @@ def vers_silver(bronze: DataFrame, cle: bytes) -> tuple[DataFrame, DataFrame]:
     for c in colonnes_frais(df) + ["tips", "driver_pay", "base_passenger_fare", "trip_miles"]:
         df = df.withColumn(c, F.coalesce(F.col(c).cast("double"), F.lit(0.0)))
     df = df.withColumn("trip_time", F.col("trip_time").cast("long"))
+    # les fichiers TLC stockent des horodatages sans fuseau (TIMESTAMP_NTZ) : conversion en heure murale (session UTC)
+    for c in ("request_datetime", "on_scene_datetime", "pickup_datetime", "dropoff_datetime"):
+        if c in df.columns:
+            df = df.withColumn(c, F.col(c).cast("timestamp"))
     regle_violee = F.lit(None).cast("string")
     for nom, expr in reversed(list(REGLES.items())):
         regle_violee = F.when(~F.expr(f"coalesce({expr}, false)"), F.lit(nom)).otherwise(regle_violee)
