@@ -6,9 +6,9 @@ import pandas as pd
 
 VILLES = [  # commune, code commune, département, prix au m² de base, part de maisons, ventes par an
     ("Marseille 1", "13201", "13", 3200, .05, 300),
-    ("Marseille 8e Arrondissement", "13208", "13", 5200, .25, 400),
+    ("Marseille 8Eme", "13208", "13", 5200, .25, 400),
     ("Aix en Provence", "13001", "13", 5000, .35, 300),
-    ("Lyon 3e Arrondissement", "69383", "69", 5100, .02, 350),
+    ("Lyon 3Eme", "69383", "69", 5100, .02, 350),
     ("Villeurbanne", "69266", "69", 3900, .08, 250),
     ("Bordeaux", "33063", "33", 4700, .20, 400),
     ("Nantes", "44109", "44", 3800, .30, 300),
