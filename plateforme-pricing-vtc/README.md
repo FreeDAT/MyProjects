@@ -11,7 +11,7 @@ Une plateforme de données de pricing comme dans une entreprise de mobilité : l
 | Étape | Résultat |
 |---|---|
 | Bronze | 64,2 millions de lignes brutes, une partition Delta par mois |
-| Silver | **61,1 millions de courses** après 7 règles de qualité  ; 36 doublons exacts écartés avant le `MERGE` |
+| Silver | **61,1 millions de courses** après 7 règles de qualité ; 36 doublons exacts écartés avant le `MERGE` |
 | Rejeu du dernier mois | **0 insertion** : le `MERGE` sur l'identifiant pseudonymisé est idempotent |
 | Contrôles bloquants avant publication | 5 sur 5 : unicité, prix renseignés, k-anonymat, plages de prix, couverture des zones |
 | Gold | 12 283 cellules de prix publiées (258 zones × heure × type de jour), toutes d'au moins 10 courses |
