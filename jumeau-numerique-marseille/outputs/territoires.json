@@ -22,23 +22,30 @@
   "ombrieres_mwc": 106.062956,
   "ombrieres_gwh": 125.705544,
   "soleil_median": 1528.488163,
-  "voitures": 1750.0,
+  "vehicules": {
+   "parkings_lus": 0,
+   "places_estimees_lues": 0.0,
+   "voitures": 0.0,
+   "occupation_mediane": null,
+   "note": "véhicules lus dans le nuage de points (échos non classés), seulement là où il a été téléchargé"
+  },
   "canopee_moyenne": 0.089511,
   "lst_mediane_aper": 3.268734,
   "controle_capacite": {
    "parkings": 109,
    "correlation_places": 0.935585,
    "rapport_median_places": 0.942405,
-   "correlation_voitures": 0.648645,
-   "part_voitures_sous_capacite": 1.0,
-   "occupation_mediane": 0.0
+   "parkings_avec_vehicules_lus": 0,
+   "correlation_voitures": null,
+   "part_voitures_sous_capacite": null,
+   "occupation_mediane": null
   }
  },
  "toits_inclines": {
   "disponible": true,
   "part_toits_inclines": 0.683838,
   "pente_moyenne_inclines": 23.1,
-  "gwh_incline": 3308.463959,
+  "gwh_incline": 3308.46397,
   "gwh_plat": 3243.311747,
   "ecart": 0.020088,
   "batiments_moins_favorables": 42514,
@@ -65,15 +72,19 @@
  },
  "ombre_rues": {
   "disponible": true,
-  "rues_km2": 104.668483,
-  "ombre_15h": 0.022512,
-  "ombre_15h_sans_arbres": 0.019428,
-  "heures_ombre": 0.498153,
-  "heures_ombre_sans_arbres": 0.394732,
+  "rues_km2": 32.220942,
+  "rues_km2_commune": 104.668483,
+  "ombre_15h": 0.05605,
+  "ombre_15h_sans_arbres": 0.049043,
+  "heures_ombre": 1.123573,
+  "heures_ombre_sans_arbres": 0.900803,
   "habites_ombre_15h": 0.114331,
+  "carreaux_moins_de_5pct": 1787,
+  "habitants_moins_de_5pct": 228255.5,
   "jour": "21 juillet",
   "heures": "10 h à 19 h (heure légale), tête à 1,5 m",
-  "part_ombre_des_arbres": 0.136997
+  "perimetre": "rues, places et cours des carreaux habités",
+  "part_ombre_des_arbres": 0.125011
  },
  "ruissellement": {
   "disponible": true,
@@ -90,13 +101,38 @@
   "batiments_en_cuvette": 4179,
   "habitants_en_cuvette": 13113.580068,
   "controle_bd_topo": {
-   "bd_topo_km": 477.914725,
-   "reseau_km2_km": 272.387681,
-   "rappel_25m": 0.138975,
-   "precision_25m": 0.256267,
-   "rappel_50m": 0.163502
+   "natures": {
+    "Ecoulement naturel": 1175,
+    "Canal": 223,
+    "Conduit buse": 45,
+    "Aqueduc": 23,
+    "Retenue": 6,
+    "Ecoulement canalisé": 4,
+    "Réservoir-bassin": 4,
+    "Retenue-bassin portuaire": 2,
+    "Inconnue": 2,
+    "Retenue-barrage": 1
+   },
+   "positions": {
+    "0": 1326,
+    "-1": 140,
+    "1": 19
+   },
+   "bd_topo_km": 395.030332,
+   "relief_naturel": {
+    "reseau_km": 517.406988,
+    "rappel_25m": 0.257424,
+    "rappel_50m": 0.284954,
+    "precision_25m": 0.209562
+   },
+   "relief_urbain": {
+    "reseau_km": 526.375989,
+    "rappel_25m": 0.257577,
+    "rappel_50m": 0.285191,
+    "precision_25m": 0.2064
+   }
   },
-  "duree_min": 0.2,
+  "duree_min": 0.3,
   "seuils": {
    "axe_reseau_ha": 20.0,
    "axe_batiment_ha": 10.0,
@@ -418,7 +454,7 @@
   }
  ],
  "tuiles": {
-  "sha256": "9fea9bc6a07ec1020d2fc4c78916d6d002ec457e240daed4c650ba6b6e427bff",
+  "sha256": "443d4e2a6f50d0d84dd26e658fc9bf11e404d450068e9be0ab6068d806a39e95",
   "octets": 4025949,
   "couches": [
    "parkings",
