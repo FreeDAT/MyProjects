@@ -92,7 +92,9 @@ def requete_dalles(couche: str, bbox: tuple) -> list[dict]:
             if r.status_code == 200 and r.text.lstrip().startswith("{"):
                 return r.json().get("features", [])
             if not getattr(requete_dalles, "vu", False):
-                print(f"WFS variante {k} : {r.status_code} {r.text[:300]!r}", flush=True)
+                import re as _re
+                msg = " | ".join(_re.findall(r"<ows:ExceptionText>(.*?)</ows:ExceptionText>", r.text, _re.S)) or r.text[:200]
+                print(f"WFS {couche} variante {k} : {r.status_code} {msg[:300]}", flush=True)
         except Exception as e:
             if not getattr(requete_dalles, "vu", False):
                 print(f"WFS variante {k} : {type(e).__name__}", flush=True)
@@ -104,7 +106,8 @@ def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
     """Adresse de téléchargement de chaque dalle, lue dans le WFS de la Géoplateforme (le nom de la couche et de
     l'attribut varient : on prend la première valeur qui finit par .laz)."""
     # nom publié par la Géoplateforme (data.gouv.fr), complété par ce que le service annonce
-    couches = ["IGNF_NUAGES-DE-POINTS-LIDAR-HD:dalle"]
+    # l'IGN recommande la couche de métadonnées : tableau d'assemblage et liens vers les nuages (.copc.laz)
+    couches = ["IGNF_LIDAR-HD_METADONNEE:metadata", "IGNF_NUAGES-DE-POINTS-LIDAR-HD:dalle"]
     try:
         couches += [c for c in couches_wfs("LIDAR") if c not in couches and ("DALLE" in c.upper() or "NUAGE" in c.upper())]
     except Exception as e:
@@ -112,10 +115,15 @@ def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
     print("couches WFS des nuages de points :", couches)
     out = {}
     for c in couches:
+        requete_dalles.vu = False
+        vides = 0
         for i, j in dalles:
             if (i, j) in out:
                 continue
             fs = requete_dalles(c, (i * COTE + 100, j * COTE + 100, i * COTE + COTE - 100, j * COTE + COTE - 100))
+            vides = vides + 1 if not fs else 0
+            if vides >= 3 and not out:                     # la couche ne répond pas : on passe à la suivante
+                break
             if fs and not out:
                 print("exemple de dalle :", {k: str(v)[:120] for k, v in fs[0]["properties"].items()})
             for ft in fs:
