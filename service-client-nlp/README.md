@@ -47,3 +47,6 @@ pytest -q
 - La justesse de 98 % porte sur le motif ; une réponse automatique doit aussi être juste sur le fond, ce qui demande des réponses types validées par les équipes.
 
 Données : Banking77, PolyAI (Casanueva et al., 2020), licence CC BY 4.0.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

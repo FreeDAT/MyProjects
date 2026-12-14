@@ -40,3 +40,6 @@ pytest -q
 - Les carreaux de moins de 11 ménages ont des revenus imputés par l'INSEE ; ceux de moins de 20 habitants sont exclus.
 
 Sources : USGS / NASA Landsat (Microsoft Planetary Computer) ; Copernicus DEM ; INSEE, [Filosofi 2021 au carreau de 200 m](https://www.insee.fr/fr/statistiques/8735162).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

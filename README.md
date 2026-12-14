@@ -159,3 +159,6 @@ Extraction quotidienne des données RTE, chargement idempotent, transformations 
 Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](LICENSE)).

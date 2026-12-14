@@ -54,3 +54,6 @@ pytest -q
 - La catégorie d'acheteur (État ou collectivité) n'est pas dans les données : le seuil des collectivités est appliqué à tous ; ceux de l'État (140 000 à 143 000 €) mériteraient la même analyse.
 
 Sources : ministère de l'Économie, [données essentielles de la commande publique](https://data.economie.gouv.fr/explore/dataset/decp-2022-marches-valides/) ; seuils : Direction des affaires juridiques et collectivites-locales.gouv.fr.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

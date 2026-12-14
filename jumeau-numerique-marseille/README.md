@@ -236,3 +236,6 @@ python src/donnees.py sources && python src/donnees.py tuiles
 python src/nuages.py && python src/batiments.py && python src/jumeau.py && python src/territoires.py
 pytest tests
 ```
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

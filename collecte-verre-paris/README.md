@@ -47,3 +47,6 @@ pytest -q
 - Le solveur dispose de 3 secondes par jour de collecte : les tournées sont très bonnes, pas forcément optimales.
 
 Sources : [Ville de Paris, open data](https://opendata.paris.fr/) (colonnes à verre, stations Trilib', déchets par habitant) ; [INSEE, données carroyées Filosofi 2021](https://www.insee.fr/fr/statistiques/8735162) ; [OpenStreetMap](https://www.openstreetmap.org/) via Geofabrik ; OSRM ; Google OR-Tools.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

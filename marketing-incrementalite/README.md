@@ -72,3 +72,6 @@ Le workflow `.github/workflows/marketing-incrementalite.yml` rejoue toute la cha
 - La rentabilité ignore la valeur à long terme du client et la saturation publicitaire. La marge et le coût sont des hypothèses.
 
 Données : Criteo AI Lab, *Criteo Uplift Prediction Dataset* v2.1 (Diemert et al., 2018 et 2021), via la copie de scikit-uplift.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

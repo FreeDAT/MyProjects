@@ -114,3 +114,6 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
 - La couverture de la fourchette (76 %) est un peu inférieure aux 80 % visés : les quantiles extrêmes sont plus difficiles à estimer.
 
 Données : [Demandes de valeurs foncières géolocalisées](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/), Etalab, Licence Ouverte 2.0.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

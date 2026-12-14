@@ -67,3 +67,6 @@ pytest -q
 - Les données décrivent les taxis et les VTC, pas les voitures particulières ni les camions.
 
 Sources : [NYC Taxi & Limousine Commission, trip record data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) ; [avis TLC 24-10 sur le péage par trajet](https://nyc.gov/assets/tlc/downloads/pdf/industry-notices/industry_notice_24_10_english.pdf) ; bilans de la MTA et du gouvernement de l'État de New York (janvier 2026).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

@@ -53,3 +53,6 @@ Tout s'exécute automatiquement sur GitHub Actions, qui publie les résultats et
 ## Stack
 
 SQL · dbt · DuckDB · modélisation dimensionnelle (schéma en étoile) · Power BI (DAX) · Parquet · Python · GitHub Actions · HTML/JavaScript
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

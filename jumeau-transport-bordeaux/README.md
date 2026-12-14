@@ -68,3 +68,6 @@ Le workflow `.github/workflows/jumeau-transport-bordeaux.yml` capte le réseau c
 - Marseille n'a pas été retenue parce que la RTM ne publie en temps réel que des alertes, sans positions ni prévisions de passage.
 
 Données : Bordeaux Métropole et Keolis Bordeaux Métropole Mobilités (GTFS et GTFS-RT de TBM, via data.gouv.fr), Insee (Filosofi 2021).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

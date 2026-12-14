@@ -69,3 +69,6 @@ Le workflow `.github/workflows/chaleur-france.yml` tourne chaque lundi, ne relit
 - Une station peut changer d'environnement (urbanisation, déplacement de quelques mètres) sans changer d'identifiant. Le panel limite l'effet des ouvertures et fermetures, pas celui-là.
 
 Données : Météo-France, données climatologiques de base horaires, Licence Ouverte 2.0.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

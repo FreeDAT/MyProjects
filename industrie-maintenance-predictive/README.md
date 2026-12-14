@@ -59,3 +59,6 @@ pytest -q
 - La simulation suppose une prévision à chaque cycle et un entretien immédiat. En pratique, les entretiens se planifient par créneaux.
 
 Données : NASA Prognostics Center of Excellence, *Turbofan Engine Degradation Simulation Data Set* (Saxena, Goebel, Simon et Eklund, 2008).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

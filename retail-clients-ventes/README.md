@@ -66,3 +66,6 @@ pytest -q
 - Les montants sont ceux des porteurs de carte du jeu, pas le chiffre d'affaires des magasins.
 
 Données : X5 Retail Group, concours RetailHero (2019), copie de scikit-uplift.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

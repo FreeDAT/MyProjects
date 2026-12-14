@@ -45,3 +45,6 @@ pytest -q
 - 2022 est exclue : les remises de l'État et des distributeurs y brouillent la relation entre coût et prix.
 
 Sources : [prix des carburants en France](https://www.prix-carburants.gouv.fr/rubrique/opendata/) (ministère de l'Économie) ; prix de gros et Brent : [FRED](https://fred.stlouisfed.org/) et [EIA](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm) ; taux de change : [BCE](https://data.ecb.europa.eu/).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

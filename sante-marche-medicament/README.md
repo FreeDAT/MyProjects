@@ -59,3 +59,6 @@ pytest -q
 - Le nombre de patients ne s'additionne pas d'une substance à l'autre.
 
 Données : Caisse nationale de l'Assurance maladie, Open Medic, bases complémentaires 2018 à 2025 (licence ouverte).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

@@ -57,3 +57,6 @@ pytest -q
 - Un dépassement ponctuel n'est pas une non-conformité durable : les autorités sanitaires apprécient la situation sur plusieurs prélèvements.
 
 Sources : [Hub'Eau, qualité de l'eau potable](https://hubeau.eaufrance.fr/page/api-qualite-eau-potable) (ministère de la Santé, agences régionales de santé) ; populations : INSEE ; limites : directive (UE) 2020/2184, arrêté du 11 janvier 2007 modifié, réglementations allemande et danoise.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

@@ -93,3 +93,6 @@ pytest -q
 - Mayotte n'est pas couverte par les sources utilisées.
 
 Sources : DREES, [Accessibilité potentielle localisée 2024](https://data.drees.solidarites-sante.gouv.fr/explore/dataset/530_l-accessibilite-potentielle-localisee-apl/information/) ; contributeurs OpenStreetMap (Geofabrik) ; INSEE, [Base permanente des équipements 2025](https://www.insee.fr/fr/statistiques/8217525) et [comparateur de territoires](https://www.insee.fr/fr/statistiques/2521169) ; positions des communes : ventes DVF, Etalab.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

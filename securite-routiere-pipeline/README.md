@@ -82,3 +82,6 @@ pytest -q
 ## Stack
 
 Python · pandas · SQL (SQLite) · scikit-learn · Matplotlib · API data.gouv.fr · pytest · GitHub Actions · HTML/JavaScript
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

@@ -65,3 +65,6 @@ spark-submit spark/agregats_dvf.py --entree "data/dvf/full-*.csv.gz" --sortie da
 ## Stack
 
 Python · SQL · dbt · DuckDB · BigQuery · Apache Airflow · Apache Spark (PySpark) · Docker · GitHub Actions · pytest
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

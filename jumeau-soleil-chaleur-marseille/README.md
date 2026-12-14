@@ -76,3 +76,6 @@ pytest -q
 - La chaleur au sol n'est pas la chaleur de l'air ni la chaleur ressentie : un piéton à l'ombre d'un arbre a plus frais que ce que montre un pixel de 30 m.
 
 Données : IGN (LiDAR HD, BD TOPO), Commission européenne (PVGIS), USGS et NASA (Landsat, via Microsoft Planetary Computer), Insee (Filosofi 2021).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

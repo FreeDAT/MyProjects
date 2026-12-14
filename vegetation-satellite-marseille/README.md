@@ -49,3 +49,6 @@ Le calcul tourne sur GitHub Actions, qui publie les cartes et les statistiques.
 ## Stack
 
 Python · imagerie satellite (Sentinel-2, Copernicus) · STAC · rasterio · NumPy · Cloud Optimized GeoTIFF · Matplotlib · GitHub Actions · HTML/JavaScript
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

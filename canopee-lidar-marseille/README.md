@@ -74,3 +74,6 @@ Une typologie par k-moyennes (forme du bâti, âge des logements, densité) déc
 La température vient du projet [îlots de chaleur](../ilots-de-chaleur-marseille), calculée sur la même grille. Tout tourne dans GitHub Actions en une demi-heure.
 
 `LiDAR HD` `BD TOPO` `Filosofi` `Landsat` `statsmodels` `scikit-learn` `MapLibre`
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

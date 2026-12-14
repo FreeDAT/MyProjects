@@ -63,3 +63,6 @@ Le workflow `.github/workflows/jumeau-crues-huveaune.yml` tourne chaque lundi po
 - Le LiDAR voit la surface de l'eau à l'étiage, pas le fond du lit, et efface les bâtiments : la rugosité calée compense ces deux effets.
 
 Données : IGN (LiDAR HD, RGE ALTI, BD TOPO), Hub'Eau (hydrométrie), DDTM des Bouches-du-Rhône (cotes des plus hautes eaux du PPRI de l'Huveaune), DREAL et Agence de l'eau Rhône-Méditerranée (cartographie du TRI Marseille-Aubagne, débits de référence), Insee (Filosofi 2021).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

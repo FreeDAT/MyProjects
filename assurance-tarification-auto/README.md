@@ -57,3 +57,6 @@ Le workflow `.github/workflows/assurance-tarification-auto.yml` rejoue toute la 
 - La simulation de marché repose sur des hypothèses de comportement des clients et ignore les frais d'acquisition et les réactions du concurrent. Elle montre un mécanisme, l'antisélection, pas une prévision de résultat.
 
 Données : freMTPL2freq et freMTPL2sev, paquet R CASdatasets (Dutang et Charpentier), portefeuille de responsabilité civile automobile d'un assureur français.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

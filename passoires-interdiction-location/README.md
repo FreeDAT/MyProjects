@@ -85,3 +85,6 @@ pytest -q
 - Sous 40 m², les seuils ont changé en juillet 2024 : ces logements sont exclus des analyses principales et gardent leur étiquette publiée.
 
 Sources : [DVF géolocalisées](https://files.data.gouv.fr/geo-dvf/) (DGFiP, Etalab) ; [DPE des logements existants](https://data.ademe.fr/datasets/dpe03existant) (ADEME) ; coefficient de l'électricité : arrêté du 13 août 2025.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

@@ -70,3 +70,6 @@ pytest -q
 - Les 12 heures d'évaluation ne comptent que 114 fraudes. Les écarts de quelques pour cent entre règles sont dans l'incertitude.
 
 Données : *Credit Card Fraud Detection*, Machine Learning Group de l'ULB et Worldline (Dal Pozzolo et al., 2015).
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

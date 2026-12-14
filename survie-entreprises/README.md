@@ -89,3 +89,6 @@ Le workflow `.github/workflows/survie-entreprises.yml` tourne chaque mois, aprè
 - Le département est celui du siège actuel : une entreprise qui a déménagé est comptée là où elle est aujourd'hui.
 
 Données : Insee, base Sirene des entreprises et de leurs établissements, Licence Ouverte 2.0. Enquête Sine : Insee Première n° 2070 (2025) et Insee Références, Les entreprises en France, 2021.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).

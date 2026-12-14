@@ -67,3 +67,6 @@ Le workflow `.github/workflows/wikipedia-ia-recherche.yml` tourne chaque mois, �
 - En 2025, Wikimedia a revu sa détection des robots : certains mois de 2025 ne sont pas comparables à ceux d'avant, d'où la prudence sur la vague de mars 2025.
 
 Données : Wikimedia Foundation, clickstream de Wikipédia, CC0.
+
+---
+© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](../LICENSE)).
