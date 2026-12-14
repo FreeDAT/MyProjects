@@ -389,6 +389,7 @@ def ombre_rues(c: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
             "ombre_15h": moy("ombre_15h"), "ombre_15h_sans_arbres": moy("ombre_15h_sans_arbres"),
             "heures_ombre": moy("heures_ombre"), "heures_ombre_sans_arbres": moy("heures_ombre_sans_arbres"),
             "habites_ombre_15h": float(np.average(m["ombre_15h"], weights=m["ind"])) if len(m) else None,
+            "part_sous_arbres": float(m["sous_arbre_px"].sum() / w.sum()) if "sous_arbre_px" in m else None,
             "carreaux_moins_de_5pct": int((m["ombre_15h"] < 0.05).sum()), "habitants_moins_de_5pct": float(m.loc[m["ombre_15h"] < 0.05, "ind"].sum()),
             "jour": "21 juillet", "heures": "10 h à 19 h (heure légale), tête à 1,5 m", "perimetre": "rues, places et cours des carreaux habités"}
     info["part_ombre_des_arbres"] = (info["ombre_15h"] - info["ombre_15h_sans_arbres"]) / info["ombre_15h"] if info["ombre_15h"] else None
@@ -605,19 +606,22 @@ def ruissellement(bats: pd.DataFrame) -> tuple[dict, pd.DataFrame, list, list]:
         aval_n = directions_d8(plein_n)
         ordre_n = np.argsort(-np.nan_to_num(plein_n.ravel(), nan=-1e9), kind="stable")
         acc_n = accumuler(ordre_n, aval_n, poids)
-        lignes_n = reseau(acc_n, aval_n, plein_n, nx, m["x0"], m["y1"], m["res"], ACC_RESEAU)
         cadre = shapely.box(m["x0"], m["y1"] - ny * m["res"], m["x0"] + nx * m["res"], m["y1"])
         if hydro:
             ref_dans = shapely.union_all(hydro).intersection(cadre)
-            controle = {"natures": natures, "positions": positions, "bd_topo_km": float(ref_dans.length / 1000)}
-            for nom, ls in (("relief_naturel", lignes_n), ("relief_urbain", lignes)):
-                rg = shapely.union_all([LineString(l["pts"]) for l in ls])
+            controle = {"natures": natures, "positions": positions, "bd_topo_km": float(ref_dans.length / 1000), "seuils": []}
+            # courbe rappel-précision selon la surface drainée minimale de l'axe : la BD TOPO garde aussi de petits ravins
+            for seuil in (20_000.0, 50_000.0, 200_000.0, 1_000_000.0):
+                rg = shapely.union_all([LineString(l["pts"]) for l in reseau(acc_n, aval_n, plein_n, nx, m["x0"], m["y1"], m["res"], seuil)])
                 if rg.is_empty:
                     continue
-                controle[nom] = {"reseau_km": float(rg.length / 1000),
-                                 "rappel_25m": float(ref_dans.intersection(rg.buffer(25)).length / max(ref_dans.length, 1)),
-                                 "rappel_50m": float(ref_dans.intersection(rg.buffer(50)).length / max(ref_dans.length, 1)),
-                                 "precision_25m": float(rg.intersection(ref_dans.buffer(25)).length / max(rg.length, 1))}
+                controle["seuils"].append({"draine_ha": seuil / 1e4, "reseau_km": float(rg.length / 1000),
+                                           "rappel_25m": float(ref_dans.intersection(rg.buffer(25)).length / max(ref_dans.length, 1)),
+                                           "rappel_50m": float(ref_dans.intersection(rg.buffer(50)).length / max(ref_dans.length, 1)),
+                                           "precision_25m": float(rg.intersection(ref_dans.buffer(25)).length / max(rg.length, 1))})
+            rg = shapely.union_all([LineString(l["pts"]) for l in lignes])
+            controle["relief_urbain"] = {"reseau_km": float(rg.length / 1000), "rappel_25m": float(ref_dans.intersection(rg.buffer(25)).length / max(ref_dans.length, 1)),
+                                         "precision_25m": float(rg.intersection(ref_dans.buffer(25)).length / max(rg.length, 1))}
     g = e.groupby("cle").agg(ruis_bat_axe=("axe", "sum"), ruis_bat_cuvette=("cuvette", "sum"),
                              ruis_hab_axe=("hab", lambda s: float(s[e.loc[s.index, "axe"]].sum())),
                              ruis_hab_cuvette=("hab", lambda s: float(s[e.loc[s.index, "cuvette"]].sum()))).reset_index()

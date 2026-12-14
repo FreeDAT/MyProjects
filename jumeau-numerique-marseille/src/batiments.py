@@ -608,7 +608,9 @@ def ombre_rues(mnh, mns, bati, veg, bbox) -> pd.DataFrame:
     hz = np.nan_to_num(mnh, nan=0.0)
     surface = np.nan_to_num(mns, nan=0.0).astype(np.float64)
     sol = surface - hz
-    rue = ~bati & (hz < SEUIL_BAS) & (~veg if veg is not None else True)
+    arbres = (hz >= SEUIL_ARBRE) & ~bati & (veg if veg is not None else True)
+    # le sol des rues, places et cours : minéral ras, ou couvert par un arbre (le modèle de hauteur n'y voit que le houppier)
+    rue = ~bati & (((hz < SEUIL_BAS) & (~veg if veg is not None else True)) | arbres)
     rue[:c0, :] = rue[c0 + n:, :] = False
     rue[:, :c0] = rue[:, c0 + n:] = False
     r, c = np.nonzero(rue)
@@ -616,8 +618,11 @@ def ombre_rues(mnh, mns, bati, veg, bbox) -> pd.DataFrame:
         return pd.DataFrame()
     az, el, heures = soleil_juillet()
     z0 = sol[r, c] + 1.5                                           # à hauteur de tête
+    # sous un houppier, le pixel lui-même porte l'arbre : on le met au niveau du sol pour lire l'ombre des voisins, et il
+    # compte à l'ombre (le houppier est au-dessus de la tête)
+    sous_arbre = arbres[r, c]
     avec = ombre_au_sol(surface, r.astype(np.int64), c.astype(np.int64), z0, az, el, RES, D_PROCHE)
-    arbres = (hz >= SEUIL_ARBRE) & ~bati & (veg if veg is not None else True)
+    avec = np.where(sous_arbre, np.uint32((1 << len(heures)) - 1), avec)
     sans_arbres = np.where(arbres, sol, surface)
     sans = ombre_au_sol(sans_arbres, r.astype(np.int64), c.astype(np.int64), z0, az, el, RES, D_PROCHE)
     xs = bbox[0] + RES * (c + 0.5)
@@ -626,7 +631,7 @@ def ombre_rues(mnh, mns, bati, veg, bbox) -> pd.DataFrame:
     bits = lambda m, h: ((m >> h) & 1).astype(np.float64)
     i15 = heures.index(15)
     journee = [heures.index(h) for h in range(10, 19)]
-    d = pd.DataFrame({"cle": cle, "rue_px": 1.0, "ombre_15h": bits(avec, i15), "ombre_15h_sans_arbres": bits(sans, i15),
+    d = pd.DataFrame({"cle": cle, "rue_px": 1.0, "sous_arbre_px": sous_arbre.astype(float), "ombre_15h": bits(avec, i15), "ombre_15h_sans_arbres": bits(sans, i15),
                       "heures_ombre": sum(bits(avec, h) for h in journee), "heures_ombre_sans_arbres": sum(bits(sans, h) for h in journee)})
     return d.groupby("cle").sum().reset_index()
 
