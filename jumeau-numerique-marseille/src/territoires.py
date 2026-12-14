@@ -228,6 +228,55 @@ def echantillonner_lst(geoms, lst) -> np.ndarray:
     return np.array(out)
 
 
+def vehicules_nuages(geoms: list, osm: list) -> pd.DataFrame:
+    """Véhicules garés dans chaque parking, comptés dans le nuage de points là où il a été lu (dalles du débroussaillement) :
+    les modèles de surface de l'IGN excluent les échos non classés, donc les véhicules. Taches d'au moins 4 m² de pixels
+    portant au moins deux échos non classés de 1 à 2,8 m, larges d'au plus 5,5 m ; une tache compte pour sa surface
+    divisée par 9,5 m²."""
+    lignes = []
+    arbre = STRtree(geoms)
+    for f in sorted(NUAGES.glob("*.npz")):
+        i, j = map(int, f.stem.split("_"))
+        with np.load(f) as d:
+            if "nc1_3" not in d.files:
+                continue
+            nc = d["nc1_3"]
+        x0, y1 = i * COTE, j * COTE + COTE
+        boite = shapely.box(x0, y1 - COTE, x0 + COTE, y1)
+        idx = [k for k in arbre.query(boite) if geoms[k].intersects(boite)]
+        if not idx:
+            continue
+        from PIL import Image, ImageDraw
+        n = int(COTE / RES)
+        img = Image.new("I", (n, n), 0)
+        dr = ImageDraw.Draw(img)
+        for q, k in enumerate(idx, start=1):
+            for p_ in (geoms[k].geoms if hasattr(geoms[k], "geoms") else [geoms[k]]):
+                dr.polygon([((x - x0) / RES, (y1 - y) / RES) for x, y in p_.exterior.coords], fill=q)
+        idp = np.asarray(img, np.int32)
+        m = (nc >= 2) & (idp > 0)
+        lab, nb = ndimage.label(m, structure=np.ones((3, 3)))
+        cpt = np.zeros(len(idx) + 1)
+        if nb:
+            aires = np.bincount(lab.ravel(), minlength=nb + 1)
+            for t, sl in enumerate(ndimage.find_objects(lab), start=1):
+                if aires[t] < 4 or aires[t] > 400:
+                    continue
+                r, c = np.nonzero(lab[sl] == t)
+                if aires[t] >= 6:
+                    vp = np.linalg.eigvalsh(np.cov(np.vstack([r, c])))
+                    if np.sqrt(12 * max(vp[0], 0) + 1) * RES > 5.5:
+                        continue
+                q = np.bincount(idp[sl][lab[sl] == t]).argmax()
+                cpt[q] += max(1, round(aires[t] * RES * RES / 9.5))
+        couvert = np.bincount(idp.ravel(), minlength=len(idx) + 1)
+        for q, k in enumerate(idx, start=1):
+            lignes.append({"osm": osm[k], "voitures_nuage": cpt[q], "px_nuage": couvert[q]})
+    if not lignes:
+        return pd.DataFrame(columns=["osm", "voitures_nuage", "px_nuage"])
+    return pd.DataFrame(lignes).groupby("osm").sum().reset_index()
+
+
 def parkings(lst, rendement: float, ref_lst: float) -> tuple[dict, pd.DataFrame, list]:
     f = SOURCES / "parkings.geojson"
     p = concat("*_parkings.parquet")
@@ -244,7 +293,12 @@ def parkings(lst, rendement: float, ref_lst: float) -> tuple[dict, pd.DataFrame,
     p["part_arbres"] = p["arbre_px"] / p["px"]
     p["soleil"] = p["soleil_somme"] / p["soleil_px"].where(p["soleil_px"] > 0)
     p["places_estimees"] = p["aire_m2"] / M2_PAR_PLACE
+    vn = vehicules_nuages(geoms, list(p["osm"]))
+    p = p.merge(vn, on="osm", how="left")
+    p["lu_nuage"] = p["px_nuage"].fillna(0) >= 0.95 * p["aire_m2"]           # parking entièrement couvert par le nuage lu
+    p["voitures"] = np.where(p["lu_nuage"], p["voitures_nuage"].fillna(0), np.nan)
     p["occupation"] = p["voitures"] / p["capacite"].where(p["capacite"] > 0)
+    p["occupation_estimee"] = p["voitures"] / p["places_estimees"]
     p["lst"] = echantillonner_lst(geoms, lst) - ref_lst if lst is not None else np.nan
     p["aper"] = np.select([p["aire_m2"] > SEUIL_APER_GRAND, p["aire_m2"] > SEUIL_APER], ["plus de 10 000 m²", "1 500 à 10 000 m²"], "non concerné")
     p["exempte_arbres"] = (p["aper"] != "non concerné") & (p["part_arbres"] >= 0.5)
@@ -263,20 +317,24 @@ def parkings(lst, rendement: float, ref_lst: float) -> tuple[dict, pd.DataFrame,
             "exemptes_arbres": int(p["exempte_arbres"].sum()), "obliges": int(obl.sum()),
             "ombrieres_ha": float(sous["ombriere_m2"].sum() / 1e4), "ombrieres_mwc": float(sous["ombriere_kwc"].sum() / 1000),
             "ombrieres_gwh": float(sous["ombriere_mwh"].sum() / 1000), "soleil_median": float(sous["soleil"].median()) if len(sous) else None,
-            "voitures": float(p["voitures"].sum()), "canopee_moyenne": float(p["arbre_px"].sum() / p["px"].sum()),
+            "vehicules": {"parkings_lus": int(p["lu_nuage"].sum()), "places_estimees_lues": float(p.loc[p["lu_nuage"], "places_estimees"].sum()),
+                          "voitures": float(np.nansum(p["voitures"])), "occupation_mediane": float(p.loc[p["lu_nuage"], "occupation_estimee"].median()) if p["lu_nuage"].any() else None,
+                          "note": "véhicules lus dans le nuage de points (échos non classés), seulement là où il a été téléchargé"},
+            "canopee_moyenne": float(p["arbre_px"].sum() / p["px"].sum()),
             "lst_mediane_aper": float(sous["lst"].median()) if len(sous) else None,
             "controle_capacite": {"parkings": int(len(cap)),
                                   "correlation_places": float(np.corrcoef(np.log(cap["places_estimees"]), np.log(cap["capacite"]))[0, 1]) if len(cap) > 5 else None,
                                   "rapport_median_places": float((cap["places_estimees"] / cap["capacite"]).median()) if len(cap) else None,
-                                  "correlation_voitures": float(np.corrcoef(np.log1p(cap["voitures"]), np.log(cap["capacite"]))[0, 1]) if len(cap) > 5 else None,
-                                  "part_voitures_sous_capacite": float((cap["voitures"] <= 1.1 * cap["capacite"]).mean()) if len(cap) else None,
-                                  "occupation_mediane": float(cap["occupation"].median()) if len(cap) else None}}
+                                  "parkings_avec_vehicules_lus": int(cap["lu_nuage"].sum()),
+                                  "correlation_voitures": float(np.corrcoef(np.log1p(cap.loc[cap["lu_nuage"], "voitures"]), np.log(cap.loc[cap["lu_nuage"], "capacite"]))[0, 1]) if cap["lu_nuage"].sum() > 5 else None,
+                                  "part_voitures_sous_capacite": float((cap.loc[cap["lu_nuage"], "voitures"] <= 1.1 * cap.loc[cap["lu_nuage"], "capacite"]).mean()) if cap["lu_nuage"].any() else None,
+                                  "occupation_mediane": float(cap.loc[cap["lu_nuage"], "occupation"].median()) if cap["lu_nuage"].any() else None}}
     couches = []
     for g, (_, r) in zip(geoms, p.iterrows()):
         gw = shapely.transform(g, lambda xy: np.c_[VERS_WGS.transform(xy[:, 0], xy[:, 1])])
         couches.append({"type": "Feature", "geometry": mapping(shapely.simplify(gw, 0.000005)),
                         "properties": {"a": round(r["aire_m2"]), "k": {"plus de 10 000 m²": 2, "1 500 à 10 000 m²": 1}.get(r["aper"], 0),
-                                       "e": int(r["exempte_arbres"]), "t": round(100 * r["part_arbres"]), "v": int(round(r["voitures"])),
+                                       "e": int(r["exempte_arbres"]), "t": round(100 * r["part_arbres"]), "v": None if pd.isna(r["voitures"]) else int(round(r["voitures"])),
                                        "c": None if pd.isna(r["capacite"]) else int(r["capacite"]), "s": None if pd.isna(r["soleil"]) else round(r["soleil"]),
                                        "m": round(r["ombriere_mwh"]), "l": None if pd.isna(r["lst"]) else round(float(r["lst"]), 1), "n": r["nom"]}})
     print("parkings :", json.dumps(info, ensure_ascii=False), flush=True)
@@ -323,13 +381,16 @@ def ombre_rues(c: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     for k in ("ombre_15h", "ombre_15h_sans_arbres", "heures_ombre", "heures_ombre_sans_arbres"):
         o[k] = o[k] / o["rue_px"]
     o["ombre_arbres_15h"] = o["ombre_15h"] - o["ombre_15h_sans_arbres"]
+    # la ville habitée seulement : hors des carreaux habités, le « sol minéral ras » est surtout de la roche des massifs
     m = c[["cle", "ind", "niveau_vie"]].merge(o, on="cle", how="inner")
     w = m["rue_px"]
-    info = {"disponible": True, "rues_km2": float(o["rue_px"].sum() / 1e6),
-            "ombre_15h": float(np.average(o["ombre_15h"], weights=o["rue_px"])), "ombre_15h_sans_arbres": float(np.average(o["ombre_15h_sans_arbres"], weights=o["rue_px"])),
-            "heures_ombre": float(np.average(o["heures_ombre"], weights=o["rue_px"])), "heures_ombre_sans_arbres": float(np.average(o["heures_ombre_sans_arbres"], weights=o["rue_px"])),
+    moy = lambda k: float(np.average(m[k], weights=w))
+    info = {"disponible": True, "rues_km2": float(w.sum() / 1e6), "rues_km2_commune": float(o["rue_px"].sum() / 1e6),
+            "ombre_15h": moy("ombre_15h"), "ombre_15h_sans_arbres": moy("ombre_15h_sans_arbres"),
+            "heures_ombre": moy("heures_ombre"), "heures_ombre_sans_arbres": moy("heures_ombre_sans_arbres"),
             "habites_ombre_15h": float(np.average(m["ombre_15h"], weights=m["ind"])) if len(m) else None,
-            "jour": "21 juillet", "heures": "10 h à 19 h (heure légale), tête à 1,5 m"}
+            "carreaux_moins_de_5pct": int((m["ombre_15h"] < 0.05).sum()), "habitants_moins_de_5pct": float(m.loc[m["ombre_15h"] < 0.05, "ind"].sum()),
+            "jour": "21 juillet", "heures": "10 h à 19 h (heure légale), tête à 1,5 m", "perimetre": "rues, places et cours des carreaux habités"}
     info["part_ombre_des_arbres"] = (info["ombre_15h"] - info["ombre_15h_sans_arbres"]) / info["ombre_15h"] if info["ombre_15h"] else None
     print("ombre des rues :", json.dumps(info, ensure_ascii=False), flush=True)
     return info, o[["cle", "rue_px", "ombre_15h", "ombre_15h_sans_arbres", "ombre_arbres_15h", "heures_ombre", "heures_ombre_sans_arbres"]]
@@ -531,17 +592,32 @@ def ruissellement(bats: pd.DataFrame) -> tuple[dict, pd.DataFrame, list, list]:
     controle = {}
     fh = SOURCES / "hydrographie.geojson"
     if fh.exists() and lignes:
-        hydro = [vers_l93(shape(x["geometry"])) if abs(shape(x["geometry"]).bounds[0]) < 180 else shape(x["geometry"])
-                 for x in json.loads(fh.read_text())["features"] if not x["properties"].get("fictif")]
+        # référence : cours d'eau naturels à l'air libre (ni canal, ni conduite, ni tronçon souterrain ou fictif)
+        feats_h = json.loads(fh.read_text())["features"]
+        natures = pd.Series([str(x["properties"].get("nature")) for x in feats_h]).value_counts().to_dict()
+        positions = pd.Series([str(x["properties"].get("position_par_rapport_au_sol")) for x in feats_h]).value_counts().to_dict()
+        garde = lambda pr: (not pr.get("fictif") and not __import__("re").search(r"canal|conduit|aqueduc|délaissé", str(pr.get("nature")).lower())
+                            and str(pr.get("position_par_rapport_au_sol")) in ("0", "Au sol", "None", "1"))
+        hydro = [vers_l93(shape(x["geometry"])) if abs(shape(x["geometry"]).bounds[0]) < 180 else shape(x["geometry"]) for x in feats_h if garde(x["properties"])]
         hydro = [h for h in hydro if not h.is_empty]
-        reseau_geom = shapely.union_all([LineString(l["pts"]) for l in lignes if l["acc"] >= 1e6])
-        if hydro and not reseau_geom.is_empty:
-            ref = shapely.union_all(hydro)
-            ref_dans = ref.intersection(shapely.box(m["x0"], m["y1"] - ny * m["res"], m["x0"] + nx * m["res"], m["y1"]))
-            controle = {"bd_topo_km": float(ref_dans.length / 1000), "reseau_km2_km": float(reseau_geom.length / 1000),
-                        "rappel_25m": float(ref_dans.intersection(reseau_geom.buffer(25)).length / max(ref_dans.length, 1)),
-                        "precision_25m": float(reseau_geom.intersection(ref_dans.buffer(25)).length / max(reseau_geom.length, 1)),
-                        "rappel_50m": float(ref_dans.intersection(reseau_geom.buffer(50)).length / max(ref_dans.length, 1))}
+        # réseau du relief naturel (sans bâtiments en obstacle), drainant au moins 20 ha
+        plein_n = remplir(z, 1e-4)
+        aval_n = directions_d8(plein_n)
+        ordre_n = np.argsort(-np.nan_to_num(plein_n.ravel(), nan=-1e9), kind="stable")
+        acc_n = accumuler(ordre_n, aval_n, poids)
+        lignes_n = reseau(acc_n, aval_n, plein_n, nx, m["x0"], m["y1"], m["res"], ACC_RESEAU)
+        cadre = shapely.box(m["x0"], m["y1"] - ny * m["res"], m["x0"] + nx * m["res"], m["y1"])
+        if hydro:
+            ref_dans = shapely.union_all(hydro).intersection(cadre)
+            controle = {"natures": natures, "positions": positions, "bd_topo_km": float(ref_dans.length / 1000)}
+            for nom, ls in (("relief_naturel", lignes_n), ("relief_urbain", lignes)):
+                rg = shapely.union_all([LineString(l["pts"]) for l in ls])
+                if rg.is_empty:
+                    continue
+                controle[nom] = {"reseau_km": float(rg.length / 1000),
+                                 "rappel_25m": float(ref_dans.intersection(rg.buffer(25)).length / max(ref_dans.length, 1)),
+                                 "rappel_50m": float(ref_dans.intersection(rg.buffer(50)).length / max(ref_dans.length, 1)),
+                                 "precision_25m": float(rg.intersection(ref_dans.buffer(25)).length / max(rg.length, 1))}
     g = e.groupby("cle").agg(ruis_bat_axe=("axe", "sum"), ruis_bat_cuvette=("cuvette", "sum"),
                              ruis_hab_axe=("hab", lambda s: float(s[e.loc[s.index, "axe"]].sum())),
                              ruis_hab_cuvette=("hab", lambda s: float(s[e.loc[s.index, "cuvette"]].sum()))).reset_index()

@@ -12,6 +12,9 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 defaults:
   run:
     working-directory: jumeau-numerique-marseille

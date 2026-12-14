@@ -118,7 +118,7 @@ def reduire(chemin: Path, i: int, j: int) -> dict:
     n = int(COTE / RES)
     sol = sol_tuile(i, j)
     x0, y1 = i * COTE, j * COTE + COTE
-    g = {k: np.zeros(n * n, np.uint32) for k in ("sol", "v05_2", "v2_3", "v3", "bati", "veg_sur_bati", "tous")}
+    g = {k: np.zeros(n * n, np.uint32) for k in ("sol", "v05_2", "v2_3", "v3", "bati", "veg_sur_bati", "tous", "nc1_3")}
     dates = set()
     with laspy.open(chemin) as f:
         try:
@@ -136,7 +136,9 @@ def reduire(chemin: Path, i: int, j: int) -> dict:
             hs = z - sol.ravel()[k]
             veg = np.isin(cl, CLASSES_VEG)
             for nom, m in (("tous", np.ones_like(veg)), ("sol", cl == CLASSE_SOL), ("bati", cl == CLASSE_BATI),
-                           ("v05_2", veg & (hs >= 0.5) & (hs < 2)), ("v2_3", veg & (hs >= 2) & (hs < 3)), ("v3", veg & (hs >= 3))):
+                           ("v05_2", veg & (hs >= 0.5) & (hs < 2)), ("v2_3", veg & (hs >= 2) & (hs < 3)), ("v3", veg & (hs >= 3)),
+                           # échos non classés de 1 à 2,8 m : surtout des véhicules (ils sont exclus des modèles de surface de l'IGN)
+                           ("nc1_3", (cl == 1) & (hs >= 1.0) & (hs < 2.8))):
                 g[nom] += np.bincount(k[m], minlength=n * n).astype(np.uint32)
     # végétation au-dessus d'un toit : un pixel où le LiDAR voit à la fois du bâti et de la végétation haute
     g["veg_sur_bati"] = np.where((g["bati"] > 0) & (g["v3"] > 0), g["v3"], 0).astype(np.uint32)
@@ -148,7 +150,9 @@ def reduire(chemin: Path, i: int, j: int) -> dict:
 def traiter_dalle(i: int, j: int, url: str | None) -> str:
     cible = NUAGES / f"{i}_{j}.npz"
     if cible.exists():
-        return "déjà fait"
+        with np.load(cible) as d:
+            if "nc1_3" in d.files:
+                return "déjà fait"
     local = LAZ_LOCAUX / f"{i}_{j}.laz"
     tmp = NUAGES / f"{i}_{j}.laz.tmp"
     try:
@@ -185,7 +189,13 @@ def main() -> None:
     bats = batiments_en_zone()
     dalles = dalles_utiles(bats)
     print(f"{len(bats):,} bâtiments dans le zonage ; {len(dalles)} dalles LiDAR à lire", flush=True)
-    a_faire = [d for d in dalles if not (NUAGES / f"{d[0]}_{d[1]}.npz").exists()]
+    def faite(d):
+        f = NUAGES / f"{d[0]}_{d[1]}.npz"
+        if not f.exists():
+            return False
+        with np.load(f) as z:
+            return "nc1_3" in z.files
+    a_faire = [d for d in dalles if not faite(d)]
     distantes = [d for d in a_faire if not (LAZ_LOCAUX / f"{d[0]}_{d[1]}.laz").exists()]
     adresses = adresses_dalles(distantes) if distantes else {}
     t0, echecs = time.time(), []
