@@ -71,7 +71,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "bronze" {
   rule {
     id     = "retention-bronze"
     status = "Enabled"
-    filter {}
+    filter {
+      prefix = ""
+    }
     expiration {
       days = var.retention_bronze_jours
     }
