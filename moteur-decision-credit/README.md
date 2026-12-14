@@ -8,7 +8,25 @@ Dans une banque, une assurance ou une fintech, un modèle ne sert à rien tant q
 
 Recalculés à chaque exécution du workflow sur PostgreSQL (voir `outputs/carte_modele.json` et `outputs/simulation.json`).
 
-<!-- RESULTATS -->
+| Mesure | Valeur |
+|---|---:|
+| AUC sur l'échantillon test (300 demandes) | **0,787** (Gini 0,57, KS 0,49) |
+| AUC en validation croisée à 5 plis (apprentissage) | 0,800 ± 0,022 |
+| Score de Brier (test) | 0,164 |
+| Variables dans la grille | 13 (emploi, crédits déjà dans la banque et ancienneté dans le logement retirés, coefficient négatif une fois les autres présentes) |
+| Décisions rejouées à l'identique, sur PostgreSQL | **300 sur 300** |
+| Latence d'un appel complet (validation, calcul, écriture en base) | p50 4,2 ms, p95 5,5 ms ; calcul seul 0,2 ms |
+
+**Politique en service contre politique candidate**, sur les 300 demandes test dont on connaît l'issue réelle :
+
+| | v1 (en service) | v2 (candidate) |
+|---|---:|---:|
+| Accords | 39,7 % | 42,0 % |
+| Défaut parmi les accordés | 10,1 % | 10,3 % |
+| Mauvais payeurs acceptés / bons payeurs non accordés | 12 / 103 | 13 / 97 |
+| Coût (5 par mauvais accepté, 1 par bon non accordé) | 163 | 162 |
+
+La v2 accorde 2,3 points de plus pour un coût identique : 25 décisions sur 300 basculent (16 études deviennent des accords, 9 accords passent en étude à cause des règles de montant et de durée plus strictes). L'écart de coût, un point sur 300 demandes, est dans le bruit : la simulation conseille de **ne pas basculer sur cette seule base** et de tester la v2 sur un volume plus grand. C'est exactement la question à laquelle `POST /simulations` doit répondre avant une mise en production.
 
 ## Ce que fait le service
 

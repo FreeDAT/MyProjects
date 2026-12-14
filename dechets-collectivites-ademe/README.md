@@ -12,7 +12,21 @@ Une moyenne nationale ne dit pas grand-chose à un élu ou à un directeur de se
 
 Les chiffres ci-dessous sont recalculés à chaque exécution du workflow (voir `outputs/resultats.json`).
 
-<!-- RESULTATS -->
+Collectivités aux flux complets, années d'enquête complètes, déchets hors gravats :
+
+| Année | Collectivités | Population couverte | DMA kg/hab | dont ordures résiduelles | Part triée |
+|---|---:|---:|---:|---:|---:|
+| 2009 | 861 | 33,0 M | 518 | 280 | 46 % |
+| 2013 | 874 | 41,5 M | 499 | 246 | 51 % |
+| 2017 | 998 | 64,2 M | 495 | 239 | 52 % |
+| 2021 | 1 011 | 64,6 M | 518 | 234 | 55 % |
+| 2023 | 992 | 67,6 M | **480** | **218** | 55 % |
+
+- **Trajectoire 2030 non tenue** : 480 kg par habitant en 2023, soit **-6,7 % depuis 2010** (référence : moyenne 2009 et 2011, 515 kg). La cible légale est de 438 kg en 2030. Au rythme des dernières années (-0,6 kg par an), on serait à environ 491 kg en 2030 : la cible ne serait pas atteinte.
+- **Les ordures résiduelles baissent bien plus vite** que le total (280 à 218 kg, -22 %) : le tri progresse, mais les apports en déchèterie augmentent (128 à 147 kg).
+- **La typologie compte** : médiane de 373 kg en urbain dense, 482 kg en rural dispersé, 809 kg en zone très touristique. Comparer une collectivité à la moyenne nationale n'a pas de sens.
+- **Destination** (2021, dernière année publiée) : 33 % de valorisation matière et 16 % de valorisation organique, contre 22 % et 14 % en 2009 ; le stockage passe de 26 % à 16 % des DMA (11,5 à 8,3 millions de tonnes).
+- **Qualité des données** : 7 484 lignes sur 19 993 n'ont pas d'ordures résiduelles déclarées (flux incomplets, surtout avant 2017, quand un autre syndicat collectait les OMR) et sont exclues ; c'est pourquoi la population couverte double entre 2009 et 2017. Sans ce filtre, la tendance nationale était faussée (OMR à 139 kg en 2009).
 
 ## Méthode
 
