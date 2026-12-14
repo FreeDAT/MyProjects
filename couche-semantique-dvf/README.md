@@ -8,7 +8,22 @@ Les équipes data perdent un temps considérable à répondre aux mêmes questio
 
 Les chiffres sont recalculés à chaque exécution du workflow (voir `outputs/resume.json` et `outputs/evaluation.json`).
 
-<!-- RESULTATS -->
+| Étape | Volume |
+|---|---:|
+| Lignes DVF lues (2022 à 2025, France entière) | 15,8 millions |
+| Mutations (une par vente) | 5,8 millions |
+| Ventes d'un logement unique retenues | 3,06 millions, 32 733 communes |
+| Tests de données dbt | 11, tous passés |
+
+| Agent, sur données réelles | Résultat |
+|---|---:|
+| Requêtes exactement conformes, 41 questions dans le périmètre | 41 sur 41 |
+| Questions hors périmètre refusées (loyers, rentabilité, prévision, crédit, bureaux, DPE, salutation) | 7 sur 7 |
+| Refus à tort | 0 |
+
+Ce score est une **mesure de non-régression**, pas une mesure de généralisation : le jeu de questions a été écrit en même temps que le planificateur à règles. Il garantit que chaque évolution du catalogue ou du planificateur ne casse rien ; pour mesurer la compréhension de questions inédites, il faudrait un second jeu écrit par d'autres personnes. Le passage aux données réelles a d'ailleurs révélé deux écarts que les données synthétiques ne montraient pas, corrigés dans les modèles dbt : DVF écrit les arrondissements « Paris 15 » ou « Marseille 8Eme », et les noms de communes sans accents ni tirets (« Aix en Provence »).
+
+Quelques réponses de l'agent : prix médian des appartements à Marseille en 2024, **3 061 €/m²** (8 958 ventes) ; à Lyon en 2023, **4 899 €/m²** ; en France, le prix médian au m² des appartements a reculé de 3,0 % en 2024 puis s'est stabilisé en 2025 (+0,6 %), celui des maisons est reparti à la hausse (+2,6 %).
 
 ## Comment ça marche
 

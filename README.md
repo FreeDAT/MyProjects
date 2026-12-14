@@ -176,7 +176,7 @@ Random Forest sur 8 719 ventes (DVF 2024) : erreur réduite de **37 %** par rapp
 ## Data engineering et BI
 
 ### [Couche sémantique et agent IA : interroger les ventes immobilières en français](couche-semantique-dvf)
-Toutes les ventes de logements de France (DVF, 15,8 millions de lignes) modélisées avec dbt dans DuckDB, une couche sémantique qui définit chaque métrique une seule fois, et un agent qui traduit une question en requête de métriques sans jamais écrire de SQL : il refuse ce que les données ne contiennent pas et montre le SQL exécuté. Évalué sur 48 questions annotées.
+Toutes les ventes de logements de France (DVF, 15,8 millions de lignes) modélisées avec dbt dans DuckDB, une couche sémantique qui définit chaque métrique une seule fois, et un agent qui traduit une question en requête de métriques sans jamais écrire de SQL : il refuse ce que les données ne contiennent pas et montre le SQL exécuté. 3,06 millions de ventes, 11 tests de données dbt, 48 questions annotées en non-régression (41 requêtes exactes, 7 refus justifiés).
 `dbt` `DuckDB` `Couche sémantique` `Agent IA` `Évaluation` · [Tableau de bord](https://freedat.github.io/MyProjects/couche-semantique-dvf/docs/)
 
 ### [Pipeline de données : l'électricité française, de l'API à l'entrepôt](pipeline-energie)
