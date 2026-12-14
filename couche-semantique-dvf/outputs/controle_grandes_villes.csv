@@ -1,0 +1,61 @@
+code_commune,commune,nature_mutation,mutations,ventes_retenues
+75115,Paris 15,Vente,17058,12294
+75118,Paris 18,Vente,15774,11917
+75116,Paris 16,Vente,15155,9457
+75117,Paris 17,Vente,13941,9962
+75111,Paris 11,Vente,13015,9532
+75120,Paris 20,Vente,10338,7912
+75112,Paris 12,Vente,9585,6578
+75114,Paris 14,Vente,9576,6090
+75110,Paris 10,Vente,8292,5899
+75119,Paris 19,Vente,8073,6250
+75113,Paris 13,Vente,7600,5828
+69383,Lyon 3Eme,Vente,7359,5810
+13208,Marseille 8Eme,Vente,7250,5304
+75109,Paris 09,Vente,6615,4365
+69387,Lyon 7Eme,Vente,6463,5405
+75107,Paris 07,Vente,5436,3365
+13209,Marseille 9Eme,Vente,5199,4038
+13206,Marseille 6Eme,Vente,5172,3694
+13205,Marseille 5Eme,Vente,5117,4026
+13204,Marseille 4Eme,Vente,4930,3909
+69388,Lyon 8Eme,Vente,4883,4382
+75108,Paris 08,Vente,4883,2389
+13213,Marseille 13Eme,Vente,4833,3866
+75105,Paris 05,Vente,4763,3369
+75106,Paris 06,Vente,4663,2919
+13212,Marseille 12Eme,Vente,4422,3447
+13210,Marseille 10Eme,Vente,4319,3418
+75103,Paris 03,Vente,3869,2613
+13207,Marseille 7Eme,Vente,3843,2937
+13201,Marseille 1Er,Vente,3766,2665
+69386,Lyon 6Eme,Vente,3635,2550
+13203,Marseille 3Eme,Vente,3489,2429
+69389,Lyon 9Eme,Vente,3479,2694
+13211,Marseille 11Eme,Vente,3112,2320
+69385,Lyon 5Eme,Vente,3082,2452
+75104,Paris 04,Vente,3047,2004
+13215,Marseille 15Eme,Vente,2996,2109
+13214,Marseille 14Eme,Vente,2965,2287
+69384,Lyon 4Eme,Vente,2694,2087
+75102,Paris 02,Vente,2441,1578
+69382,Lyon 2Eme,Vente,2417,1729
+13202,Marseille 2Eme,Vente,2220,1692
+69381,Lyon 1Er,Vente,2093,1630
+75101,Paris 01,Vente,1830,1153
+13216,Marseille 16Eme,Vente,956,655
+69388,Lyon 8Eme,Vente en l'état futur d'achèvement,823,4382
+69387,Lyon 7Eme,Vente en l'état futur d'achèvement,763,5405
+13209,Marseille 9Eme,Vente en l'état futur d'achèvement,669,4038
+13213,Marseille 13Eme,Vente en l'état futur d'achèvement,662,3866
+13208,Marseille 8Eme,Vente en l'état futur d'achèvement,640,5304
+13210,Marseille 10Eme,Vente en l'état futur d'achèvement,417,3418
+69383,Lyon 3Eme,Vente en l'état futur d'achèvement,329,5810
+13212,Marseille 12Eme,Vente en l'état futur d'achèvement,306,3447
+13214,Marseille 14Eme,Vente en l'état futur d'achèvement,303,2287
+13211,Marseille 11Eme,Vente en l'état futur d'achèvement,299,2320
+13215,Marseille 15Eme,Vente en l'état futur d'achèvement,298,2109
+13202,Marseille 2Eme,Vente en l'état futur d'achèvement,219,1692
+13206,Marseille 6Eme,Vente en l'état futur d'achèvement,208,3694
+13204,Marseille 4Eme,Vente en l'état futur d'achèvement,207,3909
+69389,Lyon 9Eme,Vente en l'état futur d'achèvement,206,2694
