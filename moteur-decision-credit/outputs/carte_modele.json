@@ -1,0 +1,164 @@
+{
+ "grille": {
+  "version": "grille-v1",
+  "empreinte": "44014a0c9a9cecac236e107f397ad616094859dbe527ec17501c9fdeabdb7b23",
+  "variables": 13,
+  "variables_retirees": [
+   "emploi",
+   "nb_credits",
+   "anciennete_logement"
+  ]
+ },
+ "donnees": {
+  "demandes": 1000,
+  "taux_defaut": 0.3,
+  "apprentissage": 700,
+  "test": 300
+ },
+ "performance": {
+  "auc_test": 0.7867195767195768,
+  "gini_test": 0.5734391534391536,
+  "ks_test": 0.4904761904761904,
+  "auc_apprentissage": 0.8181681243926142,
+  "auc_validation_croisee": 0.7999514091350826,
+  "auc_validation_croisee_ecart_type": 0.021975537626461653,
+  "brier_test": 0.16358365572887745
+ },
+ "calibration": [
+  {
+   "pd_moyenne": 0.050581296928483045,
+   "taux_defaut": 0.06666666666666667,
+   "n": 60
+  },
+  {
+   "pd_moyenne": 0.12326011359546044,
+   "taux_defaut": 0.13333333333333333,
+   "n": 60
+  },
+  {
+   "pd_moyenne": 0.23695680581632816,
+   "taux_defaut": 0.2,
+   "n": 60
+  },
+  {
+   "pd_moyenne": 0.4084251287560917,
+   "taux_defaut": 0.45,
+   "n": 60
+  },
+  {
+   "pd_moyenne": 0.6550297656787394,
+   "taux_defaut": 0.65,
+   "n": 60
+  }
+ ],
+ "seuil_cout_minimal_apprentissage": 0.18,
+ "equite": {
+  "age": [
+   {
+    "groupe": "moins de 25 ans",
+    "n": 59,
+    "taux_accord": 0.3389830508474576,
+    "taux_defaut_observe": 0.4745762711864407
+   },
+   {
+    "groupe": "25 à 34 ans",
+    "n": 104,
+    "taux_accord": 0.28846153846153844,
+    "taux_defaut_observe": 0.3076923076923077
+   },
+   {
+    "groupe": "35 à 49 ans",
+    "n": 95,
+    "taux_accord": 0.5263157894736842,
+    "taux_defaut_observe": 0.22105263157894736
+   },
+   {
+    "groupe": "50 ans et plus",
+    "n": 42,
+    "taux_accord": 0.4523809523809524,
+    "taux_defaut_observe": 0.21428571428571427
+   }
+  ],
+  "sexe": [
+   {
+    "groupe": "femmes",
+    "n": 101,
+    "taux_accord": 0.37623762376237624,
+    "taux_defaut_observe": 0.3465346534653465
+   },
+   {
+    "groupe": "hommes",
+    "n": 199,
+    "taux_accord": 0.40703517587939697,
+    "taux_defaut_observe": 0.27638190954773867
+   }
+  ]
+ },
+ "contributions_moyennes": [
+  {
+   "variable": "compte",
+   "libelle": "Compte courant",
+   "amplitude_points": 42.81
+  },
+  {
+   "variable": "duree_mois",
+   "libelle": "Durée du crédit",
+   "amplitude_points": 36.53
+  },
+  {
+   "variable": "objet",
+   "libelle": "Objet du crédit",
+   "amplitude_points": 34.75
+  },
+  {
+   "variable": "historique",
+   "libelle": "Historique de crédit",
+   "amplitude_points": 33.849999999999994
+  },
+  {
+   "variable": "epargne",
+   "libelle": "Épargne",
+   "amplitude_points": 30.859999999999996
+  },
+  {
+   "variable": "anciennete_emploi",
+   "libelle": "Ancienneté dans l'emploi",
+   "amplitude_points": 25.73
+  },
+  {
+   "variable": "autres_credits",
+   "libelle": "Autres crédits en cours",
+   "amplitude_points": 18.310000000000002
+  },
+  {
+   "variable": "autres_debiteurs",
+   "libelle": "Co-emprunteur ou garant",
+   "amplitude_points": 17.9
+  },
+  {
+   "variable": "taux_effort",
+   "libelle": "Mensualité en % du revenu (1 à 4)",
+   "amplitude_points": 15.019999999999996
+  },
+  {
+   "variable": "montant",
+   "libelle": "Montant",
+   "amplitude_points": 11.43
+  },
+  {
+   "variable": "logement",
+   "libelle": "Logement",
+   "amplitude_points": 11.049999999999997
+  },
+  {
+   "variable": "patrimoine",
+   "libelle": "Patrimoine",
+   "amplitude_points": 8.450000000000003
+  },
+  {
+   "variable": "personnes_a_charge",
+   "libelle": "Personnes à charge",
+   "amplitude_points": 0.020000000000003126
+  }
+ ]
+}

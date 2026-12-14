@@ -1,0 +1,537 @@
+{
+ "version": "grille-v1",
+ "echelle": {
+  "facteur": 28.85390081777927,
+  "decalage": 487.1228762045055,
+  "base": 600,
+  "cote_base": 50,
+  "pdo": 20
+ },
+ "apprentissage": {
+  "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/statlog/german/german.data",
+  "graine": 42,
+  "taille": 700,
+  "variables_retirees": [
+   "emploi",
+   "nb_credits",
+   "anciennete_logement"
+  ]
+ },
+ "variables": {
+  "compte": {
+   "type": "categorie",
+   "coefficient": 0.76681,
+   "classes": [
+    {
+     "libelle": "solde négatif",
+     "modalites": [
+      "A11"
+     ],
+     "woe": -0.762991,
+     "points": 22.55
+    },
+    {
+     "libelle": "solde de 0 à 200 DM",
+     "modalites": [
+      "A12"
+     ],
+     "woe": -0.416164,
+     "points": 30.22
+    },
+    {
+     "libelle": "solde de 200 DM ou plus",
+     "modalites": [
+      "A13"
+     ],
+     "woe": 0.109572,
+     "points": 41.85
+    },
+    {
+     "libelle": "pas de compte courant",
+     "modalites": [
+      "A14"
+     ],
+     "woe": 1.172036,
+     "points": 65.36
+    }
+   ]
+  },
+  "historique": {
+   "type": "categorie",
+   "coefficient": 0.647045,
+   "classes": [
+    {
+     "libelle": "aucun crédit ou tous remboursés",
+     "modalites": [
+      "A30"
+     ],
+     "woe": -1.123571,
+     "points": 18.45
+    },
+    {
+     "libelle": "crédits de cette banque remboursés",
+     "modalites": [
+      "A31"
+     ],
+     "woe": -1.051792,
+     "points": 19.79
+    },
+    {
+     "libelle": "crédits en cours remboursés à temps",
+     "modalites": [
+      "A32"
+     ],
+     "woe": -0.0838,
+     "points": 37.86
+    },
+    {
+     "libelle": "retards de paiement passés",
+     "modalites": [
+      "A33"
+     ],
+     "woe": -0.141743,
+     "points": 36.78
+    },
+    {
+     "libelle": "compte critique ou crédits ailleurs",
+     "modalites": [
+      "A34"
+     ],
+     "woe": 0.689601,
+     "points": 52.3
+    }
+   ]
+  },
+  "objet": {
+   "type": "categorie",
+   "coefficient": 0.839976,
+   "classes": [
+    {
+     "libelle": "voiture neuve",
+     "modalites": [
+      "A40"
+     ],
+     "woe": -0.183164,
+     "points": 34.99
+    },
+    {
+     "libelle": "voiture d'occasion",
+     "modalites": [
+      "A41"
+     ],
+     "woe": 0.532258,
+     "points": 52.33
+    },
+    {
+     "libelle": "mobilier ou équipement ou électroménager",
+     "modalites": [
+      "A42",
+      "A44"
+     ],
+     "woe": -0.11422,
+     "points": 36.66
+    },
+    {
+     "libelle": "radio ou télévision ou reconversion",
+     "modalites": [
+      "A43",
+      "A48"
+     ],
+     "woe": 0.381884,
+     "points": 48.68
+    },
+    {
+     "libelle": "études ou vacances",
+     "modalites": [
+      "A46",
+      "A47"
+     ],
+     "woe": -0.901509,
+     "points": 17.58
+    },
+    {
+     "libelle": "activité professionnelle ou autre ou réparations",
+     "modalites": [
+      "A410",
+      "A45",
+      "A49"
+     ],
+     "woe": -0.241203,
+     "points": 33.58
+    }
+   ]
+  },
+  "epargne": {
+   "type": "categorie",
+   "coefficient": 0.86781,
+   "classes": [
+    {
+     "libelle": "moins de 100 DM",
+     "modalites": [
+      "A61"
+     ],
+     "woe": -0.301799,
+     "points": 31.87
+    },
+    {
+     "libelle": "100 à 500 DM",
+     "modalites": [
+      "A62"
+     ],
+     "woe": -0.106701,
+     "points": 36.76
+    },
+    {
+     "libelle": "500 à 1 000 DM",
+     "modalites": [
+      "A63"
+     ],
+     "woe": 0.680117,
+     "points": 56.46
+    },
+    {
+     "libelle": "1 000 DM ou plus",
+     "modalites": [
+      "A64"
+     ],
+     "woe": 0.930552,
+     "points": 62.73
+    },
+    {
+     "libelle": "inconnue ou aucune",
+     "modalites": [
+      "A65"
+     ],
+     "woe": 0.842357,
+     "points": 60.52
+    }
+   ]
+  },
+  "anciennete_emploi": {
+   "type": "categorie",
+   "coefficient": 0.749204,
+   "classes": [
+    {
+     "libelle": "sans emploi",
+     "modalites": [
+      "A71"
+     ],
+     "woe": -0.687716,
+     "points": 24.56
+    },
+    {
+     "libelle": "moins d'un an",
+     "modalites": [
+      "A72"
+     ],
+     "woe": -0.579919,
+     "points": 26.89
+    },
+    {
+     "libelle": "1 à 4 ans",
+     "modalites": [
+      "A73"
+     ],
+     "woe": 0.071769,
+     "points": 40.98
+    },
+    {
+     "libelle": "4 à 7 ans",
+     "modalites": [
+      "A74"
+     ],
+     "woe": 0.50241,
+     "points": 50.29
+    },
+    {
+     "libelle": "7 ans ou plus",
+     "modalites": [
+      "A75"
+     ],
+     "woe": 0.188821,
+     "points": 43.51
+    }
+   ]
+  },
+  "autres_debiteurs": {
+   "type": "categorie",
+   "coefficient": 0.596552,
+   "classes": [
+    {
+     "libelle": "aucun",
+     "modalites": [
+      "A101"
+     ],
+     "woe": 0.005848,
+     "points": 39.53
+    },
+    {
+     "libelle": "co-emprunteur",
+     "modalites": [
+      "A102"
+     ],
+     "woe": -0.586428,
+     "points": 29.33
+    },
+    {
+     "libelle": "garant",
+     "modalites": [
+      "A103"
+     ],
+     "woe": 0.453343,
+     "points": 47.23
+    }
+   ]
+  },
+  "patrimoine": {
+   "type": "categorie",
+   "coefficient": 0.254843,
+   "classes": [
+    {
+     "libelle": "bien immobilier",
+     "modalites": [
+      "A121"
+     ],
+     "woe": 0.463982,
+     "points": 42.84
+    },
+    {
+     "libelle": "épargne logement ou assurance vie",
+     "modalites": [
+      "A122"
+     ],
+     "woe": 0.046411,
+     "points": 39.77
+    },
+    {
+     "libelle": "voiture ou autre",
+     "modalites": [
+      "A123"
+     ],
+     "woe": -0.037343,
+     "points": 39.15
+    },
+    {
+     "libelle": "inconnu ou aucun",
+     "modalites": [
+      "A124"
+     ],
+     "woe": -0.684878,
+     "points": 34.39
+    }
+   ]
+  },
+  "autres_credits": {
+   "type": "categorie",
+   "coefficient": 0.689832,
+   "classes": [
+    {
+     "libelle": "banque",
+     "modalites": [
+      "A141"
+     ],
+     "woe": -0.745856,
+     "points": 24.58
+    },
+    {
+     "libelle": "magasin",
+     "modalites": [
+      "A142"
+     ],
+     "woe": -0.321415,
+     "points": 33.03
+    },
+    {
+     "libelle": "aucun",
+     "modalites": [
+      "A143"
+     ],
+     "woe": 0.173837,
+     "points": 42.89
+    }
+   ]
+  },
+  "logement": {
+   "type": "categorie",
+   "coefficient": 0.536307,
+   "classes": [
+    {
+     "libelle": "locataire",
+     "modalites": [
+      "A151"
+     ],
+     "woe": -0.470628,
+     "points": 32.14
+    },
+    {
+     "libelle": "propriétaire",
+     "modalites": [
+      "A152"
+     ],
+     "woe": 0.213297,
+     "points": 42.73
+    },
+    {
+     "libelle": "logé gratuitement",
+     "modalites": [
+      "A153"
+     ],
+     "woe": -0.500438,
+     "points": 31.68
+    }
+   ]
+  },
+  "duree_mois": {
+   "type": "numerique",
+   "coefficient": 0.878422,
+   "classes": [
+    {
+     "libelle": "moins de 12",
+     "min": null,
+     "max": 12.0,
+     "woe": 0.888661,
+     "effectif": 129,
+     "points": 61.95
+    },
+    {
+     "libelle": "de 12 à moins de 15",
+     "min": 12.0,
+     "max": 15.0,
+     "woe": 0.194685,
+     "effectif": 135,
+     "points": 44.36
+    },
+    {
+     "libelle": "de 15 à moins de 24",
+     "min": 15.0,
+     "max": 24.0,
+     "woe": -0.085234,
+     "effectif": 145,
+     "points": 37.27
+    },
+    {
+     "libelle": "de 24 à moins de 30",
+     "min": 24.0,
+     "max": 30.0,
+     "woe": -0.126266,
+     "effectif": 141,
+     "points": 36.23
+    },
+    {
+     "libelle": "30 ou plus",
+     "min": 30.0,
+     "max": null,
+     "woe": -0.55246,
+     "effectif": 150,
+     "points": 25.42
+    }
+   ]
+  },
+  "montant": {
+   "type": "numerique",
+   "coefficient": 0.510024,
+   "classes": [
+    {
+     "libelle": "moins de 1200",
+     "min": null,
+     "max": 1200.0,
+     "woe": -0.109442,
+     "effectif": 121,
+     "points": 37.82
+    },
+    {
+     "libelle": "de 1200 à moins de 1900",
+     "min": 1200.0,
+     "max": 1900.0,
+     "woe": 0.356662,
+     "effectif": 157,
+     "points": 44.68
+    },
+    {
+     "libelle": "de 1900 à moins de 2800",
+     "min": 1900.0,
+     "max": 2800.0,
+     "woe": -0.008543,
+     "effectif": 143,
+     "points": 39.3
+    },
+    {
+     "libelle": "de 2800 à moins de 4700",
+     "min": 2800.0,
+     "max": 4700.0,
+     "woe": 0.176807,
+     "effectif": 137,
+     "points": 42.03
+    },
+    {
+     "libelle": "4700 ou plus",
+     "min": 4700.0,
+     "max": null,
+     "woe": -0.420036,
+     "effectif": 142,
+     "points": 33.25
+    }
+   ]
+  },
+  "taux_effort": {
+   "type": "numerique",
+   "coefficient": 1.210877,
+   "classes": [
+    {
+     "libelle": "moins de 2",
+     "min": null,
+     "max": 2.0,
+     "woe": 0.27952,
+     "effectif": 99,
+     "points": 49.19
+    },
+    {
+     "libelle": "de 2 à moins de 3",
+     "min": 2.0,
+     "max": 3.0,
+     "woe": 0.205605,
+     "effectif": 167,
+     "points": 46.61
+    },
+    {
+     "libelle": "de 3 à moins de 4",
+     "min": 3.0,
+     "max": 4.0,
+     "woe": -0.105961,
+     "effectif": 112,
+     "points": 35.73
+    },
+    {
+     "libelle": "4 ou plus",
+     "min": 4.0,
+     "max": null,
+     "woe": -0.15047,
+     "effectif": 322,
+     "points": 34.17
+    }
+   ]
+  },
+  "personnes_a_charge": {
+   "type": "numerique",
+   "coefficient": 0.01478,
+   "classes": [
+    {
+     "libelle": "moins de 2",
+     "min": null,
+     "max": 2.0,
+     "woe": 0.005397,
+     "effectif": 589,
+     "points": 39.43
+    },
+    {
+     "libelle": "2 ou plus",
+     "min": 2.0,
+     "max": null,
+     "woe": -0.036621,
+     "effectif": 111,
+     "points": 39.41
+    }
+   ]
+  }
+ }
+}

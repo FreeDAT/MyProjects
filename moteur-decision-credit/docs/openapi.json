@@ -1,0 +1,746 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Moteur de décision de crédit",
+  "description": "Décisions explicables (grille de score + politique versionnée), journalisées et rejouables.",
+  "version": "1.0"
+ },
+ "paths": {
+  "/sante": {
+   "get": {
+    "summary": "État du service et versions en service",
+    "operationId": "sante_sante_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/decisions": {
+   "post": {
+    "summary": "Décider d'une demande de crédit",
+    "operationId": "creer_decisions_post",
+    "parameters": [
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Demande"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Lister et filtrer le journal",
+    "operationId": "lister_decisions_get",
+    "parameters": [
+     {
+      "name": "issue",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Issue"
+      }
+     },
+     {
+      "name": "reference_client",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Reference Client"
+      }
+     },
+     {
+      "name": "limite",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limite"
+      }
+     },
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/decisions/{id_}": {
+   "get": {
+    "summary": "Lire une décision du journal",
+    "operationId": "lire_decisions__id___get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     },
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/decisions/{id_}/rejeu": {
+   "post": {
+    "summary": "Rejouer une décision",
+    "description": "Recalcule une décision. `memes_artefacts` : avec la grille et la politique d'origine, lues dans la base\n(preuve de reproductibilité). `artefacts_actuels` : avec les versions en service (analyse d'impact).",
+    "operationId": "rejouer_decisions__id___rejeu_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(memes_artefacts|artefacts_actuels)$",
+       "default": "memes_artefacts",
+       "title": "Mode"
+      }
+     },
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RejeuReponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/simulations": {
+   "post": {
+    "summary": "Simuler une politique candidate sur le journal",
+    "description": "Rejoue les décisions journalisées avec une politique candidate (même grille) : matrice de bascule.",
+    "operationId": "simuler_simulations_post",
+    "parameters": [
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SimulationDemande"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/statistiques": {
+   "get": {
+    "summary": "Volumes, latences, rejeux",
+    "operationId": "statistiques_statistiques_get",
+    "parameters": [
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/artefacts": {
+   "get": {
+    "summary": "Grilles et politiques enregistrées",
+    "operationId": "artefacts_artefacts_get",
+    "parameters": [
+     {
+      "name": "X-Cle-API",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "X-Cle-Api"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Demande": {
+    "properties": {
+     "reference_client": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference Client"
+     },
+     "compte": {
+      "type": "string",
+      "title": "Compte"
+     },
+     "duree_mois": {
+      "type": "integer",
+      "maximum": 120.0,
+      "minimum": 1.0,
+      "title": "Duree Mois"
+     },
+     "historique": {
+      "type": "string",
+      "title": "Historique"
+     },
+     "objet": {
+      "type": "string",
+      "title": "Objet"
+     },
+     "montant": {
+      "type": "number",
+      "maximum": 1000000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Montant"
+     },
+     "epargne": {
+      "type": "string",
+      "title": "Epargne"
+     },
+     "anciennete_emploi": {
+      "type": "string",
+      "title": "Anciennete Emploi"
+     },
+     "taux_effort": {
+      "type": "integer",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Taux Effort"
+     },
+     "autres_debiteurs": {
+      "type": "string",
+      "title": "Autres Debiteurs"
+     },
+     "anciennete_logement": {
+      "type": "integer",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Anciennete Logement"
+     },
+     "patrimoine": {
+      "type": "string",
+      "title": "Patrimoine"
+     },
+     "age": {
+      "type": "integer",
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Age"
+     },
+     "autres_credits": {
+      "type": "string",
+      "title": "Autres Credits"
+     },
+     "logement": {
+      "type": "string",
+      "title": "Logement"
+     },
+     "nb_credits": {
+      "type": "integer",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Nb Credits"
+     },
+     "emploi": {
+      "type": "string",
+      "title": "Emploi"
+     },
+     "personnes_a_charge": {
+      "type": "integer",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Personnes A Charge"
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte",
+     "duree_mois",
+     "historique",
+     "objet",
+     "montant",
+     "epargne",
+     "anciennete_emploi",
+     "taux_effort",
+     "autres_debiteurs",
+     "anciennete_logement",
+     "patrimoine",
+     "age",
+     "autres_credits",
+     "logement",
+     "nb_credits",
+     "emploi",
+     "personnes_a_charge"
+    ],
+    "title": "Demande",
+    "description": "Demande de crédit. Les variables catégorielles acceptent le code UCI (A11…) ou le libellé français.",
+    "example": {
+     "age": 35,
+     "anciennete_emploi": "4 à 7 ans",
+     "anciennete_logement": 3,
+     "autres_credits": "aucun",
+     "autres_debiteurs": "aucun",
+     "compte": "pas de compte courant",
+     "duree_mois": 24,
+     "emploi": "qualifié ou fonctionnaire",
+     "epargne": "100 à 500 DM",
+     "historique": "crédits en cours remboursés à temps",
+     "logement": "propriétaire",
+     "montant": 4500,
+     "nb_credits": 1,
+     "objet": "voiture d'occasion",
+     "patrimoine": "voiture ou autre",
+     "personnes_a_charge": 1,
+     "reference_client": "C-0001",
+     "taux_effort": 2
+    }
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "RejeuReponse": {
+    "properties": {
+     "decision_id": {
+      "type": "string",
+      "title": "Decision Id"
+     },
+     "identique": {
+      "type": "boolean",
+      "title": "Identique"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "memes_artefacts",
+       "artefacts_actuels"
+      ],
+      "title": "Mode"
+     },
+     "issue_origine": {
+      "type": "string",
+      "title": "Issue Origine"
+     },
+     "issue_rejeu": {
+      "type": "string",
+      "title": "Issue Rejeu"
+     },
+     "differences": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Differences"
+     },
+     "resultat": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Resultat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "decision_id",
+     "identique",
+     "mode",
+     "issue_origine",
+     "issue_rejeu",
+     "differences",
+     "resultat"
+    ],
+    "title": "RejeuReponse"
+   },
+   "Reponse": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "cree_le": {
+      "type": "string",
+      "title": "Cree Le"
+     },
+     "issue": {
+      "type": "string",
+      "enum": [
+       "accord",
+       "etude",
+       "refus"
+      ],
+      "title": "Issue"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "probabilite_defaut": {
+      "type": "number",
+      "title": "Probabilite Defaut"
+     },
+     "motifs": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Motifs"
+     },
+     "regles": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Regles"
+     },
+     "contributions": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Contributions"
+     },
+     "grille": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Grille"
+     },
+     "politique": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Politique"
+     },
+     "duree_ms": {
+      "type": "number",
+      "title": "Duree Ms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "cree_le",
+     "issue",
+     "score",
+     "probabilite_defaut",
+     "motifs",
+     "regles",
+     "contributions",
+     "grille",
+     "politique",
+     "duree_ms"
+    ],
+    "title": "Reponse"
+   },
+   "SimulationDemande": {
+    "properties": {
+     "politique_candidate": {
+      "type": "string",
+      "title": "Politique Candidate",
+      "description": "Version d'une politique du dossier politiques/, par exemple politique-v2"
+     },
+     "depuis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Depuis"
+     },
+     "limite": {
+      "type": "integer",
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Limite",
+      "default": 10000
+     }
+    },
+    "type": "object",
+    "required": [
+     "politique_candidate"
+    ],
+    "title": "SimulationDemande"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}
