@@ -4,7 +4,7 @@
 
 **Data Scientist · Data Analyst** : Python, SQL, machine learning, inférence causale, A/B testing, NLP, données géospatiales et jumeaux numériques, appliqués à l'assurance, la banque, le marketing, le retail, l'industrie et la santé.
 
-J'ai 14 ans d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
+J'ai des années d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
 Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle (jusqu'à **6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
 
