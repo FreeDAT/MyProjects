@@ -15,7 +15,7 @@ import duckdb
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from agent import BASE, Agent  # noqa: E402
+from agent import BASE, Agent, normaliser  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = ROOT / "evaluation" / "questions.yml"
@@ -37,7 +37,9 @@ def comparer(obtenu: dict, attendu: dict) -> list[str]:
         if o != a:
             ecarts.append(f"{k} : obtenu {o}, attendu {a}")
     fo, fa = obtenu.get("filtres", {}), attendu.get("filtres", {})
-    norm = lambda v: sorted(v) if isinstance(v, list) else v  # noqa: E731
+    # les noms de lieux sont comparés sans accents ni tirets : DVF écrit « Aix en Provence » ou « Saint-Etienne »
+    un = lambda x: normaliser(x) if isinstance(x, str) else x  # noqa: E731
+    norm = lambda v: sorted(un(x) for x in v) if isinstance(v, list) else un(v)  # noqa: E731
     if {k: norm(v) for k, v in fo.items()} != {k: norm(v) for k, v in fa.items()}:
         ecarts.append(f"filtres : obtenu {fo}, attendu {fa}")
     return ecarts

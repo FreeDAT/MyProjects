@@ -12,8 +12,8 @@ def test_bruit_exclu(con):
 
 def test_arrondissements_regroupes_en_ville(con):
     villes = {v for (v,) in con.execute("select distinct ville from fct_ventes_logements where code_departement in ('13', '69')").fetchall()}
-    assert {"Marseille", "Lyon", "Aix-en-Provence", "Villeurbanne"} <= villes
-    assert not any("Arrondissement" in v for v in villes)
+    assert {"Marseille", "Lyon", "Aix en Provence", "Villeurbanne"} <= villes
+    assert not any("Arrondissement" in v or v[-1].isdigit() for v in villes)
 
 
 def test_regions_renseignees(con):

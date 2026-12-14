@@ -26,7 +26,8 @@ select
          when v.surface < 120 then '80 à 119 m²' else '120 m² et plus' end      as tranche_surface,
     v.code_commune,
     v.commune,
-    regexp_replace(v.commune, '\s+\d+(er|e|ème)?\s+Arrondissement$', '')        as ville,
+    -- arrondissements de Paris, Marseille et Lyon regroupés (« Paris 15 », « Marseille 8e Arrondissement »)
+    regexp_replace(v.commune, '^(Paris|Marseille|Lyon)\s+\d+(er|e|ème)?(\s+Arrondissement)?$', '\1') as ville,
     v.code_departement,
     d.departement,
     d.region
