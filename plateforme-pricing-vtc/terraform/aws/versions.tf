@@ -33,7 +33,7 @@ provider "aws" {
     tags = {
       projet      = "plateforme-pricing-vtc"
       environnement = var.environnement
-      donnees     = "courses VTC agregees, pseudonymisees"
+      donnees     = "courses-vtc-agregees-pseudonymisees"
     }
   }
 }
