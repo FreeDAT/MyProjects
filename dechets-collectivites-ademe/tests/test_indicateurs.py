@@ -122,3 +122,15 @@ def test_chaine_complete(tmp_path, monkeypatch):
     r = json.loads((tmp_path / "docs" / "donnees.json").read_text())
     assert len(r["collectivites"]) == 60 and r["annee_comparaison"] == 2023
     assert r["collectivites"][0]["serie"] and r["departements"]
+
+
+def test_flux_incomplets_exclus():
+    t, p, a = jeux()
+    t.loc[t["annee"] == 2009, "tonnage_omr_hg"] = 0          # OMR non déclarées par la collectivité
+    d = ind.table_collectivites(t, p, a)
+    assert d.loc[d["annee"] == 2009, "flux_incomplets"].all() and d.loc[d["annee"] == 2009, "aberrant"].all()
+    assert d.loc[d["annee"] > 2009, "flux_incomplets"].sum() == 0
+
+
+def test_cible_lointaine_non_extrapolee():
+    assert ind.annee_cible(400, -0.3, 1100) is None and ind.annee_cible(400, -5, 10_500) == 2020

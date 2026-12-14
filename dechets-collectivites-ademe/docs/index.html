@@ -125,7 +125,7 @@ fetch("donnees.json").then(r => r.json()).then(D => {
     s+=`<polyline fill="none" stroke="#1d2433" stroke-width="2.5" points="${N.map(p=>x(p.annee)+","+y(p.kg_dma)).join(" ")}"/>`;
     s+=N.map(p=>`<circle cx="${x(p.annee)}" cy="${y(p.kg_dma)}" r="3" fill="#1d2433"><title>${p.annee} : ${fmt(p.kg_dma)} kg/hab (${fmt(p.collectivites)} collectivités)</title></circle>`).join("");
     el("trajectoire").innerHTML=s;
-    el("noteTraj").textContent = `Années d'enquête complètes uniquement (${D.annees_completes.join(", ")}) ; les autres années ne couvrent qu'une partie des collectivités. Référence 2010 : ${T.base_reference}. Tendance : régression linéaire sur les dernières années complètes, ${fmt(T.pente_kg_par_an,1)} kg par an.` + (T.annee_cible_atteinte ? ` À ce rythme, la cible serait atteinte vers ${T.annee_cible_atteinte}.` : "");
+    el("noteTraj").textContent = `Années d'enquête complètes uniquement (${D.annees_completes.join(", ")}) ; les autres années ne couvrent qu'une partie des collectivités. Référence 2010 : ${T.base_reference}. Tendance : régression linéaire sur les dernières années complètes, ${fmt(T.pente_kg_par_an,1)} kg par an.` + (T.annee_cible_atteinte ? ` À ce rythme, la cible serait atteinte vers ${T.annee_cible_atteinte}.` : " À ce rythme, la cible ne serait pas atteinte.");
   }
 
   // composition empilée
@@ -188,7 +188,7 @@ fetch("donnees.json").then(r => r.json()).then(D => {
   el("recherche").oninput=liste; liste(); fiche();
 
   const Q=D.qualite;
-  el("methode").textContent = `Flux hors gravats. Population : population desservie déclarée pour la collecte, ou déduite des tonnages et des performances publiées. ${fmt(Q.aberrantes_exclues)} lignes sur ${fmt(Q.lignes)} hors de la plage 150 à 2 500 kg par habitant sont exclues des moyennes et des comparaisons. Écart médian entre nos kg par habitant et la performance publiée par l'ADEME : ${pc(Q.ecart_perf_median,1)} (${pc(Q.part_ecart_perf_sup_5pc)} des lignes au-delà de 5 %, en général une population différente). Une année est retenue comme complète si elle couvre au moins 90 % de la population maximale observée ; les moyennes nationales sont pondérées par la population (somme des tonnes divisée par la somme des habitants). L'objectif de réduction des déchets admis en stockage concerne tous les déchets non dangereux non inertes, pas seulement les DMA ; la destination est donnée ici à titre indicatif.`;
+  el("methode").textContent = `Flux hors gravats. Population : population desservie déclarée pour la collecte, ou déduite des tonnages et des performances publiées. ${fmt(Q.aberrantes_exclues)} lignes sur ${fmt(Q.lignes)} sont exclues des moyennes et des comparaisons : ${fmt(Q.flux_incomplets)} sans ordures ménagères résiduelles déclarées (flux incomplets, surtout avant 2017, quand un autre syndicat collectait les OMR), les autres hors de la plage 150 à 2 500 kg par habitant. Écart médian entre nos kg par habitant et la performance publiée par l'ADEME : ${pc(Q.ecart_perf_median,1)} (${pc(Q.part_ecart_perf_sup_5pc)} des lignes au-delà de 5 %, en général une population différente). Une année est retenue comme complète si elle couvre au moins 90 % de la population maximale observée ; les moyennes nationales sont pondérées par la population (somme des tonnes divisée par la somme des habitants). L'objectif de réduction des déchets admis en stockage concerne tous les déchets non dangereux non inertes, pas seulement les DMA ; la destination est donnée ici à titre indicatif.`;
 });
 </script>
 </body>

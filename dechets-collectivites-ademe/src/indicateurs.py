@@ -64,7 +64,10 @@ def table_collectivites(tonnage: pd.DataFrame, perf: pd.DataFrame, acteurs: pd.D
     d["part_tri"] = (d["t_cs"] / d["t_dma"]).clip(0, 1)           # part des DMA collectée hors poubelle résiduelle
     # écart entre la performance publiée et notre calcul (population différente, corrections ADEME)
     d["ecart_perf"] = (d["kg_dma"] / d["perf_dma"] - 1).where(d["perf_dma"] > 0)
-    d["aberrant"] = ~d["kg_dma"].between(*BORNES_KG_HAB)
+    # une collectivité a toujours des ordures résiduelles : OMR nulles = flux déclarés incomplets
+    # (fréquent avant 2017, quand la collecte des OMR relevait d'un autre syndicat)
+    d["flux_incomplets"] = d["t_omr"].fillna(0) <= 0
+    d["aberrant"] = ~d["kg_dma"].between(*BORNES_KG_HAB) | d["flux_incomplets"]
     d["typologie"] = d["typa1"].fillna("Non renseignée").str.capitalize()
     return d.drop(columns=["typa1", "pop_adh_coll"])
 
@@ -104,7 +107,15 @@ def trajectoire(n: pd.DataFrame) -> dict:
     return {"reference_2010": ref, "base_reference": base, "cible_2030": cible, "derniere_annee": int(c.index.max()),
             "dernier_kg": float(c.iloc[-1]), "evolution_depuis_2010": float(c.iloc[-1] / ref - 1),
             "pente_kg_par_an": float(pente), "projection_2030": projete, "ecart_projection_cible": projete - cible,
-            "annee_cible_atteinte": (int(np.ceil((cible - ordonnee) / pente)) if pente < 0 else None)}
+            "annee_cible_atteinte": annee_cible(cible, pente, ordonnee)}
+
+
+def annee_cible(cible: float, pente: float, ordonnee: float) -> int | None:
+    """Année où la tendance atteint la cible ; None si elle ne l'atteint pas avant 2060 (extrapolation sans objet)."""
+    if pente >= 0:
+        return None
+    a = int(np.ceil((cible - ordonnee) / pente))
+    return a if a <= 2060 else None
 
 
 def pairs(d: pd.DataFrame, annee: int) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -138,6 +149,7 @@ def evolution(d: pd.DataFrame, annees: list[int]) -> pd.DataFrame:
 def qualite(d: pd.DataFrame) -> dict:
     e = d["ecart_perf"].abs().dropna()
     return {"lignes": int(len(d)), "aberrantes_exclues": int(d["aberrant"].sum()),
+            "flux_incomplets": int(d["flux_incomplets"].sum()),
             "ecart_perf_median": float(e.median()), "part_ecart_perf_sup_5pc": float((e > .05).mean()),
             "sans_typologie": int((d["typologie"] == "Non renseignée").sum())}
 
