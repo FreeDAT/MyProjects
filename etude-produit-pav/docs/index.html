@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas produit : piloter un parc de points d'apport volontaire</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#047857; --bleu:#2457c5; --orange:#d97706; --rouge:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 60px; }
+  nav { position:sticky; top:0; z-index:5; background:var(--fond); padding:8px 0; border-bottom:1px solid var(--ligne); margin-bottom:18px; font-size:13px; display:flex; gap:12px; flex-wrap:wrap; }
+  nav a { color:var(--doux); text-decoration:none; } nav a:hover { color:var(--texte); }
+  h1 { font-size:27px; margin:0 0 6px; line-height:1.25; } h2 { font-size:20px; margin:0 0 10px; } h3 { font-size:15.5px; margin:16px 0 6px; }
+  .sous { color:var(--doux); margin:0 0 20px; max-width:860px; }
+  .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:20px; margin-bottom:16px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:14px; } .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; line-height:1.4; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .trois { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:900px) { .deux, .trois { grid-template-columns:1fr; } }
+  .carte { border:1px solid var(--ligne); border-radius:8px; padding:12px; background:#fafbfc; font-size:14px; } .carte b { display:block; margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  th { white-space:nowrap; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .note { color:var(--doux); font-size:13px; } .hyp { font-size:12px; background:#fff7ed; color:#9a3412; padding:1px 7px; border-radius:99px; white-space:nowrap; }
+  .fait { font-size:12px; background:#ecfdf5; color:#065f46; padding:1px 7px; border-radius:99px; white-space:nowrap; }
+  ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
+  .arbre { font-size:14px; } .arbre .n1 { font-weight:650; } .arbre ul { border-left:2px solid var(--ligne); margin-left:6px; padding-left:16px; list-style:none; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  .proto { display:grid; grid-template-columns:1.3fr 1fr; gap:14px; } @media (max-width:900px) { .proto { grid-template-columns:1fr; } }
+  canvas { width:100%; border-radius:8px; background:#eef2f6; display:block; cursor:crosshair; }
+  .ecran { border:1px solid var(--ligne); border-radius:10px; overflow:hidden; } .ecran .barreh { background:#1d2433; color:#fff; padding:8px 12px; font-size:13px; display:flex; justify-content:space-between; }
+  .ecran .corps { padding:12px; }
+  input[type=range] { width:100%; } .liste { max-height:300px; overflow:auto; font-size:13px; } .liste div { padding:4px 6px; border-bottom:1px solid var(--ligne); display:flex; justify-content:space-between; cursor:pointer; } .liste div:hover { background:#eef2f6; }
+  .jauge { display:inline-block; width:60px; height:8px; background:#eef2f6; border-radius:4px; position:relative; vertical-align:middle; } .jauge i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+  .rice th { cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Étude de cas produit : un outil pour piloter le parc de points d'apport volontaire d'une collectivité</h1>
+  <p class="sous">Démarche complète de product management, du problème au plan de lancement, appuyée sur des données publiques réelles (enquêtes de l'ADEME, simulation de collecte du verre à Paris) plutôt que sur des intuitions. Les utilisateurs sont décrits à partir de recherche documentaire et de la connaissance du métier : ce sont des <span class="hyp">hypothèses</span> à valider en entretien, pas des verbatims. Les chiffres issus des données portent l'étiquette <span class="fait">mesuré</span>.</p>
+  <nav><a href="#probleme">1. Problème</a><a href="#marche">2. Marché</a><a href="#utilisateurs">3. Utilisateurs</a><a href="#valeur">4. Valeur</a><a href="#metriques">5. Métriques</a><a href="#hypotheses">6. Hypothèses</a><a href="#priorites">7. Priorités</a><a href="#prd">8. MVP</a><a href="#prototype">9. Prototype</a><a href="#lancement">10. Lancement</a></nav>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc" id="probleme">
+    <h2>1. Le problème</h2>
+    <p>Une collectivité chargée de la collecte gère des centaines, parfois des milliers de <b>points d'apport volontaire</b> (PAV) : colonnes à verre, à emballages, à papiers, et désormais à biodéchets. La plupart sont vidés <b>à jours fixes</b>, quel que soit leur remplissage. Résultat : des camions vident des colonnes à moitié vides pendant que d'autres débordent, génèrent des dépôts sauvages et des plaintes d'habitants.</p>
+    <div class="trois">
+      <div class="carte"><b>Pour l'exploitant</b>Des heures de camion, de carburant et d'équipage dépensées sur des vidages inutiles ; des urgences de débordement qui désorganisent les tournées.</div>
+      <div class="carte"><b>Pour l'élu et l'usager</b>Des colonnes pleines, des sacs au pied, des signalements sans suite visible : le tri recule là où le service se dégrade.</div>
+      <div class="carte"><b>Pour la direction</b>Un parc mal connu (emplacement, état, remplissage), des indicateurs reconstitués à la main pour le rapport annuel et les éco-organismes.</div>
+    </div>
+    <h3>Pourquoi maintenant</h3>
+    <ul>
+      <li>Le <b>tri à la source des biodéchets</b> est obligatoire depuis le 1<sup>er</sup> janvier 2024 (loi AGEC) : beaucoup de collectivités ajoutent des points de collecte de biodéchets, un flux qui fermente et ne supporte pas le débordement.</li>
+      <li>L'<b>extension des consignes de tri</b> à tous les emballages, généralisée en 2023, augmente les volumes des colonnes d'emballages.</li>
+      <li>L'objectif légal de <b>-15 % de déchets ménagers par habitant en 2030 par rapport à 2010</b> n'est pas atteint au rythme actuel <span class="fait">mesuré</span> (voir le projet sur les enquêtes de l'ADEME) : les collectivités doivent piloter finement.</li>
+      <li>Les capteurs de remplissage et les réseaux bas débit ont baissé de prix, mais un capteur seul ne change rien sans outil qui transforme ses mesures en tournées.</li>
+    </ul>
+    <h3>Énoncé</h3>
+    <p class="carte" style="font-size:15px">Aider le responsable de la collecte d'une collectivité à <b>vider chaque point au bon moment</b>, ni trop tôt ni trop tard, et à <b>prouver la qualité du service</b>, sans lui imposer d'équiper tout son parc de capteurs.</p>
+  </section>
+
+  <section class="bloc" id="marche">
+    <h2>2. Le marché, mesuré</h2>
+    <p id="txtMarche"></p>
+    <div class="deux">
+      <div><h3>Collectivités par taille</h3><table id="segments"></table><p class="note">Cible initiale : les collectivités de 50 000 à 300 000 habitants, assez grandes pour avoir un parc et une équipe d'exploitation, trop petites pour développer leur propre outil.</p></div>
+      <div><h3>Verre collecté par habitant selon la typologie</h3><svg id="typo" viewBox="0 0 520 290" width="100%"></svg><p class="note">Barre : médiane ; trait : quartile supérieur. Les territoires touristiques collectent davantage par habitant permanent, d'où la comparaison par typologie.</p></div>
+    </div>
+  </section>
+
+  <section class="bloc" id="utilisateurs">
+    <h2>3. Utilisateurs et besoins <span class="hyp">hypothèses à valider</span></h2>
+    <p class="note">Rôles issus de l'organisation habituelle d'un service de collecte. Besoins et irritants déduits de la recherche documentaire et de l'expérience du secteur ; aucun propos n'est attribué à une personne réelle.</p>
+    <table>
+      <tr><th>Rôle</th><th>Ce qu'il doit accomplir</th><th>Irritant probable</th><th>Ce qu'il attend de l'outil</th></tr>
+      <tr><td><b>Responsable du service collecte</b><br><span class="note">acheteur et utilisateur principal</span></td><td>Tenir le service au meilleur coût, préparer marchés et rapport annuel</td><td>Ne sait pas quels points sont sur-collectés ou sous-collectés ; chiffres éparpillés entre prestataire, tableurs et éco-organismes</td><td>Une vue du parc, des indicateurs fiables, des arguments chiffrés pour revoir les fréquences</td></tr>
+      <tr><td><b>Chef d'exploitation</b><br><span class="note">utilisateur quotidien</span></td><td>Construire les tournées du lendemain, gérer les urgences</td><td>Les débordements arrivent par téléphone, la veille pour le lendemain</td><td>La liste des points à vider demain, exportable vers son logiciel de tournées</td></tr>
+      <tr><td><b>Équipage</b></td><td>Vider, signaler les anomalies (colonne cassée, dépôt sauvage)</td><td>Signalements oraux ou papier, perdus</td><td>Une saisie en deux gestes sur mobile, hors connexion</td></tr>
+      <tr><td><b>Élu chargé des déchets</b></td><td>Répondre aux habitants, suivre les objectifs</td><td>Découvre les problèmes par les plaintes</td><td>Un état du service et une comparaison avec des territoires semblables</td></tr>
+      <tr><td><b>Habitant</b></td><td>Trouver un point qui accepte ses déchets</td><td>Colonne pleine, pas de moyen simple de le dire</td><td>Signaler par QR code et savoir que c'est pris en compte</td></tr>
+    </table>
+  </section>
+
+  <section class="bloc" id="valeur">
+    <h2>4. Valeur pour l'exploitant <span class="fait">mesuré sur simulation</span></h2>
+    <p>La simulation de huit semaines de collecte des 1 277 colonnes à verre de Paris (habitants desservis réels, temps de trajet routiers réels, solveur de tournées) compare trois stratégies pour le même verre déposé :</p>
+    <table id="strategies"></table>
+    <p id="txtValeur"></p>
+    <p class="note">Conséquence produit : l'essentiel de la valeur vient de <b>savoir quand vider</b>, pas d'optimiser le trajet. Une prévision de remplissage sans capteur (fréquence adaptée, stratégie B) supprime déjà l'essentiel des débordements ; les capteurs ajoutent ensuite l'efficacité. D'où un produit qui démarre sans capteur et les intègre ensuite.</p>
+  </section>
+
+  <section class="bloc" id="metriques">
+    <h2>5. Arbre de métriques</h2>
+    <div class="deux">
+      <div class="arbre">
+        <div class="n1">Métrique nord : tonnes collectées par heure de camion, à taux de débordement inférieur à 1 %</div>
+        <ul>
+          <li><b>Efficacité des vidages</b> : remplissage moyen au vidage (cible : plus de 75 %)
+            <ul><li>part des vidages déclenchés par prévision ou capteur</li><li>exactitude de la prévision de remplissage (écart à la mesure)</li></ul></li>
+          <li><b>Qualité de service</b> : part du verre ou des emballages qui trouve une colonne pleine
+            <ul><li>signalements de débordement pour 1 000 habitants</li><li>délai de traitement d'un signalement</li></ul></li>
+          <li><b>Coût</b> : heures de camion et kilomètres par semaine
+            <ul><li>vidages par semaine</li><li>tournées d'urgence</li></ul></li>
+          <li><b>Tri</b> : kg de verre, d'emballages, de biodéchets par habitant, comparés aux pairs de même typologie</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pourquoi cette métrique nord</h3>
+        <p>Elle combine ce que la collectivité paie (heures) et ce qu'elle promet (pas de débordement) : on ne peut pas l'améliorer en dégradant le service, ni en surcollectant. Elle est mesurable dès le premier mois avec les relevés de tournées.</p>
+        <h3>Métriques d'adoption du produit</h3>
+        <ul><li>Collectivités actives chaque semaine (au moins une liste de vidage générée)</li><li>Part des tournées construites à partir de l'outil</li><li>Signalements traités dans l'outil plutôt que par téléphone</li><li>Rétention à 6 mois, renouvellement à 12 mois</li></ul>
+        <h3>Garde-fous</h3>
+        <ul><li>Débordements : ne doivent pas augmenter pendant la bascule</li><li>Charge des équipages : pas de tournée au-delà de la durée légale</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="hypotheses">
+    <h2>6. Hypothèses risquées et façon de les tester</h2>
+    <table>
+      <tr><th>Hypothèse</th><th>Risque si fausse</th><th>Test le moins cher</th><th>Critère de réussite</th></tr>
+      <tr><td>Les responsables de collecte manquent d'une vue du remplissage de leur parc</td><td>Pas de problème à résoudre</td><td>12 entretiens de découverte (responsables et chefs d'exploitation, 3 typologies)</td><td>8 sur 12 décrivent des débordements ou vidages inutiles réguliers et une gestion manuelle</td></tr>
+      <tr><td>Une prévision sans capteur est assez juste pour décider</td><td>Le produit dépend des capteurs, coût d'entrée élevé</td><td>Rétro-test sur les relevés de remplissage d'une collectivité partenaire (pesées ou capteurs existants)</td><td>Erreur médiane inférieure à 15 points de remplissage à J+1</td></tr>
+      <tr><td>Les chefs d'exploitation suivront une liste générée</td><td>Outil consulté, tournées inchangées</td><td>Pilote « magicien d'Oz » : liste produite à la main pendant 4 semaines sur un secteur</td><td>Au moins 70 % des points listés vidés le jour proposé</td></tr>
+      <tr><td>L'export vers les logiciels de tournées existants suffit</td><td>Intégrations lourdes avant toute valeur</td><td>Inventaire des logiciels utilisés lors des entretiens ; export CSV testé</td><td>Un export générique couvre la majorité des cas</td></tr>
+      <tr><td>Les habitants signalent si c'est simple</td><td>Pas de données de terrain hors capteurs</td><td>QR codes sur 50 colonnes, page de signalement minimale</td><td>Signalements exploitables, peu de faux positifs</td></tr>
+      <tr><td>La collectivité paie pour l'outil (budget fonctionnement, pas investissement)</td><td>Pas de modèle économique</td><td>Proposition tarifaire lors des entretiens, lecture des marchés publics passés</td><td>Une ligne budgétaire identifiée et un montant accepté par la moitié des interlocuteurs</td></tr>
+    </table>
+  </section>
+
+  <section class="bloc" id="priorites">
+    <h2>7. Priorisation RICE <span class="hyp">estimations à réviser après la découverte</span></h2>
+    <p class="note">Portée : part des collectivités cibles concernées sur un an ; impact de 0,25 (faible) à 3 (massif) ; confiance selon les preuves disponibles ; effort en semaines-personne. Score = portée × impact × confiance ÷ effort. Cliquez un en-tête pour trier.</p>
+    <table class="rice" id="rice"></table>
+  </section>
+
+  <section class="bloc" id="prd">
+    <h2>8. Le MVP</h2>
+    <div class="deux">
+      <div>
+        <h3>Objectif</h3>
+        <p>En 3 mois, une collectivité pilote génère chaque jour la liste des points à vider à partir de son inventaire, d'une prévision de remplissage et des signalements, et suit débordements et remplissage au vidage.</p>
+        <h3>Récits utilisateur</h3>
+        <ul>
+          <li>En tant que chef d'exploitation, je veux la liste des points qui dépasseront 75 % demain, afin de construire mes tournées. <span class="note">Accepté si : liste triée par urgence, export CSV compatible avec le logiciel de tournées, générée avant 15 h.</span></li>
+          <li>En tant que responsable de collecte, je veux importer mon parc depuis un tableur ou l'open data, afin de démarrer sans ressaisie. <span class="note">Accepté si : import de 1 000 points en moins de 5 minutes, doublons et coordonnées hors territoire signalés.</span></li>
+          <li>En tant qu'équipier, je veux déclarer un vidage ou une anomalie en deux gestes, afin que la prévision se recale. <span class="note">Accepté si : fonctionne hors connexion, synchronisation au retour du réseau.</span></li>
+          <li>En tant qu'habitant, je veux signaler une colonne pleine en scannant un QR code. <span class="note">Accepté si : aucun compte requis, aucune donnée personnelle obligatoire.</span></li>
+          <li>En tant que responsable, je veux un tableau de bord mensuel (remplissage au vidage, débordements, kg par habitant comparés aux pairs ADEME).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Hors périmètre du MVP</h3>
+        <ul><li>Optimisation des trajets (les logiciels de tournées existants le font)</li><li>Capteurs (intégration en phase 2, par API)</li><li>Facturation incitative, gestion des bacs individuels</li></ul>
+        <h3>Modèle de données</h3>
+        <table>
+          <tr><td><b>Point</b></td><td>identifiant, flux, capacité, coordonnées, statut, habitants desservis</td></tr>
+          <tr><td><b>Vidage</b></td><td>point, date, remplissage constaté, poids (si pesée), tournée</td></tr>
+          <tr><td><b>Signalement</b></td><td>point, type, source (habitant, équipage, capteur), date, statut</td></tr>
+          <tr><td><b>Prévision</b></td><td>point, date, remplissage prévu, version du modèle</td></tr>
+          <tr><td><b>Mesure capteur</b></td><td>point, horodatage, taux (phase 2)</td></tr>
+        </table>
+        <h3>Exigences non fonctionnelles</h3>
+        <ul><li>Hébergement en France, conformité RGPD (signalements anonymes par défaut)</li><li>Accessibilité RGAA pour les pages publiques</li><li>Disponibilité aux heures de préparation des tournées</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="prototype">
+    <h2>9. Prototype : la vue du chef d'exploitation</h2>
+    <p class="note">Les 1 277 colonnes à verre et stations Trilib' de Paris, avec le verre déposé chaque jour estimé d'après les habitants desservis. Le remplissage affiché est <b>simulé</b> (chaque colonne démarre à une date de vidage différente et est vidée dès 75 %) : il illustre l'écran, pas l'état réel du parc.</p>
+    <div class="ecran">
+      <div class="barreh"><span>Parc verre · Paris</span><span id="date"></span></div>
+      <div class="corps proto">
+        <div>
+          <input type="range" id="jour" min="0" max="27" value="0">
+          <canvas id="carte" width="900" height="640"></canvas>
+          <p class="note"><span style="color:#047857">●</span> moins de 50 % · <span style="color:#d97706">●</span> 50 à 75 % · <span style="color:#b91c1c">●</span> plus de 75 % : à vider demain. Couleur : remplissage prévu demain. Cliquez un point.</p>
+        </div>
+        <div>
+          <div class="kpis" id="kpisProto" style="grid-template-columns:1fr 1fr"></div>
+          <div id="detail" class="carte" style="margin-bottom:10px">Cliquez un point de la carte.</div>
+          <b style="font-size:14px">À vider demain</b>
+          <div class="liste" id="aVider"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="lancement">
+    <h2>10. Plan de lancement</h2>
+    <table>
+      <tr><th>Phase</th><th>Durée</th><th>Contenu</th><th>Passage à la suite si</th></tr>
+      <tr><td><b>Découverte</b></td><td>6 semaines</td><td>12 entretiens, rétro-test de la prévision sur les données d'une collectivité, inventaire des logiciels de tournées</td><td>Problème confirmé, prévision assez juste, une collectivité pilote volontaire</td></tr>
+      <tr><td><b>Pilote</b></td><td>3 mois</td><td>MVP sur un flux (verre) et un secteur ; mesure avant et après de la métrique nord</td><td>Débordements stables ou en baisse, remplissage au vidage +10 points, liste suivie à 70 %</td></tr>
+      <tr><td><b>Extension</b></td><td>6 mois</td><td>Tous les flux, intégration capteurs, signalement habitant, 3 à 5 collectivités</td><td>Rétention des pilotes, cycle de vente compatible avec les marchés publics</td></tr>
+      <tr><td><b>Généralisation</b></td><td>ensuite</td><td>Comparaison aux pairs, rapport annuel automatisé, offre par taille de collectivité</td><td>Coût d'acquisition et durée de déploiement maîtrisés</td></tr>
+    </table>
+    <h3>Risques</h3>
+    <ul>
+      <li><b>Achat public</b> : cycles longs, marchés à procédure adaptée sous les seuils ; prévoir une offre pilote sous seuil.</li>
+      <li><b>Collecte déléguée</b> : quand un prestataire collecte, il détient les données de tournées ; l'outil doit servir aussi au contrôle du marché.</li>
+      <li><b>Conduite du changement</b> : passer des jours fixes à la collecte à la demande modifie l'organisation des équipages ; associer les chefs d'exploitation dès le pilote.</li>
+      <li><b>Qualité de l'inventaire</b> : un parc mal décrit fausse tout ; l'import doit détecter les anomalies.</li>
+    </ul>
+  </section>
+
+  <section class="bloc">
+    <h2>Sources et méthode</h2>
+    <p class="note">Marché : enquêtes collecte de l'ADEME (base SINOE), traitées dans le projet <a href="https://freedat.github.io/MyProjects/dechets-collectivites-ademe/docs/">Déchets ménagers par collectivité</a>. Valeur : <a href="https://freedat.github.io/MyProjects/collecte-verre-paris/docs/">Collecte du verre à Paris</a> (Ville de Paris, INSEE, OpenStreetMap, OR-Tools). Les chiffres de cette page sont recalculés par <code>src/analyse.py</code> à partir des sorties de ces deux projets. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/etude-produit-pav">dépôt du projet</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d=0) => x == null ? "–" : Number(x).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d});
+const pc = (x, d=0, s=false) => x == null ? "–" : (s && x > 0 ? "+" : "") + (x*100).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d}) + " %";
+const el = id => document.getElementById(id);
+
+const RICE = [
+  ["Inventaire du parc (import tableur et open data, carte, statuts)", 1.0, 1, .9, 3],
+  ["Prévision de remplissage sans capteur (habitants, saisonnalité, vidages déclarés)", .9, 3, .6, 6],
+  ["Liste des points à vider demain et export vers le logiciel de tournées", .9, 2, .8, 3],
+  ["Déclaration de vidage et d'anomalie par l'équipage (mobile, hors connexion)", .7, 1, .7, 5],
+  ["Signalement habitant par QR code", .6, 1, .5, 3],
+  ["Intégration des capteurs de remplissage (API constructeurs)", .3, 2, .6, 8],
+  ["Tableau de bord mensuel et comparaison aux pairs (ADEME)", .8, 1, .8, 3],
+  ["Optimisation des emplacements (habitants à moins de 200 m)", .4, 1, .5, 6],
+  ["Rapport annuel sur le prix et la qualité du service, prérempli", .8, .5, .7, 4],
+];
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  const M = D.marche, V = D.valeur, S = V.strategies, g = V.gain_c_vs_b;
+  el("kpis").innerHTML = [
+    [fmt(M.collectivites), `collectivités de collecte comparées (ADEME, ${M.annee})`],
+    [fmt(M.population / 1e6, 1) + " M", "d'habitants desservis"],
+    [fmt(M.verre_t / 1e6, 2) + " Mt", `de verre collecté par an (${fmt(M.verre_kg_hab, 1)} kg par habitant)`],
+    [pc(g.vidages, 0, true), "de vidages avec capteurs, à service comparable (simulation Paris)"],
+    [pc(V.gain_c_vs_a.deborde, 0, true), "de verre qui déborde, par rapport aux jours fixes"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l} <span class="fait">mesuré</span></div></div>`).join("");
+
+  el("txtMarche").innerHTML = `Les enquêtes de l'ADEME recensent <b>${fmt(M.collectivites)} collectivités</b> qui assurent la collecte de <b>${fmt(M.population / 1e6, 1)} millions d'habitants</b>. Elles ont collecté <b>${fmt(M.verre_t / 1e3)} milliers de tonnes de verre</b> en ${M.annee}. La moitié environ (${pc(M.part_sous_mediane)}) collecte moins de verre par habitant que la médiane de sa typologie. Si chacune atteignait la médiane de ses pairs, la France collecterait <b>${fmt(M.potentiel_mediane_t / 1e3)} milliers de tonnes</b> de verre en plus ; <b>${fmt(M.potentiel_verre_t / 1e3)} milliers</b> si chacune atteignait le quartile supérieur. C'est une borne haute (une partie de l'écart tient au territoire, pas au service), mais elle dit que <b>la performance du service compte</b> autant que le comportement des habitants.`;
+  el("segments").innerHTML = `<tr><th>Population</th><th class="n">Collectivités</th><th class="n">Habitants</th><th class="n">Verre (kt)</th></tr>` +
+    M.segments.map(s => `<tr><td>${s.taille}</td><td class="n">${fmt(s.collectivites)}</td><td class="n">${fmt(s.population / 1e6, 1)} M</td><td class="n">${fmt(s.verre_t / 1e3)}</td></tr>`).join("");
+  { const T = [...M.typologies].sort((a, b) => b.mediane - a.mediane), W = 520, rh = 30, l = 190, mx = Math.max(...T.map(t => t.q3)) * 1.08;
+    const x = v => l + v / mx * (W - l - 50); let s = "";
+    T.forEach((t, i) => { const y = 8 + i * rh;
+      s += `<text x="${l - 8}" y="${y + 15}" text-anchor="end">${t.typologie}</text><rect x="${l}" y="${y + 4}" width="${x(t.mediane) - l}" height="16" rx="3" fill="#047857"><title>médiane ${fmt(t.mediane, 1)} kg, quartile supérieur ${fmt(t.q3, 1)} kg (${t.collectivites} collectivités)</title></rect>`;
+      s += `<line x1="${x(t.q3)}" x2="${x(t.q3)}" y1="${y + 1}" y2="${y + 23}" stroke="#1d2433" stroke-width="2"/><text x="${x(t.q3) + 6}" y="${y + 16}">${fmt(t.mediane)} / ${fmt(t.q3)} kg</text>`; });
+    el("typo").setAttribute("viewBox", `0 0 ${W} ${T.length * rh + 12}`); el("typo").innerHTML = s; }
+
+  el("strategies").innerHTML = `<tr><th>Stratégie</th><th class="n">Vidages / semaine</th><th class="n">Heures de camion</th><th class="n">km</th><th class="n">Remplissage au vidage</th><th class="n">Verre qui déborde</th></tr>` +
+    ["A", "B", "C"].map(k => { const s = S[k]; return `<tr><td>${k}. ${s.nom}</td><td class="n">${fmt(s.vidages_par_semaine)}</td><td class="n">${fmt(s.heures_par_semaine)}</td><td class="n">${fmt(s.km_par_semaine)}</td><td class="n">${pc(s.remplissage_moyen_au_vidage)}</td><td class="n">${pc(s.part_du_verre_qui_deborde, 1)}</td></tr>`; }).join("");
+  el("txtValeur").innerHTML = `À service comparable (B contre C), la collecte pilotée par le remplissage réduit les <b>vidages de ${pc(-g.vidages)}</b>, les <b>heures de camion de ${pc(-g.heures)}</b> et le <b>verre qui déborde de ${pc(-g.deborde)}</b> ; les kilomètres ne baissent que de ${pc(-g.km)}. Par rapport aux jours fixes (A), le débordement baisse de ${pc(-V.gain_c_vs_a.deborde)}, au prix de plus d'heures : les jours fixes sont bon marché parce qu'ils laissent déborder.`;
+
+  // RICE
+  let cle = 5, sens = -1;
+  const rendre = () => { const L = RICE.map(r => [...r, r[1] * r[2] * r[3] / r[4]]).sort((a, b) => (a[cle] > b[cle] ? 1 : -1) * sens);
+    const t = ["Fonctionnalité", "Portée", "Impact", "Confiance", "Effort (sem.)", "Score"];
+    el("rice").innerHTML = `<tr>${t.map((h, i) => `<th class="${i ? "n" : ""}" data-i="${i}">${h}${i === cle ? (sens < 0 ? " ↓" : " ↑") : ""}</th>`).join("")}</tr>` +
+      L.map((r, k) => `<tr><td>${r[0]}</td><td class="n">${pc(r[1])}</td><td class="n">${fmt(r[2], 2)}</td><td class="n">${pc(r[3])}</td><td class="n">${r[4]}</td><td class="n"><b>${fmt(r[5], 2)}</b></td></tr>`).join("");
+    el("rice").querySelectorAll("th").forEach(th => th.onclick = () => { const i = +th.dataset.i; sens = i === cle ? -sens : -1; cle = i; rendre(); }); };
+  rendre();
+
+  // prototype
+  const P = D.points, CAP = 1200, SEUIL = .75, cv = el("carte"), ctx = cv.getContext("2d");
+  const lons = P.map(p => p[0]), lats = P.map(p => p[1]), x0 = Math.min(...lons), x1 = Math.max(...lons), y0 = Math.min(...lats), y1 = Math.max(...lats);
+  const k = Math.min((cv.width - 30) / ((x1 - x0) * 0.66), (cv.height - 30) / (y1 - y0));
+  const X = lon => 15 + (lon - x0) * 0.66 * k, Y = lat => cv.height - 15 - (lat - y0) * k;
+  const cycle = P.map(p => Math.max(1, Math.floor(CAP * SEUIL / Math.max(p[4], 1)) + 1));
+  const phase = P.map((p, i) => ((i * 2654435761) >>> 0) % cycle[i]);
+  const rempl = (i, j) => Math.min(1, p4(i) * ((j + phase[i]) % cycle[i]) / CAP); function p4(i) { return P[i][4]; }
+  let jour = 0, choisi = null;
+  const coul = f => f >= SEUIL ? "#b91c1c" : f >= .5 ? "#d97706" : "#047857";
+  function dessiner() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const F = P.map((_, i) => rempl(i, jour)), demain = P.map((_, i) => Math.min(1, rempl(i, jour) + P[i][4] / CAP));
+    P.forEach((p, i) => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), i === choisi ? 7 : 3.2, 0, 7); ctx.fillStyle = coul(demain[i]); ctx.globalAlpha = .85; ctx.fill(); });
+    ctx.globalAlpha = 1;
+    const aVider = P.map((p, i) => [i, demain[i]]).filter(([, f]) => f >= SEUIL).sort((a, b) => b[1] - a[1]);
+    const d = new Date(2026, 0, 5 + jour);
+    el("date").textContent = d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}) + " (simulation)";
+    el("kpisProto").innerHTML = [[aVider.length, "points à vider demain"], [fmt(aVider.reduce((a, [i]) => a + F[i] * CAP, 0) / 1000, 1) + " t", "de verre à collecter"],
+      [pc(F.reduce((a, b) => a + b, 0) / F.length), "remplissage moyen du parc"], [Math.ceil(aVider.reduce((a, [i]) => a + Math.min(1, demain[i]) * CAP, 0) / 10000), "camions de 10 t nécessaires"]]
+      .map(([v, l]) => `<div class="kpi"><div class="v" style="font-size:20px">${v}</div><div class="l">${l}</div></div>`).join("");
+    el("aVider").innerHTML = aVider.slice(0, 150).map(([i, f]) => `<div data-i="${i}"><span>${P[i][2]} n° ${i + 1}</span><span><span class="jauge"><i style="width:${Math.min(100, f * 100)}%;background:${coul(f)}"></i></span> ${f >= 1 ? "plein" : pc(f)}</span></div>`).join("");
+    el("aVider").querySelectorAll("div[data-i]").forEach(dv => dv.onclick = () => { choisi = +dv.dataset.i; dessiner(); });
+    if (choisi != null) { const p = P[choisi], f = F[choisi], j = Math.max(0, Math.ceil((SEUIL - f) * CAP / p[4]));
+      el("detail").innerHTML = `<b>${p[2]} n° ${choisi + 1}</b>${fmt(p[3])} habitants desservis · ${fmt(p[4], 1)} kg déposés par jour<br>Remplissage estimé aujourd'hui : <b>${pc(f)}</b>, demain : <b>${pc(Math.min(1, f + p[4] / CAP))}</b> · ${f + p[4] / CAP >= SEUIL ? "à vider demain" : `atteint 75 % dans ${j} jours`}<br><span class="note">Cycle de vidage : tous les ${cycle[choisi]} jours environ</span>`; }
+  }
+  el("jour").oninput = e => { jour = +e.target.value; dessiner(); };
+  cv.onclick = e => { const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * cv.width / r.width, my = (e.clientY - r.top) * cv.height / r.height;
+    let best = null, bd = 1e9; P.forEach((p, i) => { const d = (X(p[0]) - mx) ** 2 + (Y(p[1]) - my) ** 2; if (d < bd) { bd = d; best = i; } });
+    if (bd < 400) { choisi = best; dessiner(); } };
+  dessiner();
+});
+</script>
+</body>
+</html>

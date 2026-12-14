@@ -1,0 +1,177 @@
+{
+ "marche": {
+  "annee": 2023,
+  "collectivites": 992,
+  "population": 67552386,
+  "verre_t": 1954604.1078660002,
+  "verre_kg_hab": 28.9346420401198,
+  "potentiel_verre_t": 761185.701442,
+  "potentiel_mediane_t": 424237.7585895,
+  "part_sous_mediane": 0.4969758064516129,
+  "typologies": [
+   {
+    "typologie": "Autre touristique",
+    "mediane": 45.797,
+    "q3": 62.075500000000005,
+    "collectivites": 43,
+    "potentiel_t": 14871.161950500002
+   },
+   {
+    "typologie": "Mixte à dominante rurale",
+    "mediane": 37.296499999999995,
+    "q3": 45.375,
+    "collectivites": 308,
+    "potentiel_t": 146883.055037
+   },
+   {
+    "typologie": "Mixte à dominante urbaine",
+    "mediane": 31.922,
+    "q3": 38.7365,
+    "collectivites": 115,
+    "potentiel_t": 79566.5178095
+   },
+   {
+    "typologie": "Rural avec ville centre",
+    "mediane": 39.969,
+    "q3": 46.5275,
+    "collectivites": 143,
+    "potentiel_t": 51909.64343400001
+   },
+   {
+    "typologie": "Rural dispersé",
+    "mediane": 42.251,
+    "q3": 47.191500000000005,
+    "collectivites": 171,
+    "potentiel_t": 32456.969445500014
+   },
+   {
+    "typologie": "Touristique urbain",
+    "mediane": 41.011,
+    "q3": 60.712,
+    "collectivites": 17,
+    "potentiel_t": 142350.133981
+   },
+   {
+    "typologie": "Très touristique",
+    "mediane": 65.1015,
+    "q3": 98.4435,
+    "collectivites": 70,
+    "potentiel_t": 44069.1752205
+   },
+   {
+    "typologie": "Urbain",
+    "mediane": 26.968,
+    "q3": 32.8395,
+    "collectivites": 95,
+    "potentiel_t": 173905.59959050003
+   },
+   {
+    "typologie": "Urbain dense",
+    "mediane": 19.533,
+    "q3": 22.282249999999998,
+    "collectivites": 30,
+    "potentiel_t": 75173.44497349997
+   }
+  ],
+  "segments": [
+   {
+    "taille": "moins de 20 000",
+    "collectivites": 320,
+    "population": 3835192,
+    "verre_t": 163599.427143
+   },
+   {
+    "taille": "20 000 à 50 000",
+    "collectivites": 346,
+    "population": 10900141,
+    "verre_t": 411191.29278200003
+   },
+   {
+    "taille": "50 000 à 100 000",
+    "collectivites": 171,
+    "population": 12090045,
+    "verre_t": 440996.67362699995
+   },
+   {
+    "taille": "100 000 à 300 000",
+    "collectivites": 121,
+    "population": 19789040,
+    "verre_t": 566832.4592110001
+   },
+   {
+    "taille": "300 000 et plus",
+    "collectivites": 34,
+    "population": 20937968,
+    "verre_t": 371984.255103
+   }
+  ]
+ },
+ "valeur": {
+  "parametres": {
+   "kg_verre_par_habitant_an": 33.0,
+   "annee": "2024",
+   "habitants": 2055135.0,
+   "points": 1277,
+   "capacite_point_kg": 1200.0,
+   "capacite_camion_kg": 10000.0,
+   "vidage_minutes": 4.0,
+   "seuil_capteur": 0.75,
+   "jours_simules": 56
+  },
+  "strategies": {
+   "A": {
+    "nom": "Jours fixes par secteur",
+    "km_par_semaine": 2312.3507250000002,
+    "heures_par_semaine": 170.085,
+    "vidages_par_semaine": 1277.0,
+    "tournees_par_semaine": 115.125,
+    "remplissage_moyen_au_vidage": 0.7212350694882782,
+    "verre_deborde_kg_par_semaine": 161536.4010664262,
+    "points_jours_pleins_par_semaine": 738.375,
+    "part_du_verre_qui_deborde": 0.12425502025045644
+   },
+   "B": {
+    "nom": "Fréquence adaptée à chaque point",
+    "km_par_semaine": 3084.5318875000003,
+    "heures_par_semaine": 220.17708333333334,
+    "vidages_par_semaine": 1521.625,
+    "tournees_par_semaine": 129.5,
+    "remplissage_moyen_au_vidage": 0.6832699479217248,
+    "verre_deborde_kg_par_semaine": 20348.731739768627,
+    "points_jours_pleins_par_semaine": 154.125,
+    "part_du_verre_qui_deborde": 0.015652398206868107
+   },
+   "C": {
+    "nom": "À la demande (capteurs)",
+    "km_par_semaine": 2987.0085,
+    "heures_par_semaine": 200.2445833333333,
+    "vidages_par_semaine": 1307.5,
+    "tournees_par_semaine": 131.875,
+    "remplissage_moyen_au_vidage": 0.8037858616462853,
+    "verre_deborde_kg_par_semaine": 7959.449660640563,
+    "points_jours_pleins_par_semaine": 57.125,
+    "part_du_verre_qui_deborde": 0.006122468819635826
+   },
+   "C_vs_B": {
+    "km_par_semaine": 0.03161691662038313,
+    "heures_par_semaine": 0.09052940341581128,
+    "vidages_par_semaine": 0.14072126838084287,
+    "verre_deborde_kg_par_semaine": 0.6088478750208801
+   }
+  },
+  "gain_c_vs_b": {
+   "vidages": -0.14072126838084287,
+   "heures": -0.09052940341581128,
+   "km": -0.03161691662038313,
+   "deborde": -0.6088478750208801
+  },
+  "gain_c_vs_a": {
+   "deborde": -0.9507265878892057,
+   "heures": 0.17732065339879055
+  }
+ },
+ "sources": {
+  "dechets": "ADEME, base SINOE (enquêtes collecte et traitement), data.ademe.fr",
+  "verre": "Simulation collecte-verre-paris (Ville de Paris, INSEE, OpenStreetMap, OR-Tools)"
+ }
+}
