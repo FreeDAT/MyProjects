@@ -83,7 +83,7 @@ fetch("donnees.json").then(r => r.json()).then(D => {
   const sem = D.courbe_heure.filter(c => c.type_jour === "semaine"), moy = sem.reduce((a, c) => a + c.prix_mile_median * c.courses, 0) / sem.reduce((a, c) => a + c.courses, 0);
   el("kpis").innerHTML = [
     [fmt(D.courses / 1e6, 1) + " M", `courses traitées (${D.mois.map(MOIS).join(", ")})`],
-    [fmt(moy, 2) + " $", "prix médian au mile en semaine, tarif de base"],
+    [fmt(moy, 2) + " $", "prix au mile en semaine : médianes horaires pondérées par les courses, tarif de base"],
     [pc(chauf / tot), "du tarif de base reversé aux chauffeurs"],
     [fmt(D.cellules_publiees), `cellules de prix publiées, ${D.zones_couvertes} zones, toutes d'au moins 10 courses`],
   ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");

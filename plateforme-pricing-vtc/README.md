@@ -16,7 +16,7 @@ Une plateforme de données de pricing comme dans une entreprise de mobilité : l
 | Contrôles bloquants avant publication | 5 sur 5 : unicité, prix renseignés, k-anonymat, plages de prix, couverture des zones |
 | Gold | 12 283 cellules de prix publiées (258 zones × heure × type de jour), toutes d'au moins 10 courses |
 | Terraform sur LocalStack | 3 buckets chiffrés par KMS et versionnés, 2 clés KMS à rotation, 2 rôles IAM ; Unity Catalog et job Databricks validés |
-| Publication S3 | 6 fichiers chiffrés `aws:kms`, empreintes SHA-256 conformes au manifeste |
+| Publication S3 | 5 marts et un manifeste chiffrés `aws:kms`, empreintes SHA-256 conformes au manifeste |
 | Kubernetes (kind) | 2 répliques prêtes en Pod Security « restricted », devis servi à travers le Service |
 | Durée en CI | environ 5 minutes par mois de données (20 millions de courses) sur un serveur standard à 4 cœurs |
 
