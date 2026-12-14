@@ -4,9 +4,24 @@
 
 **Data Scientist · Data Analyst** : Python, SQL, machine learning, inférence causale, A/B testing, NLP, données géospatiales et jumeaux numériques, appliqués à l'assurance, la banque, le marketing, le retail, l'industrie et la santé.
 
-J'ai des années d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
+J'ai des années d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics : R&D géodata, jumeau numérique industriel, projets SI déployés auprès de 2 300 agents, puis direction de la transition écologique d'une ville pilotée par indicateurs. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
 
 Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle (jusqu'à **6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
+
+[LinkedIn](https://www.linkedin.com/in/lindabenrais/) · benraislnd@gmail.com · Marseille
+
+## Par où commencer
+
+| Vous recrutez pour… | Trois projets à ouvrir en premier |
+| --- | --- |
+| **Data Analyst** | [Retail : clients et ventes](retail-clients-ventes) · [Marché du médicament](sante-marche-medicament) · [Survie des entreprises](survie-entreprises) |
+| **Analytics Engineer** | [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Entrepôt INSEE et BI](territoires-insee-bi) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
+| **Data Scientist** | [Tarification automobile](assurance-tarification-auto) · [Détection de fraude](banque-detection-fraude) · [Test A/B et uplift](marketing-incrementalite) |
+| **Inférence causale, politiques publiques** | [Passoires énergétiques](passoires-interdiction-location) · [Péage urbain de New York](peage-urbain-new-york) · [Commande publique](commande-publique-seuils) |
+| **Géodata, SIG, LiDAR** | [Jumeau numérique de Marseille](jumeau-numerique-marseille) · [Crues de l'Huveaune](jumeau-crues-huveaune) · [Déserts médicaux](acces-medecins-2sfca) |
+| **Produit, MLOps** | [API de prix immobilier (MLOps)](api-prix-immobilier-mlops) · [Tri des messages clients (NLP)](service-client-nlp) · [Collecte du verre à Paris](collecte-verre-paris) |
+
+Dans chaque dossier : un `README.md` (question, données, méthode, résultats, limites), le code, les tests pytest et, le plus souvent, un tableau de bord publié sur GitHub Pages.
 
 ## Produits data par secteur
 
@@ -158,7 +173,7 @@ Extraction quotidienne des données RTE, chargement idempotent, transformations 
 
 Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
-📫 benraislnd@gmail.com
+📫 benraislnd@gmail.com · [LinkedIn](https://www.linkedin.com/in/lindabenrais/)
 
 ---
 © 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit (voir [LICENSE](LICENSE)).
