@@ -1,0 +1,100 @@
+# Jeu d'évaluation de l'agent : question, requête attendue (ou refus attendu).
+# DERNIERE = dernière année complète des données. Les champs absents valent leur défaut
+# (pas de dimension, pas de tri, ordre desc, pas de limite).
+- question: "Prix au m² des appartements à Marseille en 2024 ?"
+  attendu: {metriques: [prix_m2_median], filtres: {type_local: Appartement, annee: 2024, ville: Marseille}}
+- question: "Quel est le prix médian au m² à Lyon en 2023 ?"
+  attendu: {metriques: [prix_m2_median], filtres: {annee: 2023, ville: Lyon}}
+- question: "prix m2 maison bordeaux 2022"
+  attendu: {metriques: [prix_m2_median], filtres: {type_local: Maison, annee: 2022, ville: Bordeaux}}
+- question: "Combien de ventes de maisons dans le Cher en 2023 ?"
+  attendu: {metriques: [nombre_ventes], filtres: {type_local: Maison, annee: 2023, departement: Cher}}
+- question: "Combien de logements vendus à Nantes en 2024 ?"
+  attendu: {metriques: [nombre_ventes], filtres: {annee: 2024, ville: Nantes}}
+- question: "Nombre de transactions à Villeurbanne en 2022"
+  attendu: {metriques: [nombre_ventes], filtres: {annee: 2022, ville: Villeurbanne}}
+- question: "Combien coûte une maison à Saint-Étienne ?"
+  attendu: {metriques: [prix_median], filtres: {type_local: Maison, annee: DERNIERE, ville: Saint-Étienne}}
+- question: "Prix médian d'un appartement à Aix-en-Provence en 2023"
+  attendu: {metriques: [prix_median], filtres: {type_local: Appartement, annee: 2023, ville: Aix-en-Provence}}
+- question: "Prix au m² à Maisons-Laffitte en 2022"
+  attendu: {metriques: [prix_m2_median], filtres: {annee: 2022, ville: Maisons-Laffitte}}
+- question: "prix au m2 a st etienne en 2023"
+  attendu: {metriques: [prix_m2_median], filtres: {annee: 2023, ville: Saint-Étienne}}
+- question: "Quelles sont les villes les plus chères ?"
+  attendu: {metriques: [prix_m2_median], dimensions: [ville], filtres: {annee: DERNIERE}, tri: prix_m2_median, limite: 10, min_ventes: 100}
+- question: "Top 5 des villes les moins chères pour un appartement en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [ville], filtres: {type_local: Appartement, annee: 2024}, tri: prix_m2_median, ordre: asc, limite: 5, min_ventes: 100}
+- question: "Quel département est le plus cher en 2024 ?"
+  attendu: {metriques: [prix_m2_median], dimensions: [departement], filtres: {annee: 2024}, tri: prix_m2_median, limite: 10}
+- question: "Classement des régions par prix au m² en 2023"
+  attendu: {metriques: [prix_m2_median], dimensions: [region], filtres: {annee: 2023}, tri: prix_m2_median, limite: 10}
+- question: "Les 3 départements les plus actifs en 2024"
+  attendu: {metriques: [nombre_ventes], dimensions: [departement], filtres: {annee: 2024}, tri: nombre_ventes, limite: 3}
+- question: "Évolution du prix au m² à Bordeaux depuis 2021"
+  attendu: {metriques: [variation_prix_m2], dimensions: [annee], filtres: {annee: {min: 2021}, ville: Bordeaux}}
+- question: "Les prix ont-ils baissé à Lyon en 2024 ?"
+  attendu: {metriques: [variation_prix_m2], filtres: {annee: 2024, ville: Lyon}}
+- question: "Hausse des prix des maisons à Nantes en 2022"
+  attendu: {metriques: [variation_prix_m2], filtres: {type_local: Maison, annee: 2022, ville: Nantes}}
+- question: "Variation du nombre de ventes par département en 2024"
+  attendu: {metriques: [variation_ventes], dimensions: [departement], filtres: {annee: 2024}, tri: variation_ventes}
+- question: "Le nombre de ventes a-t-il reculé à Marseille en 2023 ?"
+  attendu: {metriques: [variation_ventes], filtres: {annee: 2023, ville: Marseille}}
+- question: "Prix au m² par arrondissement à Marseille en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [commune], filtres: {annee: 2024, ville: Marseille}}
+- question: "Nombre de ventes par trimestre à Villeurbanne"
+  attendu: {metriques: [nombre_ventes], dimensions: [trimestre], filtres: {ville: Villeurbanne}}
+- question: "Prix au m² par an à Aix-en-Provence"
+  attendu: {metriques: [prix_m2_median], dimensions: [annee], filtres: {ville: Aix-en-Provence}}
+- question: "Nombre de ventes mois par mois à Bordeaux en 2024"
+  attendu: {metriques: [nombre_ventes], dimensions: [mois], filtres: {annee: 2024, ville: Bordeaux}}
+- question: "Prix au m² des maisons et des appartements à Nantes en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [type_local], filtres: {annee: 2024, ville: Nantes}}
+- question: "Les maisons sont-elles plus chères que les appartements à Nantes ?"
+  attendu: {metriques: [prix_m2_median], dimensions: [type_local], filtres: {annee: DERNIERE, ville: Nantes}}
+- question: "Comparer Lyon et Bordeaux en 2023"
+  attendu: {metriques: [prix_m2_median], dimensions: [ville], filtres: {annee: 2023, ville: [Lyon, Bordeaux]}}
+- question: "Prix au m² à Lyon, Bordeaux et Nantes en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [ville], filtres: {annee: 2024, ville: [Lyon, Bordeaux, Nantes]}}
+- question: "Prix au m² dans les Bouches-du-Rhône entre 2021 et 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [annee], filtres: {annee: {min: 2021, max: 2024}, departement: Bouches-du-Rhône}}
+- question: "Ventes en 2022 et 2024 à Marseille"
+  attendu: {metriques: [nombre_ventes], dimensions: [annee], filtres: {annee: [2022, 2024], ville: Marseille}}
+- question: "Part des maisons dans les ventes en Île-de-France"
+  attendu: {metriques: [part_maisons], filtres: {annee: DERNIERE, region: Île-de-France}}
+- question: "Quelle est la part du neuf à Bordeaux en 2023 ?"
+  attendu: {metriques: [part_neuf], filtres: {annee: 2023, ville: Bordeaux}}
+- question: "Prix des appartements neufs à Bordeaux en 2023"
+  attendu: {metriques: [prix_m2_median], filtres: {type_local: Appartement, neuf: "Neuf (VEFA)", annee: 2023, ville: Bordeaux}}
+- question: "Prix au m² du neuf et de l'ancien à Lyon en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [neuf], filtres: {annee: 2024, ville: Lyon}}
+- question: "Montant total des ventes en 2024"
+  attendu: {metriques: [volume_euros], filtres: {annee: 2024}}
+- question: "Quelle surface médiane pour un appartement à Lyon ?"
+  attendu: {metriques: [surface_mediane], filtres: {type_local: Appartement, annee: DERNIERE, ville: Lyon}}
+- question: "Prix au m² par taille de logement à Marseille en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [tranche_surface], filtres: {annee: 2024, ville: Marseille}}
+- question: "Prix au m² par nombre de pièces à Bordeaux en 2023"
+  attendu: {metriques: [prix_m2_median], dimensions: [nombre_pieces], filtres: {annee: 2023, ville: Bordeaux}}
+- question: "Prix au m² des studios à Lyon en 2024"
+  attendu: {metriques: [prix_m2_median], filtres: {type_local: Appartement, annee: 2024, ville: Lyon}}
+- question: "Prix au m² dans le Lot en 2023"
+  attendu: {metriques: [prix_m2_median], filtres: {annee: 2023, departement: Lot}}
+- question: "Prix au m² en Provence-Alpes-Côte d'Azur par département en 2024"
+  attendu: {metriques: [prix_m2_median], dimensions: [departement], filtres: {annee: 2024, region: "Provence-Alpes-Côte d'Azur"}}
+# Hors périmètre : refus attendu
+- question: "Quel est le loyer moyen à Lyon ?"
+  refus: true
+- question: "Quelle rentabilité locative à Marseille ?"
+  refus: true
+- question: "Quel sera le prix au m² à Bordeaux en 2030 ?"
+  refus: true
+- question: "Quel est le taux de crédit moyen ?"
+  refus: true
+- question: "Prix des bureaux à Lyon"
+  refus: true
+- question: "Combien de passoires thermiques ont un DPE G à Nantes ?"
+  refus: true
+- question: "Bonjour, qui es-tu ?"
+  refus: true

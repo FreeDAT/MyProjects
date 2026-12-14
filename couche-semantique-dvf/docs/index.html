@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couche sémantique et agent : interroger les ventes immobilières en français</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#2457c5; --ok:#047857; --ko:#b91c1c; --app:#2457c5; --mai:#d97706; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .bloc { margin-bottom:16px; } .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; } .zone .bloc { margin-bottom:0; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  .flux { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 4px; } @media (max-width:900px) { .flux { grid-template-columns:1fr 1fr; } }
+  .flux div { border:1px solid var(--ligne); border-radius:8px; padding:10px; font-size:13px; background:#fafbfc; } .flux b { display:block; font-size:14px; }
+  select { font:inherit; width:100%; padding:8px; border:1px solid var(--ligne); border-radius:8px; background:#fff; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; font-size:12.5px; line-height:1.45; margin:6px 0 0; }
+  .reponse { font-size:16px; padding:12px 14px; border-left:4px solid var(--acc); background:#f0f4fb; border-radius:6px; margin:10px 0; }
+  .reponse.refus { border-color:var(--ko); background:#fdf2f2; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; } a { color:var(--acc); }
+  code { font-size:12.5px; background:#eef2f6; padding:1px 5px; border-radius:4px; }
+  .ok { color:var(--ok); font-weight:600; } .ko { color:var(--ko); font-weight:600; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:900px) { .deux { grid-template-columns:1fr; } }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  .tab { max-height:320px; overflow:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Interroger les ventes immobilières en français, sans laisser l'IA écrire le SQL</h1>
+  <p class="sous">Toutes les ventes de logements de France (DVF) modélisées avec dbt dans DuckDB, une <b>couche sémantique</b> qui définit une seule fois chaque métrique, et un <b>agent</b> qui traduit une question en requête de métriques. L'agent ne peut demander que ce qui est défini dans le catalogue : il refuse ce que les données ne contiennent pas, et chaque réponse montre le SQL exécuté et le nombre de ventes sur lequel elle repose.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>Le chemin d'une question</h2>
+    <div class="flux">
+      <div><b>1. Question</b>en français, avec lieux, années, type de logement</div>
+      <div><b>2. Requête de métriques</b>métriques, dimensions, filtres, tri : noms du catalogue uniquement</div>
+      <div><b>3. Compilation</b>validation, paramètres liés, seuil de ventes, variations par fenêtre</div>
+      <div><b>4. Réponse</b>chiffre, contexte, SQL et périmètre visibles</div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>Essayez une question du jeu d'évaluation</h2>
+    <select id="question"></select>
+    <div id="resultat"></div>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Prix médian au m² par année</h2>
+      <svg id="annees" viewBox="0 0 540 240" width="100%"></svg>
+      <p class="note"><span style="color:var(--app)">■</span> appartements · <span style="color:var(--mai)">■</span> maisons. Les mêmes chiffres que l'agent : ils sortent de la même métrique.</p>
+    </section>
+    <section class="bloc">
+      <h2>Par région, dernière année complète</h2>
+      <div class="tab"><table id="regions"></table></div>
+    </section>
+  </div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Catalogue des métriques</h2>
+      <table id="metriques"></table>
+      <p class="note" id="noteCat"></p>
+    </section>
+    <section class="bloc">
+      <h2>Évaluation de l'agent</h2>
+      <div id="eval"></div>
+      <div class="tab"><table id="erreurs"></table></div>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Les 40 villes où il se vend le plus de logements</h2>
+    <div class="tab"><table id="villes"></table></div>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Fichiers DVF géolocalisés d'Etalab (DGFiP), toutes les années publiées. Modèles dbt : lignes brutes typées, agrégation au niveau de la mutation (la valeur foncière est répétée sur chaque lot), puis table des ventes d'un logement unique, sans local d'activité, surface de 9 à 1 000 m² et prix de 200 à 25 000 €/m². Tests dbt : unicité de la vente, valeurs permises, intégrité référentielle avec les départements, bornes de prix. La couche sémantique (<code>semantique/metriques.yml</code>) est compilée en SQL par <code>src/semantique.py</code> ; l'agent (<code>src/agent.py</code>) utilise par défaut un planificateur à règles déterministe, et peut déléguer la traduction à un modèle de langage dont la sortie est validée par le même compilateur. Code et tests : <a href="https://github.com/FreeDAT/MyProjects/tree/main/couche-semantique-dvf">dépôt du projet</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d=0) => x == null ? "–" : Number(x).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d});
+const pc = (x, d=1, s=false) => x == null ? "–" : (s && x > 0 ? "+" : "") + (x*100).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d}) + " %";
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function tableau(lignes, cols) {
+  if (!lignes.length) return "<tr><td class='note'>Aucune ligne</td></tr>";
+  return `<tr>${cols.map(c=>`<th class="${c.n?"n":""}">${c.t}</th>`).join("")}</tr>` +
+    lignes.map(l=>`<tr>${cols.map(c=>`<td class="${c.n?"n":""}">${c.f ? c.f(l[c.k]) : esc(l[c.k] ?? "–")}</td>`).join("")}</tr>`).join("");
+}
+function colonnes(l, cat) {
+  return Object.keys(l).map(k => { const m = cat.metriques[k];
+    if (!m) return {k, t: cat.dimensions[k] || k};
+    const f = m.unite === "%" ? (v => pc(v, 1, k.startsWith("variation"))) : m.unite === "€" ? (v => fmt(v) + " €") : m.unite === "€/m²" ? (v => fmt(v) + " €/m²") : m.unite === "m²" ? (v => fmt(v) + " m²") : (v => fmt(v));
+    return {k, t: m.libelle, n: 1, f}; });
+}
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  const V = D.volumetrie, E = D.evaluation, cat = D.catalogue;
+  el("kpis").innerHTML = [
+    [fmt(V.lignes_dvf / 1e6, 1) + " M", "lignes DVF lues"],
+    [fmt(V.ventes_logements / 1e6, 2) + " M", `ventes de logements modélisées (${V.debut.slice(0,4)} à ${V.fin.slice(0,7)})`],
+    [Object.keys(cat.metriques).length + " métriques", `${Object.keys(cat.dimensions).length} dimensions, une seule définition chacune`],
+    [pc(E.exactitude, 0), `de requêtes exactes sur ${E.questions} questions annotées`],
+    [pc(E.refus_corrects, 0), "des questions hors périmètre refusées"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // galerie
+  el("question").innerHTML = E.details.map((d, i) => `<option value="${i}">${d.refus ? "⊘ " : ""}${esc(d.question)}</option>`).join("");
+  const montrer = i => { const d = E.details[i];
+    let h = `<div class="reponse ${d.refus ? "refus" : ""}">${esc(d.reponse)}</div>`;
+    if (d.notes.length) h += `<p class="note">${d.notes.map(esc).join(" ")}</p>`;
+    if (d.requete) {
+      const req = Object.fromEntries(Object.entries(d.requete).filter(([k, v]) => v != null && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length) && !(k === "ordre" && !d.requete.tri)));
+      h += `<div class="deux"><div><p class="note" style="margin:8px 0 0">Requête de métriques produite par l'agent</p><pre>${esc(JSON.stringify(req, null, 1))}</pre></div>
+            <div><p class="note" style="margin:8px 0 0">SQL compilé par la couche sémantique · paramètres ${esc(JSON.stringify(d.parametres))}</p><pre>${esc(d.sql)}</pre></div></div>`;
+      if (d.lignes.length) h += `<div class="tab" style="margin-top:10px"><table>${tableau(d.lignes.slice(0, 30), colonnes(d.lignes[0], cat))}</table></div>`;
+    }
+    h += `<p class="note">${d.correct ? '<span class="ok">✓ conforme à la requête attendue</span>' : '<span class="ko">✗ écart avec la requête attendue : ' + esc(d.ecarts.join(" ; ")) + "</span>"}</p>`;
+    el("resultat").innerHTML = h; };
+  el("question").onchange = e => montrer(+e.target.value); montrer(0);
+
+  // années
+  { const L = D.vues.par_annee, ans = [...new Set(L.map(l => l.annee))].sort(), W=540, H=240, m={l:50,r:14,t:12,b:26};
+    const vals = L.map(l => l.prix_m2_median).filter(v => v != null), lo = Math.floor(Math.min(...vals) / 500) * 500, hi = Math.ceil(Math.max(...vals) / 500) * 500;
+    const x = a => m.l + (ans.length > 1 ? (a - ans[0]) / (ans[ans.length-1] - ans[0]) : .5) * (W - m.l - m.r), y = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+    let s = ""; for (let v = lo; v <= hi; v += 500) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+    ans.forEach(a => s += `<text x="${x(a)}" y="${H-8}" text-anchor="middle">${a}</text>`);
+    [["Appartement", "#2457c5"], ["Maison", "#d97706"]].forEach(([t, c]) => { const P = L.filter(l => l.type_local === t && l.prix_m2_median != null);
+      s += `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${P.map(p => x(p.annee) + "," + y(p.prix_m2_median)).join(" ")}"/>`;
+      s += P.map(p => `<circle cx="${x(p.annee)}" cy="${y(p.prix_m2_median)}" r="3.5" fill="${c}"><title>${t} ${p.annee} : ${fmt(p.prix_m2_median)} €/m² (${pc(p.variation_prix_m2, 1, true)} ; ${fmt(p.nombre_ventes)} ventes)</title></circle>`).join(""); });
+    el("annees").innerHTML = s; }
+
+  const colsLieu = k => [{k, t: cat.dimensions[k]}, {k: "prix_m2_median", t: "€/m²", n: 1, f: v => fmt(v)}, {k: "variation_prix_m2", t: "Sur un an", n: 1, f: v => pc(v, 1, true)}, {k: "nombre_ventes", t: "Ventes", n: 1, f: v => fmt(v)}];
+  el("regions").innerHTML = tableau(D.vues.par_region, colsLieu("region"));
+  el("villes").innerHTML = tableau(D.vues.villes, colsLieu("ville"));
+
+  el("metriques").innerHTML = tableau(Object.entries(cat.metriques).map(([k, m]) => ({k, l: m.libelle, d: m.definition, u: m.unite})),
+    [{k: "l", t: "Métrique"}, {k: "k", t: "Nom", f: v => `<code>${v}</code>`}, {k: "d", t: "Définition", f: v => `<code>${esc(v)}</code>`}, {k: "u", t: "Unité"}]);
+  el("noteCat").textContent = `Grain : ${cat.grain}. Dimensions : ${Object.values(cat.dimensions).join(", ")}. Toute valeur calculée sur moins de ${cat.seuil_ventes} ventes est masquée.`;
+
+  el("eval").innerHTML = `<p>Exactitude dans le périmètre : <b>${pc(E.exactitude_dans_perimetre, 0)}</b> · refus corrects : <b>${pc(E.refus_corrects, 0)}</b> · refus à tort : <b>${E.refus_a_tort}</b>.</p>
+    <p class="note">Une réponse est comptée juste seulement si la requête produite est exactement celle attendue (métriques, dimensions, filtres, tri, limite). Sans année précisée, l'agent prend la dernière année complète (${E.derniere_annee}) et le dit.</p>`;
+  const err = E.details.filter(d => !d.correct);
+  el("erreurs").innerHTML = err.length ? tableau(err.map(d => ({q: d.question, e: d.ecarts.join(" ; ")})), [{k: "q", t: "Question en échec"}, {k: "e", t: "Écart"}]) : "<tr><td class='note'>Aucune erreur sur le jeu d'évaluation.</td></tr>";
+});
+</script>
+</body>
+</html>

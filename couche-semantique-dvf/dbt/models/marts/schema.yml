@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: fct_ventes_logements
+    description: "Une ligne par vente d'un logement unique (DVF). Table de faits de la couche sémantique."
+    columns:
+      - name: id_mutation
+        tests: [unique, not_null]
+      - name: annee
+        tests: [not_null]
+      - name: type_local
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["Appartement", "Maison"]
+      - name: prix_m2
+        tests: [not_null]
+      - name: code_departement
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('departements')
+                field: code_departement
+      - name: ville
+        tests: [not_null]
+
+seeds:
+  - name: departements
+    description: "Départements et régions (France entière, DROM compris)"
+    columns:
+      - name: code_departement
+        tests: [unique, not_null]

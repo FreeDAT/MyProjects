@@ -1,0 +1,7 @@
+dvf:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DVF_DUCKDB', '../data/dvf.duckdb') }}"
+      threads: 4

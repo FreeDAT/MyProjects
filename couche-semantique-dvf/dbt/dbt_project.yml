@@ -1,0 +1,33 @@
+name: dvf
+version: "1.0.0"
+config-version: 2
+profile: dvf
+
+flags:
+  send_anonymous_usage_stats: false
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  fichiers_dvf: "../data/dvf-*.csv.gz"
+  surface_min: 9
+  surface_max: 1000
+  prix_m2_min: 200
+  prix_m2_max: 25000
+
+models:
+  dvf:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  dvf:
+    departements:
+      +column_types:
+        code_departement: varchar

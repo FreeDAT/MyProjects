@@ -1,0 +1,80 @@
+# Couche sémantique des ventes de logements (DVF).
+# Une seule source de vérité pour les définitions : le tableau de bord, l'agent et les analyses
+# passent tous par ces métriques, jamais par du SQL écrit à la main.
+
+modele: fct_ventes_logements
+grain: une vente d'un logement unique (appartement ou maison)
+source: "Demandes de valeurs foncières géolocalisées (DGFiP, Etalab), data.gouv.fr"
+seuil_ventes: 10          # en dessous de 10 ventes, une valeur est masquée : une médiane sur 3 ventes n'a pas de sens
+
+dimensions:
+  annee:           {expr: annee, type: temps, libelle: "Année"}
+  trimestre:       {expr: "annee || '-T' || trimestre", type: temps, libelle: "Trimestre"}
+  mois:            {expr: "strftime(date_mutation, '%Y-%m')", type: temps, libelle: "Mois"}
+  region:          {expr: region, type: lieu, libelle: "Région"}
+  departement:     {expr: departement, type: lieu, libelle: "Département"}
+  ville:           {expr: ville, type: lieu, libelle: "Ville (arrondissements regroupés)"}
+  commune:         {expr: commune, type: lieu, libelle: "Commune ou arrondissement"}
+  type_local:      {expr: type_local, type: categorie, libelle: "Type de logement", valeurs: [Appartement, Maison]}
+  tranche_surface: {expr: tranche_surface, type: categorie, libelle: "Surface"}
+  nombre_pieces:   {expr: nombre_pieces, type: categorie, libelle: "Nombre de pièces"}
+  neuf:            {expr: "case when neuf then 'Neuf (VEFA)' else 'Ancien' end", type: categorie, libelle: "Neuf ou ancien", valeurs: ["Neuf (VEFA)", Ancien]}
+
+metriques:
+  nombre_ventes:
+    sql: "count(*)"
+    libelle: "Nombre de ventes"
+    unite: ventes
+    description: "Ventes d'un logement unique, hors locaux d'activité, après filtres de qualité."
+  prix_m2_median:
+    sql: "median(prix_m2)"
+    libelle: "Prix médian au m²"
+    unite: "€/m²"
+    description: "Médiane du prix de vente divisé par la surface habitable. La médiane résiste aux ventes atypiques."
+  prix_median:
+    sql: "median(valeur)"
+    libelle: "Prix médian d'un logement"
+    unite: "€"
+  surface_mediane:
+    sql: "median(surface)"
+    libelle: "Surface médiane"
+    unite: "m²"
+  volume_euros:
+    sql: "sum(valeur)"
+    libelle: "Montant total des ventes"
+    unite: "€"
+  part_maisons:
+    sql: "avg(case when type_local = 'Maison' then 1.0 else 0.0 end)"
+    libelle: "Part des maisons dans les ventes"
+    unite: "%"
+  part_neuf:
+    sql: "avg(case when neuf then 1.0 else 0.0 end)"
+    libelle: "Part du neuf (VEFA)"
+    unite: "%"
+  variation_prix_m2:
+    type: variation
+    base: prix_m2_median
+    sur: annee
+    libelle: "Variation annuelle du prix médian au m²"
+    unite: "%"
+    description: "Prix médian au m² de l'année divisé par celui de l'année précédente, moins 1, à périmètre identique."
+  variation_ventes:
+    type: variation
+    base: nombre_ventes
+    sur: annee
+    libelle: "Variation annuelle du nombre de ventes"
+    unite: "%"
+
+hors_perimetre:
+  # Sujets que la couche sémantique ne couvre pas : l'agent refuse au lieu d'inventer.
+  loyer: "DVF ne contient que des ventes, pas de loyers."
+  location: "DVF ne contient que des ventes, pas de locations."
+  rentabilite: "Le rendement locatif demande des loyers, absents de DVF."
+  dpe: "La performance énergétique n'est pas dans DVF (voir le projet dpe-valeur-verte)."
+  taux: "Les taux de crédit ne sont pas dans DVF."
+  credit: "Les crédits immobiliers ne sont pas dans DVF."
+  notaire: "Les frais de notaire ne sont pas dans DVF."
+  acheteur: "DVF ne dit rien des acheteurs ou des vendeurs."
+  prevision: "La couche sémantique décrit le passé ; elle ne fait pas de prévision."
+  bureau: "Seules les ventes de logements sont modélisées, pas les locaux d'activité."
+  terrain: "Les terrains seuls ne sont pas modélisés."
