@@ -36,4 +36,5 @@ def courses(n: int = 4000, mois: str = "2026-07", seed: int = 0) -> pd.DataFrame
     d.loc[1, "base_passenger_fare"] = -5
     d.loc[2, "trip_time"] = 10
     d.loc[3, "PULocationID"] = 999
+    d.loc[4, "driver_pay"] = -12.0
     return d

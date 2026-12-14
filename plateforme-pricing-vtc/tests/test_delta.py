@@ -25,9 +25,9 @@ def test_chaine_delta(spark, lac):
     assert L.ingerer_bronze(spark, f, "2026-07", L.BRONZE) == 3000              # relance : pas de doublon
     r1 = L.fusionner_silver(spark, "2026-07", b"cle", L.SILVER)
     r2 = L.fusionner_silver(spark, "2026-07", b"cle", L.SILVER)
-    assert r1["inserees"] == 2996 and r2["inserees"] == 0                       # MERGE idempotent
+    assert r1["inserees"] == 2995 and r2["inserees"] == 0                       # MERGE idempotent
     s = spark.read.format("delta").load(str(L.SILVER))
-    assert s.count() == 2996
+    assert s.count() == 2995
     # contrainte CHECK : une ligne invalide est refusée
     with pytest.raises(Exception):
         s.limit(1).withColumn("base_passenger_fare", F.lit(-1.0)).write.format("delta").mode("append").save(str(L.SILVER))

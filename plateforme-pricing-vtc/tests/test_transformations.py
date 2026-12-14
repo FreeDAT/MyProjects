@@ -15,7 +15,8 @@ def silver(spark):
 def test_regles_de_qualite(silver):
     s, bilan = silver
     assert bilan["distance_positive"] == 1 and bilan["prix_positif"] == 1 and bilan["duree_plausible"] == 1 and bilan["zones_connues"] == 1
-    assert s.count() == bilan[None] == 4000 - 4
+    assert bilan["remuneration_plausible"] == 1
+    assert s.count() == bilan[None] == 4000 - 5
 
 
 def test_identifiant_pseudonymise_unique_et_stable(spark, silver):

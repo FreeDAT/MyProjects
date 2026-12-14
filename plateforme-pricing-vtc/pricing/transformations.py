@@ -20,6 +20,9 @@ REGLES = {   # règle de qualité : expression Spark qui doit être vraie pour g
     "vitesse_plausible": "trip_miles / (trip_time / 3600.0) < 80",
     "horodatages_ordonnes": "dropoff_datetime > pickup_datetime",
     "zones_connues": "PULocationID BETWEEN 1 AND 263 AND DOLocationID BETWEEN 1 AND 263",
+    # ajoutée après le premier passage sur données réelles : la contrainte CHECK de la table silver a bloqué
+    # l'écriture de courses où la rémunération du chauffeur était négative ou plus de 5 fois le tarif de base
+    "remuneration_plausible": "driver_pay >= 0 AND driver_pay < 5 * base_passenger_fare",
 }
 
 
