@@ -15,6 +15,7 @@ Chaque projet part d'une **question concrète**, tourne sur des **données réel
 | Vous recrutez pour… | Trois projets à ouvrir en premier |
 | --- | --- |
 | **Data Analyst** | [Retail : clients et ventes](retail-clients-ventes) · [Marché du médicament](sante-marche-medicament) · [Survie des entreprises](survie-entreprises) |
+| **Data Engineer** | [Plateforme pricing VTC (Delta Lake, PySpark, Terraform, Kubernetes)](plateforme-pricing-vtc) · [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
 | **Analytics Engineer** | [Couche sémantique et agent IA (dbt, DuckDB)](couche-semantique-dvf) · [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
 | **Data Scientist** | [Tarification automobile](assurance-tarification-auto) · [Moteur de décision de crédit](moteur-decision-credit) · [Test A/B et uplift](marketing-incrementalite) |
 | **Inférence causale, politiques publiques** | [Passoires énergétiques](passoires-interdiction-location) · [Péage urbain de New York](peage-urbain-new-york) · [Commande publique](commande-publique-seuils) |
@@ -175,6 +176,10 @@ Random Forest sur 8 719 ventes (DVF 2024) : erreur réduite de **37 %** par rapp
 
 ## Data engineering et BI
 
+### [Plateforme de pricing VTC : lakehouse Delta, AWS, Terraform, Kubernetes, RGPD](plateforme-pricing-vtc)
+**61 millions de courses Uber et Lyft** de New York (août à octobre 2026) traversent un lakehouse **Delta Lake en PySpark** : bronze par mois, **MERGE idempotent** en silver (rejeu du dernier mois : 0 insertion), contraintes `CHECK`, marts gold k-anonymes. Pseudonymisation **HMAC** avec une clé **KMS**, publication chiffrée sur **S3**, rôles **IAM** au moindre privilège, le tout créé par **Terraform** (appliqué sur LocalStack) ; **Unity Catalog** et job **Databricks** en Terraform ; **API sur Kubernetes** ; DAG **Airflow** compatible MWAA.
+`PySpark` `Delta Lake` `Terraform` `AWS` `Kubernetes` `Airflow` `RGPD` · [Tableau de bord](https://freedat.github.io/MyProjects/plateforme-pricing-vtc/docs/)
+
 ### [Couche sémantique et agent IA : interroger les ventes immobilières en français](couche-semantique-dvf)
 Toutes les ventes de logements de France (DVF, 15,8 millions de lignes) modélisées avec dbt dans DuckDB, une couche sémantique qui définit chaque métrique une seule fois, et un agent qui traduit une question en requête de métriques sans jamais écrire de SQL : il refuse ce que les données ne contiennent pas et montre le SQL exécuté. 3,06 millions de ventes, 11 tests de données dbt, 48 questions annotées en non-régression (41 requêtes exactes, 7 refus justifiés).
 `dbt` `DuckDB` `Couche sémantique` `Agent IA` `Évaluation` · [Tableau de bord](https://freedat.github.io/MyProjects/couche-semantique-dvf/docs/)
@@ -189,7 +194,7 @@ Extraction quotidienne des données RTE et des températures des 96 département
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · SQLAlchemy · Alembic · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · SQLAlchemy · Alembic · MLflow · OR-Tools · dbt · Airflow · Spark et Delta Lake · Docker · Kubernetes · Terraform · AWS (S3, KMS, IAM) · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com · [LinkedIn](https://www.linkedin.com/in/lindabenrais/)
 
