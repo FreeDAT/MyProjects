@@ -1,0 +1,55 @@
+{
+ "manifeste": {
+  "k_anonymat": 10,
+  "fichiers": {
+   "courbe_heure.parquet": {
+    "sha256": "4dca99536b7d3dc276538753716b8537facc85c75368f839ebfc6c063721dcd4",
+    "lignes": 48,
+    "octets": 4586
+   },
+   "decomposition_prix.parquet": {
+    "sha256": "b231e59ab83c9926724d5a26c3d35daaee048fa13b747e618ba48a01ebd95a61",
+    "lignes": 3,
+    "octets": 7265
+   },
+   "operateurs.parquet": {
+    "sha256": "da8858086c2e3355de1be226d286b5bfff9cf392feb51ff367b31bd6e1fb2ad6",
+    "lignes": 6,
+    "octets": 7580
+   },
+   "prix_zone_heure.parquet": {
+    "sha256": "66f43075361c43de28b7b5cdaa6d0caace04280189862bc7f012b69f135493be",
+    "lignes": 12283,
+    "octets": 809826
+   },
+   "zones.parquet": {
+    "sha256": "72f412b1eeb48b24cdb9fabf8c1e3dea71255ba00ee189463721c0b272b3be14",
+    "lignes": 265,
+    "octets": 7338
+   }
+  }
+ },
+ "verification": {
+  "courbe_heure.parquet": {
+   "chiffrement": "aws:kms",
+   "empreinte_ok": true
+  },
+  "decomposition_prix.parquet": {
+   "chiffrement": "aws:kms",
+   "empreinte_ok": true
+  },
+  "operateurs.parquet": {
+   "chiffrement": "aws:kms",
+   "empreinte_ok": true
+  },
+  "prix_zone_heure.parquet": {
+   "chiffrement": "aws:kms",
+   "empreinte_ok": true
+  },
+  "zones.parquet": {
+   "chiffrement": "aws:kms",
+   "empreinte_ok": true
+  },
+  "_tout_valide": true
+ }
+}

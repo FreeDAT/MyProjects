@@ -1,0 +1,34 @@
+{
+ "cluster": "kind",
+ "repliques_pretes": 2,
+ "sante": {
+  "statut": "ok",
+  "cellules": 12283,
+  "zones": 258
+ },
+ "devis_exemple": {
+  "zone": 230,
+  "arrondissement": "Manhattan",
+  "nom": "Times Sq/Theatre District",
+  "heure": 18,
+  "type_jour": "semaine",
+  "distance_miles": 3.0,
+  "tarif_base_estime": 41.34,
+  "fourchette_haute": 92.6,
+  "prix_mile_median": 13.779,
+  "indice_prix": 1.482,
+  "indice_demande": 1.235,
+  "attente_mediane_s": 245.0,
+  "courses_observees": 24725
+ },
+ "ressources": [
+  "Namespace (Pod Security restricted)",
+  "ConfigMap",
+  "Deployment",
+  "Service",
+  "HorizontalPodAutoscaler",
+  "PodDisruptionBudget",
+  "CronJob",
+  "NetworkPolicy"
+ ]
+}

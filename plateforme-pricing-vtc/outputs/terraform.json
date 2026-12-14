@@ -1,0 +1,13 @@
+{
+ "buckets": {
+  "bronze": "pricing-vtc-ci-bronze",
+  "gold": "pricing-vtc-ci-gold",
+  "silver": "pricing-vtc-ci-silver"
+ },
+ "ressources_kms": 2,
+ "roles_iam": [
+  "plateforme",
+  "api"
+ ],
+ "cible": "LocalStack 3.8"
+}

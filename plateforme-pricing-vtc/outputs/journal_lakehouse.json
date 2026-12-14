@@ -1,0 +1,131 @@
+{
+ "mois": [
+  "2026-08",
+  "2026-09",
+  "2026-10"
+ ],
+ "bronze": {
+  "2026-08": 20493480,
+  "2026-09": 20987681,
+  "2026-10": 22711570
+ },
+ "silver": [
+  {
+   "mois": "2026-08",
+   "regles": {
+    "zones_connues": 966729,
+    "distance_positive": 2660,
+    "remuneration_plausible": 458,
+    "prix_positif": 1344,
+    "vitesse_plausible": 16,
+    "conservees": 19521040,
+    "duree_plausible": 1233
+   },
+   "inserees": 19521029,
+   "mises_a_jour": 0,
+   "secondes": 372
+  },
+  {
+   "mois": "2026-09",
+   "regles": {
+    "zones_connues": 1005646,
+    "distance_positive": 3177,
+    "remuneration_plausible": 644,
+    "prix_positif": 15522,
+    "vitesse_plausible": 16,
+    "conservees": 19961264,
+    "duree_plausible": 1412
+   },
+   "inserees": 19961246,
+   "mises_a_jour": 0,
+   "secondes": 366
+  },
+  {
+   "mois": "2026-10",
+   "regles": {
+    "zones_connues": 1091548,
+    "distance_positive": 3152,
+    "remuneration_plausible": 696,
+    "prix_positif": 4564,
+    "vitesse_plausible": 12,
+    "conservees": 21610093,
+    "duree_plausible": 1505
+   },
+   "inserees": 21610086,
+   "mises_a_jour": 0,
+   "secondes": 400
+  }
+ ],
+ "rejeu": {
+  "mois": "2026-10",
+  "regles": {
+   "zones_connues": 1091548,
+   "distance_positive": 3152,
+   "remuneration_plausible": 696,
+   "prix_positif": 4564,
+   "vitesse_plausible": 12,
+   "conservees": 21610093,
+   "duree_plausible": 1505
+  },
+  "inserees": 0,
+  "mises_a_jour": 21610086
+ },
+ "gold": {
+  "prix_zone_heure": 12283,
+  "operateurs": 6,
+  "decomposition_prix": 3,
+  "courbe_heure": 48
+ },
+ "qualite": {
+  "lignes_silver": 61092361,
+  "controles": {
+   "trip_id_unique": true,
+   "aucun_prix_nul": true,
+   "k_anonymat_gold": true,
+   "prix_mile_plausible": true,
+   "zones_couvertes": true
+  },
+  "tous_valides": true
+ },
+ "exploitation": {
+  "versions": [
+   {
+    "version": 0,
+    "operation": "CREATE TABLE"
+   },
+   {
+    "version": 1,
+    "operation": "ADD CONSTRAINT"
+   },
+   {
+    "version": 2,
+    "operation": "ADD CONSTRAINT"
+   },
+   {
+    "version": 3,
+    "operation": "ADD CONSTRAINT"
+   },
+   {
+    "version": 4,
+    "operation": "ADD CONSTRAINT"
+   },
+   {
+    "version": 5,
+    "operation": "MERGE"
+   },
+   {
+    "version": 6,
+    "operation": "MERGE"
+   },
+   {
+    "version": 7,
+    "operation": "MERGE"
+   },
+   {
+    "version": 8,
+    "operation": "MERGE"
+   }
+  ],
+  "lignes_version_0": 0
+ }
+}
