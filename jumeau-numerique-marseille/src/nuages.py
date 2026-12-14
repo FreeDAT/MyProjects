@@ -26,7 +26,7 @@ import requests
 from shapely.geometry import Point, box, shape
 from shapely.strtree import STRtree
 
-from donnees import BATI, COTE, DATA, ENTETES, HALO, RASTERS, RES, SOURCES, couches_wfs, decoder, lire_rasters, wfs
+from donnees import BATI, COTE, DATA, ENTETES, HALO, RASTERS, RES, SOURCES, couches_wfs, decoder, lire_rasters
 
 NUAGES = DATA / "nuages"
 LAZ_LOCAUX = DATA / "laz"                 # dalles déjà présentes (tests hors ligne) : pas de téléchargement
@@ -68,6 +68,38 @@ def dalles_utiles(bats: list) -> list[tuple[int, int]]:
     return sorted(d for d in dalles if (RASTERS / f"{d[0]}_{d[1]}.npz").exists())
 
 
+def requete_dalles(couche: str, bbox: tuple) -> list[dict]:
+    """Interroge le WFS des dalles de plusieurs façons (version, système de coordonnées, ordre des axes) : la première
+    qui répond est retenue ; les autres échecs sont affichés une fois pour le diagnostic."""
+    import requests as rq
+    from donnees import VERS_WGS, WFS
+    x0, y0, x1, y1 = bbox
+    lo0, la0 = VERS_WGS.transform(x0, y0)
+    lo1, la1 = VERS_WGS.transform(x1, y1)
+    essais = [
+        {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": couche, "outputFormat": "application/json",
+         "srsName": "EPSG:2154", "BBOX": f"{x0},{y0},{x1},{y1},EPSG:2154", "count": 50},
+        {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": couche, "outputFormat": "application/json",
+         "BBOX": f"{la0},{lo0},{la1},{lo1},urn:ogc:def:crs:EPSG::4326", "count": 50},
+        {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": couche, "outputFormat": "application/json",
+         "BBOX": f"{lo0},{la0},{lo1},{la1},CRS:84", "count": 50},
+        {"SERVICE": "WFS", "VERSION": "1.1.0", "REQUEST": "GetFeature", "TYPENAME": couche, "outputFormat": "application/json",
+         "BBOX": f"{x0},{y0},{x1},{y1},EPSG:2154", "maxFeatures": 50},
+    ]
+    for k, par in enumerate(essais):
+        try:
+            r = rq.get(WFS, params=par, timeout=120, headers=ENTETES)
+            if r.status_code == 200 and r.text.lstrip().startswith("{"):
+                return r.json().get("features", [])
+            if not getattr(requete_dalles, "vu", False):
+                print(f"WFS variante {k} : {r.status_code} {r.text[:300]!r}", flush=True)
+        except Exception as e:
+            if not getattr(requete_dalles, "vu", False):
+                print(f"WFS variante {k} : {type(e).__name__}", flush=True)
+    requete_dalles.vu = True
+    return []
+
+
 def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
     """Adresse de téléchargement de chaque dalle, lue dans le WFS de la Géoplateforme (le nom de la couche et de
     l'attribut varient : on prend la première valeur qui finit par .laz)."""
@@ -83,11 +115,7 @@ def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
         for i, j in dalles:
             if (i, j) in out:
                 continue
-            try:
-                fs = wfs(c, (i * COTE + 100, j * COTE + 100, i * COTE + COTE - 100, j * COTE + COTE - 100), page=50)
-            except Exception as e:
-                print("WFS :", c, type(e).__name__)
-                break
+            fs = requete_dalles(c, (i * COTE + 100, j * COTE + 100, i * COTE + COTE - 100, j * COTE + COTE - 100))
             if fs and not out:
                 print("exemple de dalle :", {k: str(v)[:120] for k, v in fs[0]["properties"].items()})
             for ft in fs:
@@ -95,7 +123,14 @@ def adresses_dalles(dalles: list[tuple[int, int]]) -> dict:
                 if not url:
                     continue
                 g = shape(ft["geometry"]).centroid
-                if int(g.x // COTE) == i and int(g.y // COTE) == j:
+                if abs(g.x) < 180:                                 # réponse en degrés : on repasse en Lambert-93
+                    from donnees import VERS_L93
+                    gx, gy = VERS_L93.transform(g.x, g.y) if abs(g.y) < 90 and abs(g.x) < 20 else VERS_L93.transform(g.y, g.x)
+                else:
+                    gx, gy = g.x, g.y
+                nom = url.split("/")[-1]
+                attendu = f"_{i:04d}_{j:04d}_"
+                if attendu in nom or (int(gx // COTE) == i and int(gy // COTE) == j):
                     out[(i, j)] = url
                     break
         if len(out) == len(dalles):
