@@ -180,8 +180,8 @@ Toutes les ventes de logements de France (DVF, 15,8 millions de lignes) modélis
 `dbt` `DuckDB` `Couche sémantique` `Agent IA` `Évaluation` · [Tableau de bord](https://freedat.github.io/MyProjects/couche-semantique-dvf/docs/)
 
 ### [Pipeline de données : l'électricité française, de l'API à l'entrepôt](pipeline-energie)
-Extraction quotidienne des données RTE, chargement idempotent, transformations et tests dbt, orchestration Airflow, Docker, job Spark sur 3,5 millions de lignes.
-`dbt` `Airflow` `Spark` `Docker` `DuckDB` `CI`
+Extraction quotidienne des données RTE et des températures des 96 départements, chargement idempotent, transformations et tests dbt, orchestration Airflow, Docker, job Spark sur 3,5 millions de lignes. Au bout de la chaîne, la correction climatique : **2 550 MW de plus par degré sous 15 °C**, et une consommation **inférieure de 4 à 7 % chaque hiver depuis 2022, à météo égale**.
+`dbt` `Airflow` `Spark` `Docker` `DuckDB` `Séries temporelles` · [Tableau de bord](https://freedat.github.io/MyProjects/pipeline-energie/docs/)
 
 ### [Portrait des territoires français : entrepôt INSEE et BI](territoires-insee-bi)
 2,9 millions de valeurs INSEE modélisées en étoile avec dbt, testées, exposées à Power BI et à un tableau de bord.

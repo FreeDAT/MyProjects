@@ -1,4 +1,4 @@
-"""DAG Airflow : pipeline quotidien éCO2mix → entrepôt → dbt.
+"""DAG Airflow : pipeline quotidien éCO2mix et températures → entrepôt → dbt → thermosensibilité.
 
 Chaque exécution traite le jour logique de l'exécution (``ds``) : extraction de la veille, chargement
 idempotent, puis ``dbt build`` (modèles et tests de qualité). Le rattrapage (catchup) permet de
@@ -43,4 +43,9 @@ with DAG(
         bash_command=f"cd {PROJET}/dbt && dbt build --profiles-dir . --target dev",
     )
 
-    extraction >> chargement >> transformation
+    thermosensibilite = BashOperator(
+        task_id="thermosensibilite",
+        bash_command=f"cd {PROJET} && python -m pipeline.thermosensibilite",
+    )
+
+    extraction >> chargement >> transformation >> thermosensibilite

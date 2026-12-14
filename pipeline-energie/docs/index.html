@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Électricité et température : ce que la météo explique, et ce que la sobriété a changé</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --ref:#94a3b8; --rec:#2457c5; --ok:#047857; --or:#d97706; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .bloc { margin-bottom:16px; } .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; } .zone .bloc { margin-bottom:0; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); } .note { color:var(--doux); font-size:13px; } a { color:var(--rec); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Électricité et température : ce que la météo explique, et ce que la sobriété a changé</h1>
+  <p class="sous">Consommation d'électricité de RTE (éCO2mix) et températures quotidiennes des 96 départements métropolitains (Météo-France), de 2018 à 2026, passées par le pipeline : extraction partitionnée, chargement idempotent, modèles et tests dbt. La température nationale est pondérée par la population. Un modèle estimé sur 2018-2019 sépare l'effet de la météo de tout le reste.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Puissance moyenne du jour selon la température</h2>
+      <svg id="nuage" viewBox="0 0 540 320" width="100%"></svg>
+      <p class="note"><span style="color:var(--ref)">●</span> 2018-2019 (référence) · <span style="color:var(--rec)">●</span> depuis l'hiver 2022-2023 · jours ouvrés uniquement. Le coude se situe au seuil de chauffage : en dessous, chaque degré de moins ajoute de la consommation.</p>
+    </section>
+    <section class="bloc">
+      <h2>Consommation de l'hiver par rapport au comportement de 2018-2019</h2>
+      <svg id="hivers" viewBox="0 0 540 320" width="100%"></svg>
+      <p class="note">Écart entre la consommation réelle de novembre à mars et celle que prévoit le modèle de référence avec la météo réelle de l'hiver : c'est l'effet de tout ce qui n'est pas la température (sobriété, prix, activité industrielle, efficacité, crise sanitaire).</p>
+    </section>
+  </div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Consommation annuelle, brute et corrigée du climat</h2>
+      <svg id="annees" viewBox="0 0 540 280" width="100%"></svg>
+      <p class="note"><span style="color:var(--ref)">■</span> brute · <span style="color:var(--rec)">■</span> corrigée : ramenée à une température normale (moyenne 2018-2025 du même jour de l'année). Années complètes.</p>
+    </section>
+    <section class="bloc">
+      <h2>Sensibilité au froid, hiver par hiver</h2>
+      <table id="gradients"></table>
+      <p class="note">Gradient de chauffage réestimé sur chaque hiver au même seuil. La baisse de consommation depuis 2022 tient surtout à un niveau plus bas, pas à une sensibilité au froid qui aurait disparu.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note" id="methode"></p>
+    <p class="note">Code, modèles dbt et tests : <a href="https://github.com/FreeDAT/MyProjects/tree/main/pipeline-energie">dépôt du projet</a>. Sources : RTE éCO2mix et températures quotidiennes départementales (Météo-France), plateforme ODRÉ ; populations départementales INSEE.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d=0) => x == null ? "–" : Number(x).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d});
+const pc = (x, d=1, s=true) => x == null ? "–" : (s && x > 0 ? "+" : "") + (x*100).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d}) + " %";
+const el = id => document.getElementById(id);
+const ech = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  const M = D.modele, H = D.hivers, recent = H.filter(h => h.hiver >= "2022-2023");
+  const moyRecent = recent.reduce((a, h) => a + h.ecart_reference, 0) / recent.length;
+  el("kpis").innerHTML = [
+    [fmt(M.gradient_chauffage_mw_par_degre) + " MW", `par degré de moins sous ${fmt(M.seuil_chauffage)} °C, soit ${fmt(D.un_degre_de_moins_gwh_par_jour)} GWh par jour`],
+    [fmt(M.r2, 3), `part de la variation quotidienne expliquée en 2018-2019 (erreur moyenne ${pc(M.mape, 1, false)})`],
+    [pc(H.find(h => h.hiver === "2022-2023")?.ecart_reference), "de consommation l'hiver 2022-2023, à météo égale"],
+    [pc(moyRecent), "en moyenne sur les hivers depuis 2022 : la baisse dure"],
+    [fmt(D.jour_le_plus_froid.pointe_mw / 1000, 1) + " GW", `pointe du jour le plus froid (${new Date(D.jour_le_plus_froid.jour).toLocaleDateString("fr-FR")}, ${fmt(D.jour_le_plus_froid.t, 1)} °C)`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  { const W = 540, Hh = 320, m = {l: 52, r: 10, t: 10, b: 30};
+    const P = D.points.filter(p => p[3] <= 5), ts = P.map(p => p[1]), ps = P.map(p => p[2]);
+    const x = ech(Math.floor(Math.min(...ts)), Math.ceil(Math.max(...ts)), m.l, W - m.r), lo = Math.floor(Math.min(...ps) / 5000) * 5000, hi = Math.ceil(Math.max(...ps) / 5000) * 5000, y = ech(lo, hi, Hh - m.b, m.t);
+    let s = ""; for (let v = lo; v <= hi; v += 10000) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v/1000} GW</text>`;
+    for (let t = Math.ceil(Math.min(...ts) / 5) * 5; t <= Math.max(...ts); t += 5) s += `<text x="${x(t)}" y="${Hh-10}" text-anchor="middle">${t} °C</text>`;
+    P.forEach(p => { const r = p[0] < "2020-01-01", n = p[0] >= "2022-11-01"; if (!r && !n) return;
+      s += `<circle cx="${x(p[1]).toFixed(1)}" cy="${y(p[2]).toFixed(1)}" r="2" fill="${r ? "#94a3b8" : "#2457c5"}" fill-opacity="${r ? .5 : .45}"/>`; });
+    s += `<line x1="${x(M.seuil_chauffage)}" x2="${x(M.seuil_chauffage)}" y1="${m.t}" y2="${Hh-m.b}" stroke="#d97706" stroke-dasharray="4 4"/><text x="${x(M.seuil_chauffage)+5}" y="${m.t+12}" style="fill:#d97706">seuil ${fmt(M.seuil_chauffage)} °C</text>`;
+    el("nuage").innerHTML = s; }
+
+  { const W = 540, Hh = 320, m = {l: 50, r: 10, t: 14, b: 30}, bw = (W - m.l - m.r) / H.length;
+    const vals = H.map(h => h.ecart_reference), lo = Math.min(-0.09, ...vals), hi = Math.max(0.02, ...vals), y = ech(lo, hi, Hh - m.b, m.t);
+    let s = ""; for (let v = Math.ceil(lo * 50) / 50; v <= hi; v += .02) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)} %</text>`;
+    H.forEach((h, i) => { const x0 = m.l + i * bw + bw * .15, v = h.ecart_reference;
+      s += `<rect x="${x0}" width="${bw*.7}" y="${Math.min(y(0), y(v))}" height="${Math.abs(y(v) - y(0))}" fill="${h.hiver < "2020-2021" ? "#94a3b8" : h.hiver < "2022-2023" ? "#cbd5e1" : "#2457c5"}"><title>${h.hiver} : ${pc(v)} (${fmt(h.conso_twh)} TWh, ${fmt(h.t_moyenne, 1)} °C)</title></rect>`;
+      s += `<text x="${x0 + bw*.35}" y="${v < 0 ? y(v) + 14 : y(v) - 4}" text-anchor="middle" style="fill:#1d2433;font-weight:600">${pc(v)}</text><text x="${x0 + bw*.35}" y="${Hh-10}" text-anchor="middle">${h.hiver.replace("-20", "-")}</text>`; });
+    s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#1d2433"/>`;
+    el("hivers").innerHTML = s; }
+
+  { const A = D.annees.filter(a => a.complete), W = 540, Hh = 280, m = {l: 50, r: 10, t: 10, b: 30}, bw = (W - m.l - m.r) / A.length;
+    const lo = 400, hi = Math.ceil(Math.max(...A.map(a => Math.max(a.conso_twh, a.conso_corrigee_twh))) / 20) * 20, y = ech(lo, hi, Hh - m.b, m.t);
+    let s = ""; for (let v = lo; v <= hi; v += 20) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    A.forEach((a, i) => { const x0 = m.l + i * bw + bw * .12;
+      s += `<rect x="${x0}" width="${bw*.36}" y="${y(a.conso_twh)}" height="${y(lo) - y(a.conso_twh)}" fill="#94a3b8"><title>${a.annee} brute : ${fmt(a.conso_twh, 1)} TWh</title></rect>`;
+      s += `<rect x="${x0 + bw*.38}" width="${bw*.36}" y="${y(a.conso_corrigee_twh)}" height="${y(lo) - y(a.conso_corrigee_twh)}" fill="#2457c5"><title>${a.annee} corrigée : ${fmt(a.conso_corrigee_twh, 1)} TWh (${fmt(a.t_moyenne, 1)} °C en moyenne)</title></rect>`;
+      s += `<text x="${x0 + bw*.37}" y="${Hh-10}" text-anchor="middle">${a.annee}</text>`; });
+    s += `<text x="${m.l}" y="${m.t + 4}">TWh</text>`;
+    el("annees").innerHTML = s; }
+
+  el("gradients").innerHTML = `<tr><th>Hiver</th><th class="n">Gradient (MW/°C)</th><th class="n">Température moyenne</th></tr>` +
+    D.gradients_hiver.map(g => `<tr><td>${g.hiver}</td><td class="n">${fmt(g.gradient_mw_par_degre)}</td><td class="n">${fmt(g.t_moyenne, 1)} °C</td></tr>`).join("");
+  el("methode").textContent = `Période ${D.periode.debut} au ${D.periode.fin} (${fmt(D.periode.jours)} jours). Modèle de référence estimé sur ${M.reference} : puissance moyenne du jour = socle + gradient de chauffage × écart sous le seuil + gradient de climatisation × écart au-dessus de ${fmt(M.seuil_climatisation)} °C + effets du jour de la semaine, des jours fériés, des congés d'août et des fêtes. La température est lissée (coefficient ${M.alpha_lissage}) pour l'inertie des bâtiments ; seuils et lissage sont choisis par recherche exhaustive. Le gradient porte sur la puissance moyenne de la journée, pas sur la pointe du soir, qui est plus sensible. Gradient de climatisation : ${fmt(M.gradient_climatisation_mw_par_degre)} MW par degré.`;
+});
+</script>
+</body>
+</html>

@@ -23,3 +23,14 @@ models:
                 field: jour
       - name: part_renouvelable
         tests: [not_null]
+
+  - name: fct_meteo_quotidienne
+    description: Température nationale quotidienne pondérée par la population, degrés-jours
+    columns:
+      - name: jour
+        tests: [unique, not_null]
+  - name: fct_consommation_meteo
+    description: Consommation quotidienne d'électricité et température nationale
+    columns:
+      - name: jour
+        tests: [unique, not_null]

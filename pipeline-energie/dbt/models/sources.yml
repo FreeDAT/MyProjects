@@ -10,3 +10,8 @@ sources:
         columns:
           - name: date_heure
             tests: [not_null]
+      - name: temperature
+        description: Températures quotidiennes par département (Météo-France, via ODRÉ), chargées par pipeline/load.py
+        columns:
+          - name: date_obs
+            tests: [not_null]

@@ -7,6 +7,13 @@ on:
     - cron: "17 8 * * 1"   # chaque lundi : exécution complète sur les données réelles
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 defaults:
   run:
     working-directory: pipeline-energie
@@ -27,8 +34,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Tests unitaires (dont Spark)
         run: pytest -q
-      - name: Extraction (API ODRÉ, 3 mois)
-        run: python -m pipeline.extract --debut 2026-06-01 --fin 2026-08-31
+      - name: Extraction (API ODRÉ, consommation et températures depuis 2018)
+        run: python -m pipeline.extract --debut 2018-01-01 --fin 2026-08-31
       - name: Chargement dans l'entrepôt DuckDB
         run: python -m pipeline.load
       - name: dbt build (modèles et tests de qualité)
@@ -47,6 +54,14 @@ jobs:
           print(con.execute("""select round(avg(abs(erreur_prevision_mw) / consommation_mw), 4) mape_rte
                  from main_marts.fct_consommation_horaire""").df().to_string())
           PY
+      - name: Thermosensibilité et correction climatique
+        run: python -m pipeline.thermosensibilite
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats pipeline énergie" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
       - name: Job Spark sur les ventes immobilières 2024 (3,5 millions de lignes)
         run: |
           mkdir -p data/dvf

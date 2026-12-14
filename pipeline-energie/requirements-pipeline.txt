@@ -2,3 +2,5 @@ duckdb>=1.1
 dbt-duckdb>=1.8
 pandas>=2.0
 requests>=2.31
+numpy>=1.26
+python-dateutil>=2.8

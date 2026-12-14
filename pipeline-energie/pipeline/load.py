@@ -14,7 +14,33 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 LANDING = ROOT / "data" / "landing" / "eco2mix"
+LANDING_TEMP = ROOT / "data" / "landing" / "temperature"
 ENTREPOT = ROOT / "data" / "entrepot.duckdb"
+
+
+def charger_temperatures(landing: Path = LANDING_TEMP, entrepot: Path = ENTREPOT) -> int:
+    """Même principe que l'éCO2mix : les jours rechargés remplacent les anciens."""
+    fichiers = sorted(landing.glob("date=*/temperature.csv"))
+    if not fichiers:
+        return 0
+    con = duckdb.connect(str(entrepot))
+    con.execute("CREATE SCHEMA IF NOT EXISTS raw")
+    motif = str(landing / "date=*" / "temperature.csv")
+    con.execute("BEGIN")
+    con.execute("""CREATE TABLE IF NOT EXISTS raw.temperature (date_obs DATE, code_insee_departement VARCHAR,
+                   tmin DOUBLE, tmax DOUBLE, tmoy DOUBLE, jour_partition DATE, charge_le TIMESTAMP)""")
+    con.execute(f"""
+        CREATE TEMP TABLE nouvelles AS
+        SELECT CAST(date_obs AS DATE) AS date_obs, CAST(code_insee_departement AS VARCHAR) AS code_insee_departement,
+               tmin, tmax, tmoy, CAST(date AS DATE) AS jour_partition, now() AS charge_le
+        FROM read_csv('{motif}', hive_partitioning = true, union_by_name = true,
+                      types = {{'code_insee_departement': 'VARCHAR'}})""")
+    con.execute("DELETE FROM raw.temperature WHERE jour_partition IN (SELECT DISTINCT jour_partition FROM nouvelles)")
+    con.execute("INSERT INTO raw.temperature BY NAME SELECT * FROM nouvelles")
+    con.execute("COMMIT")
+    n = con.execute("SELECT COUNT(*) FROM raw.temperature").fetchone()[0]
+    con.close()
+    return n
 
 
 def charger(landing: Path = LANDING, entrepot: Path = ENTREPOT) -> int:
@@ -44,3 +70,4 @@ def charger(landing: Path = LANDING, entrepot: Path = ENTREPOT) -> int:
 
 if __name__ == "__main__":
     print(f"raw.eco2mix : {charger():,} lignes")
+    print(f"raw.temperature : {charger_temperatures():,} lignes")
