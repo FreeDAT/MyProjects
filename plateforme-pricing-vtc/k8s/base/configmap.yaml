@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pricing-config
+data:
+  SOURCE_GOLD: "/donnees"
+  K_ANONYMAT: "10"

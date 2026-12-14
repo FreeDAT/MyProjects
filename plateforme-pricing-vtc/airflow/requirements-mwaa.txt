@@ -1,0 +1,6 @@
+# Dépendances à déclarer dans l'environnement Amazon MWAA (Airflow 2.10)
+--constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.3/constraints-3.11.txt"
+requests
+boto3
+pyspark==3.5.3
+delta-spark==3.2.1

@@ -1,0 +1,36 @@
+# Traitement mensuel : ingestion du dernier mois publié, MERGE silver, marts gold, contrôles.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: lakehouse-mensuel
+spec:
+  schedule: "0 7 6 * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 7200
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: lakehouse
+              image: pricing-pipeline:local
+              imagePullPolicy: IfNotPresent
+              args: ["pricing.lakehouse", "--derniers", "1"]
+              envFrom: [{configMapRef: {name: pricing-config}}]
+              env:
+                - name: PSEUDO_CLE_CHIFFREE
+                  valueFrom: {secretKeyRef: {name: cle-pseudonymisation, key: chiffree}}
+              resources:
+                requests: {cpu: "2", memory: 6Gi}
+                limits: {cpu: "4", memory: 10Gi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: ["ALL"]}

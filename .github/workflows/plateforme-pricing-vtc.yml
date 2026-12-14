@@ -1,0 +1,177 @@
+name: Plateforme pricing VTC
+
+on:
+  push:
+    paths: ["plateforme-pricing-vtc/**", ".github/workflows/plateforme-pricing-vtc.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: plateforme-pricing-vtc
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.11", cache: pip, cache-dependency-path: plateforme-pricing-vtc/requirements.txt}
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: "17"}
+      - run: pip install -r requirements.txt -r api/requirements.txt moto httpx
+      - name: Tests (transformations PySpark, Delta Lake, RGPD, KMS, export S3, API)
+        env: {TESTS_DELTA: "1", SPARK_DRIVER_MEMORY: "2g"}
+        run: pytest -q
+
+  plateforme:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      localstack:
+        image: localstack/localstack:3.8
+        ports: ["4566:4566"]
+        env: {SERVICES: "s3,kms,iam,sts", DEFAULT_REGION: eu-west-3}
+    env:
+      AWS_ENDPOINT_URL: http://localhost:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: eu-west-3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.11", cache: pip, cache-dependency-path: plateforme-pricing-vtc/requirements.txt}
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: "17"}
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_wrapper: false}
+      - run: pip install -r requirements.txt
+      - name: Terraform AWS sur LocalStack (S3, KMS, IAM)
+        working-directory: plateforme-pricing-vtc/terraform/aws
+        run: |
+          terraform init -input=false
+          terraform fmt -recursive -diff
+          terraform validate
+          terraform apply -auto-approve -input=false -var local=true
+          terraform output -json > ../../outputs/terraform_outputs.json
+      - name: Terraform Databricks (Unity Catalog, job) validé
+        working-directory: plateforme-pricing-vtc/terraform/databricks
+        run: terraform init -backend=false -input=false && terraform validate
+      - name: Clé de pseudonymisation chiffrée par KMS
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import json, boto3
+          from pricing.rgpd import nouvelle_cle_chiffree
+          o = json.load(open("outputs/terraform_outputs.json"))
+          kms = boto3.client("kms")
+          print("PSEUDO_CLE_CHIFFREE=" + nouvelle_cle_chiffree(kms, o["cle_pseudonymisation_id"]["value"]))
+          print("BUCKET_GOLD=" + o["buckets"]["value"]["gold"])
+          print("CLE_KMS_DONNEES=" + o["cle_donnees_arn"]["value"])
+          PY
+          python - <<'PY'
+          import json
+          o = json.load(open("outputs/terraform_outputs.json"))
+          json.dump({"buckets": o["buckets"]["value"], "ressources_kms": 2, "roles_iam": ["plateforme", "api"],
+                     "cible": "LocalStack 3.8"}, open("outputs/terraform.json", "w"), indent=1)
+          PY
+      - name: Lakehouse Delta sur les 3 derniers mois publiés (bronze, MERGE silver, gold, contrôles, OPTIMIZE, VACUUM)
+        env: {SPARK_DRIVER_MEMORY: "10g", SPARK_PARTITIONS: "64"}
+        run: python -m pricing.lakehouse --derniers 3
+      - name: Publication S3 chiffrée KMS et vérification
+        run: python -m pricing.export --bucket "$BUCKET_GOLD" --cle-kms "$CLE_KMS_DONNEES"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultats
+          path: |
+            plateforme-pricing-vtc/data/exports
+            plateforme-pricing-vtc/outputs
+
+  kubernetes:
+    needs: plateforme
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: {name: resultats, path: plateforme-pricing-vtc}
+      - name: Images Docker (API, données, pipeline)
+        run: |
+          docker build -f Dockerfile.api -t pricing-api:local .
+          docker build -f Dockerfile.donnees -t pricing-donnees:local .
+          docker build -f Dockerfile.pipeline -t pricing-pipeline:local .
+      - uses: helm/kind-action@v1
+        with: {cluster_name: pricing}
+      - name: Déploiement sur Kubernetes (kind)
+        run: |
+          for i in pricing-api pricing-donnees pricing-pipeline; do kind load docker-image $i:local --name pricing; done
+          kubectl apply -k k8s/base
+          kubectl -n pricing-vtc create secret generic cle-pseudonymisation --from-literal=chiffree=placeholder
+          kubectl -n pricing-vtc rollout status deployment/api-prix --timeout=180s
+          kubectl -n pricing-vtc get pods -o wide
+      - name: Test de fumée à travers le Service
+        run: |
+          kubectl -n pricing-vtc port-forward svc/api-prix 8080:80 > /dev/null 2>&1 &
+          sleep 5
+          curl -sf localhost:8080/sante | tee /tmp/sante.json
+          ZONE=$(curl -sf localhost:8080/tension?heure=18 | python -c "import json,sys; print(json.load(sys.stdin)[0]['zone'])")
+          curl -sf "localhost:8080/devis?zone=$ZONE&heure=18&distance=3" | tee /tmp/devis.json
+          python - <<'PY'
+          import json, subprocess
+          pods = json.loads(subprocess.check_output(["kubectl", "-n", "pricing-vtc", "get", "pods", "-o", "json"]))
+          json.dump({"cluster": "kind", "repliques_pretes": sum(1 for p in pods["items"] if all(c.get("ready") for c in p["status"].get("containerStatuses", []))),
+                     "sante": json.load(open("/tmp/sante.json")), "devis_exemple": json.load(open("/tmp/devis.json")),
+                     "ressources": ["Namespace (Pod Security restricted)", "ConfigMap", "Deployment", "Service", "HorizontalPodAutoscaler",
+                                    "PodDisruptionBudget", "CronJob", "NetworkPolicy"]},
+                    open("outputs/kubernetes.json", "w"), indent=1, ensure_ascii=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: kubernetes, path: plateforme-pricing-vtc/outputs/kubernetes.json}
+
+  airflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.11"}
+      - run: pip install "apache-airflow==2.10.3" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.3/constraints-3.11.txt"
+      - name: Vérifier le DAG
+        run: |
+          python - <<'PY'
+          from airflow.models import DagBag
+          bag = DagBag("airflow/dags", include_examples=False)
+          assert not bag.import_errors, bag.import_errors
+          dag = bag.dags["pricing_vtc_mensuel"]
+          print(dag.dag_id, [t.task_id for t in dag.topological_sort()])
+          PY
+
+  publier:
+    needs: [plateforme, kubernetes, airflow]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.11"}
+      - run: pip install pandas pyarrow numpy
+      - uses: actions/download-artifact@v4
+        with: {name: resultats, path: plateforme-pricing-vtc}
+      - uses: actions/download-artifact@v4
+        with: {name: kubernetes, path: plateforme-pricing-vtc/outputs}
+      - name: Synthèse et tableau de bord
+        run: python -m pricing.analyse
+      - name: Publier
+        run: |
+          rm -f outputs/terraform_outputs.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats plateforme pricing VTC" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

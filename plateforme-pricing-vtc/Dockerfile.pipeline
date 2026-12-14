@@ -1,0 +1,12 @@
+# Image du job batch (PySpark + Delta) : exécutée par le CronJob Kubernetes ou par Airflow/MWAA
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY pricing pricing
+RUN useradd --uid 10001 --create-home pipeline && mkdir -p /app/data /app/outputs && chown -R 10001 /app/data /app/outputs
+USER 10001
+ENTRYPOINT ["python", "-m"]
+CMD ["pricing.lakehouse", "--derniers", "1"]

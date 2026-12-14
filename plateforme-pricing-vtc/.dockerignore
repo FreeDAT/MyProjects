@@ -1,0 +1,9 @@
+data/bruts
+data/lake
+outputs
+docs
+tests
+terraform
+k8s
+airflow
+**/__pycache__
