@@ -37,7 +37,7 @@ def main() -> None:
     ev = evaluer(con)
     stats = con.execute("select count(*), min(date_mutation), max(date_mutation), count(distinct code_commune) "
                         "from fct_ventes_logements").fetchone()
-    brut = con.execute("select (select count(*) from stg_dvf_lignes), (select count(*) from stg_mutations)").fetchone()
+    brut = con.execute("select lignes_dvf, mutations from volumetrie").fetchone()
     donnees = {
         "catalogue": couche.catalogue(),
         "volumetrie": {"lignes_dvf": brut[0], "mutations": brut[1], "ventes_logements": stats[0],
