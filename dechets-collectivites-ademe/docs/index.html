@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déchets ménagers : où en est chaque collectivité ?</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#047857; --alerte:#b45309; --bleu:#2457c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  .bloc { margin-bottom:16px; } .zone .bloc { margin-bottom:0; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  th { cursor:pointer; user-select:none; white-space:nowrap; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .note { color:var(--doux); font-size:13px; } a { color:var(--bleu); }
+  input[type=search] { font:inherit; width:100%; padding:8px 12px; border:1px solid var(--ligne); border-radius:8px; margin-bottom:8px; }
+  .liste { max-height:220px; overflow:auto; border:1px solid var(--ligne); border-radius:8px; }
+  .liste div { padding:5px 10px; cursor:pointer; font-size:14px; } .liste div:hover, .liste div.actif { background:#eef2f6; }
+  .fiche { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:900px) { .fiche { grid-template-columns:1fr; } }
+  .barre { display:grid; grid-template-columns:150px 1fr 70px; gap:8px; align-items:center; font-size:13px; margin:3px 0; }
+  .barre .fond { position:relative; height:14px; background:#eef2f6; border-radius:3px; }
+  .barre .val { position:absolute; left:0; top:0; bottom:0; background:var(--acc); border-radius:3px; }
+  .barre .med { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--texte); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; background:#eef2f6; }
+  .haut { color:var(--alerte); } .bas { color:var(--acc); }
+  .leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--doux); margin-top:6px; } .leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Déchets ménagers : où en est chaque collectivité ?</h1>
+  <p class="sous">Kilos de déchets ménagers et assimilés (DMA) par habitant, part triée et destination des déchets, pour toutes les collectivités chargées de la collecte en France, à partir des enquêtes de l'ADEME (base SINOE). Chaque collectivité est comparée à ses <b>pairs de même typologie d'habitat</b> : une station touristique ne se compare pas à une ville dense.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>DMA par habitant en France et objectif 2030</h2>
+      <svg id="trajectoire" viewBox="0 0 540 250" width="100%"></svg>
+      <p class="note" id="noteTraj"></p>
+    </section>
+    <section class="bloc">
+      <h2>Ce qui compose une poubelle moyenne (kg par habitant et par an)</h2>
+      <svg id="composition" viewBox="0 0 540 250" width="100%"></svg>
+      <div class="leg" id="legComp"></div>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Une collectivité face à ses pairs</h2>
+    <div class="fiche">
+      <div>
+        <input type="search" id="recherche" placeholder="Rechercher une collectivité, un département…">
+        <div class="liste" id="liste"></div>
+        <p class="note">Les collectivités sont triées par population. Trait noir : médiane des collectivités de même typologie.</p>
+      </div>
+      <div id="fiche"></div>
+    </div>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Par typologie d'habitat</h2>
+      <table id="typologies"></table>
+      <p class="note">Médianes des collectivités ; « part triée » : part des DMA collectée ailleurs que dans la poubelle d'ordures ménagères résiduelles.</p>
+    </section>
+    <section class="bloc">
+      <h2>Destination des DMA collectés en France</h2>
+      <svg id="destination" viewBox="0 0 540 240" width="100%"></svg>
+      <div class="leg" id="legDest"></div>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Par département</h2>
+    <table id="departements"></table>
+    <p class="note" id="noteDep"></p>
+  </section>
+
+  <section class="bloc">
+    <h2>Méthode et qualité des données</h2>
+    <p class="note" id="methode"></p>
+    <p class="note">Code, tests et limites : <a href="https://github.com/FreeDAT/MyProjects/tree/main/dechets-collectivites-ademe">dépôt du projet</a>. Source : ADEME, base SINOE, <a href="https://data.ademe.fr/">data.ademe.fr</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d=0) => x == null ? "–" : x.toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d});
+const pc = (x, d=0) => x == null ? "–" : (x*100).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d}) + " %";
+const sgn = (x, d=0) => x == null ? "–" : (x > 0 ? "+" : "") + pc(x, d);
+const el = (id) => document.getElementById(id);
+const COUL = {omr:"#6b7280", verre:"#059669", papier:"#2563eb", biodechet:"#84cc16", aut_cs_men:"#a78bfa", dech:"#d97706"};
+const NOMS = {omr:"Ordures résiduelles", verre:"Verre", papier:"Emballages et papiers", biodechet:"Biodéchets", aut_cs_men:"Autres collectes séparées", dech:"Déchèteries"};
+const FILIERES = [["Valorisation matière","#059669"],["Valorisation organique","#84cc16"],["Incinération avec récupération d'énergie","#d97706"],["Incinération sans récupération d'énergie","#b91c1c"],["Stockage","#6b7280"],["Stockage pour inertes","#9ca3af"],["Non précisé","#e5e7eb"]];
+
+function echelle(d0, d1, r0, r1) { return v => r0 + (v - d0) / (d1 - d0) * (r1 - r0); }
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  const T = D.trajectoire, N = D.national.filter(x => x.complete), der = N[N.length - 1];
+  el("kpis").innerHTML = [
+    [fmt(T.dernier_kg) + " kg", `de DMA par habitant en ${T.derniere_annee} (hors gravats)`],
+    [sgn(T.evolution_depuis_2010, 1), "depuis 2010 ; objectif légal : -15 % en 2030"],
+    [fmt(T.projection_2030) + " kg", `projetés en 2030 au rythme actuel, pour une cible de ${fmt(T.cible_2030)} kg`],
+    [pc(der.part_tri), "des DMA collectés hors poubelle résiduelle"],
+    [fmt(D.collectivites.length), `collectivités comparées à leurs pairs (${D.annee_comparaison})`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // trajectoire
+  { const W=540,H=250,m={l:42,r:16,t:14,b:26}; const an0=N[0].annee, an1=2030;
+    const ys=N.map(x=>x.kg_dma).concat([T.cible_2030,T.projection_2030,T.reference_2010]);
+    const lo=Math.floor(Math.min(...ys)/20)*20-10, hi=Math.ceil(Math.max(...ys)/20)*20+10;
+    const x=echelle(an0,an1,m.l,W-m.r), y=echelle(lo,hi,H-m.b,m.t); let s="";
+    for(let v=lo; v<=hi; v+=20) s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    for(let a=an0; a<=an1; a+= (an1-an0>15?4:2)) s+=`<text x="${x(a)}" y="${H-8}" text-anchor="middle">${a}</text>`;
+    s+=`<line x1="${x(2010)}" x2="${x(2030)}" y1="${y(T.reference_2010)}" y2="${y(T.cible_2030)}" stroke="#047857" stroke-dasharray="2 3"/>`;
+    s+=`<circle cx="${x(2030)}" cy="${y(T.cible_2030)}" r="5" fill="#047857"/><text x="${x(2030)-8}" y="${y(T.cible_2030)+(T.projection_2030<T.cible_2030?-10:18)}" text-anchor="end" style="fill:#047857">cible ${fmt(T.cible_2030)}</text>`;
+    s+=`<line x1="${x(der.annee)}" x2="${x(2030)}" y1="${y(der.kg_dma)}" y2="${y(T.projection_2030)}" stroke="#b45309" stroke-dasharray="5 4"/>`;
+    s+=`<text x="${x(2030)-8}" y="${y(T.projection_2030)+(T.projection_2030<T.cible_2030?16:-10)}" text-anchor="end" style="fill:#b45309">tendance ${fmt(T.projection_2030)}</text>`;
+    s+=`<polyline fill="none" stroke="#1d2433" stroke-width="2.5" points="${N.map(p=>x(p.annee)+","+y(p.kg_dma)).join(" ")}"/>`;
+    s+=N.map(p=>`<circle cx="${x(p.annee)}" cy="${y(p.kg_dma)}" r="3" fill="#1d2433"><title>${p.annee} : ${fmt(p.kg_dma)} kg/hab (${fmt(p.collectivites)} collectivités)</title></circle>`).join("");
+    el("trajectoire").innerHTML=s;
+    el("noteTraj").textContent = `Années d'enquête complètes uniquement (${D.annees_completes.join(", ")}) ; les autres années ne couvrent qu'une partie des collectivités. Référence 2010 : ${T.base_reference}. Tendance : régression linéaire sur les dernières années complètes, ${fmt(T.pente_kg_par_an,1)} kg par an.` + (T.annee_cible_atteinte ? ` À ce rythme, la cible serait atteinte vers ${T.annee_cible_atteinte}.` : "");
+  }
+
+  // composition empilée
+  { const W=540,H=250,m={l:42,r:10,t:10,b:26}; const fl=Object.keys(NOMS); const bw=(W-m.l-m.r)/N.length;
+    const hi=Math.ceil(Math.max(...N.map(p=>fl.reduce((a,f)=>a+(p["kg_"+f]||0),0)))/100)*100;
+    const y=echelle(0,hi,H-m.b,m.t); let s="";
+    for(let v=0; v<=hi; v+=100) s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    N.forEach((p,i)=>{ let c=0; const x0=m.l+i*bw+bw*.15;
+      fl.forEach(f=>{ const v=p["kg_"+f]||0; s+=`<rect x="${x0}" width="${bw*.7}" y="${y(c+v)}" height="${y(c)-y(c+v)}" fill="${COUL[f]}"><title>${p.annee} · ${NOMS[f]} : ${fmt(v)} kg/hab</title></rect>`; c+=v; });
+      s+=`<text x="${x0+bw*.35}" y="${H-8}" text-anchor="middle">${p.annee}</text>`; });
+    el("composition").innerHTML=s;
+    el("legComp").innerHTML=Object.keys(NOMS).map(f=>`<span><i style="background:${COUL[f]}"></i>${NOMS[f]}</span>`).join("");
+  }
+
+  // destination
+  { const R=D.destination_nationale, W=540,H=240,m={l:42,r:10,t:10,b:26}, bw=(W-m.l-m.r)/R.length, y=echelle(0,1,H-m.b,m.t); let s="";
+    for(let v=0; v<=1.001; v+=.25) s+=`<text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)} %</text>`;
+    R.forEach((r,i)=>{ let c=0; const x0=m.l+i*bw+bw*.15;
+      FILIERES.forEach(([f,col])=>{ const v=r[f]||0; if(!v) return; s+=`<rect x="${x0}" width="${bw*.7}" y="${y(c+v)}" height="${y(c)-y(c+v)}" fill="${col}"><title>${r.annee} · ${f} : ${pc(v,1)}</title></rect>`; c+=v; });
+      s+=`<text x="${x0+bw*.35}" y="${H-8}" text-anchor="middle">${r.annee}</text>`; });
+    el("destination").innerHTML=s;
+    el("legDest").innerHTML=FILIERES.filter(([f])=>R.some(r=>r[f])).map(([f,c])=>`<span><i style="background:${c}"></i>${f}</span>`).join("");
+  }
+
+  // tables triables
+  function table(id, cols, lignes, tri) {
+    let cle=tri, sens=-1;
+    const rendre=()=>{ const L=[...lignes].sort((a,b)=>((a[cle]??-1e9)>(b[cle]??-1e9)?1:-1)*sens);
+      el(id).innerHTML=`<tr>${cols.map(c=>`<th class="${c.n?"n":""}" data-k="${c.k}">${c.t}${c.k===cle?(sens<0?" ↓":" ↑"):""}</th>`).join("")}</tr>`+
+        L.map(r=>`<tr>${cols.map(c=>`<td class="${c.n?"n":""}">${c.f?c.f(r[c.k],r):r[c.k]??"–"}</td>`).join("")}</tr>`).join("");
+      el(id).querySelectorAll("th").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sens = k===cle ? -sens : -1; cle=k; rendre(); }); };
+    rendre();
+  }
+  table("typologies", [{k:"typologie",t:"Typologie"},{k:"collectivites",t:"Coll.",n:1},{k:"kg_dma_mediane",t:"DMA kg/hab",n:1,f:v=>fmt(v)},
+    {k:"kg_omr_mediane",t:"OMR kg/hab",n:1,f:v=>fmt(v)},{k:"part_tri_mediane",t:"Part triée",n:1,f:v=>pc(v)}], D.typologies, "kg_dma_mediane");
+  table("departements", [{k:"dep",t:"Code"},{k:"departement",t:"Département"},{k:"kg_dma",t:"DMA kg/hab",n:1,f:v=>fmt(v)},{k:"kg_omr",t:"OMR kg/hab",n:1,f:v=>fmt(v)},
+    {k:"valorisation_matiere_organique",t:"Valorisation matière et organique",n:1,f:v=>pc(v)},{k:"incineration",t:"Incinération",n:1,f:v=>pc(v)},{k:"stockage",t:"Stockage",n:1,f:v=>pc(v)}],
+    D.departements.filter(d=>d.departement), "kg_dma");
+  el("noteDep").textContent = `kg par habitant en ${D.annee_comparaison} (somme des collectivités rattachées au département par l'ADEME) ; destination des déchets en ${D.annee_destination}, dernière année publiée pour ce jeu.`;
+
+  // explorateur
+  const C=D.collectivites; let choisi=C.findIndex(c=>/aix-marseille/i.test(c.nom)); if(choisi<0) choisi=0;
+  function liste() { const q=el("recherche").value.trim().toLowerCase();
+    const L=C.map((c,i)=>[c,i]).filter(([c])=>!q || (c.nom+" "+c.departement+" "+c.dep).toLowerCase().includes(q)).slice(0,200);
+    el("liste").innerHTML=L.map(([c,i])=>`<div data-i="${i}" class="${i===choisi?"actif":""}">${c.nom} <span class="note">· ${c.departement} · ${fmt(c.population)} hab.</span></div>`).join("") || `<div class="note">Aucun résultat</div>`;
+    el("liste").querySelectorAll("div[data-i]").forEach(d=>d.onclick=()=>{ choisi=+d.dataset.i; liste(); fiche(); }); }
+  function fiche() { const c=C[choisi], typ=D.typologies.find(t=>t.typologie===c.typologie)||{};
+    const lignes=[["DMA total","dma",c.dma,typ.kg_dma_mediane],["Ordures résiduelles","omr",c.omr,typ.kg_omr_mediane],["Déchèteries","dech",c.dech,typ.kg_dech_mediane]];
+    const max=Math.max(...lignes.map(l=>Math.max(l[2]||0,l[3]||0)))*1.1;
+    const pos = c.ecart_pairs==null ? "" : `<span class="${c.ecart_pairs>0?"haut":"bas"}">${sgn(c.ecart_pairs)}</span> par rapport à la médiane de ses pairs`;
+    const serie=Object.entries(c.serie).map(([a,v])=>[+a,v]); let spark="";
+    if(serie.length>1){ const W=540,H=110,xs=echelle(serie[0][0],serie[serie.length-1][0],40,W-12); const vs=serie.map(s=>s[1]); const lo=Math.min(...vs)*.95, hi=Math.max(...vs)*1.05; const ys=echelle(lo,hi,H-18,8);
+      spark=`<svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="#047857" stroke-width="2" points="${serie.map(s=>xs(s[0])+","+ys(s[1])).join(" ")}"/>`+serie.map(s=>`<circle cx="${xs(s[0])}" cy="${ys(s[1])}" r="3" fill="#047857"><title>${s[0]} : ${fmt(s[1])} kg/hab</title></circle>`).join("")+
+      `<text x="${xs(serie[0][0])}" y="${H-3}" text-anchor="middle">${serie[0][0]}</text><text x="${xs(serie[serie.length-1][0])}" y="${H-3}" text-anchor="end">${serie[serie.length-1][0]}</text><text x="34" y="${ys(vs[0])+4}" text-anchor="end">${fmt(vs[0])}</text><text x="${W-12}" y="${ys(vs[vs.length-1])-8}" text-anchor="end">${fmt(vs[vs.length-1])}</text></svg>`; }
+    el("fiche").innerHTML = `<h2 style="margin-bottom:2px">${c.nom}</h2><p class="note" style="margin-top:0">${c.departement} · ${fmt(c.population)} habitants · <span class="pill">${c.typologie}</span></p>
+      <p><b>${fmt(c.dma)} kg</b> de DMA par habitant en ${D.annee_comparaison} : ${pos}${c.rang_pairs!=null?` (rang : ${Math.round(c.rang_pairs*100)}<sup>e</sup> centile, 0 = le plus bas)`:""}.</p>
+      ${lignes.map(([t,k,v,med])=>`<div class="barre"><span>${t}</span><span class="fond"><span class="val" style="width:${(v||0)/max*100}%"></span>${med!=null?`<span class="med" style="left:${med/max*100}%" title="médiane des pairs : ${fmt(med)}"></span>`:""}</span><span class="n">${fmt(v)} kg</span></div>`).join("")}
+      <p class="note">Part triée : <b>${pc(c.part_tri)}</b> (médiane des pairs ${pc(typ.part_tri_mediane)}) · verre ${fmt(c.verre)} kg · emballages et papiers ${fmt(c.papier)} kg · biodéchets ${fmt(c.biodechet)} kg.</p>
+      ${spark ? `<p class="note" style="margin-bottom:0">DMA par habitant, années complètes${c.evolution!=null?` : ${sgn(c.evolution)} depuis ${c.depuis}`:""}</p>${spark}` : ""}`; }
+  el("recherche").oninput=liste; liste(); fiche();
+
+  const Q=D.qualite;
+  el("methode").textContent = `Flux hors gravats. Population : population desservie déclarée pour la collecte, ou déduite des tonnages et des performances publiées. ${fmt(Q.aberrantes_exclues)} lignes sur ${fmt(Q.lignes)} hors de la plage 150 à 2 500 kg par habitant sont exclues des moyennes et des comparaisons. Écart médian entre nos kg par habitant et la performance publiée par l'ADEME : ${pc(Q.ecart_perf_median,1)} (${pc(Q.part_ecart_perf_sup_5pc)} des lignes au-delà de 5 %, en général une population différente). Une année est retenue comme complète si elle couvre au moins 90 % de la population maximale observée ; les moyennes nationales sont pondérées par la population (somme des tonnes divisée par la somme des habitants). L'objectif de réduction des déchets admis en stockage concerne tous les déchets non dangereux non inertes, pas seulement les DMA ; la destination est donnée ici à titre indicatif.`;
+});
+</script>
+</body>
+</html>
