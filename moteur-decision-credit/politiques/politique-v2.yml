@@ -1,0 +1,32 @@
+version: politique-v2
+description: >
+  Politique candidate (challenger) : accord jusqu'à 20 % de probabilité de défaut pour gagner
+  des clients, compensé par un plafond de montant plus bas pour les historiques à risque.
+seuils:
+  accord_si_pd_max: 0.20
+  etude_si_pd_max: 0.35
+regles:
+  - code: MAJORITE
+    description: Demandeur mineur
+    champ: age
+    operateur: "<"
+    valeur: 18
+    issue: refus
+  - code: MONTANT_ELEVE
+    description: Montant supérieur à 12 000 DM, examen par un conseiller
+    champ: montant
+    operateur: ">"
+    valeur: 12000
+    issue: etude
+  - code: DUREE_LONGUE
+    description: Durée supérieure à 48 mois
+    champ: duree_mois
+    operateur: ">"
+    valeur: 48
+    issue: etude
+  - code: RETARDS_PASSES
+    description: Retards de paiement passés, examen par un conseiller
+    champ: historique
+    operateur: "=="
+    valeur: A33
+    issue: etude

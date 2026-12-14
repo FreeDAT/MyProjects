@@ -1,0 +1,34 @@
+version: politique-v1
+description: >
+  Politique de référence. Seuil d'accord fixé par la matrice de coûts du jeu Statlog :
+  accorder un crédit à un mauvais payeur coûte 5 fois plus que refuser un bon payeur,
+  d'où un accord tant que la probabilité de défaut reste sous 1/6 (5 × p = 1 × (1 - p)).
+seuils:
+  accord_si_pd_max: 0.1667
+  etude_si_pd_max: 0.35
+regles:
+  - code: MAJORITE
+    description: Demandeur mineur
+    champ: age
+    operateur: "<"
+    valeur: 18
+    issue: refus
+  - code: MONTANT_ELEVE
+    description: Montant supérieur à 15 000 DM, examen par un conseiller
+    champ: montant
+    operateur: ">"
+    valeur: 15000
+    issue: etude
+  - code: DUREE_LONGUE
+    description: Durée supérieure à 60 mois
+    champ: duree_mois
+    operateur: ">"
+    valeur: 60
+    issue: etude
+  - code: EFFORT_MAX_ET_COMPTE_NEGATIF
+    description: Mensualité au niveau maximal avec un compte courant négatif
+    champ: compte
+    operateur: "=="
+    valeur: A11
+    issue: etude
+    seulement_si: {champ: taux_effort, operateur: ">=", valeur: 4}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moteur de décision de crédit explicable et rejouable</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#2457c5; --ok:#047857; --et:#d97706; --ko:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; } h3 { font-size:15px; margin:14px 0 6px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .bloc { margin-bottom:16px; } .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; } .zone .bloc { margin-bottom:0; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; } a { color:var(--acc); }
+  code { font-size:12.5px; background:#eef2f6; padding:1px 5px; border-radius:4px; }
+  .issue { display:inline-block; padding:2px 10px; border-radius:99px; color:#fff; font-weight:600; font-size:13px; }
+  .accord { background:var(--ok); } .etude { background:var(--et); } .refus { background:var(--ko); }
+  .barre { display:grid; grid-template-columns:200px 1fr 60px; gap:8px; align-items:center; font-size:13px; margin:2px 0; }
+  .barre .fond { height:12px; background:#eef2f6; border-radius:3px; position:relative; } .barre .val { position:absolute; left:0; top:0; bottom:0; background:var(--acc); border-radius:3px; }
+  select { font:inherit; padding:6px 8px; border:1px solid var(--ligne); border-radius:8px; background:#fff; }
+  .tab { max-height:360px; overflow:auto; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Moteur de décision de crédit explicable et rejouable</h1>
+  <p class="sous">Une API de décision comme en production : <b>FastAPI</b>, <b>PostgreSQL</b> migré par <b>Alembic</b>, image <b>Docker</b>. Chaque décision combine une grille de score (points lisibles par un humain) et une politique de crédit versionnée (règles métier). Chaque décision est journalisée avec sa demande, ses motifs, les règles déclenchées et l'empreinte des versions utilisées, et peut être <b>rejouée</b> à l'identique ou avec d'autres versions pour mesurer l'impact d'un changement.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Une décision, telle que l'API la renvoie</h2>
+      <div id="exemple"></div>
+    </section>
+    <section class="bloc">
+      <h2>Politique en service contre politique candidate</h2>
+      <table id="politiques"></table>
+      <h3>Matrice de bascule (journal rejoué avec la v2)</h3>
+      <table id="matrice"></table>
+      <p class="note">Coût : un mauvais payeur accepté coûte 5, un bon payeur non accordé coûte 1 (matrice publiée avec le jeu) ; une mise en étude est comptée comme non accordée. Issues réelles connues pour les 300 demandes test.</p>
+    </section>
+  </div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Grille de score</h2>
+      <select id="variable"></select>
+      <div id="grille" style="margin-top:10px"></div>
+      <p class="note" id="echelle"></p>
+    </section>
+    <section class="bloc">
+      <h2>Qualité du modèle (échantillon test)</h2>
+      <table id="perf"></table>
+      <h3>Calibration : probabilité annoncée et défaut observé</h3>
+      <svg id="calib" viewBox="0 0 520 200" width="100%"></svg>
+    </section>
+  </div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Suivi d'équité</h2>
+      <p class="note">L'âge, le sexe et la nationalité ne sont pas des variables du score. On vérifie quand même les taux d'accord par groupe (politique v1, échantillon test), à rapprocher des taux de défaut observés.</p>
+      <table id="equite"></table>
+    </section>
+    <section class="bloc">
+      <h2>API</h2>
+      <table id="routes"></table>
+      <p class="note">Deux clés : « decision » pour créer des décisions, « audit » pour lire le journal, rejouer et simuler. Schéma complet : <a href="openapi.json">openapi.json</a>.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode</h2>
+    <p class="note">Jeu Statlog German Credit (UCI) : 1 000 demandes, 30 % de mauvais payeurs, découpage stratifié 70/30. Chaque variable est découpée en classes (modalités rares regroupées, quantiles pour les montants et durées), codée en poids de l'évidence, puis une régression logistique est convertie en points (600 points pour une cote de 50 bons pour 1 mauvais, 20 points pour doubler la cote). Les motifs d'une décision sont les variables qui retirent le plus de points par rapport à leur meilleure modalité. La décision est une fonction pure de la demande, de la grille et de la politique : le rejeu avec les mêmes artefacts, relus dans la base par leur empreinte SHA-256, redonne exactement le même résultat. Code, migrations, tests et Dockerfile : <a href="https://github.com/FreeDAT/MyProjects/tree/main/moteur-decision-credit">dépôt du projet</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d=0) => x == null ? "–" : Number(x).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d});
+const pc = (x, d=0) => x == null ? "–" : (x*100).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d}) + " %";
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const ISSUE = {accord: "Accord", etude: "Étude", refus: "Refus"};
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  const C = D.carte, S = D.simulation, P = C.performance;
+  el("kpis").innerHTML = [
+    [fmt(P.auc_test, 3), `AUC test (Gini ${fmt(P.gini_test, 2)}) ; validation croisée ${fmt(P.auc_validation_croisee, 3)}`],
+    [`${S.rejeux_identiques} / ${S.rejeux}`, "décisions rejouées à l'identique"],
+    [fmt(S.latence_client_ms.p95, 1) + " ms", `latence p95 d'un appel complet (${S.base}, écriture comprise)`],
+    [C.grille.variables + " variables", "dans la grille ; âge, sexe et nationalité exclus"],
+    [C.grille.empreinte.slice(0, 10), "empreinte SHA-256 de la grille en service"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  const E = D.exemple;
+  const maxPerdu = Math.max(...E.motifs.map(m => m.points_perdus), 1);
+  el("exemple").innerHTML = `<p><span class="issue ${E.issue}">${ISSUE[E.issue]}</span> &nbsp; score <b>${fmt(E.score, 1)}</b> · probabilité de défaut <b>${pc(E.probabilite_defaut, 1)}</b></p>
+    <h3>Motifs : ce qui coûte le plus de points</h3>${E.motifs.map(m => `<div class="barre"><span>${esc(m.libelle)} : ${esc(m.classe)}</span><span class="fond"><span class="val" style="width:${m.points_perdus / maxPerdu * 100}%"></span></span><span class="n">-${fmt(m.points_perdus, 1)}</span></div>`).join("")}
+    <h3>Règles déclenchées</h3><ul style="margin:0;padding-left:18px">${E.regles.map(r => `<li><code>${r.code}</code> ${esc(r.description)} → ${ISSUE[r.issue]}</li>`).join("") || "<li class='note'>aucune</li>"}</ul>
+    <p class="note">Grille <code>${E.grille.version} · ${E.grille.empreinte.slice(0, 12)}</code> · politique <code>${E.politique.version} · ${E.politique.empreinte.slice(0, 12)}</code> · calcul en ${fmt(E.duree_ms, 2)} ms · identifiant <code>${E.id}</code></p>
+    <details><summary class="note">Demande et points de chaque variable</summary><table>${E.contributions.map(c => `<tr><td>${esc(c.libelle)}</td><td>${esc(c.classe)}</td><td class="n">${fmt(c.points, 1)}</td></tr>`).join("")}</table></details>`;
+
+  const pol = S.politiques, cols = ["politique-v1", "politique-v2"];
+  const lignes = [["Seuil d'accord (probabilité de défaut)", p => pc(D.politiques[p].seuils.accord_si_pd_max, 1)], ["Accords", p => pc(pol[p].taux_accord)], ["Mises en étude", p => pc(pol[p].taux_etude)],
+    ["Refus", p => pc(pol[p].taux_refus)], ["Défaut parmi les accordés", p => pc(pol[p].taux_defaut_accordes, 1)], ["Mauvais payeurs acceptés", p => pol[p].mauvais_accordes],
+    ["Bons payeurs non accordés", p => pol[p].bons_non_accordes], ["Coût total", p => `<b>${pol[p].cout}</b>`]];
+  el("politiques").innerHTML = `<tr><th></th>${cols.map(c => `<th class="n">${c}${c === "politique-v1" ? " (en service)" : " (candidate)"}</th>`).join("")}</tr>` + lignes.map(([t, f]) => `<tr><td>${t}</td>${cols.map(c => `<td class="n">${f(c)}</td>`).join("")}</tr>`).join("");
+  const M = S.simulation_api.matrice, is = ["accord", "etude", "refus"];
+  el("matrice").innerHTML = `<tr><th>v1 \\ v2</th>${is.map(i => `<th class="n">${ISSUE[i]}</th>`).join("")}</tr>` + is.map(a => `<tr><td>${ISSUE[a]}</td>${is.map(b => `<td class="n" style="${a !== b && (M[a]||{})[b] ? "font-weight:650;color:var(--et)" : ""}">${(M[a]||{})[b] || 0}</td>`).join("")}</tr>`).join("");
+
+  const G = D.grille, vars = Object.keys(G.variables).sort((a, b) => (Math.max(...G.variables[b].map(c => c.points)) - Math.min(...G.variables[b].map(c => c.points))) - (Math.max(...G.variables[a].map(c => c.points)) - Math.min(...G.variables[a].map(c => c.points))));
+  el("variable").innerHTML = vars.map(v => `<option value="${v}">${esc(D.libelles[v])}</option>`).join("");
+  const montrer = v => { const L = G.variables[v], lo = Math.min(0, ...L.map(c => c.points)), hi = Math.max(...L.map(c => c.points));
+    el("grille").innerHTML = L.map(c => `<div class="barre"><span>${esc(c.libelle)}</span><span class="fond"><span class="val" style="width:${(c.points - lo) / (hi - lo || 1) * 100}%"></span></span><span class="n">${fmt(c.points, 1)}</span></div>`).join(""); };
+  el("variable").onchange = e => montrer(e.target.value); montrer(vars[0]);
+  el("echelle").textContent = `Variables triées par amplitude de points. Échelle : ${G.echelle.base} points pour une cote de ${G.echelle.cote_base} bons pour 1 mauvais, +${G.echelle.pdo} points doublent la cote. Grille ${G.version}, empreinte ${G.empreinte.slice(0, 16)}…`;
+
+  el("perf").innerHTML = [["AUC test", fmt(P.auc_test, 3)], ["Gini test", fmt(P.gini_test, 3)], ["KS test", fmt(P.ks_test, 3)], ["AUC apprentissage", fmt(P.auc_apprentissage, 3)],
+    ["AUC validation croisée (5 plis)", `${fmt(P.auc_validation_croisee, 3)} ± ${fmt(P.auc_validation_croisee_ecart_type, 3)}`], ["Score de Brier", fmt(P.brier_test, 3)],
+    ["Seuil de coût minimal (apprentissage)", "probabilité de défaut ≤ " + pc(C.seuil_cout_minimal_apprentissage)]].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("");
+  { const L = C.calibration, W = 520, H = 200, m = {l: 40, r: 10, t: 10, b: 28}, mx = Math.max(...L.map(c => Math.max(c.pd_moyenne, c.taux_defaut))) * 1.1;
+    const x = v => m.l + v / mx * (W - m.l - m.r), y = v => H - m.b - v / mx * (H - m.t - m.b); let s = "";
+    for (let v = 0; v <= mx; v += .1) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)} %</text><text x="${x(v)}" y="${H-12}" text-anchor="middle">${Math.round(v*100)} %</text>`;
+    s += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(mx)}" y2="${y(mx)}" stroke="#9aa3af" stroke-dasharray="4 4"/>`;
+    s += L.map(c => `<circle cx="${x(c.pd_moyenne)}" cy="${y(c.taux_defaut)}" r="6" fill="#2457c5"><title>annoncé ${pc(c.pd_moyenne, 1)}, observé ${pc(c.taux_defaut, 1)} (${c.n} demandes)</title></circle>`).join("");
+    s += `<text x="${W - m.r}" y="${H - 1}" text-anchor="end">probabilité annoncée (quintiles) → ; vertical : défaut observé</text>`;
+    el("calib").innerHTML = s; }
+
+  el("equite").innerHTML = `<tr><th>Groupe</th><th class="n">Demandes</th><th class="n">Taux d'accord</th><th class="n">Défaut observé</th></tr>` +
+    [...C.equite.age, ...C.equite.sexe].map(g => `<tr><td>${esc(g.groupe)}</td><td class="n">${g.n}</td><td class="n">${pc(g.taux_accord)}</td><td class="n">${pc(g.taux_defaut_observe)}</td></tr>`).join("");
+  el("routes").innerHTML = D.routes.map(r => `<tr><td><code>${r.methode}</code></td><td><code>${esc(r.chemin)}</code></td><td class="note">${esc(r.resume)}</td></tr>`).join("");
+});
+</script>
+</body>
+</html>

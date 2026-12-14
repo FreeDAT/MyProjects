@@ -1,0 +1,63 @@
+name: Moteur de décision de crédit
+
+on:
+  push:
+    paths: ["moteur-decision-credit/**", ".github/workflows/moteur-decision-credit.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: moteur-decision-credit
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: moteur
+          POSTGRES_PASSWORD: moteur
+          POSTGRES_DB: decisions
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U moteur" --health-interval 2s --health-retries 20
+    env:
+      BASE_URL_TEST: postgresql+psycopg://moteur:moteur@localhost:5432/decisions
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: moteur-decision-credit/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests (API sur PostgreSQL migré par Alembic)
+        run: pytest -q
+      - name: Grille de score sur le jeu Statlog German Credit (UCI)
+        run: python src/entrainer.py
+      - name: Exploitation simulée sur PostgreSQL (300 demandes, rejeux, politique candidate)
+        env:
+          BASE_URL: postgresql+psycopg://moteur:moteur@localhost:5432/decisions
+        run: |
+          python - <<'PY'
+          from sqlalchemy import create_engine, text
+          with create_engine("postgresql+psycopg://moteur:moteur@localhost:5432/decisions").begin() as c:
+              c.execute(text("drop table if exists rejeux, decisions, artefacts, alembic_version cascade"))
+          PY
+          python src/simuler.py
+      - name: Image Docker
+        run: docker build -t moteur-decision-credit .
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs artefacts
+          git diff --cached --quiet || (git commit -m "Résultats moteur de décision de crédit" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

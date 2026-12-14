@@ -1,0 +1,23 @@
+services:
+  base:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: moteur
+      POSTGRES_PASSWORD: moteur
+      POSTGRES_DB: decisions
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moteur"]
+      interval: 2s
+      retries: 20
+    volumes: [donnees:/var/lib/postgresql/data]
+  api:
+    build: .
+    depends_on:
+      base: {condition: service_healthy}
+    environment:
+      BASE_URL: postgresql+psycopg://moteur:moteur@base:5432/decisions
+      CLE_DECISION: ${CLE_DECISION:-cle-decision-locale}
+      CLE_AUDIT: ${CLE_AUDIT:-cle-audit-locale}
+    ports: ["8000:8000"]
+volumes:
+  donnees:
