@@ -380,6 +380,9 @@ def ombre_rues(c: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     o = o.groupby("cle").sum(numeric_only=True).reset_index()
     for k in ("ombre_15h", "ombre_15h_sans_arbres", "heures_ombre", "heures_ombre_sans_arbres"):
         o[k] = o[k] / o["rue_px"]
+    if "mineral_px" in o:
+        for k in ("ombre_15h_min", "ombre_15h_min_sans_arbres", "heures_ombre_min", "heures_ombre_min_sans_arbres"):
+            o[k] = o[k] / o["mineral_px"].where(o["mineral_px"] > 0)
     o["ombre_arbres_15h"] = o["ombre_15h"] - o["ombre_15h_sans_arbres"]
     # la ville habitée seulement : hors des carreaux habités, le « sol minéral ras » est surtout de la roche des massifs
     m = c[["cle", "ind", "niveau_vie"]].merge(o, on="cle", how="inner")
@@ -393,8 +396,20 @@ def ombre_rues(c: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
             "carreaux_moins_de_5pct": int((m["ombre_15h"] < 0.05).sum()), "habitants_moins_de_5pct": float(m.loc[m["ombre_15h"] < 0.05, "ind"].sum()),
             "jour": "21 juillet", "heures": "10 h à 19 h (heure légale), tête à 1,5 m", "perimetre": "rues, places et cours des carreaux habités"}
     info["part_ombre_des_arbres"] = (info["ombre_15h"] - info["ombre_15h_sans_arbres"]) / info["ombre_15h"] if info["ombre_15h"] else None
+    if "mineral_px" in m:
+        wm = m["mineral_px"].fillna(0)
+        mm = lambda k: float(np.average(m[k].fillna(0), weights=wm))
+        info["rues_minerales"] = {"km2": float(wm.sum() / 1e6), "ombre_15h": mm("ombre_15h_min"), "ombre_15h_sans_arbres": mm("ombre_15h_min_sans_arbres"),
+                                  "heures_ombre": mm("heures_ombre_min"), "heures_ombre_sans_arbres": mm("heures_ombre_min_sans_arbres"),
+                                  "habitants_ombre_15h": float(np.average(m["ombre_15h_min"].fillna(0), weights=m["ind"])),
+                                  "carreaux_moins_de_10pct": int((m["ombre_15h_min"] < 0.10).sum()),
+                                  "habitants_moins_de_10pct": float(m.loc[m["ombre_15h_min"] < 0.10, "ind"].sum())}
+        r_ = info["rues_minerales"]
+        r_["part_ombre_des_arbres"] = (r_["ombre_15h"] - r_["ombre_15h_sans_arbres"]) / r_["ombre_15h"] if r_["ombre_15h"] else None
     print("ombre des rues :", json.dumps(info, ensure_ascii=False), flush=True)
-    return info, o[["cle", "rue_px", "ombre_15h", "ombre_15h_sans_arbres", "ombre_arbres_15h", "heures_ombre", "heures_ombre_sans_arbres"]]
+    o["ombre_rue_15h"] = o["ombre_15h_min"] if "ombre_15h_min" in o else o["ombre_15h"]
+    o["ombre_rue_arbres_15h"] = (o["ombre_15h_min"] - o["ombre_15h_min_sans_arbres"]) if "ombre_15h_min" in o else o["ombre_arbres_15h"]
+    return info, o[["cle", "rue_px", "ombre_15h", "ombre_15h_sans_arbres", "ombre_arbres_15h", "heures_ombre", "heures_ombre_sans_arbres", "ombre_rue_15h", "ombre_rue_arbres_15h"]]
 
 
 # =====================================================================================================================
@@ -725,7 +740,7 @@ def plan_actions(t: pd.DataFrame, tirages: int = 2000, graine: int = 7) -> tuple
     d = t.copy()
     f = lambda k: d[k] if k in d else pd.Series(0.0, index=d.index)
     leviers = {
-        "ombre": rang(f("temperature").fillna(0)) * rang(1 - f("ombre_15h").fillna(1)) * rang(f("fragiles").fillna(0)),
+        "ombre": rang(f("temperature").fillna(0)) * rang(1 - f("ombre_rue_15h").fillna(1)) * rang(f("fragiles").fillna(0)),
         "parkings": rang(f("aper_m2").fillna(0)) * (f("aper_m2").fillna(0) > 0) * (0.5 + 0.5 * rang(f("temperature").fillna(0))),
         "eau": rang(f("ruis_hab_axe").fillna(0) + f("ruis_hab_cuvette").fillna(0)) * (0.5 + 0.5 * rang((f("emprise") + f("mineral")).fillna(0))),
         "feu": rang(f("old_non_conforme_m2").fillna(0)) * (f("old_non_conforme_m2").fillna(0) > 0) * (0.5 + 0.5 * rang(f("old_habitants").fillna(0)))}
@@ -826,12 +841,12 @@ def main() -> None:
     m = t.dropna(subset=["niveau_vie"]).sort_values("niveau_vie")
     m = m.assign(decile=np.minimum(np.ceil(10 * m["ind"].cumsum() / m["ind"].sum()).astype(int), 10))
     moy = lambda x, k, w="ind": float(np.average(x[k].fillna(0), weights=x[w])) if k in x and x[w].sum() > 0 else None
-    deciles = [{"decile": int(k), "ombre_15h": moy(x, "ombre_15h"), "ombre_arbres_15h": moy(x, "ombre_arbres_15h"),
+    deciles = [{"decile": int(k), "ombre_15h": moy(x, "ombre_rue_15h"), "ombre_arbres_15h": moy(x, "ombre_rue_arbres_15h"), "ombre_sol_15h": moy(x, "ombre_15h"),
                 "hab_axe": float(x["ruis_hab_axe"].fillna(0).sum() / x["ind"].sum()) if "ruis_hab_axe" in x else None}
                for k, x in m.groupby("decile")]
     arrs = []
     for a, x in t.groupby(t["arrondissement"].astype(str).str[-2:].astype(int)):
-        arrs.append({"n": int(a), "habitants": float(x["ind"].sum()), "ombre_15h": moy(x, "ombre_15h"),
+        arrs.append({"n": int(a), "habitants": float(x["ind"].sum()), "ombre_15h": moy(x, "ombre_rue_15h"),
                      "old_prioritaires": int(x["old_prioritaires"].fillna(0).sum()) if "old_prioritaires" in x else 0,
                      "ruis_hab": float((x.get("ruis_hab_axe", 0) + x.get("ruis_hab_cuvette", 0)).fillna(0).sum()) if "ruis_hab_axe" in x else None,
                      "aper_ha": float(x["aper_m2"].fillna(0).sum() / 1e4) if "aper_m2" in x else 0.0,
@@ -842,11 +857,11 @@ def main() -> None:
            "ruissellement": info_ruis, "artificialisation": info_artif, "plan": info_plan, "deciles": deciles, "arrondissements": arrs, "tuiles": tuiles,
            "date": time.strftime("%Y-%m-%d")}
     (OUT / "territoires.json").write_text(json.dumps(propre(res), ensure_ascii=False, indent=1))
-    garde = [k for k in ("idcar_200m", "arrondissement", "lon", "lat", "ind", "ombre_15h", "ombre_arbres_15h", "heures_ombre", "old_batiments", "old_prioritaires",
+    garde = [k for k in ("idcar_200m", "arrondissement", "lon", "lat", "ind", "ombre_rue_15h", "ombre_rue_arbres_15h", "ombre_15h", "ombre_arbres_15h", "heures_ombre", "old_batiments", "old_prioritaires",
                          "old_part", "ruis_bat_axe", "ruis_hab_axe", "ruis_bat_cuvette", "ruis_hab_cuvette", "aper_m2", "ombriere_mwh", "artif_nouveau_m2",
                          "priorite", "p_top10", "levier", "levier_ombre", "levier_parkings", "levier_eau", "levier_feu") if k in t]
     t[garde].round(4).to_csv(OUT / "territoires_carreaux.csv.gz", index=False)
-    champs = {"ombre_15h": 3, "ombre_arbres_15h": 3, "old_part": 3, "old_prioritaires": 0, "ruis_hab_axe": 0, "ruis_hab_cuvette": 0, "aper_m2": 0,
+    champs = {"ombre_rue_15h": 3, "ombre_rue_arbres_15h": 3, "ombre_15h": 3, "ombre_arbres_15h": 3, "old_part": 3, "old_prioritaires": 0, "ruis_hab_axe": 0, "ruis_hab_cuvette": 0, "aper_m2": 0,
               "artif_nouveau_m2": 0, "priorite": 3, "p_top10": 3, "ind": 0, "temperature": 2}
     web = {**res, "carreaux": {"lon": t["lon"].round(5).tolist(), "lat": t["lat"].round(5).tolist(),
                                "levier": t["levier"].tolist(), **{k: t[k].round(d).tolist() for k, d in champs.items() if k in t}}}

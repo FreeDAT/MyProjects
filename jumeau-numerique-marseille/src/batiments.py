@@ -631,7 +631,11 @@ def ombre_rues(mnh, mns, bati, veg, bbox) -> pd.DataFrame:
     bits = lambda m, h: ((m >> h) & 1).astype(np.float64)
     i15 = heures.index(15)
     journee = [heures.index(h) for h in range(10, 19)]
-    d = pd.DataFrame({"cle": cle, "rue_px": 1.0, "sous_arbre_px": sous_arbre.astype(float), "ombre_15h": bits(avec, i15), "ombre_15h_sans_arbres": bits(sans, i15),
+    mi = (~sous_arbre).astype(np.float64)                          # sol minéral à découvert : la rue proprement dite
+    d = pd.DataFrame({"cle": cle, "rue_px": 1.0, "sous_arbre_px": sous_arbre.astype(float), "mineral_px": mi,
+                      "ombre_15h_min": mi * bits(avec, i15), "ombre_15h_min_sans_arbres": mi * bits(sans, i15),
+                      "heures_ombre_min": mi * sum(bits(avec, h) for h in journee), "heures_ombre_min_sans_arbres": mi * sum(bits(sans, h) for h in journee),
+                      "ombre_15h": bits(avec, i15), "ombre_15h_sans_arbres": bits(sans, i15),
                       "heures_ombre": sum(bits(avec, h) for h in journee), "heures_ombre_sans_arbres": sum(bits(sans, h) for h in journee)})
     return d.groupby("cle").sum().reset_index()
 

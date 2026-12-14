@@ -132,8 +132,9 @@ const CAR = {
   priorite: { nom: "Priorité d'action", f: v => fmt(v, 2), c: ROUGES, q: true, note: "Moyenne des quatre leviers (rangs). Les carreaux sûrs restent dans les 10 % prioritaires pour au moins 80 % des pondérations tirées." },
   p_top10: { nom: "Probabilité d'être dans les 10 % prioritaires", f: v => pct(v), c: ROUGES, pas: [0.05, 0.2, 0.5, 0.8, 0.95], note: "Part des 2 000 pondérations tirées au hasard pour lesquelles le carreau est dans les 10 % prioritaires." },
   levier: { nom: "Levier dominant", cat: true, note: "Le levier le plus fort du carreau." },
-  ombre_15h: { nom: "Rues à l'ombre à 15 h", f: v => pct(v), c: BLEUS, pas: [0.1, 0.2, 0.3, 0.45, 0.6], note: "Part des rues, places et cours à l'ombre à 15 h le 21 juillet (bâtiments, arbres et relief)." },
-  ombre_arbres_15h: { nom: "Ombre donnée par les arbres à 15 h", f: v => pct(v), c: VERTS, pas: [0.02, 0.05, 0.1, 0.2, 0.3] },
+  ombre_rue_15h: { nom: "Rues à l'ombre à 15 h", f: v => pct(v), c: BLEUS, pas: [0.05, 0.1, 0.2, 0.3, 0.45], note: "Part du sol minéral à découvert (rues, places, cours) à l'ombre à 15 h le 21 juillet : bâtiments, arbres et relief." },
+  ombre_rue_arbres_15h: { nom: "Ombre des arbres sur les rues à 15 h", f: v => pct(v), c: VERTS, pas: [0.01, 0.03, 0.06, 0.1, 0.2] },
+  ombre_15h: { nom: "Sol extérieur à l'ombre à 15 h (rues et sous les arbres)", f: v => pct(v), c: BLEUS, pas: [0.1, 0.25, 0.4, 0.55, 0.7] },
   old_part: { nom: "Bande des 50 m non conforme", f: v => pct(v), c: ROUGES, pas: [0.05, 0.1, 0.25, 0.4, 0.6], note: "Part de la bande de 50 m autour des constructions du zonage où le nuage de points voit ce que l'arrêté demande de supprimer." },
   ruis_hab_axe: { nom: "Habitants sur un axe d'écoulement", f: v => fmt(v), c: BLEUS, q: true },
   aper_m2: { nom: "Parkings soumis à la loi APER", f: v => fmt(v) + " m²", c: VIOLETS, q: true },
@@ -194,9 +195,9 @@ function chiffres(id, liste) { document.getElementById(id).innerHTML = liste.map
 function remplir() {
   const F = D.debroussaillement, P = D.parkings, T = D.toits_inclines, O = D.ombre_rues, R = D.ruissellement, A = D.artificialisation, L = D.plan;
   document.getElementById("kpis").innerHTML = [
-    [F.disponible ? fmt(F.par_classe.prioritaire.batiments) : "–", `constructions où le LiDAR voit le plus de végétation à supprimer dans les 50 m (sur ${F.disponible ? fmt(F.batiments) : "–"} du zonage)`],
+    [F.disponible ? pct(F.part_non_conforme) : "–", `de la bande de 50 m autour des ${F.disponible ? fmt(F.batiments) : "–"} constructions du zonage porte de la végétation que l'arrêté demande de supprimer`],
     [P.disponible ? fmt(P.ombrieres_mwc) + " MWc" : "–", `d'ombrières sur la moitié des ${P.disponible ? fmt(P.obliges) : "–"} parkings soumis à la loi APER`],
-    [O.disponible ? pct(O.ombre_15h) : "–", `des rues à l'ombre à 15 h un jour de juillet, dont ${O.disponible ? pct(O.part_ombre_des_arbres) : "–"} grâce aux arbres`],
+    [O.disponible && O.rues_minerales ? pct(O.rues_minerales.ombre_15h) : "–", `des rues à découvert sont à l'ombre à 15 h un jour de juillet ; ${O.disponible && O.rues_minerales ? pct(O.rues_minerales.part_ombre_des_arbres) : "–"} de cette ombre vient des arbres`],
     [R.disponible ? fmt(arr100(R.habitants_sur_axe)) : "–", `habitants dans des bâtiments au bord d'un axe d'écoulement drainant 10 ha`],
     [A.disponible ? fmt(A.nouveau_bati_ha) + " ha" : "–", `devenus bâtis de ${A.disponible ? A.annees.join(" à ") : ""} selon Sentinel-2${A.cerema && A.cerema.consommation_ha_periode != null ? " ; " + fmt(A.cerema.consommation_ha_periode) + " ha d'espaces consommés selon le Cerema" : ""}`],
     [L ? fmt(L.carreaux_surs) : "–", `carreaux prioritaires quelle que soit la pondération des leviers (sur ${L ? fmt(L.carreaux) : "–"})`]
@@ -204,7 +205,7 @@ function remplir() {
   if (F.disponible) {
     chiffres("c_feu", [[fmt(F.batiments), "constructions dans le zonage"], [fmt(F.bande_ha) + " ha", "de bande de 50 m mesurée"], [pct(F.part_non_conforme), "de la bande avec de la végétation à supprimer"], [fmt(F.surplomb_batiments), "toits surplombés par des branches"]]);
     tableau("t_feu", ["Motif (article de l'arrêté)", "Surface"], [["Broussailles et branches basses sous les arbres (3.1 b1, c1)", fmt(F.motifs_ha.sous_couvert, 1) + " ha"], ["Broussailles à moins de 3 m d'un bâtiment ou d'un houppier (3.1 b2)", fmt(F.motifs_ha.hors_couvert, 1) + " ha"], ["Houppiers à moins de 3 m d'un bâtiment (3.1 c1)", fmt(F.motifs_ha.houppier_proche, 1) + " ha"], ["Houppiers non séparés de 3 m (3.1 c1)", fmt(F.motifs_ha.continu, 1) + " ha"]]);
-    tableau("t_feu_classes", ["Classe (part de la bande à reprendre)", "Constructions", "Habitants"], [["conforme probable (moins de 5 %)", "conforme probable"], ["à vérifier (5 à 25 %)", "à vérifier"], ["prioritaire (25 % et plus)", "prioritaire"]].map(([l, k]) => [l, fmt(F.par_classe[k].batiments), fmt(arr100(F.par_classe[k].habitants))]));
+    tableau("t_feu_classes", ["Part de la bande à reprendre", "Constructions", "Habitants"], [["moins de 5 % : conforme probable", "conforme probable"], ["5 à 25 % : à vérifier", "à vérifier"], ["25 % et plus : beaucoup à reprendre", "prioritaire"]].map(([l, k]) => [l, fmt(F.par_classe[k].batiments), fmt(arr100(F.par_classe[k].habitants))]));
     document.getElementById("n_feu").textContent = `Nuage de points LiDAR HD classé (${fmt(F.dalles)} dalle${F.dalles > 1 ? "s" : ""} d'un kilomètre, vols de ${(F.dates_vol || []).slice(0, 1).join("")} à ${(F.dates_vol || []).slice(-1).join("")}), confronté aux règles de l'arrêté dans les 50 m autour des constructions du zonage informatif de l'IGN ; pentes de plus de 40° exclues ; grands arbres de plus de 15 m sans végétation dessous exemptés. Contrôle : ${pct(F.controle_canopee.part_mnh_retrouvee_dans_le_nuage)} des houppiers du modèle de hauteur sont retrouvés dans le nuage de points. Un outil de ciblage des contrôles, pas une preuve : la végétation a pu être coupée depuis le vol, et le constat reste fait sur place. Les résultats sont publiés par carreau de 200 m, jamais maison par maison.`;
   }
   if (P.disponible) {
@@ -219,10 +220,11 @@ function remplir() {
     document.getElementById("n_toits").textContent = "Pente et orientation lues au mètre sur le modèle de surface ; soleil direct pondéré par l'angle d'incidence sur le pan, ciel diffus au prorata de la part de ciel vue. Les pans de moins de 8° sont plats. Le contrôle compare les pans entièrement dégagés au calcul de PVGIS pour un plan de 30° de même orientation.";
   }
   if (O.disponible) {
-    chiffres("c_ombre", [[pct(O.ombre_15h), "des rues, places et cours à l'ombre à 15 h"], [fmt(O.heures_ombre, 1) + " h", "d'ombre par jour en moyenne, dont " + fmt(O.heures_ombre - O.heures_ombre_sans_arbres, 1) + " h grâce aux arbres"]]);
+    const RM = O.rues_minerales || {};
+    chiffres("c_ombre", [[pct(RM.ombre_15h), "des rues, places et cours à découvert à l'ombre à 15 h (" + pct(RM.part_ombre_des_arbres) + " grâce aux arbres)"], [fmt(RM.heures_ombre, 1) + " h", "d'ombre par jour de 10 h à 19 h, dont " + fmt(RM.heures_ombre - RM.heures_ombre_sans_arbres, 1) + " h grâce aux arbres"]]);
     const Dc = D.deciles.filter(d => d.ombre_15h != null), W = 560, H = 220, g = 40, b = 30, x = k => g + (k - 0.5) * (W - g - 10) / 10, m = Math.max(...Dc.map(d => d.ombre_15h)) * 1.15, y = v => H - b - v / m * (H - b - 14);
     document.getElementById("g_ombre").innerHTML = Dc.map(d => `<rect x="${x(d.decile) - 18}" y="${y(d.ombre_15h)}" width="36" height="${H - b - y(d.ombre_15h)}" fill="#93c5fd"/><rect x="${x(d.decile) - 18}" y="${y(d.ombre_arbres_15h)}" width="36" height="${H - b - y(d.ombre_arbres_15h)}" fill="#2f7d4a"/><text x="${x(d.decile)}" y="${H - b + 14}" text-anchor="middle">${d.decile}</text><text x="${x(d.decile)}" y="${y(d.ombre_15h) - 4}" text-anchor="middle">${pct(d.ombre_15h)}</text>`).join("") + `<text x="${(W + g) / 2}" y="${H - 2}" text-anchor="middle">dixièmes de niveau de vie des habitants (1 : le plus modeste) · vert : ombre des arbres</text>`;
-    document.getElementById("n_ombre").textContent = `Le 21 juillet de 10 h à 19 h, à 1,5 m du sol, sur ${fmt(O.rues_km2, 1)} km² de rues, places et cours des carreaux habités ; ${fmt(arr100(O.habitants_moins_de_5pct))} habitants vivent dans un carreau où moins de 5 % des rues sont à l'ombre à 15 h ; ombre des bâtiments et des arbres lue sur le modèle de surface, puis recalculée sans les arbres. ${pct(O.part_ombre_des_arbres)} de l'ombre de 15 h vient des arbres.`;
+    document.getElementById("n_ombre").textContent = `Le 21 juillet de 10 h à 19 h, à 1,5 m du sol, sur ${fmt(RM.km2, 1)} km² de rues, places et cours à découvert des carreaux habités ; ${fmt(arr100(RM.habitants_moins_de_10pct))} habitants vivent dans un carreau où moins de 10 % des rues sont à l'ombre à 15 h ; en comptant aussi le sol sous les arbres (${pct(O.part_sous_arbres)} du sol extérieur), ${pct(O.ombre_15h)} est à l'ombre ; ombre des bâtiments et des arbres lue sur le modèle de surface, puis recalculée sans les arbres.`;
   }
   if (R.disponible) {
     chiffres("c_eau", [[fmt(R.axes_km) + " km", "d'axes drainant au moins 20 ha"], [fmt(R.batiments_en_cuvette), "bâtiments dans une cuvette (" + fmt(arr100(R.habitants_en_cuvette)) + " habitants)"]]);
@@ -238,7 +240,7 @@ function remplir() {
   }
   if (L) {
     chiffres("c_plan", [[fmt(L.carreaux_surs), "carreaux sûrs (dans les 10 % prioritaires pour 80 % des pondérations)"], [fmt(L.carreaux_top10), "carreaux dans les 10 % prioritaires (pondération égale)"], [pct(L.part_top10_robuste), "d'entre eux restent prioritaires pour la moitié des pondérations"], [fmt(arr100(L.habitants_top10 || 0)), "habitants dans ces carreaux"]]);
-    tableau("t_arr", ["", "Ombre à 15 h", "Constr. prioritaires (feu)", "Habitants exposés (eau)", "Parkings APER", "Carreaux prioritaires"], D.arrondissements.map(a => [a.n === 1 ? "1er" : a.n + "e", pct(a.ombre_15h), fmt(a.old_prioritaires), fmt(arr100(a.ruis_hab || 0)), fmt(a.aper_ha, 1) + " ha", fmt(a.top10)]));
+    tableau("t_arr", ["", "Rues à l'ombre à 15 h", "Constr. beaucoup à reprendre (feu)", "Habitants exposés (eau)", "Parkings APER", "Carreaux prioritaires"], D.arrondissements.map(a => [a.n === 1 ? "1er" : a.n + "e", pct(a.ombre_15h), fmt(a.old_prioritaires), fmt(arr100(a.ruis_hab || 0)), fmt(a.aper_ha, 1) + " ha", fmt(a.top10)]));
     document.getElementById("n_plan").textContent = "Chaque levier croise un besoin et ceux qui le subissent : chaleur, rues sans ombre et enfants ou personnes âgées pour l'ombre ; surface obligée par la loi APER et chaleur pour les parkings ; habitants sur un axe d'écoulement ou dans une cuvette et sols imperméables pour l'eau ; végétation à supprimer et habitants concernés pour le feu. La priorité est la moyenne des rangs ; 2 000 pondérations tirées au hasard (loi de Dirichlet) disent si elle dépend du choix des poids. Ce classement aide à cibler des diagnostics de terrain, il ne remplace pas la concertation.";
   }
 }
