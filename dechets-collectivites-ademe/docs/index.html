@@ -161,10 +161,10 @@ fetch("donnees.json").then(r => r.json()).then(D => {
   }
   table("typologies", [{k:"typologie",t:"Typologie"},{k:"collectivites",t:"Coll.",n:1},{k:"kg_dma_mediane",t:"DMA kg/hab",n:1,f:v=>fmt(v)},
     {k:"kg_omr_mediane",t:"OMR kg/hab",n:1,f:v=>fmt(v)},{k:"part_tri_mediane",t:"Part triée",n:1,f:v=>pc(v)}], D.typologies, "kg_dma_mediane");
-  table("departements", [{k:"dep",t:"Code"},{k:"departement",t:"Département"},{k:"kg_dma",t:"DMA kg/hab",n:1,f:v=>fmt(v)},{k:"kg_omr",t:"OMR kg/hab",n:1,f:v=>fmt(v)},
+  table("departements", [{k:"dep",t:"Code"},{k:"departement",t:"Département"},{k:"kg_dma",t:"DMA kg/hab",n:1,f:v=>fmt(v)},{k:"kg_omr",t:"OMR kg/hab",n:1,f:v=>fmt(v)},{k:"population",t:"Population couverte",n:1,f:v=>fmt(v)},
     {k:"valorisation_matiere_organique",t:"Valorisation matière et organique",n:1,f:v=>pc(v)},{k:"incineration",t:"Incinération",n:1,f:v=>pc(v)},{k:"stockage",t:"Stockage",n:1,f:v=>pc(v)}],
     D.departements.filter(d=>d.departement), "kg_dma");
-  el("noteDep").textContent = `kg par habitant en ${D.annee_comparaison} (somme des collectivités rattachées au département par l'ADEME) ; destination des déchets en ${D.annee_destination}, dernière année publiée pour ce jeu.`;
+  el("noteDep").textContent = `kg par habitant en ${D.annee_comparaison} (somme des collectivités rattachées au département par l'ADEME et dont les flux sont complets : comparer la population couverte à celle du département avant de conclure) ; destination des déchets en ${D.annee_destination}, dernière année publiée pour ce jeu.`;
 
   // explorateur
   const C=D.collectivites; let choisi=C.findIndex(c=>/aix-marseille/i.test(c.nom)); if(choisi<0) choisi=0;

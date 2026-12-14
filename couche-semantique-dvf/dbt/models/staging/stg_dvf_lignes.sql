@@ -10,5 +10,6 @@ select
     type_local,
     try_cast(surface_reelle_bati as double)                      as surface_reelle_bati,
     try_cast(nombre_pieces_principales as integer)               as nombre_pieces_principales
-from read_csv('{{ var("fichiers_dvf") }}', all_varchar = true, union_by_name = true, header = true)
+from read_csv('{{ var("fichiers_dvf") }}', all_varchar = true, union_by_name = true, header = true,
+              delim = ',', quote = '"', escape = '"')
 where id_mutation is not null
