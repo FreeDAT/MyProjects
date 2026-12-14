@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateforme de pricing VTC : lakehouse Delta, AWS, Kubernetes, RGPD</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#2457c5; --or:#d97706; --ok:#047857; --ko:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:25px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .bloc { margin-bottom:16px; } .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; } .zone .bloc { margin-bottom:0; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } .note { color:var(--doux); font-size:13px; } a { color:var(--acc); }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  .etapes { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .etape { border:1px solid var(--ligne); border-radius:8px; padding:10px; background:#fafbfc; font-size:13px; } .etape b { display:block; font-size:14px; margin-bottom:2px; }
+  .ok { color:var(--ok); font-weight:650; } .ko { color:var(--ko); font-weight:650; } code { font-size:12.5px; background:#eef2f6; padding:1px 5px; border-radius:4px; }
+  .leg { font-size:12px; color:var(--doux); margin-top:4px; } .leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 10px; vertical-align:-1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Plateforme de pricing VTC : du fichier brut à l'API, gouvernée et chiffrée</h1>
+  <p class="sous">Les courses Uber et Lyft de New York (fichiers officiels de la Taxi &amp; Limousine Commission) traversées par une plateforme de production : lakehouse <b>Delta Lake en PySpark</b>, pseudonymisation avec une clé <b>KMS</b>, publication chiffrée sur <b>S3</b> créé par <b>Terraform</b>, <b>API sur Kubernetes</b>, orchestration <b>Airflow</b>. Tout est rejoué automatiquement sur GitHub Actions avec les données réelles des trois derniers mois publiés.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="bloc">
+    <h2>La dernière exécution de la plateforme</h2>
+    <div class="etapes" id="etapes"></div>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Prix médian au mile et attente, heure par heure</h2>
+      <svg id="heures" viewBox="0 0 540 280" width="100%"></svg>
+      <div class="leg"><i style="background:#2457c5"></i>prix au mile, semaine<i style="background:#93c5fd"></i>prix au mile, week-end<i style="background:#d97706"></i>attente médiane, semaine (échelle de droite)</div>
+    </section>
+    <section class="bloc">
+      <h2>Ce que paie le passager, en moyenne par course</h2>
+      <table id="decomposition"></table>
+      <p class="note">Tarif de base fixé par l'opérateur, puis frais réglementaires : fonds des chauffeurs (BCF), taxe de vente, surtaxe de congestion, frais d'aéroport, péage urbain de Manhattan (depuis janvier 2025).</p>
+    </section>
+  </div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Opérateurs</h2>
+      <table id="operateurs"></table>
+    </section>
+    <section class="bloc">
+      <h2>Pics de tension : quand le prix au mile s'écarte le plus de sa norme</h2>
+      <table id="tension"></table>
+      <p class="note" id="noteTension"></p>
+    </section>
+  </div>
+
+  <div class="zone">
+    <section class="bloc"><h2>Départs les plus chers au mile (semaine)</h2><table id="cheres"></table></section>
+    <section class="bloc"><h2>Départs les moins chers au mile (semaine)</h2><table id="abordables"></table></section>
+  </div>
+
+  <section class="bloc">
+    <h2>Méthode et limites</h2>
+    <p class="note">Couches Delta : bronze réécrit par mois (<code>replaceWhere</code>), silver alimenté par <code>MERGE</code> sur un identifiant pseudonymisé par HMAC-SHA256 (clé déchiffrée par KMS), contraintes <code>CHECK</code>, gold réécrit après contrôles bloquants. Les marts ne publient aucune cellule de moins de 10 courses. Prix au mile = tarif de base divisé par la distance, hors frais et pourboires, courses partagées exclues. Les indices de tension rapportent le prix et la demande d'une heure à leur niveau habituel dans la même zone : leur relation est une association, pas l'effet causal d'une hausse de prix. Infrastructure AWS appliquée sur LocalStack, Unity Catalog et DataSync validés sans être exécutés : voir le <a href="https://github.com/FreeDAT/MyProjects/tree/main/plateforme-pricing-vtc">dépôt du projet</a>.</p>
+  </section>
+</main>
+<script>
+const fmt = (x, d=0) => x == null ? "–" : Number(x).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d});
+const pc = (x, d=0) => x == null ? "–" : (x*100).toLocaleString("fr-FR", {maximumFractionDigits:d, minimumFractionDigits:d}) + " %";
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? "–").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const MOIS = m => new Date(m + "-01").toLocaleDateString("fr-FR", {month: "long", year: "numeric"});
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  const ops = D.operateurs, tot = ops.reduce((a, o) => a + o.ca, 0), chauf = ops.reduce((a, o) => a + o.chauffeurs, 0);
+  const sem = D.courbe_heure.filter(c => c.type_jour === "semaine"), moy = sem.reduce((a, c) => a + c.prix_mile_median * c.courses, 0) / sem.reduce((a, c) => a + c.courses, 0);
+  el("kpis").innerHTML = [
+    [fmt(D.courses / 1e6, 1) + " M", `courses traitées (${D.mois.map(MOIS).join(", ")})`],
+    [fmt(moy, 2) + " $", "prix médian au mile en semaine, tarif de base"],
+    [pc(chauf / tot), "du tarif de base reversé aux chauffeurs"],
+    [fmt(D.cellules_publiees), `cellules de prix publiées, ${D.zones_couvertes} zones, toutes d'au moins 10 courses`],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  const P = D.plateforme || {}, L = P.lakehouse || {}, S3 = P.s3 || {}, K = P.kubernetes || {}, T = P.terraform || {};
+  const q = (L.qualite || {}).controles || {}, nbOk = Object.values(q).filter(Boolean).length;
+  const fichiers = Object.keys((S3.verification || {})).filter(k => !k.startsWith("_"));
+  const etapes = [
+    ["Bronze Delta", `${fmt(Object.values(L.bronze || {}).reduce((a, b) => a + b, 0))} lignes brutes, une partition par mois`],
+    ["MERGE silver", `${fmt((L.silver || []).reduce((a, s) => a + s.inserees, 0))} courses insérées ; rejeu du dernier mois : <span class="ok">${fmt((L.rejeu || {}).inserees)} insertion</span>`],
+    ["Contrôles bloquants", `<span class="${nbOk === Object.keys(q).length ? "ok" : "ko"}">${nbOk} / ${Object.keys(q).length} valides</span> : unicité, prix, k-anonymat, plages, couverture`],
+    ["Historique Delta", `${((L.exploitation || {}).versions || []).length} versions de la table silver, OPTIMIZE ZORDER, VACUUM`],
+    ["Terraform → LocalStack", `${Object.keys(T.buckets || {}).length} buckets, 2 clés KMS à rotation, rôles ${(T.roles_iam || []).join(" et ")}`],
+    ["Publication S3", `${fichiers.length} fichiers chiffrés KMS, empreintes ${(S3.verification || {})._tout_valide ? '<span class="ok">conformes</span>' : '<span class="ko">à vérifier</span>'}`],
+    ["Kubernetes (kind)", `${fmt(K.repliques_pretes)} pods prêts ; devis servi à travers le Service`],
+  ];
+  el("etapes").innerHTML = etapes.map(([t, d]) => `<div class="etape"><b>${t}</b>${d}</div>`).join("");
+
+  { const W = 540, H = 280, m = {l: 44, r: 44, t: 12, b: 28}, x = h => m.l + h / 23 * (W - m.l - m.r);
+    const prix = D.courbe_heure.map(c => c.prix_mile_median), lo = Math.floor(Math.min(...prix)), hi = Math.ceil(Math.max(...prix));
+    const y = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b), att = sem.map(c => c.attente_mediane_s / 60), ha = Math.ceil(Math.max(...att) + 1), ya = v => H - m.b - v / ha * (H - m.t - m.b);
+    let s = ""; for (let v = lo; v <= hi; v += .5) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v, 1)} $</text>`;
+    for (let v = 0; v <= ha; v += 2) s += `<text x="${W-m.r+6}" y="${ya(v)+4}" style="fill:#d97706">${v} min</text>`;
+    for (let h = 0; h < 24; h += 3) s += `<text x="${x(h)}" y="${H-8}" text-anchor="middle">${h} h</text>`;
+    [["semaine", "#2457c5"], ["week-end", "#93c5fd"]].forEach(([t, c]) => { const C = D.courbe_heure.filter(k => k.type_jour === t);
+      s += `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${C.map(k => x(k.heure) + "," + y(k.prix_mile_median)).join(" ")}"/>`; });
+    s += `<polyline fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" points="${sem.map(k => x(k.heure) + "," + ya(k.attente_mediane_s / 60)).join(" ")}"/>`;
+    el("heures").innerHTML = s; }
+
+  { const d = D.decomposition, champs = [["tarif_base", "Tarif de base"], ["bcf", "Fonds des chauffeurs (BCF)"], ["sales_tax", "Taxe de vente"], ["congestion_surcharge", "Surtaxe de congestion"],
+      ["airport_fee", "Frais d'aéroport"], ["cbd_congestion_fee", "Péage urbain de Manhattan"], ["tolls", "Péages"], ["pourboire", "Pourboire"], ["remuneration_chauffeur", "dont rémunération du chauffeur"]];
+    el("decomposition").innerHTML = `<tr><th>Poste</th>${d.map(r => `<th class="n">${MOIS(r.mois)}</th>`).join("")}</tr>` +
+      champs.filter(([k]) => d.some(r => r[k] != null)).map(([k, t]) => `<tr><td>${t}</td>${d.map(r => `<td class="n">${fmt(r[k], 2)} $</td>`).join("")}</tr>`).join(""); }
+
+  el("operateurs").innerHTML = `<tr><th>Opérateur</th><th class="n">Courses</th><th class="n">Part de marché</th><th class="n">Part chauffeur</th><th class="n">Pourboires / tarif</th></tr>` +
+    ops.sort((a, b) => b.courses - a.courses).map(o => `<tr><td>${o.operateur}</td><td class="n">${fmt(o.courses / 1e6, 2)} M</td><td class="n">${pc(o.part_marche, 1)}</td><td class="n">${pc(o.part_chauffeur, 1)}</td><td class="n">${pc(o.pourboires / o.ca, 1)}</td></tr>`).join("");
+
+  el("tension").innerHTML = `<tr><th>Départ</th><th>Créneau</th><th class="n">Prix / norme</th><th class="n">Demande / norme</th></tr>` +
+    D.pics_tension.slice(0, 10).map(p => `<tr><td>${esc(p.nom)} <span class="note">${esc(p.arrondissement)}</span></td><td>${p.type_jour}, ${p.heure} h</td><td class="n">× ${fmt(p.indice_prix, 2)}</td><td class="n">× ${fmt(p.indice_demande, 2)}</td></tr>`).join("");
+  el("noteTension").textContent = `Créneaux d'au moins 100 courses. Sur l'ensemble des cellules, quand la demande d'une zone est 10 % au-dessus de sa norme, son prix au mile l'est en moyenne de ${fmt(D.elasticite_demande_prix * 10, 1)} % : une association mesurée, pas l'effet d'une politique de prix.`;
+  const tab = (id, L) => el(id).innerHTML = `<tr><th>Zone</th><th class="n">Prix au mile</th><th class="n">Courses</th></tr>` +
+    L.map(z => `<tr><td>${esc(z.nom)} <span class="note">${esc(z.arrondissement)}</span></td><td class="n">${fmt(z.prix_mile_median, 2)} $</td><td class="n">${fmt(z.courses)}</td></tr>`).join("");
+  tab("cheres", D.zones_cheres); tab("abordables", D.zones_abordables);
+});
+</script>
+</body>
+</html>

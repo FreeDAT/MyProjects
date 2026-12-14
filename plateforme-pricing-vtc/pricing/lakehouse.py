@@ -93,7 +93,7 @@ def fusionner_silver(spark: SparkSession, mois: str, cle: bytes, chemin: Path = 
     bronze = spark.read.format("delta").load(str(BRONZE)).filter(F.col("_mois") == mois)
     silver, bilan = T.vers_silver(bronze, cle)
     silver = silver.dropDuplicates(["trip_id"])
-    creer_silver(spark)
+    creer_silver(spark, chemin)
     cible = DeltaTable.forPath(spark, str(chemin))
     (cible.alias("c").merge(silver.alias("s"), "c.trip_id = s.trip_id AND c.mois = s.mois")
      .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())
