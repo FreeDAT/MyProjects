@@ -15,11 +15,13 @@ Chaque projet part d'une **question concrète**, tourne sur des **données réel
 | Vous recrutez pour… | Trois projets à ouvrir en premier |
 | --- | --- |
 | **Data Analyst** | [Retail : clients et ventes](retail-clients-ventes) · [Marché du médicament](sante-marche-medicament) · [Survie des entreprises](survie-entreprises) |
-| **Analytics Engineer** | [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Entrepôt INSEE et BI](territoires-insee-bi) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
-| **Data Scientist** | [Tarification automobile](assurance-tarification-auto) · [Détection de fraude](banque-detection-fraude) · [Test A/B et uplift](marketing-incrementalite) |
+| **Analytics Engineer** | [Couche sémantique et agent IA (dbt, DuckDB)](couche-semantique-dvf) · [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
+| **Data Scientist** | [Tarification automobile](assurance-tarification-auto) · [Moteur de décision de crédit](moteur-decision-credit) · [Test A/B et uplift](marketing-incrementalite) |
 | **Inférence causale, politiques publiques** | [Passoires énergétiques](passoires-interdiction-location) · [Péage urbain de New York](peage-urbain-new-york) · [Commande publique](commande-publique-seuils) |
 | **Géodata, SIG, LiDAR** | [Jumeau numérique de Marseille](jumeau-numerique-marseille) · [Crues de l'Huveaune](jumeau-crues-huveaune) · [Déserts médicaux](acces-medecins-2sfca) |
-| **Produit, MLOps** | [API de prix immobilier (MLOps)](api-prix-immobilier-mlops) · [Tri des messages clients (NLP)](service-client-nlp) · [Collecte du verre à Paris](collecte-verre-paris) |
+| **Product Manager** | [Étude de cas produit : points d'apport volontaire](etude-produit-pav) · [Collecte du verre à Paris](collecte-verre-paris) · [Déchets ménagers par collectivité](dechets-collectivites-ademe) |
+| **Backend data, MLOps** | [Moteur de décision de crédit (FastAPI, PostgreSQL)](moteur-decision-credit) · [API de prix immobilier (MLOps)](api-prix-immobilier-mlops) · [Tri des messages clients (NLP)](service-client-nlp) |
+| **Environnement, économie circulaire** | [Déchets ménagers par collectivité (ADEME)](dechets-collectivites-ademe) · [PFAS dans l'eau du robinet](pfas-eau-potable) · [Îlots de chaleur](ilots-de-chaleur-marseille) |
 
 Dans chaque dossier : un `README.md` (question, données, méthode, résultats, limites), le code, les tests pytest et, le plus souvent, un tableau de bord publié sur GitHub Pages.
 
@@ -50,6 +52,10 @@ Test d'incrémentalité de Criteo, **13,98 millions d'internautes**. Le contrôl
 ### [Santé : le marché du médicament de ville](sante-marche-medicament)
 Open Medic de l'Assurance maladie, substance par substance de 2018 à 2025. Les remboursements passent de **19,1 à 27,3 milliards d'euros** à volume constant. Les baisses de prix (−7,0 milliards) compensent presque la hausse des volumes, et la croissance vient des nouvelles substances (+7,6 milliards). Le sémaglutide passe de 13 à 348 millions d'euros.
 `Analyse de marché` `Prix-volume` `Open Medic` · [Tableau de bord](https://freedat.github.io/MyProjects/sante-marche-medicament/docs/)
+
+### [Crédit : moteur de décision explicable et rejouable](moteur-decision-credit)
+API FastAPI sur PostgreSQL (migrations Alembic, Docker) : grille de score explicable (**AUC 0,79** sur le jeu Statlog), politique de crédit versionnée en YAML, journal des décisions avec motifs et empreinte des versions. **300 décisions sur 300 rejouées à l'identique** ; une politique candidate est simulée sur le journal avant toute mise en production.
+`FastAPI` `PostgreSQL` `Alembic` `Docker` `Scorecard` `Explicabilité` · [Tableau de bord](https://freedat.github.io/MyProjects/moteur-decision-credit/docs/)
 
 ### [Service client : tri automatique des messages](service-client-nlp)
 13 083 messages réels de clients d'une banque en ligne, 77 motifs. TF-IDF et modèle de langage (plongements de phrases) combinés : **94,2 %** de motifs justes, **98,2 %** de messages envoyés à la bonne équipe, 88 % traités automatiquement avec 98 % de justesse.
@@ -115,6 +121,10 @@ Plus de 10 millions de changements de prix de toutes les stations de France (202
 
 ## Santé, environnement et territoires
 
+### [Déchets ménagers : où en est chaque collectivité ?](dechets-collectivites-ademe)
+Enquêtes SINOE de l'ADEME pour toutes les collectivités chargées de la collecte : **480 kg de déchets par habitant en 2023, -6,7 % depuis 2010**, loin de la cible légale de -15 % en 2030. Chaque collectivité est comparée à ses pairs de même typologie d'habitat ; 7 484 lignes aux flux incomplets sont repérées et écartées.
+`ADEME` `Économie circulaire` `Qualité des données` `Benchmark` · [Tableau de bord](https://freedat.github.io/MyProjects/dechets-collectivites-ademe/docs/)
+
 ### [Déserts médicaux : l'accès aux médecins généralistes](acces-medecins-2sfca)
 Accessibilité de 34 900 communes par la méthode E2SFCA, **validée contre l'indicateur officiel de la DREES** (corrélation de 0,27 pour le ratio naïf, 0,59 pour l'E2SFCA). Avec de vrais temps de trajet routiers (serveur OSRM en Docker), la concordance passe de **0,60 à 0,79** en PACA.
 `Analyse spatiale` `2SFCA` `OSRM` `Validation` · [Carte](https://freedat.github.io/MyProjects/acces-medecins-2sfca/docs/)
@@ -145,6 +155,10 @@ Temps de trajet sur les horaires réels du réseau RTM (*Connection Scan Algorit
 Huit semaines de collecte simulées sur les 1 277 colonnes à verre de Paris, avec les habitants desservis (INSEE), les vrais temps de trajet (OSRM sur OpenStreetMap) et un solveur de tournées (OR-Tools). Un passage par semaine partout laisse déborder 12 % du verre ; face à des fréquences adaptées à chaque point, les **capteurs de remplissage** économisent 14 % des vidages et 9 % des heures de camion, et divisent les débordements par 2,5.
 `Recherche opérationnelle` `OR-Tools` `OSRM` `Simulation` · [Tableau de bord](https://freedat.github.io/MyProjects/collecte-verre-paris/docs/)
 
+### [Étude de cas produit : piloter un parc de points d'apport volontaire](etude-produit-pav)
+Démarche produit complète, chiffrée avec les données de l'ADEME et la simulation de collecte : problème, marché, utilisateurs (hypothèses assumées, aucun entretien inventé), arbre de métriques, tests d'hypothèses, priorisation RICE, MVP avec critères d'acceptation, prototype interactif sur les 1 277 colonnes de Paris, plan de lancement.
+`Product management` `Discovery` `RICE` `PRD` `Prototype` · [Étude de cas](https://freedat.github.io/MyProjects/etude-produit-pav/docs/)
+
 ## Machine learning en production
 
 ### [Du modèle à la production : API de prix immobilier (MLOps)](api-prix-immobilier-mlops)
@@ -161,6 +175,10 @@ Random Forest sur 8 719 ventes (DVF 2024) : erreur réduite de **37 %** par rapp
 
 ## Data engineering et BI
 
+### [Couche sémantique et agent IA : interroger les ventes immobilières en français](couche-semantique-dvf)
+Toutes les ventes de logements de France (DVF, 15,8 millions de lignes) modélisées avec dbt dans DuckDB, une couche sémantique qui définit chaque métrique une seule fois, et un agent qui traduit une question en requête de métriques sans jamais écrire de SQL : il refuse ce que les données ne contiennent pas et montre le SQL exécuté. Évalué sur 48 questions annotées.
+`dbt` `DuckDB` `Couche sémantique` `Agent IA` `Évaluation` · [Tableau de bord](https://freedat.github.io/MyProjects/couche-semantique-dvf/docs/)
+
 ### [Pipeline de données : l'électricité française, de l'API à l'entrepôt](pipeline-energie)
 Extraction quotidienne des données RTE, chargement idempotent, transformations et tests dbt, orchestration Airflow, Docker, job Spark sur 3,5 millions de lignes.
 `dbt` `Airflow` `Spark` `Docker` `DuckDB` `CI`
@@ -171,7 +189,7 @@ Extraction quotidienne des données RTE, chargement idempotent, transformations 
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · SQLAlchemy · Alembic · MLflow · OR-Tools · dbt · Airflow · Spark · Docker · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com · [LinkedIn](https://www.linkedin.com/in/lindabenrais/)
 

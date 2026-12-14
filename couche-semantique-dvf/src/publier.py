@@ -48,6 +48,8 @@ def main() -> None:
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "outputs").mkdir(exist_ok=True)
     (ROOT / "docs" / "donnees.json").write_text(json.dumps(donnees, ensure_ascii=False, default=str, separators=(",", ":")))
+    controle = con.execute("select * from controle_grandes_villes limit 60").df()
+    (ROOT / "outputs" / "controle_grandes_villes.csv").write_text(controle.to_csv(index=False))
     (ROOT / "outputs" / "resume.json").write_text(json.dumps({"volumetrie": donnees["volumetrie"]} |
         {k: ev[k] for k in ("questions", "exactitude", "exactitude_dans_perimetre", "refus_corrects", "refus_a_tort", "derniere_annee")},
         ensure_ascii=False, indent=1, default=str))
