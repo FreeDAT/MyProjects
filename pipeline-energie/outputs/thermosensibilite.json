@@ -8,24 +8,24 @@
   "alpha_lissage": 0.35,
   "seuil_chauffage": 15.0,
   "seuil_climatisation": 20.0,
-  "socle_mw": 46116.18644203876,
-  "gradient_chauffage_mw_par_degre": 2552.966485242997,
-  "gradient_climatisation_mw_par_degre": 536.9020579403486,
+  "socle_mw": 46116.18644203873,
+  "gradient_chauffage_mw_par_degre": 2552.9664852429946,
+  "gradient_climatisation_mw_par_degre": 536.9020579403434,
   "r2": 0.9708837337921402,
-  "mape": 0.02544621516869547,
+  "mape": 0.025446215168695475,
   "reference": "2018-2019"
  },
- "un_degre_de_moins_gwh_par_jour": 61.271195645831924,
+ "un_degre_de_moins_gwh_par_jour": 61.271195645831874,
  "jour_le_plus_froid": {
   "jour": "2018-02-27",
-  "t": -3.5004212498553833,
+  "t": -3.500421249855383,
   "pointe_mw": 94202.0,
   "conso_gwh": 2088.294
  },
  "gradients_hiver": [
   {
    "hiver": "2018-2019",
-   "gradient_mw_par_degre": 2509.995966025138,
+   "gradient_mw_par_degre": 2509.995966025141,
    "jours": 151,
    "t_moyenne": 7.668978516129794
   },
@@ -43,7 +43,7 @@
   },
   {
    "hiver": "2021-2022",
-   "gradient_mw_par_degre": 2638.48582419729,
+   "gradient_mw_par_degre": 2638.485824197289,
    "jours": 151,
    "t_moyenne": 7.330185115711497
   },
@@ -55,7 +55,7 @@
   },
   {
    "hiver": "2023-2024",
-   "gradient_mw_par_degre": 2347.4555613907823,
+   "gradient_mw_par_degre": 2347.4555613907855,
    "jours": 152,
    "t_moyenne": 8.565702209059152
   },
@@ -67,7 +67,7 @@
   },
   {
    "hiver": "2025-2026",
-   "gradient_mw_par_degre": 2316.719343883133,
+   "gradient_mw_par_degre": 2316.7193438831355,
    "jours": 151,
    "t_moyenne": 8.281048067579352
   }
@@ -80,7 +80,7 @@
    "conso_twh": 475.464046,
    "conso_corrigee_twh": 468.5660834518422,
    "t_moyenne": 13.43118824500711,
-   "ecart_reference": 0.004635274254381594
+   "ecart_reference": 0.00463527425438226
   },
   {
    "annee": 2019,
@@ -89,7 +89,7 @@
    "conso_twh": 470.4296085,
    "conso_corrigee_twh": 464.2039527968551,
    "t_moyenne": 13.172424568627061,
-   "ecart_reference": -0.004641619364097016
+   "ecart_reference": -0.00464161936409635
   },
   {
    "annee": 2020,
@@ -98,7 +98,7 @@
    "conso_twh": 446.53566499999994,
    "conso_corrigee_twh": 451.12996202218034,
    "t_moyenne": 13.652823815854633,
-   "ecart_reference": -0.03644244745939773
+   "ecart_reference": -0.03644244745939684
   },
   {
    "annee": 2021,
@@ -107,7 +107,7 @@
    "conso_twh": 468.54099199999996,
    "conso_corrigee_twh": 452.17873286938993,
    "t_moyenne": 12.436257686094223,
-   "ecart_reference": -0.029430484811735602
+   "ecart_reference": -0.029430484811734936
   },
   {
    "annee": 2022,
@@ -116,16 +116,16 @@
    "conso_twh": 450.10617649999995,
    "conso_corrigee_twh": 449.2830822835071,
    "t_moyenne": 13.97532557484763,
-   "ecart_reference": -0.03635871846496863
+   "ecart_reference": -0.036358718464967854
   },
   {
    "annee": 2023,
    "jours": 365,
    "complete": true,
    "conso_twh": 435.527972,
-   "conso_corrigee_twh": 436.1124290580547,
+   "conso_corrigee_twh": 436.1124290580548,
    "t_moyenne": 13.896828608857252,
-   "ecart_reference": -0.06464013499723209
+   "ecart_reference": -0.06464013499723165
   },
   {
    "annee": 2024,
@@ -134,74 +134,74 @@
    "conso_twh": 440.03930099999997,
    "conso_corrigee_twh": 444.5571142712109,
    "t_moyenne": 13.412269831407416,
-   "ecart_reference": -0.050540759706807936
+   "ecart_reference": -0.05054075970680738
   },
   {
    "annee": 2025,
    "jours": 365,
    "complete": true,
    "conso_twh": 443.8311645,
-   "conso_corrigee_twh": 442.5393834177409,
+   "conso_corrigee_twh": 442.539383417741,
    "t_moyenne": 13.562820261541777,
-   "ecart_reference": -0.051024036521064575
+   "ecart_reference": -0.05102403652106391
   },
   {
    "annee": 2026,
    "jours": 243,
    "complete": false,
    "conso_twh": 295.4147945,
-   "conso_corrigee_twh": 297.98314538788526,
+   "conso_corrigee_twh": 297.9831453878853,
    "t_moyenne": 15.665050576616103,
-   "ecart_reference": -0.03877069206616646
+   "ecart_reference": -0.03877069206616546
   }
  ],
  "hivers": [
   {
    "hiver": "2018-2019",
    "conso_twh": 231.5066925,
-   "ecart_reference": 0.006235505807191011,
+   "ecart_reference": 0.006235505807191899,
    "t_moyenne": 7.668978516129794
   },
   {
    "hiver": "2019-2020",
    "conso_twh": 224.195055,
-   "ecart_reference": -0.008336347226543084,
+   "ecart_reference": -0.008336347226542307,
    "t_moyenne": 8.16624278153343
   },
   {
    "hiver": "2020-2021",
    "conso_twh": 225.918318,
-   "ecart_reference": -0.021693056023924573,
+   "ecart_reference": -0.02169305602392413,
    "t_moyenne": 7.554599481255202
   },
   {
    "hiver": "2021-2022",
    "conso_twh": 231.10163249999997,
-   "ecart_reference": -0.007507446782180738,
+   "ecart_reference": -0.007507446782179961,
    "t_moyenne": 7.330185115711497
   },
   {
    "hiver": "2022-2023",
    "conso_twh": 211.43142849999998,
-   "ecart_reference": -0.07198887806873355,
+   "ecart_reference": -0.07198887806873289,
    "t_moyenne": 7.865738219762254
   },
   {
    "hiver": "2023-2024",
    "conso_twh": 211.45228500000005,
-   "ecart_reference": -0.050595752422812446,
+   "ecart_reference": -0.05059575242281189,
    "t_moyenne": 8.565702209059152
   },
   {
    "hiver": "2024-2025",
    "conso_twh": 217.97574799999995,
-   "ecart_reference": -0.05708412113222272,
+   "ecart_reference": -0.057084121132222054,
    "t_moyenne": 7.473281366722527
   },
   {
    "hiver": "2025-2026",
    "conso_twh": 214.73868349999998,
-   "ecart_reference": -0.03959850654623176,
+   "ecart_reference": -0.03959850654623143,
    "t_moyenne": 8.281048067579352
   }
  ]
