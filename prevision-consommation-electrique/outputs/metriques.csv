@@ -1,0 +1,4 @@
+,MAPE,MAE_MW,ecart_annuel_TWh,cout_ecart_annuel_M€
+"Naïve (même heure, 7 jours avant)",0.0655,3531.3431,29.2219,2922.1864
+RTE (prévision de la veille),0.0234,1180.2755,9.7668,976.678
+Modèle Gradient Boosting,0.0247,1290.664,10.6802,1068.0244

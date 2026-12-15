@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévoir la consommation d'électricité en France</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --model:#B4533A; --rte:#9CA3AF; --bg:#F8F9FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1200px; margin:auto; padding-left:24px; padding-right:24px; }
+  header { padding-top:20px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { padding-top:16px; padding-bottom:20px; display:grid; gap:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns:repeat(2,1fr);} }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .kpi b { display:block; font-size:26px; color:var(--accent); } .kpi span { font-size:13px; color:var(--muted); }
+  .kpi small { display:block; font-size:12px; color:var(--muted); margin-top:4px; }
+  .ctrl { display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  input[type=date] { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  .seg button { padding:6px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-size:13px; }
+  .seg button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .leg { display:flex; gap:16px; font-size:12px; color:var(--muted); }
+  .leg i { display:inline-block; width:18px; height:3px; margin-right:6px; vertical-align:3px; }
+  svg text { font-size:11px; fill:var(--muted); }
+  #stat { font-size:13px; margin-top:8px; }
+  footer { font-size:12px; color:var(--muted); padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prévoir la consommation d'électricité en France, heure par heure</h1>
+  <p>Modèle de machine learning évalué en conditions réelles (réentraîné chaque année, testé sur l'année suivante), comparé à la prévision officielle de RTE de la veille.</p>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel">
+    <div class="ctrl">
+      <label>Début de la période <input type="date" id="date"></label>
+      <span class="seg" id="duree"><button data-j="7" class="on">7 jours</button> <button data-j="28">4 semaines</button></span>
+      <span class="leg"><span><i style="background:#1B1F24"></i>réel</span><span><i style="background:var(--rte)"></i>RTE, veille</span><span><i style="background:var(--model)"></i>modèle</span></span>
+    </div>
+    <svg id="courbe" width="100%" height="330"></svg>
+    <div id="stat"></div>
+  </div>
+  <div class="panel"><h2>Erreur moyenne par année (MAPE)</h2><svg id="annees" width="100%" height="200"></svg></div>
+</main>
+<footer>Données : éCO2mix national (RTE) et températures quotidiennes départementales, plateforme ODRÉ. Le modèle utilise la température observée du jour, alors que RTE prévoit avec une prévision météo : la comparaison avantage légèrement le modèle.</footer>
+<script>
+const D = /*__DONNEES__*/null;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("fr-FR");
+const H = 3600e3, t0 = D.debut_ms, t1 = t0 + (D.n - 1) * H;
+const ans = Object.keys(D.mape).map(Number), dern = ans[ans.length - 1];
+const pm = (a) => (a * 100).toFixed(1).replace(".", ",") + " %";
+const m = D.mape[dern];
+$("kpis").innerHTML = `
+  <div class="panel kpi"><b>${pm(m["Modèle Gradient Boosting"])}</b><span>erreur moyenne du modèle en ${dern}</span><small>RTE : ${pm(m["RTE (prévision de la veille)"])} · naïve : ${pm(m["Naïve (même heure, 7 jours avant)"])}</small></div>
+  <div class="panel kpi"><b>${fmt(D.thermo.MW_par_degre)} MW</b><span>de plus par degré perdu en hiver</span><small>soit environ deux réacteurs nucléaires par degré</small></div>
+  <div class="panel kpi"><b>${(D.pointes[dern - 1] / 1000).toFixed(1).replace(".", ",")} GW</b><span>pointe de consommation ${dern - 1}</span><small>record de la période : ${(Math.max(...Object.values(D.pointes)) / 1000).toFixed(1).replace(".", ",")} GW</small></div>
+  <div class="panel kpi"><b>${D.n.toLocaleString("fr-FR")}</b><span>heures prévues en backtest</span><small>${ans[0]} à ${dern}</small></div>`;
+const iso = ms => new Date(ms).toISOString().slice(0, 10);
+$("date").min = iso(t0); $("date").max = iso(t1 - 7 * 24 * H);
+let jours = 7; $("date").value = iso(Date.UTC(dern, 0, 8));
+$("date").onchange = dessiner;
+document.querySelectorAll("#duree button").forEach(b => b.onclick = () => { jours = +b.dataset.j; document.querySelectorAll("#duree button").forEach(x => x.classList.toggle("on", x === b)); dessiner(); });
+const NS = "http://www.w3.org/2000/svg";
+function el(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
+function dessiner() {
+  const s = $("courbe"); s.innerHTML = ""; const W = s.clientWidth || 900, Ht = 330, L = 50, R = 12, B = 28, T = 10;
+  const i0 = Math.max(0, Math.round((Date.parse($("date").value) - t0) / H)), i1 = Math.min(D.n, i0 + jours * 24);
+  const sl = a => a.slice(i0, i1).map(v => v == null ? null : v * 10);
+  const reel = sl(D.reel), rte = sl(D.rte), mod = sl(D.modele), vals = [...reel, ...rte, ...mod].filter(v => v != null);
+  if (!vals.length) return;
+  const lo = Math.min(...vals) * 0.97, hi = Math.max(...vals) * 1.02, n = i1 - i0;
+  const sx = i => L + i * (W - L - R) / (n - 1), sy = v => Ht - B - (Ht - B - T) * (v - lo) / (hi - lo);
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; el("line", { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: "#EEF0F3" }, s); el("text", { x: L - 6, y: sy(v) + 4, "text-anchor": "end" }, s).textContent = (v / 1000).toFixed(0) + " GW"; }
+  for (let i = 0; i < n; i += 24 * (jours > 7 ? 7 : 1)) el("text", { x: sx(i), y: Ht - 8, "text-anchor": "middle" }, s).textContent = new Date(t0 + (i0 + i) * H).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
+  const ligne = (a, c, w, dash) => { let d = "", up = true; a.forEach((v, i) => { if (v == null) { up = true; return; } d += (up ? "M" : "L") + sx(i).toFixed(1) + "," + sy(v).toFixed(1); up = false; }); el("path", { d, fill: "none", stroke: c, "stroke-width": w, "stroke-dasharray": dash || "" }, s); };
+  ligne(rte, "#9CA3AF", 1.6); ligne(mod, "#B4533A", 1.6, "5 3"); ligne(reel, "#1B1F24", 2.2);
+  const mape = a => { let e = 0, c = 0; a.forEach((v, i) => { if (v != null && reel[i] != null) { e += Math.abs(v - reel[i]) / reel[i]; c++; } }); return c ? e / c : NaN; };
+  const em = mape(mod), er = mape(rte);
+  $("stat").innerHTML = `Sur cette période : erreur moyenne du modèle <b>${pm(em)}</b>, de RTE <b>${pm(er)}</b> · pointe réelle ${fmt(Math.max(...reel.filter(v => v)))} MW`;
+}
+function annees() {
+  const s = $("annees"); s.innerHTML = ""; const W = s.clientWidth || 900, Ht = 200, L = 40, B = 24, T = 14;
+  const series = [["RTE (prévision de la veille)", "#9CA3AF"], ["Modèle Gradient Boosting", "#B4533A"]];
+  const max = Math.max(...ans.flatMap(a => series.map(x => D.mape[a][x[0]]))), g = (W - L) / ans.length, bw = g / 3;
+  ans.forEach((a, i) => { series.forEach(([k, c], j) => { const v = D.mape[a][k], h = (Ht - B - T) * v / max;
+    el("rect", { x: L + i * g + g / 6 + j * bw, y: Ht - B - h, width: bw - 4, height: h, fill: c, rx: 2 }, s);
+    el("text", { x: L + i * g + g / 6 + j * bw + (bw - 4) / 2, y: Ht - B - h - 4, "text-anchor": "middle" }, s).textContent = pm(v); });
+    el("text", { x: L + i * g + g / 2, y: Ht - 6, "text-anchor": "middle" }, s).textContent = a; });
+}
+window.onresize = () => { dessiner(); annees(); };
+dessiner(); annees();
+</script>
+</body>
+</html>

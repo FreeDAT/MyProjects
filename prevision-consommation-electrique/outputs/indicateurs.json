@@ -1,0 +1,87 @@
+{
+  "periode": [
+    "2018-01-01",
+    "2026-08-31"
+  ],
+  "heures": 75951,
+  "metriques": {
+    "Naïve (même heure, 7 jours avant)": {
+      "MAPE": 0.0655,
+      "MAE_MW": 3531.3431,
+      "ecart_annuel_TWh": 29.2219,
+      "cout_ecart_annuel_M€": 2922.1864
+    },
+    "RTE (prévision de la veille)": {
+      "MAPE": 0.0234,
+      "MAE_MW": 1180.2755,
+      "ecart_annuel_TWh": 9.7668,
+      "cout_ecart_annuel_M€": 976.678
+    },
+    "Modèle Gradient Boosting": {
+      "MAPE": 0.0247,
+      "MAE_MW": 1290.664,
+      "ecart_annuel_TWh": 10.6802,
+      "cout_ecart_annuel_M€": 1068.0244
+    }
+  },
+  "mape_par_annee": {
+    "2021": {
+      "Naïve (même heure, 7 jours avant)": 0.0709,
+      "RTE (prévision de la veille)": 0.0157,
+      "Modèle Gradient Boosting": 0.0253
+    },
+    "2022": {
+      "Naïve (même heure, 7 jours avant)": 0.0649,
+      "RTE (prévision de la veille)": 0.0185,
+      "Modèle Gradient Boosting": 0.0266
+    },
+    "2023": {
+      "Naïve (même heure, 7 jours avant)": 0.065,
+      "RTE (prévision de la veille)": 0.0266,
+      "Modèle Gradient Boosting": 0.0275
+    },
+    "2024": {
+      "Naïve (même heure, 7 jours avant)": 0.0605,
+      "RTE (prévision de la veille)": 0.027,
+      "Modèle Gradient Boosting": 0.0236
+    },
+    "2025": {
+      "Naïve (même heure, 7 jours avant)": 0.0643,
+      "RTE (prévision de la veille)": 0.0263,
+      "Modèle Gradient Boosting": 0.0217
+    },
+    "2026": {
+      "Naïve (même heure, 7 jours avant)": 0.0683,
+      "RTE (prévision de la veille)": 0.028,
+      "Modèle Gradient Boosting": 0.0229
+    }
+  },
+  "thermosensibilite_hiver": {
+    "MW_par_degre": 2288,
+    "jours": 1347,
+    "r2": 0.802
+  },
+  "hypothese_prix_ecart_eur_mwh": 100,
+  "pointe_annuelle_MW": {
+    "2018": 96130.0,
+    "2019": 88106.0,
+    "2020": 83358.0,
+    "2021": 87864.0,
+    "2022": 86744.0,
+    "2023": 83250.0,
+    "2024": 85342.0,
+    "2025": 87698.0,
+    "2026": 90234.0
+  },
+  "facteur_charge": {
+    "2018": 0.565,
+    "2019": 0.61,
+    "2020": 0.61,
+    "2021": 0.609,
+    "2022": 0.592,
+    "2023": 0.597,
+    "2024": 0.587,
+    "2025": 0.578,
+    "2026": 0.562
+  }
+}

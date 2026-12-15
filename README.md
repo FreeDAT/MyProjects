@@ -166,6 +166,10 @@ Démarche produit complète, chiffrée avec les données de l'ADEME et la simula
 API FastAPI conteneurisée, suivi MLflow, contrôle qualité des données. **Rejeu de 36 mois de production** : réentraîner chaque mois ne sert à rien sur un marché stable, et la politique « sur alerte » fait aussi bien face à un choc avec trois fois moins d'entraînements. Le test de charge a révélé un goulot (threads de calcul), corrigé : **débit ×2,1**.
 `MLOps` `FastAPI` `MLflow` `Docker` `Data drift` `Test de charge` · [Suivi du modèle](https://freedat.github.io/MyProjects/api-prix-immobilier-mlops/docs/)
 
+### [Prévoir la consommation d'électricité en France, heure par heure](prevision-consommation-electrique)
+Prévision de la veille pour le lendemain, évaluée comme en production (réentraînement annuel, test sur l'année suivante, 2021-2026) : **2,5 % d'erreur moyenne** contre 6,6 % pour la méthode naïve et 2,3 % pour la prévision officielle de RTE, avec un net avantage depuis 2024 (le modèle utilise la température observée, RTE une prévision météo). Erreurs traduites en MWh et en euros.
+`Séries temporelles` `Gradient boosting` `Backtest` `Énergie` · [Tableau de bord](https://freedat.github.io/MyProjects/prevision-consommation-electrique/docs/)
+
 ### [Prédire le prix au m² des appartements à Marseille](prix-immobilier-marseille-ml)
 Random Forest sur 8 719 ventes (DVF 2024) : erreur réduite de **37 %** par rapport au prix médian, analyse des erreurs.
 `scikit-learn` `Validation croisée` `Explicabilité` · [Estimateur](https://freedat.github.io/MyProjects/prix-immobilier-marseille-ml/docs/)
