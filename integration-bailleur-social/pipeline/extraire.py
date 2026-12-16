@@ -81,6 +81,7 @@ def normaliser(source: Path, millesime: str) -> tuple[Path, int, dict]:
         entete = next(lecteur)
         schema = controler_schema(entete)
         if schema["manquantes_obligatoires"]:
+            print("En-tête reçu :", entete, flush=True)
             raise ValueError(f"Colonnes obligatoires absentes de l'extraction {millesime} : {schema['manquantes_obligatoires']}")
         index = {nom: i for i, nom in enumerate(entete)}
         n = 0
