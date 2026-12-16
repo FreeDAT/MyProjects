@@ -1,33 +1,42 @@
-"""Exploration du catalogue DiDo (SDES) pour le RPLS : fichiers, millésimes, colonnes."""
+"""Exploration de l'API DiDo (SDES) pour le RPLS : millésimes, colonnes, filtre départemental."""
+import io
 import json
 import requests
 
 BASE = "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1"
 DATASET = "6390f7cb84f0679b04942fc2"
+RID = "f3c2f2cb-8fb1-40fd-8733-964247744c9a"
 
-r = requests.get(f"{BASE}/datasets/{DATASET}", timeout=60)
-print(r.status_code)
-d = r.json()
-print(json.dumps({k: v for k, v in d.items() if k not in ("datafiles", "attachments")}, ensure_ascii=False)[:1500])
-for f in d.get("datafiles", []):
-    print("DATAFILE", f.get("rid"), f.get("title"), [m.get("millesime") for m in f.get("millesimes", [])][-3:])
-for a in d.get("attachments", []):
-    print("ATTACH", a.get("rid"), a.get("title"), a.get("url"))
-for f in d.get("datafiles", [])[:3]:
-    rid = f["rid"]
-    mil = f["millesimes"][-1]["millesime"]
-    m = requests.get(f"{BASE}/datafiles/{rid}/millesimes/{mil}", timeout=60)
-    print("META", rid, mil, m.status_code)
-    try:
-        j = m.json()
-        for c in j.get("columns", []):
-            print("  COL", c.get("name"), "|", c.get("type"), "|", (c.get("description") or "")[:110])
-        print("  ROWS", j.get("rows"))
-    except Exception as e:
-        print(m.text[:800])
-    s = requests.get(f"{BASE}/datafiles/{rid}/csv", params={"millesime": mil, "withColumnName": "true", "withColumnDescription": "false", "withColumnUnit": "false"}, stream=True, timeout=120)
-    print("CSV", s.status_code, s.headers.get("content-type"))
+d = requests.get(f"{BASE}/datasets/{DATASET}", timeout=60).json()
+f = d["datafiles"][0]
+print("MILLESIMES", [(m.get("millesime"), m.get("rows")) for m in f["millesimes"]])
+print("KEYS", list(f["millesimes"][0].keys()))
+for path in (f"/datafiles/{RID}", f"/datafiles/{RID}/millesimes/2024-01/columns", f"/datafiles/{RID}/columns"):
+    r = requests.get(BASE + path, params={"millesime": "2024-01"}, timeout=60)
+    print("TRY", path, r.status_code, r.text[:300].replace("\n", " "))
+for params in ({"DEP_CODE": "eq:13"}, {"DEP_CODE": "13"}):
+    p = {"millesime": "2024-01", "withColumnName": "true", "withColumnDescription": "true", "withColumnUnit": "false", **params}
+    s = requests.get(f"{BASE}/datafiles/{RID}/csv", params=p, stream=True, timeout=300)
+    n = 0
     for i, line in enumerate(s.iter_lines()):
-        print("  ", line.decode("utf-8", "replace")[:600])
-        if i >= 3:
+        if i < 2:
+            print("LINE", i, line.decode("utf-8", "replace")[:6000])
+        n += 1
+        if n > 400000:
             break
+    print("PARAMS", params, s.status_code, "lignes", n)
+dico = requests.get("https://data.statistiques.developpement-durable.gouv.fr/dido/api/files/c6a10559-a936-4bee-9be0-a2fc7d36e18e", timeout=60)
+print("DICO", dico.status_code, dico.headers.get("content-type"), dico.headers.get("content-disposition"), len(dico.content))
+if "pdf" not in (dico.headers.get("content-type") or ""):
+    try:
+        import pandas as pd
+        x = pd.read_excel(io.BytesIO(dico.content), sheet_name=None)
+        for k, v in x.items():
+            print("SHEET", k)
+            print(v.to_string(max_colwidth=90)[:12000])
+    except Exception as e:
+        print("XLS?", e, dico.content[:300])
+else:
+    open("dico.pdf", "wb").write(dico.content)
+    import subprocess
+    print(subprocess.run(["pdftotext", "-layout", "dico.pdf", "-"], capture_output=True, text=True).stdout[:15000])
