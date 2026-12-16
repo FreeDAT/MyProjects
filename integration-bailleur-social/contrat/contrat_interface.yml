@@ -1,6 +1,7 @@
 # Contrat d'interface de l'extraction « patrimoine » attendue du logiciel de gestion du bailleur.
 # Ici, l'extraction est le fichier RPLS au logement publié par le SDES (une ligne par logement au 1er janvier).
-# Chaque colonne : nom dans le fichier source, nom en staging, obligatoire ou non, règle de format.
+# Chaque colonne : nom dans le fichier source, anciens ou nouveaux noms acceptés (alias), nom en staging,
+# obligatoire ou non, règle de format. Le millésime 2025 a renommé DEPCOM_CODE en DEPCOM et DEPCOM_LIBELLE en LIBCOM.
 source: "SDES, RPLS, données détaillées au logement (API DiDo)"
 perimetre: "Logements locatifs sociaux du département des Bouches-du-Rhône (13)"
 grain: "Un logement actif du parc social au 1er janvier du millésime"
@@ -8,8 +9,8 @@ colonnes:
   - {source: DEP_CODE, staging: dep_code, obligatoire: true, format: "2 caractères"}
   - {source: EPCI_CODE, staging: epci_code, obligatoire: false, format: "SIREN de l'EPCI"}
   - {source: EPCI_LIBELLE, staging: epci_libelle, obligatoire: false, format: texte}
-  - {source: DEPCOM_CODE, staging: depcom_code, obligatoire: true, format: "code commune Insee, 5 caractères ; 99999 non renseigné, 00000 non conforme"}
-  - {source: DEPCOM_LIBELLE, staging: depcom_libelle, obligatoire: true, format: texte}
+  - {source: DEPCOM_CODE, alias: [DEPCOM], staging: depcom_code, obligatoire: true, format: "code commune Insee, 5 caractères ; 99999 non renseigné, 00000 non conforme"}
+  - {source: DEPCOM_LIBELLE, alias: [LIBCOM], staging: depcom_libelle, obligatoire: true, format: texte}
   - {source: CODEPOSTAL, staging: code_postal, obligatoire: false, format: "5 caractères"}
   - {source: NUMVOIE, staging: numvoie, obligatoire: false, format: texte}
   - {source: INDREP, staging: indrep, obligatoire: false, format: texte}

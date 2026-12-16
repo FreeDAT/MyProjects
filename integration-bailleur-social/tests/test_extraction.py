@@ -45,3 +45,11 @@ def test_normalisation_utf16_et_ordre_des_colonnes(tmp_path, monkeypatch):
 def test_lots_go():
     script = "CREATE TABLE a (x int);\nGO\n\nCREATE VIEW v AS SELECT 1 AS x;\n  go  \nSELECT 'GO' AS mot;\n"
     assert db.lots(script) == ["CREATE TABLE a (x int);", "CREATE VIEW v AS SELECT 1 AS x;", "SELECT 'GO' AS mot;"]
+
+
+def test_alias_du_millesime_2025():
+    sources = [c["source"] for c in extraire.contrat()["colonnes"]]
+    entete = [{"DEPCOM_CODE": "DEPCOM", "DEPCOM_LIBELLE": "LIBCOM"}.get(c, c) for c in sources]
+    s = extraire.controler_schema(entete)
+    assert s["manquantes_obligatoires"] == []
+    assert s["renommees"] == {"DEPCOM_CODE": "DEPCOM", "DEPCOM_LIBELLE": "LIBCOM"}

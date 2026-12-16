@@ -54,15 +54,28 @@ def telecharger(millesime: str) -> Path:
     return cible
 
 
-def controler_schema(entete: list[str]) -> dict:
-    """Compare l'en-tête reçu au contrat : colonnes obligatoires manquantes, facultatives manquantes, en trop."""
-    attendues = contrat()["colonnes"]
+def resoudre(entete: list[str]) -> dict[str, str]:
+    """Associe chaque colonne du contrat à la colonne présente dans le fichier, nom courant ou alias."""
     presentes = set(entete)
-    manquantes_obl = [c["source"] for c in attendues if c["obligatoire"] and c["source"] not in presentes]
-    manquantes_fac = [c["source"] for c in attendues if not c["obligatoire"] and c["source"] not in presentes]
-    en_trop = sorted(presentes - {c["source"] for c in attendues})
+    correspondance = {}
+    for c in contrat()["colonnes"]:
+        for nom in [c["source"], *c.get("alias", [])]:
+            if nom in presentes:
+                correspondance[c["source"]] = nom
+                break
+    return correspondance
+
+
+def controler_schema(entete: list[str]) -> dict:
+    """Compare l'en-tête reçu au contrat : obligatoires manquantes, facultatives manquantes, renommées, non reprises."""
+    attendues = contrat()["colonnes"]
+    trouvees = resoudre(entete)
+    manquantes_obl = [c["source"] for c in attendues if c["obligatoire"] and c["source"] not in trouvees]
+    manquantes_fac = [c["source"] for c in attendues if not c["obligatoire"] and c["source"] not in trouvees]
+    renommees = {s: n for s, n in trouvees.items() if s != n}
+    en_trop = sorted(set(entete) - set(trouvees.values()))
     return {"manquantes_obligatoires": manquantes_obl, "manquantes_facultatives": manquantes_fac,
-            "colonnes_non_reprises": len(en_trop)}
+            "renommees": renommees, "colonnes_non_reprises": len(en_trop)}
 
 
 def nettoyer(valeur: str | None) -> str:
@@ -83,7 +96,8 @@ def normaliser(source: Path, millesime: str) -> tuple[Path, int, dict]:
         if schema["manquantes_obligatoires"]:
             print("En-tête reçu :", entete, flush=True)
             raise ValueError(f"Colonnes obligatoires absentes de l'extraction {millesime} : {schema['manquantes_obligatoires']}")
-        index = {nom: i for i, nom in enumerate(entete)}
+        position = {nom: i for i, nom in enumerate(entete)}
+        index = {c: position[n] for c, n in resoudre(entete).items()}
         n = 0
         with open(cible, "w", encoding="utf-16", newline="\r\n") as sortie:
             sortie.write("\t".join(colonnes_staging()) + "\n")
