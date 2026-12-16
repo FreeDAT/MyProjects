@@ -1,4 +1,5 @@
--- Schémas et zone de staging : l'extraction est chargée telle quelle, en texte, avant tout contrôle.
+-- Schémas et zone de staging : l'extraction est chargée telle quelle, en texte large, avant tout contrôle
+-- (un code plus long que prévu ne doit pas faire échouer le chargement : il sera signalé par la qualification).
 IF SCHEMA_ID('stg') IS NULL EXEC('CREATE SCHEMA stg');
 GO
 IF SCHEMA_ID('qual') IS NULL EXEC('CREATE SCHEMA qual');
@@ -12,38 +13,38 @@ DROP TABLE IF EXISTS stg.rpls_extraction;
 CREATE TABLE stg.rpls_extraction (
     millesime       NVARCHAR(7)   NOT NULL,
     num_ligne       NVARCHAR(10)  NOT NULL,
-    dep_code        NVARCHAR(3)   NULL,
-    epci_code       NVARCHAR(12)  NULL,
+    dep_code        NVARCHAR(60)   NULL,
+    epci_code       NVARCHAR(60)  NULL,
     epci_libelle    NVARCHAR(150) NULL,
-    depcom_code     NVARCHAR(10)  NULL,
+    depcom_code     NVARCHAR(60)  NULL,
     depcom_libelle  NVARCHAR(150) NULL,
-    code_postal     NVARCHAR(10)  NULL,
-    numvoie         NVARCHAR(20)  NULL,
-    indrep          NVARCHAR(20)  NULL,
-    typvoie         NVARCHAR(40)  NULL,
+    code_postal     NVARCHAR(60)  NULL,
+    numvoie         NVARCHAR(60)  NULL,
+    indrep          NVARCHAR(60)  NULL,
+    typvoie         NVARCHAR(60)  NULL,
     nomvoie         NVARCHAR(200) NULL,
-    etage           NVARCHAR(10)  NULL,
-    qpv_code        NVARCHAR(10)  NULL,
-    typeconst_code  NVARCHAR(5)   NULL,
-    nbpiece         NVARCHAR(10)  NULL,
-    surfhab         NVARCHAR(20)  NULL,
-    construct       NVARCHAR(10)  NULL,
-    locat           NVARCHAR(10)  NULL,
-    patrimoine      NVARCHAR(10)  NULL,
-    origine         NVARCHAR(10)  NULL,
-    finan_code      NVARCHAR(10)  NULL,
+    etage           NVARCHAR(60)  NULL,
+    qpv_code        NVARCHAR(60)  NULL,
+    typeconst_code  NVARCHAR(60)   NULL,
+    nbpiece         NVARCHAR(60)  NULL,
+    surfhab         NVARCHAR(60)  NULL,
+    construct       NVARCHAR(60)  NULL,
+    locat           NVARCHAR(60)  NULL,
+    patrimoine      NVARCHAR(60)  NULL,
+    origine         NVARCHAR(60)  NULL,
+    finan_code      NVARCHAR(60)  NULL,
     finan_libelle   NVARCHAR(200) NULL,
-    conv            NVARCHAR(10)  NULL,
-    dpedate         NVARCHAR(20)  NULL,
-    dpeenergie      NVARCHAR(20)  NULL,
-    dpeserre        NVARCHAR(20)  NULL,
-    codsegpatrim    NVARCHAR(10)  NULL,
+    conv            NVARCHAR(60)  NULL,
+    dpedate         NVARCHAR(60)  NULL,
+    dpeenergie      NVARCHAR(60)  NULL,
+    dpeserre        NVARCHAR(60)  NULL,
+    codsegpatrim    NVARCHAR(60)  NULL,
     libsegpatrim    NVARCHAR(200) NULL,
-    pmr_code        NVARCHAR(10)  NULL,
-    x               NVARCHAR(30)  NULL,
-    y               NVARCHAR(30)  NULL,
-    epsg            NVARCHAR(10)  NULL,
-    qualite_xy      NVARCHAR(10)  NULL
+    pmr_code        NVARCHAR(60)  NULL,
+    x               NVARCHAR(60)  NULL,
+    y               NVARCHAR(60)  NULL,
+    epsg            NVARCHAR(60)  NULL,
+    qualite_xy      NVARCHAR(60)  NULL
 );
 GO
 
