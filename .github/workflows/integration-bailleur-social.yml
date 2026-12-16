@@ -31,7 +31,6 @@ jobs:
           - 1433:1433
     env:
       MSSQL_PASSWORD: "Recette-CI-2026!"
-      MSSQL_CONTAINER: ${{ job.services.mssql.id }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -45,6 +44,8 @@ jobs:
       - name: Extraction RPLS (Bouches-du-Rhône, tous les millésimes)
         run: python -m pipeline.extraire
       - name: Chargement SQL Server (staging, qualification, entrepôt, rejeu)
+        env:
+          MSSQL_CONTAINER: ${{ job.services.mssql.id }}
         run: python -m pipeline.charger
       - name: Recette
         run: pytest -q tests/test_recette.py
