@@ -1,0 +1,53 @@
+millesime,code_regle,libelle,gravite,domaine,lignes_concernees,lignes_extraction,part_pct
+2022-01,A01,"Type de construction hors I, C, E",avertissement,Qualité,0,164055,0.0
+2022-01,A02,Nombre de pièces hors 1 à 9,avertissement,Qualité,0,164055,0.0
+2022-01,A03,Surface habitable non renseignée,avertissement,Qualité,0,164055,0.0
+2022-01,A04,Surface habitable hors 9 à 250 m²,avertissement,Qualité,0,164055,0.0
+2022-01,A05,Surface par pièce incohérente (moins de 7 ou plus de 70 m²),avertissement,Qualité,1,164055,0.0
+2022-01,A06,Année de construction absente ou hors 1850 à l'année du millésime,avertissement,Qualité,38,164055,0.02
+2022-01,A07,Première mise en location antérieure à la construction,avertissement,Qualité,1,164055,0.0
+2022-01,A08,Étiquette DPE énergie absente,avertissement,Conformité,31410,164055,19.15
+2022-01,A09,Étiquette DPE énergie hors A à G,avertissement,Qualité,0,164055,0.0
+2022-01,A10,DPE périmé à la date du millésime,avertissement,Conformité,62318,164055,37.99
+2022-01,A11,DPE daté après la date du millésime,avertissement,Qualité,0,164055,0.0
+2022-01,A12,Logement non géolocalisé,avertissement,Qualité,0,164055,0.0
+2022-01,B01,"Commune absente, non conforme ou hors département",bloquante,Qualité,0,164055,0.0
+2023-01,A01,"Type de construction hors I, C, E",avertissement,Qualité,0,165796,0.0
+2023-01,A02,Nombre de pièces hors 1 à 9,avertissement,Qualité,0,165796,0.0
+2023-01,A03,Surface habitable non renseignée,avertissement,Qualité,0,165796,0.0
+2023-01,A04,Surface habitable hors 9 à 250 m²,avertissement,Qualité,0,165796,0.0
+2023-01,A05,Surface par pièce incohérente (moins de 7 ou plus de 70 m²),avertissement,Qualité,0,165796,0.0
+2023-01,A06,Année de construction absente ou hors 1850 à l'année du millésime,avertissement,Qualité,30,165796,0.02
+2023-01,A07,Première mise en location antérieure à la construction,avertissement,Qualité,1,165796,0.0
+2023-01,A08,Étiquette DPE énergie absente,avertissement,Conformité,25888,165796,15.61
+2023-01,A09,Étiquette DPE énergie hors A à G,avertissement,Qualité,0,165796,0.0
+2023-01,A10,DPE périmé à la date du millésime,avertissement,Conformité,72195,165796,43.54
+2023-01,A11,DPE daté après la date du millésime,avertissement,Qualité,0,165796,0.0
+2023-01,A12,Logement non géolocalisé,avertissement,Qualité,2268,165796,1.37
+2023-01,B01,"Commune absente, non conforme ou hors département",bloquante,Qualité,0,165796,0.0
+2024-01,A01,"Type de construction hors I, C, E",avertissement,Qualité,0,167647,0.0
+2024-01,A02,Nombre de pièces hors 1 à 9,avertissement,Qualité,0,167647,0.0
+2024-01,A03,Surface habitable non renseignée,avertissement,Qualité,0,167647,0.0
+2024-01,A04,Surface habitable hors 9 à 250 m²,avertissement,Qualité,1,167647,0.0
+2024-01,A05,Surface par pièce incohérente (moins de 7 ou plus de 70 m²),avertissement,Qualité,0,167647,0.0
+2024-01,A06,Année de construction absente ou hors 1850 à l'année du millésime,avertissement,Qualité,28,167647,0.02
+2024-01,A07,Première mise en location antérieure à la construction,avertissement,Qualité,0,167647,0.0
+2024-01,A08,Étiquette DPE énergie absente,avertissement,Conformité,21205,167647,12.65
+2024-01,A09,Étiquette DPE énergie hors A à G,avertissement,Qualité,0,167647,0.0
+2024-01,A10,DPE périmé à la date du millésime,avertissement,Conformité,62136,167647,37.06
+2024-01,A11,DPE daté après la date du millésime,avertissement,Qualité,1,167647,0.0
+2024-01,A12,Logement non géolocalisé,avertissement,Qualité,2325,167647,1.39
+2024-01,B01,"Commune absente, non conforme ou hors département",bloquante,Qualité,0,167647,0.0
+2025-01,A01,"Type de construction hors I, C, E",avertissement,Qualité,0,168800,0.0
+2025-01,A02,Nombre de pièces hors 1 à 9,avertissement,Qualité,0,168800,0.0
+2025-01,A03,Surface habitable non renseignée,avertissement,Qualité,0,168800,0.0
+2025-01,A04,Surface habitable hors 9 à 250 m²,avertissement,Qualité,1,168800,0.0
+2025-01,A05,Surface par pièce incohérente (moins de 7 ou plus de 70 m²),avertissement,Qualité,0,168800,0.0
+2025-01,A06,Année de construction absente ou hors 1850 à l'année du millésime,avertissement,Qualité,29,168800,0.02
+2025-01,A07,Première mise en location antérieure à la construction,avertissement,Qualité,0,168800,0.0
+2025-01,A08,Étiquette DPE énergie absente,avertissement,Conformité,23380,168800,13.85
+2025-01,A09,Étiquette DPE énergie hors A à G,avertissement,Qualité,0,168800,0.0
+2025-01,A10,DPE périmé à la date du millésime,avertissement,Conformité,80844,168800,47.89
+2025-01,A11,DPE daté après la date du millésime,avertissement,Qualité,0,168800,0.0
+2025-01,A12,Logement non géolocalisé,avertissement,Qualité,1879,168800,1.11
+2025-01,B01,"Commune absente, non conforme ou hors département",bloquante,Qualité,0,168800,0.0

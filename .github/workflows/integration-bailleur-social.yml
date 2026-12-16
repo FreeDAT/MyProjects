@@ -1,0 +1,59 @@
+name: Intégration bailleur social (SQL Server)
+
+on:
+  push:
+    paths: ["integration-bailleur-social/**", ".github/workflows/integration-bailleur-social.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: integration-bailleur-social
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          # Mot de passe d'un serveur jetable, détruit à la fin du job.
+          MSSQL_SA_PASSWORD: "Recette-CI-2026!"
+        ports:
+          - 1433:1433
+    env:
+      MSSQL_PASSWORD: "Recette-CI-2026!"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: integration-bailleur-social/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests unitaires
+        run: pytest -q tests/test_extraction.py
+      - name: Extraction RPLS (Bouches-du-Rhône, tous les millésimes)
+        run: python -m pipeline.extraire
+      - name: Chargement SQL Server (staging, qualification, entrepôt, rejeu)
+        env:
+          MSSQL_CONTAINER: ${{ job.services.mssql.id }}
+        run: python -m pipeline.charger
+      - name: Recette
+        run: pytest -q tests/test_recette.py
+      - name: Exports (tableau de bord, Power BI)
+        run: python -m pipeline.exporter
+      - name: Publier les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs outputs
+          git diff --cached --quiet || (git commit -m "Résultats de l'intégration bailleur social" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

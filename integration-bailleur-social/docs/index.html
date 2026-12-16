@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrimoine social des Bouches-du-Rhône : intégration et qualité des données</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#2457c5; --ok:#047857; --alerte:#b45309; --rouge:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:900px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  .bloc { margin-bottom:16px; overflow-x:auto; } .zone .bloc { margin-bottom:0; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; }
+  th { white-space:nowrap; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .note { color:var(--doux); font-size:13px; } a { color:var(--acc); }
+  input[type=search] { font:inherit; width:100%; padding:8px 12px; border:1px solid var(--ligne); border-radius:8px; margin-bottom:8px; }
+  .defile { max-height:420px; overflow:auto; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; background:#eef2f6; }
+  .pill.ok { background:#d1fae5; color:var(--ok); } .pill.ko { background:#fee2e2; color:var(--rouge); } .pill.av { background:#fef3c7; color:var(--alerte); }
+  .leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--doux); margin-top:6px; } .leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .flux { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; margin-bottom:14px; }
+  .flux span { background:var(--carte); border:1px solid var(--ligne); border-radius:8px; padding:6px 10px; } .flux b { color:var(--doux); font-weight:400; }
+  .matrice td { text-align:center; font-variant-numeric:tabular-nums; font-size:13px; padding:5px 4px; } .matrice th { text-align:center; font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Patrimoine social des Bouches-du-Rhône : de l'extraction au tableau de bord</h1>
+  <p class="sous">Intégration des données de patrimoine d'un bailleur, rejouée sur les <b>168 800 logements sociaux</b> du département : l'extraction au logement (RPLS, SDES) est contrôlée contre un contrat d'interface, chargée dans <b>SQL Server</b>, qualifiée par des règles T-SQL, puis chargée par <b>MERGE</b> dans un entrepôt en étoile, lu ici et par Power BI. Les étiquettes énergie sont confrontées au calendrier de la loi Climat et résilience.</p>
+  <div class="flux">
+    <span>Extraction RPLS <b>4 millésimes</b></span>→<span>Contrat d'interface <b>colonnes, alias</b></span>→<span>Staging SQL Server <b>BULK INSERT</b></span>→<span>Qualification <b>13 règles</b></span>→<span>Entrepôt <b>MERGE idempotent</b></span>→<span>Recette <b>contrôles automatiques</b></span>→<span>Power BI · tableau de bord</span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Logements classés E, F et G au 1er janvier</h2>
+      <svg id="passoires" viewBox="0 0 540 250" width="100%"></svg>
+      <div class="leg"><span><i style="background:#7f1d1d"></i>G : location interdite depuis 2025</span><span><i style="background:#dc2626"></i>F : en 2028</span><span><i style="background:#f59e0b"></i>E : en 2034</span></div>
+    </section>
+    <section class="bloc">
+      <h2>Statut du diagnostic à la date du millésime</h2>
+      <svg id="statuts" viewBox="0 0 540 250" width="100%"></svg>
+      <div class="leg"><span><i style="background:#047857"></i>Valide</span><span><i style="background:#f59e0b"></i>Périmé</span><span><i style="background:#9ca3af"></i>Absent ou inexploitable</span></div>
+      <p class="note">Validité : DPE antérieurs à 2018 jusqu'au 31/12/2022, établis du 01/01/2018 au 30/06/2021 jusqu'au 31/12/2024, dix ans ensuite (fonction <code>qual.fn_statut_dpe</code>).</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Par commune, au dernier millésime</h2>
+    <input type="search" id="recherche" placeholder="Rechercher une commune ou un arrondissement…">
+    <div class="defile"><table id="communes"></table></div>
+    <p class="note">« DPE à refaire » : étiquette absente ou diagnostic périmé au 1er janvier.</p>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2 id="titreTransitions">Étiquette d'un millésime au suivant</h2>
+      <div id="transitions"></div>
+      <p class="note" id="noteTransitions"></p>
+    </section>
+    <section class="bloc">
+      <h2>Par famille de financement</h2>
+      <table id="financements"></table>
+      <p class="note">Familles définies dans le référentiel <code>dw.ref_famille_financement</code> à partir des codes de financement initial du RPLS.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Qualification de l'extraction (dernier millésime)</h2>
+    <table id="qualite"></table>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Journal de chargement</h2>
+      <table id="journal"></table>
+      <p class="note">La dernière ligne rejoue le dernier millésime : un chargement idempotent n'insère, ne modifie ni ne supprime rien.</p>
+    </section>
+    <section class="bloc">
+      <h2>Cahier de recette</h2>
+      <table id="recette"></table>
+    </section>
+  </div>
+  <p class="note">Données : <a href="https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls">RPLS, données détaillées au logement</a> (SDES), Licence Ouverte. L'identité des bailleurs n'est pas diffusée ; les résultats portent sur l'ensemble du parc social du département. Code : <a href="https://github.com/FreeDAT/MyProjects/tree/main/integration-bailleur-social">integration-bailleur-social</a>.</p>
+</main>
+<script>
+const nf = new Intl.NumberFormat('fr-FR');
+const pct = (a, b) => b ? (100 * a / b).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' %' : '–';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function barres(svg, millesimes, series, couleurs, empile) {
+  const W = 540, H = 250, g = 44, d = 10, h = 22, b = 28;
+  const max = Math.max(...millesimes.map((_, i) => empile ? series.reduce((s, x) => s + x[i], 0) : Math.max(...series.map(x => x[i])))) * 1.12;
+  const y = v => H - b - (H - b - h) * v / max;
+  const pas = (W - g - d) / millesimes.length, larg = pas * 0.7;
+  let out = '';
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; out += `<line x1="${g}" x2="${W - d}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e6eb"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${nf.format(Math.round(v))}</text>`; }
+  millesimes.forEach((m, i) => {
+    const x0 = g + pas * i + (pas - larg) / 2;
+    if (empile) {
+      let base = 0;
+      series.forEach((s, j) => { out += `<rect x="${x0}" y="${y(base + s[i])}" width="${larg}" height="${y(base) - y(base + s[i])}" fill="${couleurs[j]}"><title>${m} : ${nf.format(s[i])}</title></rect>`; base += s[i]; });
+    } else {
+      const lb = larg / series.length;
+      series.forEach((s, j) => { out += `<rect x="${x0 + lb * j}" y="${y(s[i])}" width="${lb - 2}" height="${y(0) - y(s[i])}" fill="${couleurs[j]}"><title>${m} : ${nf.format(s[i])}</title></rect><text x="${x0 + lb * j + (lb - 2) / 2}" y="${y(s[i]) - 4}" text-anchor="middle">${nf.format(s[i])}</text>`; });
+    }
+    out += `<text x="${x0 + larg / 2}" y="${H - 8}" text-anchor="middle">1er janv. ${m}</text>`;
+  });
+  document.getElementById(svg).innerHTML = out;
+}
+
+fetch('donnees.json').then(r => r.json()).then(D => {
+  const parc = D.parc, der = parc[parc.length - 1], prec = parc[parc.length - 2];
+  const aRefaire = der.dpe_absent + der.dpe_perime;
+  const kpis = [
+    [nf.format(der.logements), `logements sociaux au 1er janvier ${der.millesime_annee}`],
+    [nf.format(der.dpe_g), `classés G, interdits de nouvelle location depuis 2025 (${nf.format(prec.dpe_g)} un an plus tôt)`],
+    [nf.format(der.dpe_f), 'classés F, interdits en 2028'],
+    [nf.format(der.dpe_e), 'classés E, interdits en 2034'],
+    [pct(aRefaire, der.logements), `sans DPE valide au 1er janvier ${der.millesime_annee} (absent ou périmé)`],
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  const ms = parc.map(p => p.millesime_annee);
+  barres('passoires', ms, [parc.map(p => p.dpe_g), parc.map(p => p.dpe_f), parc.map(p => p.dpe_e)], ['#7f1d1d', '#dc2626', '#f59e0b'], false);
+  barres('statuts', ms, [parc.map(p => p.dpe_valide), parc.map(p => p.dpe_perime), parc.map(p => p.logements - p.dpe_valide - p.dpe_perime)], ['#047857', '#f59e0b', '#9ca3af'], true);
+
+  const tc = document.getElementById('communes');
+  const rendre = filtre => {
+    const f = filtre.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const lignes = D.communes.filter(c => !f || c.commune.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(f));
+    tc.innerHTML = '<tr><th>Commune</th><th class="n">Logements</th><th class="n">G</th><th class="n">F</th><th class="n">E</th><th class="n">DPE à refaire</th><th class="n">En QPV</th></tr>' +
+      lignes.map(c => `<tr><td>${esc(c.commune)}</td><td class="n">${nf.format(c.logements)}</td><td class="n">${nf.format(c.dpe_g)}</td><td class="n">${nf.format(c.dpe_f)}</td><td class="n">${nf.format(c.dpe_e)}</td><td class="n">${pct(c.dpe_absent + c.dpe_perime, c.logements)}</td><td class="n">${pct(c.en_qpv, c.logements)}</td></tr>`).join('');
+  };
+  rendre('');
+  document.getElementById('recherche').addEventListener('input', e => rendre(e.target.value));
+
+  const T = D.transitions, R = D.rapprochement, classes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'X'];
+  document.getElementById('titreTransitions').textContent = `Étiquette en ${R.millesime_avant} (lignes) et en ${R.millesime_apres} (colonnes)`;
+  const cell = (a, b) => (T.find(t => t.dpe_avant === a && t.dpe_apres === b) || {}).logements || 0;
+  const maxT = Math.max(...T.map(t => t.logements));
+  let m = '<table class="matrice"><tr><th></th>' + classes.map(c => `<th>${c === 'X' ? 'NR' : c}</th>`).join('') + '</tr>';
+  classes.forEach(a => {
+    m += `<tr><th>${a === 'X' ? 'NR' : a}</th>` + classes.map(b => { const v = cell(a, b); const al = v ? 0.08 + 0.85 * Math.sqrt(v / maxT) : 0; return `<td style="background:rgba(36,87,197,${al.toFixed(2)});color:${al > 0.5 ? '#fff' : 'inherit'}">${v ? nf.format(v) : ''}</td>`; }).join('') + '</tr>';
+  });
+  document.getElementById('transitions').innerHTML = m + '</table>';
+  const g = classes.reduce((s, b) => s + cell('G', b), 0), gSorti = g - cell('G', 'G') - cell('G', 'X');
+  document.getElementById('noteTransitions').textContent = `Sans identifiant commun, ${nf.format(R.logements_rapproches)} logements sur ${nf.format(R.logements_avant)} (${pct(R.logements_rapproches, R.logements_avant)}) sont rapprochés d'un millésime à l'autre par une clé adresse, étage et caractéristiques ; les logements identiques d'un même immeuble ne sont pas appariés. Parmi les ${nf.format(g)} logements G rapprochés, ${nf.format(gSorti)} affichent une meilleure étiquette un an plus tard. NR : non renseignée.`;
+
+  document.getElementById('financements').innerHTML = '<tr><th>Famille</th><th class="n">Logements</th><th class="n">Part F ou G</th><th class="n">Construction (moy.)</th></tr>' +
+    D.financements.map(f => `<tr><td>${esc(f.famille)}</td><td class="n">${nf.format(f.logements)}</td><td class="n">${pct(f.dpe_fg, f.logements - f.dpe_absent)}</td><td class="n">${f.annee_construction_moyenne ?? '–'}</td></tr>`).join('');
+
+  const dernierMil = D.qualite[D.qualite.length - 1].millesime;
+  document.getElementById('qualite').innerHTML = '<tr><th>Règle</th><th>Libellé</th><th>Gravité</th><th>Domaine</th><th class="n">Lignes</th><th class="n">Part</th></tr>' +
+    D.qualite.filter(q => q.millesime === dernierMil).map(q => `<tr><td>${q.code_regle}</td><td>${esc(q.libelle)}</td><td><span class="pill ${q.gravite === 'bloquante' ? 'ko' : 'av'}">${q.gravite}</span></td><td>${q.domaine}</td><td class="n">${nf.format(q.lignes_concernees)}</td><td class="n">${q.part_pct.toLocaleString('fr-FR')} %</td></tr>`).join('');
+
+  document.getElementById('journal').innerHTML = '<tr><th>Millésime</th><th class="n">Lignes</th><th class="n">Rejets</th><th class="n">Insérés</th><th class="n">Mis à jour</th><th class="n">Supprimés</th></tr>' +
+    D.journal.map(j => `<tr><td>${j.millesime}</td><td class="n">${nf.format(j.lignes_source)}</td><td class="n">${nf.format(j.rejets)}</td><td class="n">${nf.format(j.inseres)}</td><td class="n">${nf.format(j.mis_a_jour)}</td><td class="n">${nf.format(j.supprimes)}</td></tr>`).join('');
+
+  document.getElementById('recette').innerHTML = '<tr><th>Contrôle</th><th>Résultat</th></tr>' +
+    D.recette.map(r => `<tr><td>${esc(r.controle)}</td><td><span class="pill ${r.ok ? 'ok' : 'ko'}">${r.ok ? 'conforme' : 'écart'}</span></td></tr>`).join('');
+});
+</script>
+</body>
+</html>

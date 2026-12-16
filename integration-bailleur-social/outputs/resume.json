@@ -1,0 +1,22 @@
+{
+  "millesimes": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "logements_dernier_millesime": 168800,
+  "dpe_g": 376,
+  "dpe_f": 1867,
+  "dpe_e": 6488,
+  "dpe_absent": 23380,
+  "dpe_perime": 80844,
+  "rapprochement": {
+    "millesime_avant": 2024,
+    "millesime_apres": 2025,
+    "logements_avant": 167647,
+    "logements_apres": 168800,
+    "logements_rapproches": 76751
+  },
+  "recette_conforme": true
+}

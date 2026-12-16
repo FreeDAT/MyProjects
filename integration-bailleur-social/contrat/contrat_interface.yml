@@ -1,0 +1,40 @@
+# Contrat d'interface de l'extraction « patrimoine » attendue du logiciel de gestion du bailleur.
+# Ici, l'extraction est le fichier RPLS au logement publié par le SDES (une ligne par logement au 1er janvier).
+# Chaque colonne : nom dans le fichier source, anciens ou nouveaux noms acceptés (alias), nom en staging,
+# obligatoire ou non, règle de format. Le millésime 2025 a renommé DEPCOM_CODE en DEPCOM et DEPCOM_LIBELLE en LIBCOM.
+source: "SDES, RPLS, données détaillées au logement (API DiDo)"
+perimetre: "Logements locatifs sociaux du département des Bouches-du-Rhône (13)"
+grain: "Un logement actif du parc social au 1er janvier du millésime"
+colonnes:
+  - {source: DEP_CODE, staging: dep_code, obligatoire: true, format: "2 caractères"}
+  - {source: EPCI_CODE, staging: epci_code, obligatoire: false, format: "SIREN de l'EPCI"}
+  - {source: EPCI_LIBELLE, staging: epci_libelle, obligatoire: false, format: texte}
+  - {source: DEPCOM_CODE, alias: [DEPCOM], staging: depcom_code, obligatoire: true, format: "code commune Insee, 5 caractères ; 99999 non renseigné, 00000 non conforme"}
+  - {source: DEPCOM_LIBELLE, alias: [LIBCOM], staging: depcom_libelle, obligatoire: true, format: texte}
+  - {source: CODEPOSTAL, staging: code_postal, obligatoire: false, format: "5 caractères"}
+  - {source: NUMVOIE, staging: numvoie, obligatoire: false, format: texte}
+  - {source: INDREP, staging: indrep, obligatoire: false, format: texte}
+  - {source: TYPVOIE, staging: typvoie, obligatoire: false, format: texte}
+  - {source: NOMVOIE, staging: nomvoie, obligatoire: false, format: texte}
+  - {source: ETAGE, staging: etage, obligatoire: false, format: entier}
+  - {source: QPV_CODE, staging: qpv_code, obligatoire: false, format: "1 = en quartier prioritaire, 2 = hors QPV"}
+  - {source: TYPECONST_CODE, staging: typeconst_code, obligatoire: true, format: "I individuel, C collectif, E étudiant"}
+  - {source: NBPIECE, staging: nbpiece, obligatoire: true, format: "entier de 1 à 9"}
+  - {source: SURFHAB, staging: surfhab, obligatoire: true, format: "m², 0 = non renseigné"}
+  - {source: CONSTRUCT, staging: construct, obligatoire: true, format: "année AAAA"}
+  - {source: LOCAT, staging: locat, obligatoire: false, format: "année AAAA"}
+  - {source: PATRIMOINE, staging: patrimoine, obligatoire: false, format: "année AAAA"}
+  - {source: ORIGINE, staging: origine, obligatoire: false, format: code}
+  - {source: FINAN_CODE, staging: finan_code, obligatoire: false, format: code}
+  - {source: FINAN_LIBELLE, staging: finan_libelle, obligatoire: false, format: texte}
+  - {source: CONV, staging: conv, obligatoire: false, format: "1 = conventionné APL"}
+  - {source: DPEDATE, staging: dpedate, obligatoire: false, format: "AAAA-MM"}
+  - {source: DPEENERGIE, staging: dpeenergie, obligatoire: false, format: "A à G"}
+  - {source: DPESERRE, staging: dpeserre, obligatoire: false, format: "A à G"}
+  - {source: CODSEGPATRIM, staging: codsegpatrim, obligatoire: false, format: code}
+  - {source: LIBSEGPATRIM, staging: libsegpatrim, obligatoire: false, format: texte}
+  - {source: PMR_CODE, staging: pmr_code, obligatoire: false, format: code}
+  - {source: X, staging: x, obligatoire: false, format: "coordonnée, système EPSG"}
+  - {source: Y, staging: y, obligatoire: false, format: "coordonnée, système EPSG"}
+  - {source: EPSG, staging: epsg, obligatoire: false, format: "code EPSG"}
+  - {source: QUALITE_XY, staging: qualite_xy, obligatoire: false, format: code}

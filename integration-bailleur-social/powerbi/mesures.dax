@@ -1,0 +1,61 @@
+// Mesures DAX du modèle Power BI « Patrimoine du bailleur »
+// Modèle en étoile : fct_logement relié à dim_commune (commune_key), dim_financement (financement_key),
+// dim_dpe (dpe_energie → classe) et dim_millesime (millesime_annee).
+// Fichiers à importer : outputs/powerbi/*.parquet (générés par pipeline/exporter.py), ou connexion directe à SQL Server.
+
+Logements =
+    COUNTROWS ( fct_logement )
+
+Dernier millésime =
+    CALCULATE ( MAX ( fct_logement[millesime_annee] ), ALL ( fct_logement ) )
+
+Logements dernier millésime =
+    CALCULATE ( [Logements], fct_logement[millesime_annee] = [Dernier millésime] )
+
+Logements G =
+    CALCULATE ( [Logements], fct_logement[dpe_energie] = "G" )
+
+Logements F =
+    CALCULATE ( [Logements], fct_logement[dpe_energie] = "F" )
+
+Logements E =
+    CALCULATE ( [Logements], fct_logement[dpe_energie] = "E" )
+
+// Logements dont l'étiquette les interdit déjà de nouvelle location à la date du millésime affiché
+Logements interdits à la location =
+    SUMX (
+        VALUES ( fct_logement[millesime_annee] ),
+        CALCULATE (
+            [Logements],
+            FILTER ( dim_dpe, NOT ISBLANK ( dim_dpe[annee_interdiction_location] )
+                && dim_dpe[annee_interdiction_location] <= fct_logement[millesime_annee] )
+        )
+    )
+
+Part G et F % =
+    DIVIDE ( [Logements G] + [Logements F], [Logements] )
+
+Part DPE à refaire % =
+    DIVIDE (
+        CALCULATE ( [Logements], fct_logement[dpe_statut] IN { "Périmé", "Absent", "Non daté", "Incohérent" } ),
+        [Logements]
+    )
+
+Surface moyenne m² =
+    AVERAGE ( fct_logement[surface_m2] )
+
+Part en QPV % =
+    DIVIDE ( CALCULATE ( [Logements], fct_logement[en_qpv] = TRUE () ), [Logements] )
+
+Logements entrés l'année précédente =
+    SUMX (
+        VALUES ( fct_logement[millesime_annee] ),
+        CALCULATE ( [Logements], fct_logement[annee_entree_patrimoine] = fct_logement[millesime_annee] - 1 )
+    )
+
+Évolution du parc =
+    VAR a = MAX ( fct_logement[millesime_annee] )
+    RETURN [Logements] - CALCULATE ( [Logements], fct_logement[millesime_annee] = a - 1 )
+
+Logements avec avertissement qualité =
+    CALCULATE ( [Logements], fct_logement[nb_avertissements] > 0 )
