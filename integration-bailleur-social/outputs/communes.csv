@@ -85,23 +85,23 @@ code_commune,commune,epci_libelle,logements,dpe_g,dpe_f,dpe_e,dpe_absent,dpe_per
 13046,Gréasque,Métropole d'Aix-Marseille-Provence,160,3,4,5,46,11,0
 13102,Saint-Victoret,Métropole d'Aix-Marseille-Provence,150,0,0,1,2,10,0
 13033,Ensuès-la-Redonne,Métropole d'Aix-Marseille-Provence,147,0,2,0,13,128,0
-13099,Saint-Paul-lès-Durance,Métropole d'Aix-Marseille-Provence,142,0,0,0,121,21,0
 13076,Plan-d'Orgon,Communauté d'agglomération Terre de Provence,142,0,0,0,0,71,0
-13036,Eyragues,Communauté d'agglomération Terre de Provence,129,0,0,0,1,90,0
+13099,Saint-Paul-lès-Durance,Métropole d'Aix-Marseille-Provence,142,0,0,0,121,21,0
 13073,Peypin,Métropole d'Aix-Marseille-Provence,129,0,0,0,0,46,0
+13036,Eyragues,Communauté d'agglomération Terre de Provence,129,0,0,0,1,90,0
 13003,Alleins,Métropole d'Aix-Marseille-Provence,125,0,0,0,22,58,0
 13016,La Bouilladisse,Métropole d'Aix-Marseille-Provence,115,0,0,27,0,9,0
 13031,La Destrousse,Métropole d'Aix-Marseille-Provence,111,0,0,0,0,71,0
 13024,Charleval,Métropole d'Aix-Marseille-Provence,109,0,1,1,21,7,0
-13034,Eygalières,Communauté de communes Vallée des Baux-Alpilles (CC VBA),107,0,0,25,0,77,0
 13042,Gémenos,Métropole d'Aix-Marseille-Provence,107,0,0,0,56,0,0
+13034,Eygalières,Communauté de communes Vallée des Baux-Alpilles (CC VBA),107,0,0,25,0,77,0
 13089,Saint-Andiol,Communauté d'agglomération Terre de Provence,104,0,0,0,1,92,0
 13082,Rognes,Métropole d'Aix-Marseille-Provence,95,0,0,1,32,48,0
 13118,Coudoux,Métropole d'Aix-Marseille-Provence,88,0,0,0,49,39,0
 13067,Orgon,Communauté d'agglomération Terre de Provence,81,3,5,20,0,67,39
 13072,Peynier,Métropole d'Aix-Marseille-Provence,77,0,3,6,0,32,0
-13058,Maussane-les-Alpilles,Communauté de communes Vallée des Baux-Alpilles (CC VBA),71,0,0,0,0,10,0
 13065,Mouriès,Communauté de communes Vallée des Baux-Alpilles (CC VBA),71,0,0,8,28,0,0
+13058,Maussane-les-Alpilles,Communauté de communes Vallée des Baux-Alpilles (CC VBA),71,0,0,0,0,10,0
 13010,Barbentane,Communauté d'agglomération Terre de Provence,70,0,0,1,1,47,0
 13062,Mimet,Métropole d'Aix-Marseille-Provence,69,0,5,7,3,33,0
 13021,Carry-le-Rouet,Métropole d'Aix-Marseille-Provence,46,0,0,0,12,32,0
@@ -115,8 +115,8 @@ code_commune,commune,epci_libelle,logements,dpe_g,dpe_f,dpe_e,dpe_absent,dpe_per
 13006,Aureille,Communauté de communes Vallée des Baux-Alpilles (CC VBA),14,0,0,0,0,14,0
 13079,Puyloubier,Métropole d'Aix-Marseille-Provence,13,0,0,0,13,0,0
 13052,Maillane,Communauté d'agglomération Terre de Provence,12,0,0,0,0,12,0
-13115,Vernègues,Métropole d'Aix-Marseille-Provence,10,0,0,0,0,10,0
 13101,Saint-Savournin,Métropole d'Aix-Marseille-Provence,10,0,0,0,1,9,0
+13115,Vernègues,Métropole d'Aix-Marseille-Provence,10,0,0,0,0,10,0
 13025,Châteauneuf-le-Rouge,Métropole d'Aix-Marseille-Provence,9,0,0,0,0,0,0
 13029,Cornillon-Confoux,Métropole d'Aix-Marseille-Provence,8,0,0,0,0,2,0
 13093,Saint-Estève-Janson,Métropole d'Aix-Marseille-Provence,2,0,0,0,2,0,0
