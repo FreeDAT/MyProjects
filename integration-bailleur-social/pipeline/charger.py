@@ -45,7 +45,7 @@ def charger_millesime(conn, millesime: str) -> dict:
         cur.execute("TRUNCATE TABLE stg.rpls_extraction")
         cur.execute(
             f"BULK INSERT stg.rpls_extraction FROM '{chemin}' WITH (DATAFILETYPE = 'widechar', "
-            "FIELDTERMINATOR = '\\t', ROWTERMINATOR = '\\n', FIRSTROW = 2, TABLOCK)"
+            "FIELDTERMINATOR = '\\t', ROWTERMINATOR = '\\r\\n', FIRSTROW = 2, TABLOCK)"
         )
         cur.execute("EXEC qual.usp_qualifier")
     journal = db.requete(conn, "EXEC dw.usp_charger_millesime")[0]

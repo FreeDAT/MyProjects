@@ -41,6 +41,9 @@ def controles(conn) -> list[dict]:
     somme = db.valeur(conn, "SELECT SUM(logements) FROM rapport.v_echeances_commune")
     ajouter("Somme des communes = total du dernier millésime", total, somme)
 
+    residus = db.valeur(conn, "SELECT COUNT(*) FROM stg.rpls_extraction WHERE qualite_xy LIKE '%%' + CHAR(13) + '%%'")
+    ajouter("Dernière colonne sans retour chariot résiduel (fin de ligne du chargement en masse)", 0, residus)
+
     a_classer = db.valeur(conn, "SELECT COUNT(*) FROM dw.dim_financement WHERE famille = N'À classer'")
     ajouter("Financements sans famille", 0, a_classer)
 

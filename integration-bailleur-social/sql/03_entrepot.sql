@@ -31,6 +31,22 @@ CREATE TABLE dw.dim_financement (
 );
 
 -- Référentiel des étiquettes : rang et échéance d'interdiction de mise en location (loi Climat et résilience).
+-- Référentiel métier : regroupement des codes de financement initial RPLS en familles.
+-- Un code absent de ce référentiel reste « À classer » et fait échouer la recette.
+DROP TABLE IF EXISTS dw.ref_famille_financement;
+CREATE TABLE dw.ref_famille_financement (
+    code    VARCHAR(10)  NOT NULL PRIMARY KEY,
+    famille NVARCHAR(60) NOT NULL
+);
+INSERT INTO dw.ref_famille_financement (code, famille) VALUES
+ ('10', N'PLAI et PLA très social'), ('11', N'PLAI et PLA très social'),
+ ('12', N'PLUS et PLA ordinaire'), ('13', N'PLUS et PLA ordinaire'),
+ ('14', N'PLS (social intermédiaire)'), ('16', N'PLI (intermédiaire)'),
+ ('15', N'Autre financement'), ('17', N'Autre financement'), ('49', N'Autre financement'),
+ ('50', N'HLM anciens (avant 1977)'), ('51', N'HLM anciens (avant 1977)'), ('52', N'HLM anciens (avant 1977)'),
+ ('53', N'HLM anciens (avant 1977)'), ('54', N'HLM anciens (avant 1977)'), ('55', N'HLM anciens (avant 1977)'),
+ ('99', N'HLM anciens (avant 1977)'), ('NR', N'Non renseigné');
+
 CREATE TABLE dw.dim_dpe (
     classe                     CHAR(1)      NOT NULL PRIMARY KEY,
     rang                       TINYINT      NOT NULL,
@@ -123,22 +139,17 @@ BEGIN
     WHEN MATCHED AND cible.libelle <> source.libelle THEN UPDATE SET libelle = source.libelle
     WHEN NOT MATCHED THEN INSERT (code, libelle, famille) VALUES (source.code, source.libelle, N'À classer');
 
-    UPDATE dw.dim_financement SET famille = CASE
-        WHEN code = 'NR' THEN N'Non renseigné'
-        WHEN libelle LIKE N'%PLAI%' THEN N'PLAI (très social)'
-        WHEN libelle LIKE N'%PLUS%' OR libelle LIKE N'%HLM%' OR libelle LIKE N'%PLA %' OR libelle LIKE N'%PLA' THEN N'PLUS et HLM (social)'
-        WHEN libelle LIKE N'%PLS%' THEN N'PLS (social intermédiaire)'
-        WHEN libelle LIKE N'%PLI%' THEN N'PLI (intermédiaire)'
-        ELSE N'Autre financement'
-    END;
+    UPDATE d SET famille = ISNULL(r.famille, N'À classer')
+    FROM dw.dim_financement AS d
+    LEFT JOIN dw.ref_famille_financement AS r ON r.code = d.code;
 
-    -- Clé de rapprochement sans identifiant : adresse, étage et caractéristiques physiques stables.
+    -- Clé de rapprochement sans identifiant : adresse, étage et caractéristiques physiques stables
+    -- (les coordonnées et l'année de première location, recalculées d'un millésime à l'autre, en sont exclues).
     WITH source AS (
         SELECT
             v.millesime_annee,
             HASHBYTES('SHA2_256', CONCAT(v.depcom_code, '|', v.numvoie, '|', v.indrep, '|', v.typvoie, '|', v.nomvoie, '|',
-                      v.etage, '|', v.typeconst_code, '|', v.nb_pieces, '|', v.surface_m2, '|', v.annee_construction, '|',
-                      v.annee_premiere_location, '|', CONVERT(VARCHAR(30), ROUND(v.x, 0)), '|', CONVERT(VARCHAR(30), ROUND(v.y, 0)))) AS cle_logement,
+                      v.etage, '|', v.typeconst_code, '|', v.nb_pieces, '|', v.surface_m2, '|', v.annee_construction)) AS cle_logement,
             v.num_ligne,
             c.commune_key,
             f.financement_key,
