@@ -15,7 +15,7 @@ Chaque projet part d'une **question concrète**, tourne sur des **données réel
 | Vous recrutez pour… | Trois projets à ouvrir en premier |
 | --- | --- |
 | **Data Analyst** | [Retail : clients et ventes](retail-clients-ventes) · [Marché du médicament](sante-marche-medicament) · [Survie des entreprises](survie-entreprises) |
-| **Data Engineer** | [Plateforme pricing VTC (Delta Lake, PySpark, Terraform, Kubernetes)](plateforme-pricing-vtc) · [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
+| **Data Engineer** | [Intégration bailleur social (SQL Server, T-SQL, MERGE, recette)](integration-bailleur-social) · [Plateforme pricing VTC (Delta Lake, PySpark, Terraform, Kubernetes)](plateforme-pricing-vtc) · [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
 | **Analytics Engineer** | [Couche sémantique et agent IA (dbt, DuckDB)](couche-semantique-dvf) · [Pipeline énergie (dbt, Airflow, Spark)](pipeline-energie) · [Wikipédia : 6 milliards de lignes](wikipedia-ia-recherche) |
 | **Data Scientist** | [Tarification automobile](assurance-tarification-auto) · [Moteur de décision de crédit](moteur-decision-credit) · [Test A/B et uplift](marketing-incrementalite) |
 | **Inférence causale, politiques publiques** | [Passoires énergétiques](passoires-interdiction-location) · [Péage urbain de New York](peage-urbain-new-york) · [Commande publique](commande-publique-seuils) |
@@ -61,6 +61,10 @@ API FastAPI sur PostgreSQL (migrations Alembic, Docker) : grille de score explic
 ### [Service client : tri automatique des messages](service-client-nlp)
 13 083 messages réels de clients d'une banque en ligne, 77 motifs. TF-IDF et modèle de langage (plongements de phrases) combinés : **94,2 %** de motifs justes, **98,2 %** de messages envoyés à la bonne équipe, 88 % traités automatiquement avec 98 % de justesse.
 `NLP` `Plongements de phrases` `TF-IDF` `FastAPI` · [Tableau de bord](https://freedat.github.io/MyProjects/service-client-nlp/docs/)
+
+### [Logement social : intégration des données de patrimoine d'un bailleur](integration-bailleur-social)
+**168 800 logements sociaux** des Bouches-du-Rhône sur quatre millésimes RPLS : contrat d'interface (qui a détecté les colonnes renommées du millésime 2025), BULK INSERT dans **SQL Server**, 13 règles de qualification en T-SQL, entrepôt en étoile chargé par **MERGE idempotent** (rejeu : 0 insertion, 0 mise à jour, 0 suppression), cahier de recette automatique et kit Power BI. **376 logements G** interdits de nouvelle location depuis 2025, dont 114 à Martigues ; **61,7 %** des logements sans DPE valide au 1er janvier 2025.
+`SQL Server` `T-SQL` `MERGE` `BULK INSERT` `Procédures stockées` `Power BI (DAX)` `Docker` · [Tableau de bord](https://freedat.github.io/MyProjects/integration-bailleur-social/docs/)
 
 ## Jumeaux numériques
 
