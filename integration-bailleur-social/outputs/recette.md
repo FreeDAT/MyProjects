@@ -15,5 +15,6 @@ Contrôles exécutés automatiquement après chaque chargement.
 | Rejeu du dernier millésime : insertions, mises à jour, suppressions | [0, 0, 0] | [0, 0, 0] | conforme |
 | Logements sans commune, financement ou étiquette de référence | 0 | 0 | conforme |
 | Somme des communes = total du dernier millésime | 168800 | 168800 | conforme |
+| Dernière colonne sans retour chariot résiduel (fin de ligne du chargement en masse) | 0 | 0 | conforme |
 | Financements sans famille | 0 | 0 | conforme |
 | Règle de validité du DPE sur 7 cas de référence | ['Périmé', 'Valide', 'Valide', 'Périmé', 'Incohérent', 'Absent', 'Non daté'] | ['Périmé', 'Valide', 'Valide', 'Périmé', 'Incohérent', 'Absent', 'Non daté'] | conforme |
