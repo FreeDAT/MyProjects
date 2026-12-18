@@ -5,12 +5,19 @@ on:
     paths: ["pilotage-portefeuille-projets/**", ".github/workflows/pilotage-portefeuille-projets.yml"]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
 defaults:
   run:
     working-directory: pilotage-portefeuille-projets
 
 jobs:
-  explorer:
+  portefeuille:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -18,4 +25,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests pandas openpyxl
-      - run: python pipeline/explorer.py
+      - name: Télécharger les éditions du Panorama
+        run: python -m pipeline.telecharger
+      - name: Publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources
+          git diff --cached --quiet || (git commit -m "Sources du Panorama des grands projets numériques" && git push)
