@@ -20,6 +20,7 @@ Chaque projet part d'une **question concrète**, tourne sur des **données réel
 | **Data Scientist** | [Tarification automobile](assurance-tarification-auto) · [Moteur de décision de crédit](moteur-decision-credit) · [Test A/B et uplift](marketing-incrementalite) |
 | **Inférence causale, politiques publiques** | [Passoires énergétiques](passoires-interdiction-location) · [Péage urbain de New York](peage-urbain-new-york) · [Commande publique](commande-publique-seuils) |
 | **Géodata, SIG, LiDAR** | [Jumeau numérique de Marseille](jumeau-numerique-marseille) · [Crues de l'Huveaune](jumeau-crues-huveaune) · [Déserts médicaux](acces-medecins-2sfca) |
+| **PMO, chef de projet** | [Pilotage de portefeuille : 163 grands projets numériques de l'État](pilotage-portefeuille-projets) · [Intégration bailleur social (recette, qualification)](integration-bailleur-social) · [Étude de cas produit : points d'apport volontaire](etude-produit-pav) |
 | **Product Manager** | [Étude de cas produit : points d'apport volontaire](etude-produit-pav) · [Collecte du verre à Paris](collecte-verre-paris) · [Déchets ménagers par collectivité](dechets-collectivites-ademe) |
 | **Backend data, MLOps** | [Moteur de décision de crédit (FastAPI, PostgreSQL)](moteur-decision-credit) · [API de prix immobilier (MLOps)](api-prix-immobilier-mlops) · [Tri des messages clients (NLP)](service-client-nlp) |
 | **Environnement, économie circulaire** | [Déchets ménagers par collectivité (ADEME)](dechets-collectivites-ademe) · [PFAS dans l'eau du robinet](pfas-eau-potable) · [Îlots de chaleur](ilots-de-chaleur-marseille) |
@@ -65,6 +66,10 @@ API FastAPI sur PostgreSQL (migrations Alembic, Docker) : grille de score explic
 ### [Logement social : intégration des données de patrimoine d'un bailleur](integration-bailleur-social)
 **168 800 logements sociaux** des Bouches-du-Rhône sur quatre millésimes RPLS : contrat d'interface (qui a détecté les colonnes renommées du millésime 2025), BULK INSERT dans **SQL Server**, 13 règles de qualification en T-SQL, entrepôt en étoile chargé par **MERGE idempotent** (rejeu : 0 insertion, 0 mise à jour, 0 suppression), cahier de recette automatique et kit Power BI. **376 logements G** interdits de nouvelle location depuis 2025, dont 114 à Martigues ; **61,7 %** des logements sans DPE valide au 1er janvier 2025.
 `SQL Server` `T-SQL` `MERGE` `BULK INSERT` `Procédures stockées` `Power BI (DAX)` `Docker` · [Tableau de bord](https://freedat.github.io/MyProjects/integration-bailleur-social/docs/)
+
+### [Pilotage de portefeuille : les grands projets numériques de l'État](pilotage-portefeuille-projets)
+Le travail d'un PMO sur un vrai portefeuille : **163 projets suivis sur 22 éditions** du Panorama de la DINUM (2016-2025). Référentiel des projets (196 libellés ramenés à 163), dérives par rapport à la première estimation, météo, revue de portefeuille et provision par classe de référence. **74 % des projets voient leur coût revu à la hausse** ; dérive médiane **+13 %**, un projet sur cinq au-delà de **+49 %** ; la fin prévue recule de **12 mois** en médiane. Boîte à outils : chemin critique d'un planning GanttProject et valeur acquise.
+`Gestion de portefeuille` `Météo projet` `Classe de référence` `Chemin critique` `Valeur acquise` `GanttProject` · [Tableau de bord](https://freedat.github.io/MyProjects/pilotage-portefeuille-projets/docs/)
 
 ## Jumeaux numériques
 

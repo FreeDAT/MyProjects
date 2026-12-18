@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotage du portefeuille des grands projets numériques de l'État</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#2457c5; --acc2:#9dc8f7;
+          --vert:#0a8a1f; --orange:#c77700; --rouge:#c62d2e; --gris:#8a94a3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; } h3 { font-size:15px; margin:12px 0 6px; }
+  .sous { color:var(--doux); margin:0 0 18px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  .bloc { margin-bottom:16px; overflow-x:auto; } .zone .bloc { margin-bottom:0; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  th { white-space:nowrap; cursor:pointer; user-select:none; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.sel td { background:#eef3fc; } tbody tr { cursor:pointer; }
+  .note { color:var(--doux); font-size:13px; } a { color:var(--acc); }
+  .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius:99px; font-size:12px; white-space:nowrap; }
+  .pill.vert { background:#dcf3df; color:var(--vert); } .pill.orange { background:#fdebd3; color:var(--orange); }
+  .pill.rouge { background:#fbe0e0; color:var(--rouge); } .pill.gris { background:#eef0f3; color:var(--gris); }
+  .filtres { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; } .filtres button { font:inherit; font-size:13px; border:1px solid var(--ligne); background:#fff; border-radius:99px; padding:3px 12px; cursor:pointer; }
+  .filtres button.on { background:var(--texte); color:#fff; border-color:var(--texte); }
+  .defile { max-height:460px; overflow:auto; }
+  .calc { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; } .calc input { font:inherit; width:120px; padding:6px 10px; border:1px solid var(--ligne); border-radius:8px; }
+  .res { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } .res div { border-top:2px solid var(--acc); padding-top:6px; } .res b { font-size:20px; display:block; }
+  .flux { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; margin-bottom:14px; }
+  .flux span { background:var(--carte); border:1px solid var(--ligne); border-radius:8px; padding:6px 10px; }
+  .leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--doux); margin-top:6px; } .leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  ul.compact { margin:4px 0 0; padding-left:18px; } ul.compact li { margin:2px 0; font-size:14px; }
+  .illus { background:#fff8e6; border:1px solid #f2dfa8; border-radius:8px; padding:6px 10px; font-size:13px; color:#6b5413; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pilotage du portefeuille des grands projets numériques de l'État</h1>
+  <p class="sous" id="intro"></p>
+  <div class="flux"><span>22 éditions du Panorama (DINUM)</span>→<span>Référentiel projets : libellés unifiés</span>→<span>Référence de chaque projet (première estimation)</span>→<span>Dérives coûts et délais, météo</span>→<span>Revue de portefeuille et alerte précoce</span>→<span>Provision par classe de référence</span></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Le portefeuille à chaque édition</h2>
+      <svg id="editions" viewBox="0 0 540 260" width="100%"></svg>
+      <p class="note">Coût estimé cumulé des projets publiés (M€) ; sous chaque barre, le nombre de projets. Les projets entrent et sortent du Panorama d'une édition à l'autre : survolez une barre pour voir les entrées et les sorties.</p>
+    </section>
+    <section class="bloc">
+      <h2>De combien les coûts dérivent-ils ?</h2>
+      <svg id="distribution" viewBox="0 0 540 260" width="100%"></svg>
+      <p class="note" id="noteDistrib"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>Météo des projets en cours</h2>
+    <div class="filtres" id="filtres"></div>
+    <div class="defile"><table id="meteo"></table></div>
+    <p class="note">Référence : première estimation publiée du projet. Coût : vert jusqu'à +5 %, orange jusqu'à +20 %, rouge au-delà. Délai : vert jusqu'à 3 mois de glissement de la fin prévue, orange jusqu'à 12 mois, rouge au-delà. Statut global : le plus dégradé des deux. Cliquez sur un projet pour voir sa trajectoire.</p>
+  </section>
+
+  <section class="bloc">
+    <h2 id="titreTraj">Trajectoire d'un projet</h2>
+    <div class="zone" style="margin:0">
+      <div><h3>Coût estimé à chaque édition (M€)</h3><svg id="trajCout" viewBox="0 0 540 220" width="100%"></svg></div>
+      <div><h3>Fin prévue à chaque édition</h3><svg id="trajFin" viewBox="0 0 540 220" width="100%"></svg></div>
+    </div>
+    <p class="note" id="noteTraj"></p>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Alerte précoce : la première année annonce la suite</h2>
+      <svg id="alerte" viewBox="0 0 540 200" width="100%"></svg>
+      <p class="note" id="noteAlerte"></p>
+    </section>
+    <section class="bloc">
+      <h2>Quelle provision prévoir pour un nouveau projet ?</h2>
+      <div class="calc"><label for="estim">Estimation initiale (M€)</label><input id="estim" type="number" value="30" min="1" step="1"></div>
+      <div class="res" id="provision"></div>
+      <p class="note" id="noteProvision"></p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2 id="titreRevue">Revue de portefeuille : ce qui a changé depuis la dernière édition</h2>
+    <div class="zone" style="margin:0" id="revue"></div>
+  </section>
+
+  <section class="bloc">
+    <h2>Boîte à outils PMO : chemin critique et valeur acquise</h2>
+    <div class="illus">Planning <b>illustratif et fictif</b> (déploiement d'un logiciel métier), saisi dans GanttProject : il montre les calculs, pas un projet réel.</div>
+    <svg id="gantt" viewBox="0 0 1100 330" width="100%"></svg>
+    <div class="leg"><span><i style="background:#c62d2e"></i>Tâche critique (marge nulle)</span><span><i style="background:#9dc8f7"></i>Tâche avec marge</span><span><i style="background:#2457c5"></i>Part réalisée</span><span><i style="background:#1d2433;width:2px"></i>Date d'avancement</span></div>
+    <div class="kpis" id="va" style="margin-top:12px"></div>
+    <p class="note" id="noteVA"></p>
+  </section>
+
+  <p class="note">Données : <a href="https://www.data.gouv.fr/datasets/panorama-des-grands-projets-numeriques-de-letat">Panorama des grands projets numériques de l'État</a> (DINUM), Licence Ouverte, éditions de novembre 2016 à décembre 2025. Code et méthode : <a href="https://github.com/FreeDAT/MyProjects/tree/main/pilotage-portefeuille-projets">pilotage-portefeuille-projets</a>.</p>
+</main>
+<script>
+const nf = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1});
+const pct = x => (x == null ? '–' : (x > 0 ? '+' : '') + Math.round(100 * x).toLocaleString('fr-FR') + ' %');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON = {vert: '●', orange: '▲', rouge: '■', gris: '○'};
+const pill = m => `<span class="pill ${m}">${ICON[m]} ${m}</span>`;
+const mois = s => { const [a, m] = s.split('-').map(Number); return a + (m - 1) / 12; };
+
+fetch('donnees.json').then(r => r.json()).then(D => {
+  const R = D.resume, C = R.classe_reference, A = R.alerte_precoce, M = R.meteo_en_cours;
+  document.getElementById('intro').innerHTML = `Ce que fait un PMO, appliqué à un vrai portefeuille : <b>${R.projets} grands projets numériques de l'État</b> suivis sur <b>${R.editions} éditions</b> du Panorama publié par la DINUM, de ${R.premiere_edition.replace('-', '/')} à ${R.derniere_edition.replace('-', '/')}. Chaque projet est comparé à sa première estimation publiée : dérive de coût, glissement de la fin prévue, météo, revue de portefeuille, alerte précoce et provision à prévoir pour les prochains projets.`;
+  const kp = [
+    [R.projets_en_cours, `projets en cours, ${nf.format(R.cout_portefeuille_actuel_meur / 1000)} Md€ estimés`],
+    [`${M.rouge || 0} · ${M.orange || 0} · ${M.vert || 0}`, 'en rouge · orange · vert parmi les projets en cours'],
+    [pct(C.derive_cout_p50), `dérive de coût médiane ; 1 projet sur 5 dépasse ${pct(C.derive_cout_p80)}`],
+    [`${nf.format(C.glissement_p50_mois)} mois`, 'de glissement médian de la fin prévue'],
+    [`${Math.round(100 * C.part_en_hausse)} %`, `des projets revus à la hausse (${C.revisions_hausse} hausses publiées pour ${C.revisions_baisse} baisses)`],
+  ];
+  document.getElementById('kpis').innerHTML = kp.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  // Portefeuille par édition
+  (() => {
+    const E = D.editions, W = 540, H = 260, g = 46, d = 6, h = 14, b = 34, max = Math.max(...E.map(e => e.cout_total_meur)) * 1.08;
+    const y = v => H - b - (H - b - h) * v / max, pas = (W - g - d) / E.length, l = pas * 0.72;
+    let s = '';
+    [0, 1000, 2000, 3000, 4000].forEach(v => { if (v <= max) s += `<line x1="${g}" x2="${W - d}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e6eb"/><text x="${g - 6}" y="${y(v) + 4}" text-anchor="end">${nf.format(v)}</text>`; });
+    E.forEach((e, i) => {
+      const x = g + i * pas + (pas - l) / 2;
+      s += `<rect x="${x}" y="${y(e.cout_total_meur)}" width="${l}" height="${y(0) - y(e.cout_total_meur)}" rx="2" fill="${i === E.length - 1 ? '#2457c5' : '#9dc8f7'}"><title>${e.edition} : ${nf.format(e.cout_total_meur)} M€, ${e.projets} projets (${e.entrees} entrées, ${e.sorties} sorties)</title></rect>`;
+      s += `<text x="${x + l / 2}" y="${H - b + 13}" text-anchor="middle" font-size="10">${e.projets}</text>`;
+      if (i % 3 === 0 || i === E.length - 1) s += `<text x="${x + l / 2}" y="${H - 4}" text-anchor="middle" font-size="10">${e.edition.slice(2).replace('-', '/')}</text>`;
+    });
+    document.getElementById('editions').innerHTML = s;
+  })();
+
+  // Distribution des dérives (classe de référence)
+  (() => {
+    const v = D.derives_reference, W = 540, H = 260, g = 40, d = 10, h = 30, b = 34;
+    const bornes = [-0.4, -0.2, 0, 0.1, 0.2, 0.5, 1, 2, 99], lib = ['< -20', '-20 à 0', '0 à 10', '10 à 20', '20 à 50', '50 à 100', '100 à 200', '> 200'];
+    const n = lib.map((_, i) => v.filter(x => x >= bornes[i] && x < bornes[i + 1]).length);
+    const max = Math.max(...n) * 1.15, pas = (W - g - d) / n.length, l = pas * 0.74, y = c => H - b - (H - b - h) * c / max;
+    let s = '';
+    n.forEach((c, i) => {
+      const x = g + i * pas + (pas - l) / 2, col = bornes[i] >= 0.2 ? '#c62d2e' : bornes[i] >= 0.05 || bornes[i] === 0.1 ? '#c77700' : '#0a8a1f';
+      s += `<rect x="${x}" y="${y(c)}" width="${l}" height="${y(0) - y(c)}" rx="2" fill="${bornes[i] >= 0.2 ? '#e8a0a0' : '#9dc8f7'}"><title>${lib[i]} : ${c} projets</title></rect><text x="${x + l / 2}" y="${y(c) - 4}" text-anchor="middle">${c}</text><text x="${x + l / 2}" y="${H - 16}" text-anchor="middle" font-size="10">${lib[i]}</text>`;
+    });
+    s += `<text x="${g}" y="${h - 12}">Nombre de projets par tranche de dérive du coût estimé, en % (en rose : plus de +20 %)</text>`;
+    document.getElementById('distribution').innerHTML = s;
+    document.getElementById('noteDistrib').innerHTML = `${C.projets} projets suivis au moins deux ans, hors changements de périmètre (${C.exclus_perimetre_ou_rupture.join(', ')}). Leur coût estimé est passé de ${nf.format(C.cout_reference_total_meur / 1000)} à ${nf.format(C.cout_actuel_total_meur / 1000)} Md€ (${pct(C.derive_portefeuille)}). Médiane ${pct(C.derive_cout_p50)}, 80e centile ${pct(C.derive_cout_p80)}, 90e centile ${pct(C.derive_cout_p90)}.`;
+  })();
+
+  // Météo des projets en cours
+  const enCours = D.projets.filter(p => p.en_cours);
+  let filtre = 'tous', tri = {k: 'derive_cout', s: -1}, choisi = null;
+  const cols = [['nom', 'Projet'], ['ministere', 'Ministère'], ['phase', 'Phase'], ['cout_reference', 'Réf. (M€)', 1], ['cout_actuel', 'Actuel (M€)', 1], ['derive_cout', 'Dérive coût', 1], ['glissement_mois', 'Glissement (mois)', 1], ['meteo', 'Météo']];
+  const ordreMeteo = {rouge: 3, orange: 2, vert: 1, gris: 0};
+  function rendreMeteo() {
+    const L = enCours.filter(p => filtre === 'tous' || p.meteo === filtre).slice().sort((a, b) => {
+      let x = a[tri.k], y = b[tri.k];
+      if (tri.k === 'meteo') { x = ordreMeteo[x]; y = ordreMeteo[y]; }
+      if (x == null) return 1; if (y == null) return -1;
+      return (x > y ? 1 : x < y ? -1 : 0) * tri.s;
+    });
+    document.getElementById('meteo').innerHTML = '<thead><tr>' + cols.map(([k, l, n]) => `<th data-k="${k}" class="${n ? 'n' : ''}">${l}${tri.k === k ? (tri.s > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr></thead><tbody>' +
+      L.map(p => `<tr data-p="${esc(p.projet)}" class="${p.projet === choisi ? 'sel' : ''}"><td><b>${esc(p.nom)}</b>${p.changement_perimetre || p.rupture_serie ? ' <span class="pill gris">périmètre</span>' : ''}</td><td>${esc(p.ministere)}</td><td>${esc(p.phase ?? '–')}</td><td class="n">${p.cout_reference == null ? '–' : nf.format(p.cout_reference)}</td><td class="n">${p.cout_actuel == null ? '–' : nf.format(p.cout_actuel)}</td><td class="n">${pct(p.derive_cout)}</td><td class="n">${p.glissement_mois == null ? '–' : nf.format(p.glissement_mois)}</td><td>${pill(p.meteo)}</td></tr>`).join('') + '</tbody>';
+    document.querySelectorAll('#meteo th').forEach(th => th.onclick = () => { const k = th.dataset.k; tri = {k, s: tri.k === k ? -tri.s : -1}; rendreMeteo(); });
+    document.querySelectorAll('#meteo tbody tr').forEach(tr => tr.onclick = () => { choisi = tr.dataset.p; rendreMeteo(); trajectoire(choisi); });
+  }
+  const nb = m => enCours.filter(p => m === 'tous' || p.meteo === m).length;
+  document.getElementById('filtres').innerHTML = ['tous', 'rouge', 'orange', 'vert', 'gris'].map(m => `<button data-m="${m}" class="${m === filtre ? 'on' : ''}">${m === 'tous' ? 'Tous' : ICON[m] + ' ' + m} (${nb(m)})</button>`).join('');
+  document.querySelectorAll('#filtres button').forEach(b => b.onclick = () => { filtre = b.dataset.m; document.querySelectorAll('#filtres button').forEach(x => x.classList.toggle('on', x === b)); rendreMeteo(); });
+
+  function serie(svgId, pts, fmt, marge) {
+    const W = 540, H = 220, g = 56, d = 14, h = 14, b = 28;
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs) + 0.01, e = marge ?? (Math.max(...ys) - Math.min(...ys)) * 0.08 + 0.5, y0 = Math.min(...ys) - e, y1 = Math.max(...ys) + e;
+    const X = v => g + (W - g - d) * (v - x0) / (x1 - x0), Y = v => H - b - (H - b - h) * (v - y0) / (y1 - y0);
+    let s = '';
+    for (let k = 0; k <= 3; k++) { const v = y0 + (y1 - y0) * k / 3; s += `<line x1="${g}" x2="${W - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e6eb"/><text x="${g - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+    for (let a = Math.ceil(x0); a <= x1; a++) s += `<text x="${X(a)}" y="${H - 8}" text-anchor="middle">${a}</text>`;
+    s += `<polyline fill="none" stroke="#2457c5" stroke-width="2" points="${pts.map(p => X(p.x) + ',' + Y(p.y)).join(' ')}"/>`;
+    pts.forEach((p, i) => s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${i === 0 || i === pts.length - 1 ? 4.5 : 3}" fill="${i === 0 ? '#fff' : '#2457c5'}" stroke="#2457c5" stroke-width="2"><title>Édition ${p.e} : ${fmt(p.y)}</title></circle>`);
+    if (pts.length) { const f = pts[pts.length - 1]; s += `<text x="${X(f.x) - 6}" y="${Y(f.y) - 9}" text-anchor="end" style="fill:#1d2433;font-weight:600">${fmt(f.y)}</text>`; }
+    document.getElementById(svgId).innerHTML = pts.length ? s : `<text x="20" y="40">Pas de valeur publiée</text>`;
+  }
+  function trajectoire(k) {
+    const p = D.projets.find(x => x.projet === k), T = D.trajectoires[k];
+    document.getElementById('titreTraj').textContent = `Trajectoire : ${p.nom} (${p.ministere})`;
+    serie('trajCout', T.filter(t => t.c != null && t.c > 0).map(t => ({x: mois(t.e), y: t.c, e: t.e})), v => nf.format(v));
+    serie('trajFin', T.filter(t => t.f).map(t => ({x: mois(t.e), y: mois(t.f), e: t.e})), v => { let a = Math.floor(v + 1e-6), m = Math.round((v - a) * 12) + 1; if (m > 12) { m = 1; a++; } return String(m).padStart(2, '0') + '/' + a; }, 0.5);
+    document.getElementById('noteTraj').innerHTML = `Référence (point blanc) : ${p.cout_reference == null ? '–' : nf.format(p.cout_reference) + ' M€'}, fin prévue ${p.fin_reference ?? '–'}. Dernière estimation : ${p.cout_actuel == null ? '–' : nf.format(p.cout_actuel) + ' M€'} (${pct(p.derive_cout)}), fin prévue ${p.fin_actuelle ?? '–'} (${p.glissement_mois == null ? '–' : (p.glissement_mois > 0 ? '+' : '') + nf.format(p.glissement_mois) + ' mois'}). ${p.revisions_hausse} révisions à la hausse, ${p.revisions_baisse} à la baisse.${p.changement_perimetre || p.rupture_serie ? ' <b>Changement de périmètre</b> : la dérive mélange hausse réelle et extension du projet.' : ''}`;
+  }
+  rendreMeteo();
+  const premier = enCours.filter(p => !p.changement_perimetre && !p.rupture_serie && p.derive_cout != null).sort((a, b) => b.derive_cout - a.derive_cout)[0];
+  choisi = premier.projet; rendreMeteo(); trajectoire(choisi);
+
+  // Alerte précoce
+  (() => {
+    const g1 = A.avec_alerte, g0 = A.sans_alerte, W = 540, H = 200, gx = 210, d = 60;
+    const X = v => gx + (W - gx - d) * v;
+    const lignes = [[`Dérive > ${Math.round(100 * A.seuil_premiere_annee)} % la première année (${g1.projets} projets)`, g1, '#c62d2e'], [`Pas de dérive la première année (${g0.projets} projets)`, g0, '#9dc8f7']];
+    let s = '';
+    lignes.forEach(([l, gg, c], i) => { const y = 40 + i * 70; s += `<text x="0" y="${y + 16}" style="fill:#1d2433">${l.split(' (')[0]}</text><text x="0" y="${y + 32}">${'(' + l.split(' (')[1]}</text><rect x="${gx}" y="${y}" width="${X(gg.part_derive_finale_sup_20) - gx}" height="30" rx="3" fill="${c}"/><text x="${X(gg.part_derive_finale_sup_20) + 6}" y="${y + 20}" style="fill:#1d2433;font-weight:600">${Math.round(100 * gg.part_derive_finale_sup_20)} %</text>`; });
+    s += `<text x="${gx}" y="20">Part des projets qui finissent à plus de +20 %</text>`;
+    document.getElementById('alerte').innerHTML = s;
+    document.getElementById('noteAlerte').innerHTML = `Projets suivis au moins trois ans. Dérive finale médiane : ${pct(g1.derive_finale_mediane)} avec alerte, ${pct(g0.derive_finale_mediane)} sans. L'écart va dans le sens attendu mais reste fragile sur si peu de projets (test exact de Fisher, p = ${A.p_valeur_fisher.toLocaleString('fr-FR')}) : c'est un signal à surveiller en revue de portefeuille, pas une loi.`;
+  })();
+
+  // Provision par classe de référence
+  const q = (arr, p) => { const a = arr.slice().sort((x, y) => x - y), i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
+  function provision() {
+    const e = Math.max(0, Number(document.getElementById('estim').value) || 0), v = D.derives_reference;
+    const P = [[0.5, 'Médiane (P50)'], [0.8, 'Prudente (P80)'], [0.9, 'Très prudente (P90)']];
+    document.getElementById('provision').innerHTML = P.map(([p, l]) => { const u = q(v, p); return `<div><b>${nf.format(e * (1 + u))} M€</b>${l}<br><span class="note">provision ${pct(u)}</span></div>`; }).join('');
+    document.getElementById('noteProvision').innerHTML = `Méthode de l'estimation par classe de référence : on applique à une nouvelle estimation la distribution des dérives observées sur ${v.length} projets comparables. Avec une provision au niveau P80, 4 projets sur 5 de l'historique auraient tenu leur budget. Ces dérives sont mesurées jusqu'à la dernière publication : pour les projets encore en cours, ce sont des minimums.`;
+  }
+  document.getElementById('estim').addEventListener('input', provision); provision();
+
+  // Revue de la dernière édition
+  (() => {
+    const V = D.revue, f = e => e.replace('-', '/');
+    document.getElementById('titreRevue').textContent = `Revue de portefeuille : ce qui a changé entre ${f(V.edition_precedente)} et ${f(V.edition)}`;
+    const c = V.variations_cout.slice(0, 8).map(x => `<li><b>${esc(x.projet)}</b> : ${nf.format(x.avant)} → ${nf.format(x.apres)} M€ (${pct(x.variation)})${x.changement_perimetre ? ' <span class="pill gris">périmètre</span>' : ''}</li>`).join('');
+    const g = V.glissements.slice(0, 8).map(x => `<li><b>${esc(x.projet)}</b> : fin prévue ${x.avant.replace('-', '/')} → ${x.apres.replace('-', '/')} (+${nf.format(x.glissement_mois)} mois)</li>`).join('');
+    const en = V.entrees.map(x => `${esc(x.projet)} (${esc(x.ministere)}${x.cout_meur != null ? ', ' + nf.format(x.cout_meur) + ' M€' : ''})`).join(' · ');
+    const so = V.sorties.map(x => esc(x.projet)).join(' · ');
+    document.getElementById('revue').innerHTML = `<div><h3>Coûts revus (${V.variations_cout.length})</h3><ul class="compact">${c || '<li>Aucun</li>'}</ul><h3>Entrées (${V.entrees.length})</h3><p class="note">${en || 'Aucune'}</p></div><div><h3>Fins prévues décalées de plus d'un mois (${V.glissements.length})</h3><ul class="compact">${g || '<li>Aucune</li>'}</ul><h3>Sorties (${V.sorties.length})</h3><p class="note">${so || 'Aucune'}</p></div>`;
+  })();
+
+  // Planning illustratif : Gantt et valeur acquise
+  (() => {
+    const P = D.planning, T = P.taches, W = 1100, gx = 380, d = 20, h = 26, rh = 26, J = P.duree_totale_jours;
+    const X = j => gx + (W - gx - d) * j / J;
+    let s = '';
+    for (let j = 0; j <= J; j += 10) s += `<line x1="${X(j)}" x2="${X(j)}" y1="${h - 6}" y2="${h + T.length * rh}" stroke="#eef0f3"/><text x="${X(j)}" y="${h - 10}" text-anchor="middle" font-size="11">J${j}</text>`;
+    T.forEach((t, i) => {
+      const y = h + i * rh + 4, jal = t.duree === 0;
+      s += `<text x="0" y="${y + 13}" font-size="12" style="fill:${t.critique ? '#c62d2e' : '#1d2433'}">${esc(t.tache.length > 52 ? t.tache.slice(0, 51) + '…' : t.tache)}</text>`;
+      if (jal) s += `<path d="M${X(t.debut_tot)} ${y + 2} l8 8 l-8 8 l-8 -8 z" fill="${t.critique ? '#c62d2e' : '#9dc8f7'}"><title>${esc(t.tache)} : J${t.debut_tot}</title></path>`;
+      else {
+        s += `<rect x="${X(t.debut_tot)}" y="${y + 2}" width="${X(t.fin_tot) - X(t.debut_tot)}" height="16" rx="3" fill="${t.critique ? '#c62d2e' : '#9dc8f7'}"><title>${esc(t.tache)} : J${t.debut_tot} à J${t.fin_tot}, marge ${t.marge} j</title></rect>`;
+        if (t.avancement > 0) s += `<rect x="${X(t.debut_tot)}" y="${y + 8}" width="${(X(t.fin_tot) - X(t.debut_tot)) * t.avancement}" height="4" fill="#2457c5"/>`;
+        if (t.marge > 0) s += `<line x1="${X(t.fin_tot)}" x2="${X(t.fin_tard)}" y1="${y + 10}" y2="${y + 10}" stroke="#8a94a3" stroke-dasharray="3 3"/><text x="${X(t.fin_tard) + 4}" y="${y + 14}" font-size="10">marge ${t.marge} j</text>`;
+      }
+    });
+    const jv = P.valeur_acquise.jour;
+    s += `<line x1="${X(jv)}" x2="${X(jv)}" y1="${h - 4}" y2="${h + T.length * rh + 4}" stroke="#1d2433" stroke-width="2"/><text x="${X(jv) + 4}" y="${h + T.length * rh + 18}" font-size="11" style="fill:#1d2433">avancement à J${jv}</text>`;
+    document.getElementById('gantt').setAttribute('viewBox', `0 0 ${W} ${h + T.length * rh + 26}`);
+    document.getElementById('gantt').innerHTML = s;
+    const V = P.valeur_acquise;
+    const kp = [[V.spi.toLocaleString('fr-FR'), 'SPI : indice des délais (travail fait / travail prévu)'], [V.cpi.toLocaleString('fr-FR'), 'CPI : indice des coûts (travail fait / dépensé)'], [nf.format(V.eac) + ' k€', `coût estimé à terminaison, pour un budget de ${nf.format(V.budget_keur)} k€`], [nf.format(V.duree_estimee_jours) + ' j', `durée estimée au rythme actuel, contre ${P.duree_totale_jours} prévus`]];
+    document.getElementById('va').innerHTML = kp.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+    document.getElementById('noteVA').innerHTML = `Chemin critique calculé (méthode CPM, liens fin-début et début-début du fichier GanttProject) : ${P.duree_totale_jours} jours ouvrés. Valeur acquise au jour ${jv} : prévu ${nf.format(V.pv)} k€, réalisé ${nf.format(V.ev)} k€, dépensé ${nf.format(V.ac)} k€ (dépense fictive). Budget réparti au prorata des durées.`;
+  })();
+});
+</script>
+</body>
+</html>

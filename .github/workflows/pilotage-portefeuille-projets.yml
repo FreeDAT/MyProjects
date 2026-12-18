@@ -4,6 +4,8 @@ on:
   push:
     paths: ["pilotage-portefeuille-projets/**", ".github/workflows/pilotage-portefeuille-projets.yml"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,12 +26,20 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install requests pandas openpyxl
+          cache: pip
+          cache-dependency-path: pilotage-portefeuille-projets/requirements.txt
+      - run: pip install -r requirements.txt
       - name: Télécharger les éditions du Panorama
         run: python -m pipeline.telecharger
-      - name: Publier
+      - name: Panel projet x édition
+        run: python -m pipeline.preparer
+      - name: Analyse du portefeuille
+        run: python -m pipeline.analyser
+      - name: Tests
+        run: pytest -q
+      - name: Publier les résultats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sources
-          git diff --cached --quiet || (git commit -m "Sources du Panorama des grands projets numériques" && git push)
+          git add sources outputs docs
+          git diff --cached --quiet || (git commit -m "Résultats du pilotage de portefeuille" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
