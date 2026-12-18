@@ -1,6 +1,8 @@
 name: Vignettes des projets vitrines
 
 on:
+  push:
+    paths: ["assets/vignettes.js", ".github/workflows/vignettes.yml"]
   workflow_dispatch:
   schedule:
     - cron: "41 5 * * 1"
