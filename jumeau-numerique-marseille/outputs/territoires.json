@@ -56,7 +56,7 @@
    "batiments_prioritaires_habites": 8482,
    "part_batiments_a_visiter": 0.899321
   },
-  "duree_min": 1.5
+  "duree_min": 2.1
  },
  "parkings": {
   "disponible": true,
@@ -101,7 +101,7 @@
   "disponible": true,
   "part_toits_inclines": 0.683838,
   "pente_moyenne_inclines": 23.1,
-  "gwh_incline": 3308.46397,
+  "gwh_incline": 3308.463959,
   "gwh_plat": 3243.311747,
   "ecart": 0.020088,
   "batiments_moins_favorables": 42514,
@@ -223,7 +223,7 @@
     "precision_25m": 0.2064
    }
   },
-  "duree_min": 1.8,
+  "duree_min": 2.1,
   "seuils": {
    "axe_reseau_ha": 20.0,
    "axe_batiment_ha": 10.0,
@@ -556,7 +556,7 @@
   }
  ],
  "tuiles": {
-  "sha256": "6a565196ba7945467bbfbbdf1ae01c2b0e50fb39287eb63a9e941b1730b285f1",
+  "sha256": "a0588a46110eaf17aa55bcd87b7d8a7b8a918b1589829307546985e839133450",
   "octets": 4025949,
   "couches": [
    "parkings",
@@ -564,5 +564,5 @@
    "cuvettes"
   ]
  },
- "date": "2026-12-14"
+ "date": "2026-12-18"
 }
