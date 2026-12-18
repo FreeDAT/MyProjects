@@ -1,0 +1,92 @@
+{
+  "editions": 22,
+  "premiere_edition": "2016-11",
+  "derniere_edition": "2025-12",
+  "lignes": 1143,
+  "projets": 163,
+  "libelles_publies": 196,
+  "projets_en_cours": 59,
+  "cout_portefeuille_actuel_meur": 4530.2,
+  "classe_reference": {
+    "exclus_perimetre_ou_rupture": [
+      "INPT",
+      "NED",
+      "NexSIS",
+      "PC STORM",
+      "PROJAE – AXONE",
+      "RRF",
+      "SI SAMU"
+    ],
+    "projets": 87,
+    "cout_reference_total_meur": 3470.5,
+    "cout_actuel_total_meur": 4378.6,
+    "part_en_hausse": 0.736,
+    "part_en_baisse": 0.161,
+    "part_derive_sup_20": 0.391,
+    "derive_cout_p50": 0.132,
+    "derive_cout_p80": 0.486,
+    "derive_cout_p90": 0.895,
+    "glissement_p50_mois": 12.0,
+    "glissement_p80_mois": 25.0,
+    "part_glissement_sup_12": 0.425,
+    "revisions_hausse": 277,
+    "revisions_baisse": 129,
+    "derive_portefeuille": 0.262,
+    "sortis": {
+      "projets": 63,
+      "derive_cout_p50": 0.1,
+      "derive_cout_p80": 0.4
+    }
+  },
+  "alerte_precoce": {
+    "seuil_premiere_annee": 0.05,
+    "sans_alerte": {
+      "projets": 34,
+      "part_derive_finale_sup_20": 0.5,
+      "derive_finale_mediane": 0.166
+    },
+    "avec_alerte": {
+      "projets": 14,
+      "part_derive_finale_sup_20": 0.786,
+      "derive_finale_mediane": 0.659
+    },
+    "p_valeur_fisher": 0.0644
+  },
+  "par_phase_initiale": [
+    {
+      "phase_initiale": "Conception / Réalisation",
+      "projets": 64,
+      "derive_mediane": 0.112,
+      "part_sup_20": 0.391
+    },
+    {
+      "phase_initiale": "Déploiement",
+      "projets": 11,
+      "derive_mediane": 0.129,
+      "part_sup_20": 0.273
+    },
+    {
+      "phase_initiale": "Expérimentation",
+      "projets": 6,
+      "derive_mediane": 0.177,
+      "part_sup_20": 0.333
+    },
+    {
+      "phase_initiale": "Cadrage",
+      "projets": 3,
+      "derive_mediane": 0.211,
+      "part_sup_20": 0.667
+    },
+    {
+      "phase_initiale": "Déploiement / Bilan",
+      "projets": 3,
+      "derive_mediane": 0.353,
+      "part_sup_20": 0.667
+    }
+  ],
+  "meteo_en_cours": {
+    "rouge": 28,
+    "vert": 20,
+    "orange": 11
+  }
+}

@@ -1,0 +1,50 @@
+# Référentiel des projets : un même projet change parfois de nom d'une édition du Panorama à l'autre.
+# Chaque entrée rattache un ancien libellé (normalisé : minuscules, sans accents ni ponctuation)
+# au libellé de référence. Règle : on ne rattache que si les deux libellés ne coexistent jamais
+# dans une même édition et que le ministère, le périmètre ou le coût publié confirment la continuité.
+# Les rattachements marqués « perimetre » signalent un changement de périmètre assumé par le ministère.
+alias:
+  archipel ng: archipel
+  migration sap chorus: chorus projet s 4hana
+  compte personnel d activite: cpa
+  deploiement de l application renoirh et adaptations liees: deploiement renoirh
+  depl pese winpaie renoirh evol si connexes: deploiement renoirh
+  concentrateur dsn: dsn fpe concentrateur
+  elire elaboration des listes a partir du repertoire electoral: elire
+  franceconnect phase ii: france connect phase ii
+  guichet entreprise: guichet entreprise dge
+  kiosques: kiosques pfsf
+  lsu du cp a la 3eme: lsun
+  mcic2: mcic 2
+  mistr l: mistral
+  pib mistral: mistral
+  generalisation equipement numerique mobile du primo intervenant: mobilite
+  modernisation de l inpt projets fh et ip: inpt
+  montee de version du sirh: montee de version sirh
+  nsti delt t: nsti
+  paysage modernisation iso fonctionnelle de pay: paysage
+  ppng plan prefectures nouvelle generation: ppng
+  projet solde gendarmerie: solde gendarmerie
+  regroupement des centres informatiques: regroup centres info
+  reseau interministeriel de l etat: rie
+  resytal cycle 1: resytal
+  segur fontenoy: segur
+  sgin france identite numerique: sgin
+  si samu etape construction pilote: si samu
+  sirena cycle 1: sirena
+  sirh dialogue 2: dialogue 2
+  sirhius v1: sirhius
+  enrichissement du si harmonie et fusion des metiers rh: harmonie
+  si paie des eple opera: oper
+  nexsis version 1: nexsis
+  systeme de nouvelle generation des techniques d enquetes numeriques judiciaires: pnij ng antenj
+
+# Changements de périmètre identifiés à la lecture des séries (le coût publié change de nature).
+# S'y ajoutent automatiquement les séries où le coût est multiplié ou divisé par plus de 2,5
+# d'une édition à la suivante (pipeline/analyser.py, « rupture de série »).
+perimetre:
+  si samu: "Le pilote (75 M€) devient le programme national complet"
+  inpt: "Le projet FH et IP (352 M€) est recentré"
+  nexsis: "En décembre 2025, le projet publié passe de la version 1 (77 M€) au programme complet (236 M€)"
+  rrf: "En juin 2023, le projet est rebasé : nouveau début, coût multiplié par 5,8"
+  ned: "Projet clos en 2022 puis republié en 2023 avec un périmètre de 126 M€"

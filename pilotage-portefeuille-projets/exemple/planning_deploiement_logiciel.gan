@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Planning ILLUSTRATIF (fictif) du déploiement d'un logiciel métier dans une collectivité,
+     au format GanttProject, pour démontrer le calcul du chemin critique. Durées en jours ouvrés. -->
+<project name="Déploiement d'un logiciel métier (exemple illustratif)" company="" webLink="" view-date="2027-01-04" view-index="0" gantt-divider-location="420" resource-divider-location="300" version="3.2.3240" locale="fr_FR">
+  <tasks empty-milestones="true">
+    <task id="1" name="Cadrage" meeting="false" start="2027-01-04" duration="0" complete="100" expand="true">
+      <task id="2" name="Recueil des besoins métier" meeting="false" start="2027-01-04" duration="15" complete="100" expand="true">
+        <depend id="3" type="2" difference="0" hardness="Strong"/>
+      </task>
+      <task id="3" name="Spécifications fonctionnelles" meeting="false" start="2027-01-25" duration="10" complete="100" expand="true">
+        <depend id="4" type="2" difference="0" hardness="Strong"/>
+        <depend id="6" type="2" difference="0" hardness="Strong"/>
+      </task>
+      <task id="4" name="Jalon : validation du cadrage en COPIL" meeting="true" start="2027-02-08" duration="0" complete="100" expand="true">
+        <depend id="7" type="2" difference="0" hardness="Strong"/>
+        <depend id="9" type="2" difference="0" hardness="Strong"/>
+      </task>
+    </task>
+    <task id="5" name="Paramétrage" meeting="false" start="2027-02-08" duration="0" complete="40" expand="true">
+      <task id="6" name="Choix de l'hébergement et accès" meeting="false" start="2027-02-08" duration="8" complete="100" expand="true">
+        <depend id="7" type="2" difference="0" hardness="Strong"/>
+      </task>
+      <task id="7" name="Paramétrage des circuits et des modèles" meeting="false" start="2027-02-18" duration="25" complete="30" expand="true">
+        <depend id="11" type="2" difference="0" hardness="Strong"/>
+        <depend id="13" type="1" difference="10" hardness="Strong"/>
+      </task>
+    </task>
+    <task id="8" name="Reprise des données" meeting="false" start="2027-02-08" duration="0" complete="20" expand="true">
+      <task id="9" name="Extraction et qualification des données existantes" meeting="false" start="2027-02-08" duration="20" complete="40" expand="true">
+        <depend id="10" type="2" difference="0" hardness="Strong"/>
+      </task>
+      <task id="10" name="Migration à blanc" meeting="false" start="2027-03-08" duration="10" complete="0" expand="true">
+        <depend id="11" type="2" difference="0" hardness="Strong"/>
+      </task>
+    </task>
+    <task id="12" name="Recette et formation" meeting="false" start="2027-03-25" duration="0" complete="0" expand="true">
+      <task id="11" name="Recette fonctionnelle et tests utilisateurs" meeting="false" start="2027-03-25" duration="15" complete="0" expand="true">
+        <depend id="14" type="2" difference="0" hardness="Strong"/>
+      </task>
+      <task id="13" name="Formation des agents" meeting="false" start="2027-03-04" duration="20" complete="0" expand="true">
+        <depend id="14" type="2" difference="0" hardness="Strong"/>
+      </task>
+    </task>
+    <task id="15" name="Mise en service" meeting="false" start="2027-04-15" duration="0" complete="0" expand="true">
+      <task id="14" name="Jalon : décision de mise en production (COPIL)" meeting="true" start="2027-04-15" duration="0" complete="0" expand="true">
+        <depend id="16" type="2" difference="0" hardness="Strong"/>
+      </task>
+      <task id="16" name="Bascule et accompagnement au démarrage" meeting="false" start="2027-04-15" duration="10" complete="0" expand="true"/>
+    </task>
+  </tasks>
+  <resources/>
+  <allocations/>
+</project>

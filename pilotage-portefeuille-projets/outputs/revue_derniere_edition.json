@@ -1,0 +1,348 @@
+{
+  "edition_precedente": "2025-06",
+  "edition": "2025-12",
+  "entrees": [
+    {
+      "projet": "ANEF DEC AGDREF",
+      "ministere": "MI",
+      "cout_meur": 23.02
+    },
+    {
+      "projet": "BIM",
+      "ministere": "MA",
+      "cout_meur": 29.06
+    },
+    {
+      "projet": "GITE",
+      "ministere": "MT",
+      "cout_meur": 5.56
+    },
+    {
+      "projet": "NARA",
+      "ministere": "MACP",
+      "cout_meur": 67.4
+    },
+    {
+      "projet": "OCTAVE",
+      "ministere": "MA",
+      "cout_meur": 12.95
+    },
+    {
+      "projet": "OPERHA HUB",
+      "ministere": "MA",
+      "cout_meur": 20.0
+    },
+    {
+      "projet": "PARCOURS",
+      "ministere": "MJ",
+      "cout_meur": 55.0
+    },
+    {
+      "projet": "Pilier2",
+      "ministere": "MACP",
+      "cout_meur": 57.72
+    },
+    {
+      "projet": "SINEMA",
+      "ministere": "MAASA",
+      "cout_meur": 22.51
+    },
+    {
+      "projet": "SOROR",
+      "ministere": "MAASA",
+      "cout_meur": 19.99
+    }
+  ],
+  "sorties": [
+    {
+      "projet": "ARCHIPEL",
+      "derniere_phase": null
+    },
+    {
+      "projet": "GEOPLATEFORME",
+      "derniere_phase": null
+    },
+    {
+      "projet": "MISAOA",
+      "derniere_phase": null
+    },
+    {
+      "projet": "Mon Espace Santé",
+      "derniere_phase": null
+    }
+  ],
+  "variations_cout": [
+    {
+      "projet": "NexSIS",
+      "avant": 77.04,
+      "apres": 236.48,
+      "variation": 2.07,
+      "changement_perimetre": true
+    },
+    {
+      "projet": "PAYSAGE",
+      "avant": 59.74,
+      "apres": 75.81,
+      "variation": 0.269,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "NSIE",
+      "avant": 33.0,
+      "apres": 46.35,
+      "variation": 0.405,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "OP@LE",
+      "avant": 89.19,
+      "apres": 101.18,
+      "variation": 0.134,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "NOPN",
+      "avant": 34.23,
+      "apres": 42.48,
+      "variation": 0.241,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "CORAIL",
+      "avant": 12.2,
+      "apres": 17.9,
+      "variation": 0.467,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "SPARTA",
+      "avant": 17.4,
+      "apres": 22.2,
+      "variation": 0.276,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "MCIC-2",
+      "avant": 58.03,
+      "apres": 62.0,
+      "variation": 0.068,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "ATIGIP",
+      "avant": 50.49,
+      "apres": 54.33,
+      "variation": 0.076,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "KIOSQUES - PFSF",
+      "avant": 28.24,
+      "apres": 31.04,
+      "variation": 0.099,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "RSP PART",
+      "avant": 30.92,
+      "apres": 32.81,
+      "variation": 0.061,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "SI FSE",
+      "avant": 35.01,
+      "apres": 36.4,
+      "variation": 0.04,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "Allocations ARS",
+      "avant": 10.24,
+      "apres": 11.04,
+      "variation": 0.078,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "FICOBA 3",
+      "avant": 23.9,
+      "apres": 24.59,
+      "variation": 0.029,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "GUNENV Phase 2",
+      "avant": 40.16,
+      "apres": 40.56,
+      "variation": 0.01,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "ROC_PR35",
+      "avant": 12.1,
+      "apres": 12.29,
+      "variation": 0.016,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "LABOéSI",
+      "avant": 22.65,
+      "apres": 22.75,
+      "variation": 0.004,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "PPN AN",
+      "avant": 24.74,
+      "apres": 24.75,
+      "variation": 0.0,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "DEVCAP",
+      "avant": 13.32,
+      "apres": 13.17,
+      "variation": -0.011,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "TTU",
+      "avant": 12.92,
+      "apres": 12.72,
+      "variation": -0.015,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "PROJAE – AXONE",
+      "avant": 12.91,
+      "apres": 12.69,
+      "variation": -0.017,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "SI SAMU",
+      "avant": 474.7,
+      "apres": 474.2,
+      "variation": -0.001,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "OCSGE",
+      "avant": 32.96,
+      "apres": 31.96,
+      "variation": -0.03,
+      "changement_perimetre": false
+    },
+    {
+      "projet": "LIDAR HD",
+      "avant": 57.49,
+      "apres": 55.19,
+      "variation": -0.04,
+      "changement_perimetre": false
+    }
+  ],
+  "glissements": [
+    {
+      "projet": "NexSIS",
+      "avant": "2023-12",
+      "apres": "2028-12",
+      "glissement_mois": 60.0
+    },
+    {
+      "projet": "PAYSAGE",
+      "avant": "2026-02",
+      "apres": "2028-12",
+      "glissement_mois": 34.0
+    },
+    {
+      "projet": "PORTALIS 2",
+      "avant": "2029-01",
+      "apres": "2031-01",
+      "glissement_mois": 24.0
+    },
+    {
+      "projet": "KIOSQUES - PFSF",
+      "avant": "2025-10",
+      "apres": "2026-12",
+      "glissement_mois": 14.0
+    },
+    {
+      "projet": "NSIE",
+      "avant": "2025-11",
+      "apres": "2027-01",
+      "glissement_mois": 14.0
+    },
+    {
+      "projet": "Allocations ARS",
+      "avant": "2025-12",
+      "apres": "2027-01",
+      "glissement_mois": 13.0
+    },
+    {
+      "projet": "LIDAR HD",
+      "avant": "2027-01",
+      "apres": "2028-01",
+      "glissement_mois": 12.0
+    },
+    {
+      "projet": "PPN OI",
+      "avant": "2026-01",
+      "apres": "2027-01",
+      "glissement_mois": 12.0
+    },
+    {
+      "projet": "FICOBA 3",
+      "avant": "2025-10",
+      "apres": "2026-07",
+      "glissement_mois": 9.0
+    },
+    {
+      "projet": "SIV",
+      "avant": "2029-09",
+      "apres": "2030-06",
+      "glissement_mois": 9.0
+    },
+    {
+      "projet": "NED",
+      "avant": "2027-05",
+      "apres": "2028-01",
+      "glissement_mois": 8.0
+    },
+    {
+      "projet": "SIRE",
+      "avant": "2028-12",
+      "apres": "2029-07",
+      "glissement_mois": 7.0
+    },
+    {
+      "projet": "RSP PART",
+      "avant": "2029-01",
+      "apres": "2029-07",
+      "glissement_mois": 5.9
+    },
+    {
+      "projet": "SPARTA",
+      "avant": "2025-09",
+      "apres": "2026-02",
+      "glissement_mois": 5.0
+    },
+    {
+      "projet": "SERES",
+      "avant": "2027-01",
+      "apres": "2027-04",
+      "glissement_mois": 3.0
+    },
+    {
+      "projet": "TTU",
+      "avant": "2026-04",
+      "apres": "2026-07",
+      "glissement_mois": 3.0
+    },
+    {
+      "projet": "DEVCAP",
+      "avant": "2025-08",
+      "apres": "2025-10",
+      "glissement_mois": 2.0
+    }
+  ]
+}
