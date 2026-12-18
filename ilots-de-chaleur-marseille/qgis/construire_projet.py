@@ -20,7 +20,7 @@ from qgis.core import (
     QgsApplication, QgsClassificationQuantile, QgsCoordinateReferenceSystem, QgsFeature, QgsField, QgsFields,
     QgsFillSymbol, QgsGeometry, QgsGraduatedSymbolRenderer, QgsLayoutExporter, QgsLayoutItemLabel,
     QgsLayoutItemLegend, QgsLayoutItemMap, QgsLayoutItemScaleBar, QgsLayoutPoint, QgsLayoutSize, QgsPrintLayout,
-    QgsProject, QgsRectangle, QgsRuleBasedRenderer, QgsStyle, QgsUnitTypes, QgsVectorFileWriter, QgsVectorLayer,
+    QgsProject, QgsRectangle, QgsRendererRange, QgsRuleBasedRenderer, QgsStyle, QgsUnitTypes, QgsVectorFileWriter, QgsVectorLayer,
     QgsWkbTypes, QgsCoordinateTransformContext,
 )
 from qgis.PyQt.QtCore import QVariant
@@ -73,17 +73,15 @@ def ecrire_geopackage(lignes) -> Path:
 
 def styler(gpkg: Path, projet: QgsProject):
     chaleur = QgsVectorLayer(f"{gpkg}|layername=carreaux", "Écart de température de surface (°C)", "ogr")
-    renderer = QgsGraduatedSymbolRenderer("ecart_temperature")
-    renderer.setClassificationMethod(QgsClassificationQuantile())
-    renderer.updateClasses(chaleur, 7)
-    rampe = QgsStyle.defaultStyle().colorRamp("RdBu")
-    rampe.invert()
-    renderer.updateColorRamp(rampe)
-    for i in range(len(renderer.ranges())):
-        s = renderer.ranges()[i].symbol().clone()
-        s.symbolLayer(0).setStrokeStyle(0)  # pas de contour
-        renderer.updateRangeSymbol(i, s)
-    chaleur.setRenderer(renderer)
+    # Classes construites explicitement (seuils symétriques autour de 0) : palette divergente bleu-rouge
+    bornes = [-6, -3, -1.5, -0.5, 0.5, 1.5, 3, 8]
+    couleurs = ["#2166ac", "#67a9cf", "#d1e5f0", "#f7f7f7", "#fddbc7", "#ef8a62", "#b2182b"]
+    classes = []
+    for (a, b), c in zip(zip(bornes[:-1], bornes[1:]), couleurs):
+        symbole = QgsFillSymbol.createSimple({"color": c, "outline_style": "no"})
+        etiquette = f"{a:+.1f} à {b:+.1f} °C".replace(".", ",")
+        classes.append(QgsRendererRange(a, b, symbole, etiquette))
+    chaleur.setRenderer(QgsGraduatedSymbolRenderer("ecart_temperature", classes))
 
     prioritaires = QgsVectorLayer(f"{gpkg}|layername=carreaux", "Carreaux chauds et modestes (prioritaires)", "ogr")
     regle = QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "#111111", "outline_width": "0.35"}))
