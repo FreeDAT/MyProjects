@@ -72,3 +72,26 @@ def test_planning_ganttproject_exemple():
     assert cp["fin_tot"].max() == 83
     assert "Recette fonctionnelle et tests utilisateurs" in set(cp.loc[cp["critique"], "tache"])
     assert "Formation des agents" not in set(cp.loc[cp["critique"], "tache"])
+
+
+def test_classeur_excel_en_formules(tmp_path):
+    import json
+    from openpyxl import load_workbook
+    from pmo.excel import construire
+    projets = pd.DataFrame([
+        {"nom": "A", "ministere": "M", "phase": "Déploiement", "en_cours": True, "cout_reference": 10.0, "cout_actuel": 13.0,
+         "derive_cout": 0.3, "fin_reference": "2025-01", "fin_actuelle": "2026-06", "changement_perimetre": False, "rupture_serie": False},
+        {"nom": "B", "ministere": "M", "phase": "Cadrage", "en_cours": True, "cout_reference": 20.0, "cout_actuel": 20.0,
+         "derive_cout": 0.0, "fin_reference": "2027-01", "fin_actuelle": "2027-01", "changement_perimetre": False, "rupture_serie": False},
+        {"nom": "C", "ministere": "M", "phase": "Terminé", "en_cours": False, "cout_reference": 5.0, "cout_actuel": 5.0,
+         "derive_cout": 0.0, "fin_reference": None, "fin_actuelle": None, "changement_perimetre": False, "rupture_serie": False},
+    ])
+    revue = {"edition_precedente": "2025-06", "edition": "2025-12", "variations_cout": [], "glissements": []}
+    f = construire(projets, revue, "2025-12", tmp_path / "t.xlsx")
+    wb = load_workbook(f)
+    assert wb.sheetnames == ["Synthèse", "Paramètres", "Projets", "Revue"]
+    p = wb["Projets"]
+    assert p.max_row == 3  # projets en cours seulement
+    assert str(p["L2"].value).startswith("=IF(")  # météo calculée en formule
+    assert "SeuilCoutRouge" in p["J2"].value
+    assert "Projets" in p.tables
