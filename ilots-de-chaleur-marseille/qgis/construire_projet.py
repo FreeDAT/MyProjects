@@ -83,7 +83,7 @@ def styler(gpkg: Path, projet: QgsProject):
         classes.append(QgsRendererRange(a, b, symbole, etiquette))
     chaleur.setRenderer(QgsGraduatedSymbolRenderer("ecart_temperature", classes))
 
-    prioritaires = QgsVectorLayer(f"{gpkg}|layername=carreaux", "Carreaux chauds et modestes (prioritaires)", "ogr")
+    prioritaires = QgsVectorLayer(f"{gpkg}|layername=carreaux", "Carreaux prioritaires", "ogr")
     regle = QgsRuleBasedRenderer.Rule(QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "#111111", "outline_width": "0.35"}))
     regle.setFilterExpression('"prioritaire" = 1')
     regle.setLabel("Carreau prioritaire")
@@ -104,7 +104,7 @@ def mise_en_page(projet: QgsProject, couches) -> None:
 
     carte = QgsLayoutItemMap(mp)
     carte.attemptMove(QgsLayoutPoint(8, 22, QgsUnitTypes.LayoutMillimeters))
-    carte.attemptResize(QgsLayoutSize(200, 180, QgsUnitTypes.LayoutMillimeters))
+    carte.attemptResize(QgsLayoutSize(200, 168, QgsUnitTypes.LayoutMillimeters))
     carte.setLayers(list(reversed(couches)))
     etendue = couches[0].extent()
     etendue.grow(800)
@@ -133,15 +133,15 @@ def mise_en_page(projet: QgsProject, couches) -> None:
     echelle.setNumberOfSegmentsLeft(0)
     echelle.setUnitsPerSegment(5)
     echelle.setUnitLabel("km")
-    echelle.attemptMove(QgsLayoutPoint(214, 180, QgsUnitTypes.LayoutMillimeters))
+    echelle.attemptMove(QgsLayoutPoint(214, 172, QgsUnitTypes.LayoutMillimeters))
     mp.addLayoutItem(echelle)
 
     source = QgsLayoutItemLabel(mp)
     source.setText("Sources : Landsat 8-9 (USGS), étés 2022 à 2025 ; Insee, Filosofi, carreaux de 200 m. Carreaux prioritaires : "
                    "les plus chauds et les plus modestes. Projection ETRS89-LAEA (EPSG:3035). Réalisation : Linda Ben Rais, QGIS.")
     source.setFont(QFont("DejaVu Sans", 7))
-    source.attemptMove(QgsLayoutPoint(8, 203, QgsUnitTypes.LayoutMillimeters))
-    source.attemptResize(QgsLayoutSize(280, 6, QgsUnitTypes.LayoutMillimeters))
+    source.attemptMove(QgsLayoutPoint(8, 194, QgsUnitTypes.LayoutMillimeters))
+    source.attemptResize(QgsLayoutSize(280, 10, QgsUnitTypes.LayoutMillimeters))
     mp.addLayoutItem(source)
 
     projet.layoutManager().addLayout(mp)

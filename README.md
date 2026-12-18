@@ -2,13 +2,48 @@
 
 [![Tests](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml/badge.svg)](https://github.com/FreeDAT/MyProjects/actions/workflows/tests.yml)
 
-**Data Scientist · Data Analyst** : Python, SQL, machine learning, inférence causale, A/B testing, NLP, données géospatiales et jumeaux numériques, appliqués à l'assurance, la banque, le marketing, le retail, l'industrie et la santé.
+**Data · PMO · géodata** : je transforme des données complexes en décisions, et je pilote les projets qui les produisent. SQL, Python, dbt, Power BI, Excel, SIG et LiDAR, inférence causale, appliqués aux services publics, à l'énergie, au logement, à l'environnement et à l'industrie. *[English summary below](#in-english).*
 
-J'ai des années d'expérience à transformer des données complexes en décisions, dans la mobilité, la logistique, l'environnement et les services publics : R&D géodata, jumeau numérique industriel, projets SI déployés auprès de 2 300 agents, puis direction de la transition écologique d'une ville pilotée par indicateurs. Les projets ci-dessous utilisent uniquement des **données publiques**, car mes travaux professionnels sont couverts par des clauses de confidentialité.
-
-Chaque projet part d'une **question concrète**, tourne sur des **données réelles** à grande échelle (jusqu'à **6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** (téléchargement, calcul, tests, publication des résultats) et se termine par un **tableau de bord en ligne**. Les méthodes sont confrontées à leurs propres limites : tests placebo, validation contre des références officielles, analyses de robustesse.
+Parcours : R&D géodata, jumeau numérique industriel, projet SI déployé auprès de 2 300 agents, puis direction de la transition écologique d'une ville pilotée par indicateurs. Les projets utilisent uniquement des **données publiques** (mes travaux professionnels sont confidentiels). Chacun part d'une **question concrète**, tourne sur des **données réelles** (jusqu'à **6 milliards de lignes**), s'exécute de bout en bout dans **GitHub Actions** et se termine par un **tableau de bord en ligne**, avec ses limites écrites noir sur blanc.
 
 [LinkedIn](https://www.linkedin.com/in/lindabenrais/) · benraislnd@gmail.com · Marseille
+
+## Projets vitrines
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="pilotage-portefeuille-projets"><img src="assets/vitrines/pilotage-portefeuille-projets.png" alt="Pilotage de portefeuille (PMO)" width="100%"></a><br><b><a href="pilotage-portefeuille-projets">Pilotage de portefeuille (PMO)</a></b><br>163 grands projets numériques de l'État sur 22 éditions : météo, revue de portefeuille, classe de référence, chemin critique, classeur Excel de comité.<br><sub>PMO · Excel · Power Query · VBA · Python</sub></td>
+<td width="33%" valign="top"><a href="integration-bailleur-social"><img src="assets/vitrines/integration-bailleur-social.png" alt="Intégration de données SQL Server" width="100%"></a><br><b><a href="integration-bailleur-social">Intégration de données SQL Server</a></b><br>168 800 logements sociaux : contrat d'interface, BULK INSERT, 13 règles T-SQL, MERGE idempotent, recette automatique, Power BI.<br><sub>SQL Server · T-SQL · Power BI · DAX</sub></td>
+<td width="33%" valign="top"><a href="pipeline-energie"><img src="assets/vitrines/pipeline-energie.png" alt="Pipeline électricité RTE" width="100%"></a><br><b><a href="pipeline-energie">Pipeline électricité RTE</a></b><br>API → entrepôt → dbt → Airflow, Docker et Spark ; la météo séparée de la sobriété : −7,2 % à météo égale.<br><sub>dbt · Airflow · Docker · Spark</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="jumeau-numerique-marseille"><img src="assets/vitrines/jumeau-numerique-marseille.png" alt="Jumeau numérique de Marseille" width="100%"></a><br><b><a href="jumeau-numerique-marseille">Jumeau numérique de Marseille</a></b><br>330 tuiles LiDAR HD et neuf sources : 259 226 bâtiments en 3D, soleil par toit, arbres par logement, modèle d'Ising.<br><sub>LiDAR · SIG · MapLibre 3D</sub></td>
+<td width="33%" valign="top"><a href="marketing-incrementalite"><img src="assets/vitrines/marketing-incrementalite.png" alt="Test A/B et effet causal" width="100%"></a><br><b><a href="marketing-incrementalite">Test A/B et effet causal</a></b><br>13,98 millions d'internautes : effet corrigé (AIPW), piège de l'exposition, ciblage par uplift, rentabilité.<br><sub>A/B test · AIPW · uplift · LightGBM</sub></td>
+<td width="33%" valign="top"><a href="moteur-decision-credit"><img src="assets/vitrines/moteur-decision-credit.png" alt="Moteur de décision de crédit" width="100%"></a><br><b><a href="moteur-decision-credit">Moteur de décision de crédit</a></b><br>API FastAPI sur PostgreSQL : grille de score explicable, politique versionnée, 300 décisions sur 300 rejouées à l'identique.<br><sub>FastAPI · PostgreSQL · Docker</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="wikipedia-ia-recherche"><img src="assets/vitrines/wikipedia-ia-recherche.png" alt="Wikipédia et IA de Google" width="100%"></a><br><b><a href="wikipedia-ia-recherche">Wikipédia et IA de Google</a></b><br>6 milliards de lignes de clickstream : −10,7 % de visites venues de la recherche après les aperçus IA, placebos à l'appui.<br><sub>DuckDB · différence de différences</sub></td>
+<td width="33%" valign="top"><a href="couche-semantique-dvf"><img src="assets/vitrines/couche-semantique-dvf.png" alt="Couche sémantique et agent IA" width="100%"></a><br><b><a href="couche-semantique-dvf">Couche sémantique et agent IA</a></b><br>15,8 millions de ventes : une définition par métrique, un agent qui ne peut pas inventer de SQL, 41 requêtes exactes sur 41.<br><sub>dbt · DuckDB · agent IA</sub></td>
+<td width="33%" valign="top"><a href="etude-produit-pav"><img src="assets/vitrines/etude-produit-pav.png" alt="Étude de cas produit" width="100%"></a><br><b><a href="etude-produit-pav">Étude de cas produit</a></b><br>Problème, marché, hypothèses, RICE, MVP et prototype d'un outil de collecte des déchets, chiffrés sur données ADEME.<br><sub>Product management · RICE · MVP</sub></td>
+</tr>
+</table>
+
+## Mes compétences, et où les voir
+
+| Compétence | Projets |
+| --- | --- |
+| Pilotage de projet, PMO, planification | [Pilotage de portefeuille](pilotage-portefeuille-projets) (météo, revue, chemin critique, valeur acquise) · [Étude de cas produit](etude-produit-pav) |
+| Excel avancé, Power Query, VBA | [Pilotage de portefeuille](pilotage-portefeuille-projets) : classeur de comité en formules, requête Power Query, macro VBA |
+| SQL, SQL Server, T-SQL | [Intégration bailleur social](integration-bailleur-social) ; SQL analytique dans la plupart des projets |
+| dbt, Airflow, Docker, Spark | [Pipeline énergie](pipeline-energie) · [Couche sémantique](couche-semantique-dvf) · [Territoires INSEE](territoires-insee-bi) · [Plateforme pricing VTC](plateforme-pricing-vtc) |
+| PostgreSQL, FastAPI, MLOps | [Moteur de décision de crédit](moteur-decision-credit) · [API de prix immobilier](api-prix-immobilier-mlops) |
+| Power BI, DAX, tableaux de bord | [Intégration bailleur social](integration-bailleur-social) · [Territoires INSEE](territoires-insee-bi) ; un tableau de bord web par projet |
+| Statistiques, machine learning | [Tarification automobile](assurance-tarification-auto) · [Fraude à la carte](banque-detection-fraude) · [Maintenance prédictive](industrie-maintenance-predictive) · [Tri des messages (NLP)](service-client-nlp) |
+| A/B test, inférence causale | [Test A/B et uplift](marketing-incrementalite) · [Wikipédia et IA](wikipedia-ia-recherche) · [Péage de New York](peage-urbain-new-york) · [Passoires énergétiques](passoires-interdiction-location) · [Commande publique](commande-publique-seuils) |
+| Données massives | [Wikipédia](wikipedia-ia-recherche) (6 milliards de lignes) · [Péage de New York](peage-urbain-new-york) (3,6 milliards) · [Chaleur en France](chaleur-france) (512 millions) |
+| SIG, LiDAR, QGIS, télédétection | [Jumeau numérique de Marseille](jumeau-numerique-marseille) · [Crues de l'Huveaune](jumeau-crues-huveaune) · [Îlots de chaleur](ilots-de-chaleur-marseille) (projet QGIS) · [Végétation par satellite](vegetation-satellite-marseille) |
+| IA et agents | [Couche sémantique et agent](couche-semantique-dvf) |
+| Product management | [Étude de cas produit](etude-produit-pav) · [Collecte du verre](collecte-verre-paris) · [Moteur de décision de crédit](moteur-decision-credit) (simulation avant mise en production) |
 
 ## Par où commencer
 
@@ -26,6 +61,26 @@ Chaque projet part d'une **question concrète**, tourne sur des **données réel
 | **Environnement, économie circulaire** | [Déchets ménagers par collectivité (ADEME)](dechets-collectivites-ademe) · [PFAS dans l'eau du robinet](pfas-eau-potable) · [Îlots de chaleur](ilots-de-chaleur-marseille) |
 
 Dans chaque dossier : un `README.md` (question, données, méthode, résultats, limites), le code, les tests pytest et, le plus souvent, un tableau de bord publié sur GitHub Pages.
+
+## In English
+
+Data and project professional based in Marseille, France: geodata R&D, an industrial digital twin, an information system rolled out to 2,300 city staff, then head of the ecological transition department of a city, run on KPIs. All projects below use **public data only** (professional work is under NDA). Each one starts from a concrete question, runs end to end on real data in **GitHub Actions** (download, computation, tests, publication) and ends with an **online dashboard**. READMEs are in French; each showcase project opens with an English summary.
+
+| Showcase project | In one sentence |
+| --- | --- |
+| [Project portfolio management (PMO)](pilotage-portefeuille-projets) | 163 French government IT projects over 22 editions: RAG status, portfolio review, reference class forecasting, critical path, Excel steering report. |
+| [SQL Server data integration](integration-bailleur-social) | 168,800 social housing units: interface contract, BULK INSERT, 13 T-SQL quality rules, idempotent MERGE into a star schema, automated acceptance tests, Power BI. |
+| [Electricity data pipeline](pipeline-energie) | API to warehouse with dbt, Airflow, Docker and Spark; weather separated from energy savings: −7.2% at equal weather. |
+| [Digital twin of Marseille](jumeau-numerique-marseille) | 330 LiDAR tiles and nine sources: 259,226 buildings in 3D, rooftop solar, trees per home, Ising models. |
+| [A/B test and causal effect](marketing-incrementalite) | 13.98 million users: corrected effect (AIPW), exposure trap, uplift targeting, profitability. |
+| [Credit decision engine](moteur-decision-credit) | FastAPI on PostgreSQL: explainable scorecard, versioned policy, 300 out of 300 decisions replayed identically. |
+| [Wikipedia and Google AI Overviews](wikipedia-ia-recherche) | 6 billion clickstream rows: −10.7% search traffic after AI Overviews, with placebo tests. |
+| [Semantic layer and AI agent](couche-semantique-dvf) | 15.8 million property sales: one definition per metric, an agent that cannot invent SQL. |
+| [Product case study](etude-produit-pav) | Problem, market, hypotheses, RICE, MVP and prototype for a waste collection tool, sized on real data. |
+
+---
+
+# Tous les projets, par thème
 
 ## Produits data par secteur
 

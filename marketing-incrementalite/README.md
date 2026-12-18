@@ -7,6 +7,8 @@ Une publicité qui montre une annonce à un client qui allait acheter de toute f
 - il cherche qui cibler et jusqu'où pour gagner de l'argent ;
 - il dimensionne le test suivant.
 
+> **In English.** Criteo randomly withheld advertising from part of 13.98 million users. This project reads the test like an experimentation team: balance checks, doubly robust (AIPW) effect with confidence intervals, the exposure trap (comparing exposed users overstates the effect 1.8 times), uplift targeting evaluated out of fold, profitability and sizing of the next test. Advertising adds 50% purchases; targeting the top 13-15% more than triples the profit.
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/marketing-incrementalite/docs/)**
 
 ## Résultats

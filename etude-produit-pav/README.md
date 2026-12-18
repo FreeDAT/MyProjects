@@ -2,6 +2,8 @@
 
 Une démarche complète de product management pour un outil destiné aux collectivités qui gèrent des colonnes de tri (verre, emballages, papiers, biodéchets) : problème, marché, utilisateurs, valeur, arbre de métriques, hypothèses risquées et tests, priorisation RICE, MVP (récits utilisateur, critères d'acceptation, modèle de données), prototype interactif et plan de lancement.
 
+> **In English.** A full product management case for a tool that helps local authorities run their recycling drop-off points: problem, market, users, value, metric tree, risky hypotheses with tests, RICE prioritisation, MVP and a working prototype. Market size and value come from real data (ADEME surveys, a simulation of glass collection in Paris), not intuition; user needs are stated as hypotheses to validate.
+
 **[Lire l'étude de cas](https://freedat.github.io/MyProjects/etude-produit-pav/docs/)**
 
 ## Ce qui la distingue

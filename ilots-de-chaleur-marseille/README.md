@@ -33,6 +33,17 @@ python src/inegalites.py     # analyse, tableau de bord
 pytest -q
 ```
 
+
+## Projet QGIS
+
+Les carreaux sont aussi livrés sous forme de **projet QGIS** prêt à ouvrir, construit en PyQGIS dans GitHub Actions (`qgis/construire_projet.py`, workflow `ilots-qgis.yml`) :
+
+- `qgis/carreaux_chaleur.gpkg` : GeoPackage des 6 067 carreaux de 200 m (ETRS89-LAEA, EPSG:3035) avec leurs attributs ;
+- `qgis/ilots_de_chaleur.qgz` : projet avec une symbologie graduée sur l'écart de température (classes symétriques autour de zéro) et une couche à règles qui entoure les 187 carreaux prioritaires ;
+- `qgis/carte_ilots_de_chaleur.pdf` et `.png` : la mise en page A4 (carte, légende, échelle, sources) exportée automatiquement.
+
+![Mise en page QGIS](qgis/carte_ilots_de_chaleur.png)
+
 ## Limites
 
 - La température de surface (sols, toits) n'est pas la température de l'air ressentie, mais elle en est un bon indicateur l'après-midi, à l'heure du passage du satellite (vers 11 h).
