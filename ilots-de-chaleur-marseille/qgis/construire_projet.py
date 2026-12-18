@@ -8,9 +8,12 @@ Produit, dans qgis/ :
 """
 from __future__ import annotations
 
-import gzip
 import csv
+import faulthandler
+import gzip
 import sys
+
+faulthandler.enable()
 from pathlib import Path
 
 from qgis.core import (
@@ -34,28 +37,37 @@ def lire_carreaux():
 
 
 def ecrire_geopackage(lignes) -> Path:
-    champs = QgsFields()
-    for nom, typ in (("pop", QVariant.Double), ("ecart_temperature", QVariant.Double), ("niveau_vie", QVariant.Double),
-                     ("ndvi", QVariant.Double), ("part_65p", QVariant.Double), ("prioritaire", QVariant.Int),
-                     ("commune", QVariant.String)):
-        champs.append(QgsField(nom, typ))
-    crs = QgsCoordinateReferenceSystem("EPSG:3035")
+    """GeoPackage écrit avec GDAL/OGR (fourni avec QGIS), en ETRS89-LAEA."""
+    from osgeo import ogr, osr
     chemin = SORTIE / "carreaux_chaleur.gpkg"
     if chemin.exists():
         chemin.unlink()
-    options = QgsVectorFileWriter.SaveVectorOptions()
-    options.driverName = "GPKG"
-    options.layerName = "carreaux"
-    ecrivain = QgsVectorFileWriter.create(str(chemin), champs, QgsWkbTypes.Polygon, crs, QgsCoordinateTransformContext(), options)
+    ds = ogr.GetDriverByName("GPKG").CreateDataSource(str(chemin))
+    srs = osr.SpatialReference()
+    srs.ImportFromEPSG(3035)
+    couche = ds.CreateLayer("carreaux", srs, ogr.wkbPolygon)
+    for nom, typ in (("pop", ogr.OFTReal), ("ecart_temperature", ogr.OFTReal), ("niveau_vie", ogr.OFTReal),
+                     ("ndvi", ogr.OFTReal), ("part_65p", ogr.OFTReal), ("prioritaire", ogr.OFTInteger), ("commune", ogr.OFTString)):
+        couche.CreateField(ogr.FieldDefn(nom, typ))
+    defn = couche.GetLayerDefn()
+    couche.StartTransaction()
     for r in lignes:
         x, y = float(r["x"]), float(r["y"])
-        f = QgsFeature(champs)
-        f.setGeometry(QgsGeometry.fromRect(QgsRectangle(x - DEMI, y - DEMI, x + DEMI, y + DEMI)))
-        nombre = lambda k: float(r[k]) if r[k] not in ("", "nan") else None
-        f.setAttributes([nombre("pop"), nombre("ecart_temperature"), nombre("niveau_vie"), nombre("ndvi"),
-                         nombre("part_65p"), 1 if r["prioritaire"] == "True" else 0, r["commune"]])
-        ecrivain.addFeature(f)
-    del ecrivain
+        anneau = ogr.Geometry(ogr.wkbLinearRing)
+        for px, py in ((x - DEMI, y - DEMI), (x + DEMI, y - DEMI), (x + DEMI, y + DEMI), (x - DEMI, y + DEMI), (x - DEMI, y - DEMI)):
+            anneau.AddPoint_2D(px, py)
+        poly = ogr.Geometry(ogr.wkbPolygon)
+        poly.AddGeometry(anneau)
+        f = ogr.Feature(defn)
+        f.SetGeometry(poly)
+        for k in ("pop", "ecart_temperature", "niveau_vie", "ndvi", "part_65p"):
+            if r[k] not in ("", "nan"):
+                f.SetField(k, float(r[k]))
+        f.SetField("prioritaire", 1 if r["prioritaire"] == "True" else 0)
+        f.SetField("commune", r["commune"])
+        couche.CreateFeature(f)
+    couche.CommitTransaction()
+    ds = None
     return chemin
 
 
@@ -148,13 +160,17 @@ def main() -> int:
     app.initQgis()
     SORTIE.mkdir(exist_ok=True)
     lignes = lire_carreaux()
+    print("carreaux lus", len(lignes), flush=True)
     gpkg = ecrire_geopackage(lignes)
+    print("GeoPackage écrit", flush=True)
     projet = QgsProject.instance()
     projet.setCrs(QgsCoordinateReferenceSystem("EPSG:3035"))
     projet.setTitle("Îlots de chaleur – Marseille")
     couches = styler(gpkg, projet)
+    print("couches stylées", [c.featureCount() for c in couches], flush=True)
     projet.writeEntry("Paths", "/Absolute", False)
     mise_en_page(projet, couches)
+    print("mise en page exportée", flush=True)
     assert projet.write(str(SORTIE / "ilots_de_chaleur.qgz"))
     n = couches[0].featureCount()
     print(f"{n} carreaux, {sum(1 for r in lignes if r['prioritaire'] == 'True')} prioritaires")
