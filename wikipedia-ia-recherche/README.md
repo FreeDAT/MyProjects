@@ -4,6 +4,8 @@ Google a lancé ses aperçus IA (AI Overviews) à des dates différentes selon l
 
 Ce projet la mesure sur le **clickstream mensuel de Wikipédia**, qui dit d'où vient chaque lecteur de chaque article (moteur de recherche, lien interne, accès direct…), dans sept langues depuis janvier 2018 : **749 fichiers, 6,0 milliards de lignes, 79 Go compressés**, lus avec DuckDB dans GitHub Actions en 1 h 40.
 
+> **In English.** Google rolled out AI Overviews at different dates by country: a natural experiment. Measured on Wikipedia's monthly clickstream in seven languages since 2018 (6.0 billion rows, 79 GB, read with DuckDB in GitHub Actions in 1 h 40), with a difference-in-differences break design and placebo tests: −10.7% search-referred visits for English Wikipedia after the US launch, −6.7% for French after July 2026.
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/wikipedia-ia-recherche/docs/)**
 
 ## Résultats

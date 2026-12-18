@@ -11,6 +11,8 @@ Chaque superposition crée une donnée qu'aucune source ne contient seule :
 
 Le [jumeau du 3e arrondissement](../jumeau-soleil-chaleur-marseille) reste le zoom détaillé : calcul heure par heure, ombres dans les rues. Il sert ici de référence de validation.
 
+> **In English.** The 240 km² of Marseille rebuilt from 330 IGN LiDAR HD tiles and combined with nine other sources to create data no single source holds: residents per building, solar energy per roof, trees visible from each home, land cover at one metre. 259,226 buildings in 3D in the browser, each derived dataset validated against an independent source (building heights r = 0.94), and two Ising models (vegetation mask by graph cut, autologistic model of hot spots).
+
 **[Tableau de bord 3D](https://freedat.github.io/MyProjects/jumeau-numerique-marseille/docs/)** : 259 226 bâtiments en 3D (tuiles vectorielles PMTiles), carreaux en colonnes, carte à deux variables, simulateur solaire.
 
 **[Volet territoires](https://freedat.github.io/MyProjects/jumeau-numerique-marseille/docs/territoires.html)** : débroussaillement obligatoire lu dans le nuage de points, parkings et loi APER, toits inclinés, ombre des rues, ruissellement, artificialisation, et un plan d'actions par carreau.

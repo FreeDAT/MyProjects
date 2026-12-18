@@ -4,6 +4,8 @@ Un projet d'**intégration de données** comme on le mène chez un éditeur de p
 
 Le « client » est ici l'ensemble du parc social des Bouches-du-Rhône : le **RPLS au logement** (SDES), soit **168 800 logements** au 1er janvier 2025, sur quatre millésimes (2022 à 2025).
 
+> **In English.** A data integration project as run by a data platform vendor: the property extract of a social landlord (the public RPLS register, 168,800 homes in the Bouches-du-Rhône, four yearly releases) is checked against an interface contract, bulk-loaded into SQL Server, qualified by 13 T-SQL rules, loaded through an idempotent MERGE into a star schema, covered by automated acceptance tests and exposed to Power BI. 376 homes rated G (banned from new lettings since 2025), 61.7% without a valid energy certificate on 1 January 2025.
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/integration-bailleur-social/docs/)**
 
 ```

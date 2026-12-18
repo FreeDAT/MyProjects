@@ -2,6 +2,8 @@
 
 Les équipes data perdent un temps considérable à répondre aux mêmes questions avec des chiffres qui ne concordent pas, parce que chaque tableau de bord ou chaque requête redéfinit « le prix au m² » à sa façon. Et un agent conversationnel qui écrit son propre SQL invente des colonnes, oublie des filtres de qualité ou répond à des questions que les données ne couvrent pas. Ce projet montre l'architecture inverse : **toutes les ventes de logements de France (DVF)** modélisées avec **dbt** dans **DuckDB**, une **couche sémantique** qui définit une fois pour toutes chaque métrique, et un **agent** qui traduit une question en français en requête de métriques, jamais en SQL libre.
 
+> **In English.** All French home sales (DVF, 15.8 million rows) modelled with dbt in DuckDB, a semantic layer that defines each metric once, and an agent that turns a French question into a metric query, never free SQL: catalogue-only names, bound parameters, small-sample masking, explicit refusals. 41 out of 41 exact queries on in-scope questions and 7 out of 7 correct refusals (a regression benchmark, not a generalisation score).
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/couche-semantique-dvf/docs/)**
 
 ## Résultats

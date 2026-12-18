@@ -16,6 +16,7 @@ import yaml
 from scipy.stats import fisher_exact
 
 from pmo import meteo
+from pmo.excel import construire as classeur_excel
 from pmo.planning import chemin_critique, lire_gan
 from pmo.valeur_acquise import depuis_avancement
 
@@ -247,6 +248,7 @@ def main() -> dict:
     ped.to_csv(OUT / "portefeuille_par_edition.csv", index=False)
     revue = revue_derniere_edition(p, fp)
     plan = exemple_planning()
+    classeur_excel(fp, revue, derniere, OUT / "tableau_de_bord_portefeuille.xlsx")
     (OUT / "resume.json").write_text(json.dumps(resume, ensure_ascii=False, indent=2), encoding="utf-8")
     (OUT / "revue_derniere_edition.json").write_text(json.dumps(revue, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
 

@@ -2,7 +2,7 @@ name: Îlots de chaleur et inégalités
 
 on:
   push:
-    paths: ["ilots-de-chaleur-marseille/**", ".github/workflows/ilots-de-chaleur-marseille.yml"]
+    paths: ["ilots-de-chaleur-marseille/**", "!ilots-de-chaleur-marseille/qgis/**", ".github/workflows/ilots-de-chaleur-marseille.yml"]
   workflow_dispatch:
 
 concurrency:

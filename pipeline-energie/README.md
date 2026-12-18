@@ -2,6 +2,8 @@
 
 Un pipeline de **data engineering** complet et industrialisé : extraction quotidienne des données éCO2mix de RTE et des températures des 96 départements métropolitains, chargement idempotent dans un entrepôt, transformations et **tests de qualité dbt**, orchestration **Airflow**, conteneurs **Docker**, et un job **Spark** sur 3,5 millions de lignes de ventes immobilières. Au bout de la chaîne, une **analyse de thermosensibilité** sépare l'effet de la météo de celui de la sobriété. Tout tourne automatiquement sur GitHub Actions avec les données réelles.
 
+> **In English.** A complete data engineering pipeline on French electricity: daily extraction from the RTE éCO2mix API and temperatures for 96 departments, idempotent loading into a warehouse, dbt models and data tests, Airflow DAG, Docker images and a Spark job on 3.5 million property sales. The analysis separates weather from energy savings: each degree below 15 °C adds 2,550 MW; winter 2022-2023 consumption was 7.2% lower at equal weather.
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/pipeline-energie/docs/)**
 
 ```

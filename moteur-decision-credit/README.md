@@ -2,6 +2,8 @@
 
 Dans une banque, une assurance ou une fintech, un modèle ne sert à rien tant qu'il n'est pas branché dans un service qui décide, trace et peut se justifier. Le régulateur, l'audit interne et le client demandent tous la même chose : **pourquoi cette décision, avec quelle version du modèle et des règles, et obtiendrait-on la même aujourd'hui ?** Ce projet est ce service : une **API FastAPI** sur **PostgreSQL** (schéma géré par **Alembic**), livrée en **Docker**, qui combine une grille de score lisible et une politique de crédit versionnée, journalise chaque décision et sait la **rejouer**.
 
+> **In English.** A credit decision service as it would run in production: FastAPI on PostgreSQL (Alembic migrations), shipped in Docker, combining an explainable scorecard with a versioned YAML credit policy. Every decision is logged with its reasons and artefact fingerprints and can be replayed: 300 out of 300 decisions reproduced identically, p95 latency 5.5 ms, and a candidate policy simulated on the log before any release.
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/moteur-decision-credit/docs/)**
 
 ## Résultats

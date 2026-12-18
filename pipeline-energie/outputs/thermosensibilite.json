@@ -67,7 +67,7 @@
   },
   {
    "hiver": "2025-2026",
-   "gradient_mw_par_degre": 2316.7193438831355,
+   "gradient_mw_par_degre": 2316.8378186105206,
    "jours": 151,
    "t_moyenne": 8.281048067579352
   }
@@ -149,10 +149,10 @@
    "annee": 2026,
    "jours": 243,
    "complete": false,
-   "conso_twh": 295.4147945,
-   "conso_corrigee_twh": 297.9831453878853,
+   "conso_twh": 296.076773,
+   "conso_corrigee_twh": 298.6451238878853,
    "t_moyenne": 15.665050576616103,
-   "ecart_reference": -0.03877069206616546
+   "ecart_reference": -0.036616727040483465
   }
  ],
  "hivers": [
@@ -200,8 +200,8 @@
   },
   {
    "hiver": "2025-2026",
-   "conso_twh": 214.73868349999998,
-   "ecart_reference": -0.03959850654623143,
+   "conso_twh": 214.7223465,
+   "ecart_reference": -0.03967157246496955,
    "t_moyenne": 8.281048067579352
   }
  ]
