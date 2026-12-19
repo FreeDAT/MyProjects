@@ -106,7 +106,8 @@ def entreprises(df: pd.DataFrame, source: str) -> pd.DataFrame:
         "Date_Creation__c": ul["date_creation_ul"].fillna(""),
         "Statut_Sirene__c": ul["etat_ul"].map({"A": "Actif", "C": "Fermé"}).fillna("Actif"),
         "Source_Donnees__c": source,
-    }).sort_values("SIREN__c")
+    }).pipe(lambda d: d.drop(columns="Categorie_Entreprise__c") if d["Categorie_Entreprise__c"].eq("").all() else d
+    ).sort_values("SIREN__c")
 
 
 def etablissements(df: pd.DataFrame, source: str) -> pd.DataFrame:

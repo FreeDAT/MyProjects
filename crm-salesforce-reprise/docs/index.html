@@ -116,7 +116,7 @@ fetch("donnees.json").then(r => r.json()).then(D => {
   document.getElementById("date").textContent = D.date;
   const k = D.kpis, E = D.evaluation;
   const kpis = [[fmt(k.etablissements), "comptes Établissement"], [fmt(k.entreprises), "comptes Entreprise"],
-    [fmt(k.multi_etablissements), "entreprises à plusieurs établissements"], [fmt(k.eti_ge), "ETI et grandes entreprises"],
+    [fmt(k.multi_etablissements), "entreprises à plusieurs établissements"], [fmt(k.etab_250_plus), "établissements de 250 salariés ou plus"],
     [fmt(k.fermes_depuis_2023), "établissements fermés depuis 2023"]];
   document.getElementById("kpis").innerHTML = kpis.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
   const kr = [[fmt(E.lignes), "fiches dans l'ancien CRM"], [pct(E.auto.precision), "de rapprochements automatiques justes"],

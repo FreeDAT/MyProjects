@@ -55,7 +55,7 @@ def main() -> None:
             "entreprises": int(len(ent)), "etablissements": int(len(eta)),
             "multi_etablissements": int((enfants > 1).sum()),
             "sieges_dans_13": int((eta["Siege__c"] == "true").sum()),
-            "eti_ge": int(ent["Categorie_Entreprise__c"].isin(["ETI", "GE"]).sum()),
+            "etab_250_plus": int(pd.to_numeric(eta["NumberOfEmployees"], errors="coerce").ge(250).sum()),
             "sans_geoloc": int(len(eta) - len(pts)),
             "fermes_depuis_2023": int((ref["population"] == "ferme").sum()),
         },
