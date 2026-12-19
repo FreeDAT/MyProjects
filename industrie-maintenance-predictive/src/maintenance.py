@@ -163,13 +163,19 @@ def main() -> None:
                   "intervalle": {**meilleur_int, "cout_par_cycle": cout_par_cycle(meilleur_int)},
                   "predictive": {**meilleur_seuil, "cout_par_cycle": cout_par_cycle(meilleur_seuil)}}
 
+    # prédiction conforme : borne basse garantie et entretien par créneaux à risque fixé
+    from conforme import borne_basse, calibrer, etude
+    conformite = etude(oof, y, groupes, app.cycle.to_numpy(), vie, pt, vrai, cout_par_cycle)
+    marges_affichage = calibrer(oof, y, 0.10)
+
     # trajectoires d'exemple pour la page (un moteur de chaque jeu)
     exemples = []
     for j in ["FD001", "FD002", "FD003", "FD004"]:
         mot = app[app.jeu == j].groupby("moteur").cycle.max().sort_values().index[len(app[app.jeu == j].moteur.unique()) // 2]
         s = ((app.jeu == j) & (app.moteur == mot)).to_numpy()
         exemples.append({"jeu": j, "moteur": int(mot), "cycle": app.cycle[s].tolist(), "rul": y[s].tolist(),
-                         "prevu": np.round(oof[s], 1).tolist(), "indice_sante": np.round(X.indice_sante[s], 3).tolist()})
+                         "prevu": np.round(oof[s], 1).tolist(),
+                         "borne_90": np.round(borne_basse(oof[s], marges_affichage), 1).tolist(), "indice_sante": np.round(X.indice_sante[s], 3).tolist()})
     imp = m.feature_importance("gain")
     importance = sorted(({"variable": v, "valeur": float(i / imp.sum())} for v, i in zip(X.columns, imp)), key=lambda r: -r["valeur"])[:12]
     erreur_par_rul = [{"rul": int(k * 10), "erreur_moyenne": float(np.mean((oof - y)[(y >= k * 10) & (y < k * 10 + 10)])),
@@ -178,7 +184,7 @@ def main() -> None:
     resultats = {"controles": controles, "capteurs_utiles": capteurs, "regimes": int(app.regime.nunique()), "banc_essai": banc,
                  "validation_croisee": {"rmse": rmse_oof, "rmse_moins_50_cycles": rmse_oof_fin}, "politiques": politiques,
                  "hypotheses": {"cout_panne": COUT_PANNE, "cout_entretien": COUT_ENTRETIEN, "plafond": PLAFOND},
-                 "importance": importance, "erreur_par_rul": erreur_par_rul}
+                 "importance": importance, "erreur_par_rul": erreur_par_rul, "conformite": conformite}
     OUT.mkdir(exist_ok=True)
     (OUT / "resultats.json").write_text(json.dumps(resultats, ensure_ascii=False, indent=1))
     web = {**resultats, "seuils": pol_seuil, "intervalles": pol_int, "exemples": exemples,
@@ -186,6 +192,10 @@ def main() -> None:
     DOCS.mkdir(exist_ok=True)
     (DOCS / "donnees.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({"banc": banc, "oof": rmse_oof, "fin": rmse_oof_fin, "politiques": politiques, "capteurs": capteurs}, indent=1))
+    print(json.dumps({"couverture": conformite["couverture"]}, indent=1))
+    for c in conformite["creneaux"]:
+        print("créneaux", c["S"], [(r["alpha"], r["pannes"], round(r["cout_par_cycle"])) for r in c["conformes"]],
+              "réglée", (c["ponctuelle_reglee"]["seuil"], c["ponctuelle_reglee"]["pannes"], round(c["ponctuelle_reglee"]["cout_par_cycle"])), "meilleure a posteriori", min(((r["seuil"], r["pannes"], round(r["cout_par_cycle"])) for r in c["ponctuelles"]), key=lambda x: x[2]))
 
 
 if __name__ == "__main__":

@@ -71,3 +71,31 @@ def test_lecture_des_fichiers_nasa(tmp_path, monkeypatch):
     (tmp_path / "x.txt").write_text("1 1 0.1 0.2 100 " + " ".join(["1.0"] * 21) + "  \n1 2 0.1 0.2 100 " + " ".join(["2.0"] * 21) + "  \n")
     df = D.lire("x.txt")
     assert list(df.columns) == D.COLONNES and df.s21.tolist() == [1.0, 2.0]
+
+
+def test_conforme_couverture_garantie():
+    """Sur des erreurs échangeables, la borne basse conforme couvre au moins 1 − α des cas."""
+    import conforme
+    rng = np.random.default_rng(3)
+    vrai = rng.uniform(0, 125, 40000)
+    pred = vrai + rng.normal(0, 2 + vrai / 10)  # erreurs plus grandes loin de la panne
+    marges = conforme.calibrer(pred[:20000], vrai[:20000], 0.1)
+    assert conforme.couverture(pred[20000:], vrai[20000:], marges) >= 0.89
+    assert marges[0] < marges[-1]  # bornes plus serrées près de la panne
+
+
+def test_conforme_quantile_fini():
+    import conforme
+    assert conforme.quantile_conforme(np.arange(1, 10, dtype=float), 0.1) == 9.0  # rang ceil(10 × 0,9) = 9
+    assert conforme.quantile_conforme(np.arange(1, 5, dtype=float), 0.1) == np.inf  # trop peu de points : borne infinie
+
+
+def test_politique_creneaux():
+    import conforme
+    # un moteur de 30 cycles, score = vie restante exacte ; créneaux tous les 10 cycles
+    cycle = np.arange(1, 31)
+    vie = np.full(30, 30)
+    r = conforme.politique_creneaux((30 - cycle).astype(float), np.zeros(30), cycle, vie, 10, 10)
+    assert r["pannes"] == 0 and r["cycles"] == 20  # au créneau 20, il reste 10 cycles : on entretient
+    r = conforme.politique_creneaux((30 - cycle).astype(float), np.zeros(30), cycle, vie, 10, 5)
+    assert r["pannes"] == 1  # seuil trop bas : le créneau 30 n'arrive jamais

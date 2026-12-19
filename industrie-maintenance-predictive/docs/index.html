@@ -41,7 +41,7 @@
     <div class="outils" id="choix"></div>
     <div class="grille">
       <div><svg id="g_rul" viewBox="0 0 520 280"></svg>
-        <div class="legende"><span><i style="background:var(--texte)"></i>durée de vie restante réelle (plafonnée à 125 cycles)</span><span><i style="background:var(--a)"></i>prévue par le modèle</span></div></div>
+        <div class="legende"><span><i style="background:var(--texte)"></i>durée de vie restante réelle (plafonnée à 125 cycles)</span><span><i style="background:var(--a)"></i>prévue par le modèle</span><span><i style="background:var(--vert)"></i>borne basse garantie à 90 % (prédiction conforme)</span></div></div>
       <div><svg id="g_sante" viewBox="0 0 520 280"></svg><p class="note">Indice de santé : moyenne des capteurs centrés-réduits dans leur régime de vol, orientés pour monter avec l'usure, sur les 20 derniers cycles. Le modèle de chaque moteur ne l'a pas vu pendant son apprentissage.</p></div>
     </div>
   </section>
@@ -68,6 +68,20 @@
       <div><table id="politiques"></table><p class="note" id="note_pol"></p></div>
       <div><svg id="g_pol" viewBox="0 0 520 280"></svg>
         <div class="legende"><span><i style="background:var(--a)"></i>entretien quand la durée de vie prévue passe sous le seuil (axe du bas)</span></div></div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2>Fixer le risque de panne à l'avance : la prédiction conforme</h2>
+    <p class="note" style="max-width:900px">Une prévision ponctuelle (« il reste 30 cycles ») ne dit pas jusqu'où on peut lui faire confiance. La <b>prédiction conforme</b> transforme les erreurs passées du modèle en une <b>borne basse garantie</b> : « il reste au moins L cycles, avec une probabilité d'au moins 1 − α ». Elle ne suppose rien sur la forme des erreurs. Une borne est calibrée par tranche de durée de vie prévue, car le modèle se trompe bien moins près de la panne qu'en début de vie. Calibration sur la moitié des moteurs, vérification sur l'autre moitié et sur le banc d'essai NASA.</p>
+    <div class="grille">
+      <div><table id="couverture"></table>
+        <p class="note">Couverture : part des cas où la vraie durée de vie restante est au-dessus de la borne. Marge : ce qu'il faut retrancher à la prévision, près de la panne et en début de vie.</p></div>
+      <div>
+        <div class="outils" id="choixS"></div>
+        <table id="creneaux"></table>
+        <p class="note" id="noteS"></p>
+      </div>
     </div>
   </section>
 
@@ -117,6 +131,7 @@ function exemple(i) {
   h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">cycle de vol</text>`;
   h += `<polyline fill="none" stroke="var(--texte)" stroke-width="2" points="${E.rul.map((v, k) => `${x(k)},${y(v)}`).join(" ")}"/>`;
   h += `<polyline fill="none" stroke="var(--a)" stroke-width="1.6" points="${E.prevu.map((v, k) => `${x(k)},${y(Math.min(v, 140))}`).join(" ")}"/>`;
+  if (E.borne_90) h += `<polyline fill="none" stroke="var(--vert)" stroke-width="1.4" stroke-dasharray="4 3" points="${E.borne_90.map((v, k) => `${x(k)},${y(Math.min(v, 140))}`).join(" ")}"/>`;
   document.getElementById("g_rul").innerHTML = h;
   const mn = Math.min(...E.indice_sante), mx = Math.max(...E.indice_sante); let [y2, h2] = axes(W, H, g, b, d, mn - 0.1 * (mx - mn), mx + 0.1 * (mx - mn), v => fmt(v, 1));
   for (let k = 0; k <= 4; k++) { const c = Math.round(k * (n - 1) / 4); h2 += `<text x="${x(c)}" y="${H - b + 15}" text-anchor="middle">${E.cycle[c]}</text>`; }
@@ -163,11 +178,28 @@ function erreur() {
   const imax = D.importance[0].valeur;
   document.getElementById("importance").innerHTML = D.importance.map(r => `<tr><td style="width:35%">${r.variable}</td><td><div style="background:var(--a);opacity:.8;height:10px;border-radius:3px;width:${100 * r.valeur / imax}%"></div></td><td class="n">${pct(r.valeur, 1)}</td></tr>`).join("");
 }
+function conformite() {
+  const K = D.conformite; if (!K) return;
+  document.getElementById("couverture").innerHTML = "<tr><th>Garantie visée</th><th class='n'>Couverture (moteurs non vus)</th><th class='n'>Banc NASA</th><th class='n'>Marge près de la fin</th><th class='n'>En début de vie</th></tr>" +
+    K.couverture.map(c => `<tr><td>au moins ${pct(c.cible)}</td><td class="n"><b>${pct(c.evaluation, 1)}</b></td><td class="n">${pct(c.banc_nasa, 1)}</td><td class="n">${fmt(c.marge_pres_de_la_fin, 1)} cycles</td><td class="n">${fmt(c.marge_debut_de_vie, 0)} cycles</td></tr>`).join("");
+  document.getElementById("choixS").innerHTML = K.creneaux.map((c, i) => `<button>Entretien possible tous les ${c.S} cycles</button>`).join("");
+  document.querySelectorAll("#choixS button").forEach((b, i) => b.onclick = () => creneau(i)); creneau(1);
+}
+let iS = 1;
+function creneau(i) {
+  iS = i; const K = D.conformite, C = K.creneaux[i], panne = +c_panne.value * 1000, entr = +c_entr.value * 1000;
+  document.querySelectorAll("#choixS button").forEach((b, k) => b.classList.toggle("actif", k === i));
+  const R = C.ponctuelle_reglee;
+  document.getElementById("creneaux").innerHTML = "<tr><th>Règle, à chaque créneau</th><th class='n'>Pannes</th><th class='n'>Coût par cycle</th></tr>" +
+    C.conformes.map(r => `<tr><td>Entretenir si la borne à ${pct(1 - r.alpha, 1)} passe sous ${C.S} cycles</td><td class="n">${fmt(r.pannes)} / ${fmt(r.moteurs)}</td><td class="n">${fmt(cout(r, panne, entr))} €</td></tr>`).join("") +
+    `<tr><td><i>Référence : entretenir si la prévision passe sous ${R.seuil} cycles (seuil réglé sur les coûts)</i></td><td class="n">${fmt(R.pannes)} / ${fmt(R.moteurs)}</td><td class="n">${fmt(cout(R, panne, entr))} €</td></tr>`;
+  document.getElementById("noteS").innerHTML = `Les entretiens ne se font qu'aux créneaux, tous les ${C.S} cycles : à chaque créneau, on entretient si le moteur pourrait ne pas atteindre le suivant. Simulation sur les ${fmt(K.moteurs_evaluation)} moteurs non utilisés pour la calibration. La règle conforme se règle par le <b>risque accepté</b>, sans connaître le coût d'une panne ; la règle de référence a besoin de ce coût pour choisir son seuil.`;
+}
 fetch("donnees.json").then(r => r.json()).then(d => {
-  D = d; kpis(); banc(); erreur();
+  D = d; kpis(); banc(); erreur(); conformite();
   document.getElementById("choix").innerHTML = D.exemples.map((e, i) => `<button>${e.jeu}, moteur ${e.moteur}</button>`).join("");
   document.querySelectorAll("#choix button").forEach((b, i) => b.onclick = () => exemple(i)); exemple(0);
-  ["c_panne", "c_entr"].forEach(id => document.getElementById(id).addEventListener("input", politiques)); politiques();
+  ["c_panne", "c_entr"].forEach(id => document.getElementById(id).addEventListener("input", () => { politiques(); if (D.conformite) creneau(iS); })); politiques();
 });
 </script>
 </body>
