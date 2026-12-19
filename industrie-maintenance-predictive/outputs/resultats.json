@@ -33,45 +33,45 @@
    "jeu": "FD001",
    "moteurs": 100,
    "rmse_gbm": 13.541730985903389,
-   "rmse_lineaire": 18.927250763190195,
+   "rmse_lineaire": 18.927250763190273,
    "score_gbm": 309.32762378671435,
-   "score_lineaire": 726.7550712428899,
+   "score_lineaire": 726.7550712428839,
    "en_retard_20": 0.09
   },
   {
    "jeu": "FD002",
    "moteurs": 259,
    "rmse_gbm": 14.33403349422697,
-   "rmse_lineaire": 19.026686606546615,
+   "rmse_lineaire": 19.026686606546694,
    "score_gbm": 939.0213010371781,
-   "score_lineaire": 1613.2118711308212,
+   "score_lineaire": 1613.211871130843,
    "en_retard_20": 0.09652509652509653
   },
   {
    "jeu": "FD003",
    "moteurs": 100,
    "rmse_gbm": 12.719408394682112,
-   "rmse_lineaire": 20.607276025005707,
+   "rmse_lineaire": 20.607276025005774,
    "score_gbm": 319.5966462527413,
-   "score_lineaire": 1308.2221039776496,
+   "score_lineaire": 1308.2221039776284,
    "en_retard_20": 0.09
   },
   {
    "jeu": "FD004",
    "moteurs": 248,
    "rmse_gbm": 14.7473849664238,
-   "rmse_lineaire": 22.07314063838436,
+   "rmse_lineaire": 22.073140638384334,
    "score_gbm": 1018.4165158215673,
-   "score_lineaire": 2493.8786274196023,
+   "score_lineaire": 2493.8786274195822,
    "en_retard_20": 0.09274193548387097
   },
   {
    "jeu": "ensemble",
    "moteurs": 707,
    "rmse_gbm": 14.155524439247099,
-   "rmse_lineaire": 20.353430775117918,
+   "rmse_lineaire": 20.353430775117953,
    "score_gbm": 2586.362086898201,
-   "score_lineaire": 6142.067673770964,
+   "score_lineaire": 6142.067673770938,
    "en_retard_20": 0.09335219236209336
   }
  ],
@@ -82,7 +82,7 @@
   },
   "rmse_moins_50_cycles": {
    "gbm": 10.50782961839903,
-   "lineaire": 20.609830343402464
+   "lineaire": 20.60983034340248
   }
  },
  "politiques": {
@@ -229,5 +229,1261 @@
    "erreur_moyenne": -5.89800124123765,
    "erreur_absolue": 6.317708054202416
   }
- ]
+ ],
+ "conformite": {
+  "couverture": [
+   {
+    "alpha": 0.2,
+    "cible": 0.8,
+    "evaluation": 0.8149098048840349,
+    "banc_nasa": 0.7312588401697313,
+    "marge_pres_de_la_fin": 2.389315378450272,
+    "marge_debut_de_vie": 6.374295620482457
+   },
+   {
+    "alpha": 0.1,
+    "cible": 0.9,
+    "evaluation": 0.9037550619707939,
+    "banc_nasa": 0.8854314002828855,
+    "marge_pres_de_la_fin": 3.6035704429007014,
+    "marge_debut_de_vie": 19.135393785602005
+   },
+   {
+    "alpha": 0.05,
+    "cible": 0.95,
+    "evaluation": 0.9478831758497975,
+    "banc_nasa": 0.9504950495049505,
+    "marge_pres_de_la_fin": 4.61478921620855,
+    "marge_debut_de_vie": 27.690766779159603
+   },
+   {
+    "alpha": 0.02,
+    "cible": 0.98,
+    "evaluation": 0.9771014848447662,
+    "banc_nasa": 0.9872701555869873,
+    "marge_pres_de_la_fin": 6.151428698626294,
+    "marge_debut_de_vie": 36.08526492025278
+   },
+   {
+    "alpha": 0.01,
+    "cible": 0.99,
+    "evaluation": 0.9875322125414161,
+    "banc_nasa": 0.9929278642149929,
+    "marge_pres_de_la_fin": 6.947432113376167,
+    "marge_debut_de_vie": 40.92293258776441
+   }
+  ],
+  "creneaux": [
+   {
+    "S": 5,
+    "conformes": [
+     {
+      "alpha": 0.3,
+      "pannes": 83,
+      "entretiens": 272,
+      "cycles": 79816.0,
+      "moteurs": 355,
+      "taux_panne": 0.23380281690140844,
+      "vie_perdue_moyenne": 6.154411764705882,
+      "cout_par_cycle": 172.1459356519996
+     },
+     {
+      "alpha": 0.2,
+      "pannes": 61,
+      "entretiens": 294,
+      "cycles": 79496.0,
+      "moteurs": 355,
+      "taux_panne": 0.17183098591549295,
+      "vie_perdue_moyenne": 6.782312925170068,
+      "cout_par_cycle": 150.69940625943443
+     },
+     {
+      "alpha": 0.1,
+      "pannes": 31,
+      "entretiens": 324,
+      "cycles": 78717.0,
+      "moteurs": 355,
+      "taux_panne": 0.08732394366197183,
+      "vie_perdue_moyenne": 8.558641975308642,
+      "cout_par_cycle": 121.70179249717341
+     },
+     {
+      "alpha": 0.05,
+      "pannes": 15,
+      "entretiens": 340,
+      "cycles": 77753.0,
+      "moteurs": 355,
+      "taux_panne": 0.04225352112676056,
+      "vie_perdue_moyenne": 10.991176470588234,
+      "cout_par_cycle": 106.74829267037927
+     },
+     {
+      "alpha": 0.02,
+      "pannes": 8,
+      "entretiens": 347,
+      "cycles": 77054.0,
+      "moteurs": 355,
+      "taux_panne": 0.022535211267605635,
+      "vie_perdue_moyenne": 12.78386167146974,
+      "cout_par_cycle": 100.44903574116853
+     },
+     {
+      "alpha": 0.01,
+      "pannes": 8,
+      "entretiens": 347,
+      "cycles": 76479.0,
+      "moteurs": 355,
+      "taux_panne": 0.022535211267605635,
+      "vie_perdue_moyenne": 14.440922190201729,
+      "cout_par_cycle": 101.20425214764838
+     },
+     {
+      "alpha": 0.005,
+      "pannes": 4,
+      "entretiens": 351,
+      "cycles": 75342.0,
+      "moteurs": 355,
+      "taux_panne": 0.011267605633802818,
+      "vie_perdue_moyenne": 17.515669515669515,
+      "cout_par_cycle": 98.48424517533381
+     }
+    ],
+    "ponctuelles": [
+     {
+      "seuil": 5,
+      "pannes": 140,
+      "entretiens": 215,
+      "cycles": 80452.0,
+      "moteurs": 355,
+      "taux_panne": 0.39436619718309857,
+      "vie_perdue_moyenne": 4.8279069767441865,
+      "cout_par_cycle": 227.46482374583601
+     },
+     {
+      "seuil": 7,
+      "pannes": 74,
+      "entretiens": 281,
+      "cycles": 79622.0,
+      "moteurs": 355,
+      "taux_panne": 0.2084507042253521,
+      "vie_perdue_moyenne": 6.647686832740214,
+      "cout_par_cycle": 163.52264449524
+     },
+     {
+      "seuil": 9,
+      "pannes": 34,
+      "entretiens": 321,
+      "cycles": 78801.0,
+      "moteurs": 355,
+      "taux_panne": 0.09577464788732394,
+      "vie_perdue_moyenne": 8.376947040498443,
+      "cout_par_cycle": 124.6177078971079
+     },
+     {
+      "seuil": 11,
+      "pannes": 14,
+      "entretiens": 341,
+      "cycles": 78152.0,
+      "moteurs": 355,
+      "taux_panne": 0.03943661971830986,
+      "vie_perdue_moyenne": 9.788856304985337,
+      "cout_par_cycle": 105.17964991299007
+     },
+     {
+      "seuil": 13,
+      "pannes": 10,
+      "entretiens": 345,
+      "cycles": 77467.0,
+      "moteurs": 355,
+      "taux_panne": 0.028169014084507043,
+      "vie_perdue_moyenne": 11.660869565217391,
+      "cout_par_cycle": 101.97890714755961
+     },
+     {
+      "seuil": 15,
+      "pannes": 8,
+      "entretiens": 347,
+      "cycles": 76644.0,
+      "moteurs": 355,
+      "taux_panne": 0.022535211267605635,
+      "vie_perdue_moyenne": 13.965417867435159,
+      "cout_par_cycle": 100.98637858149365
+     },
+     {
+      "seuil": 17,
+      "pannes": 6,
+      "entretiens": 349,
+      "cycles": 76072.0,
+      "moteurs": 355,
+      "taux_panne": 0.016901408450704224,
+      "vie_perdue_moyenne": 15.524355300859598,
+      "cout_par_cycle": 99.64244400042065
+     },
+     {
+      "seuil": 19,
+      "pannes": 4,
+      "entretiens": 351,
+      "cycles": 75374.0,
+      "moteurs": 355,
+      "taux_panne": 0.011267605633802818,
+      "vie_perdue_moyenne": 17.424501424501425,
+      "cout_par_cycle": 98.44243373046409
+     },
+     {
+      "seuil": 21,
+      "pannes": 4,
+      "entretiens": 351,
+      "cycles": 74684.0,
+      "moteurs": 355,
+      "taux_panne": 0.011267605633802818,
+      "vie_perdue_moyenne": 19.39031339031339,
+      "cout_par_cycle": 99.35193615767768
+     },
+     {
+      "seuil": 23,
+      "pannes": 3,
+      "entretiens": 352,
+      "cycles": 73970.0,
+      "moteurs": 355,
+      "taux_panne": 0.008450704225352112,
+      "vie_perdue_moyenne": 21.363636363636363,
+      "cout_par_cycle": 99.22941733135055
+     },
+     {
+      "seuil": 25,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 73227.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 23.407932011331443,
+      "cout_par_cycle": 99.14375844975214
+     },
+     {
+      "seuil": 27,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 72582.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 25.23512747875354,
+      "cout_par_cycle": 100.02479953707531
+     },
+     {
+      "seuil": 29,
+      "pannes": 1,
+      "entretiens": 354,
+      "cycles": 71847.0,
+      "moteurs": 355,
+      "taux_panne": 0.0028169014084507044,
+      "vie_perdue_moyenne": 27.240112994350284,
+      "cout_par_cycle": 99.93458321154677
+     },
+     {
+      "seuil": 31,
+      "pannes": 1,
+      "entretiens": 354,
+      "cycles": 71227.0,
+      "moteurs": 355,
+      "taux_panne": 0.0028169014084507044,
+      "vie_perdue_moyenne": 28.991525423728813,
+      "cout_par_cycle": 100.80447021494658
+     },
+     {
+      "seuil": 33,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 70540.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 30.845070422535212,
+      "cout_par_cycle": 100.65211227672242
+     },
+     {
+      "seuil": 35,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 69840.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 32.816901408450704,
+      "cout_par_cycle": 101.66093928980527
+     },
+     {
+      "seuil": 37,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 69200.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 34.61971830985915,
+      "cout_par_cycle": 102.60115606936417
+     },
+     {
+      "seuil": 39,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 68300.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 37.15492957746479,
+      "cout_par_cycle": 103.95314787701318
+     },
+     {
+      "seuil": 41,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 67700.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 38.84507042253521,
+      "cout_par_cycle": 104.87444608567208
+     },
+     {
+      "seuil": 43,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 66795.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 41.394366197183096,
+      "cout_par_cycle": 106.29538139082267
+     },
+     {
+      "seuil": 45,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 66135.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 43.25352112676056,
+      "cout_par_cycle": 107.35616541921827
+     },
+     {
+      "seuil": 47,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 65600.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 44.76056338028169,
+      "cout_par_cycle": 108.23170731707317
+     },
+     {
+      "seuil": 49,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 64930.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 46.647887323943664,
+      "cout_par_cycle": 109.34852918527645
+     },
+     {
+      "seuil": 51,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 64320.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 48.36619718309859,
+      "cout_par_cycle": 110.38557213930348
+     },
+     {
+      "seuil": 53,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 63665.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 50.2112676056338,
+      "cout_par_cycle": 111.52124401162334
+     },
+     {
+      "seuil": 55,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 62970.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 52.16901408450704,
+      "cout_par_cycle": 112.75210417659203
+     },
+     {
+      "seuil": 57,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 62185.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 54.38028169014085,
+      "cout_par_cycle": 114.17544423896437
+     },
+     {
+      "seuil": 59,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 61480.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 56.36619718309859,
+      "cout_par_cycle": 115.4847104749512
+     },
+     {
+      "seuil": 61,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 60575.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 58.91549295774648,
+      "cout_par_cycle": 117.21007016095749
+     },
+     {
+      "seuil": 63,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 59880.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 60.87323943661972,
+      "cout_par_cycle": 118.57047428189713
+     },
+     {
+      "seuil": 65,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 58985.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 63.394366197183096,
+      "cout_par_cycle": 120.36958548783589
+     }
+    ],
+    "ponctuelle_reglee": {
+     "seuil": 15,
+     "pannes": 8,
+     "entretiens": 347,
+     "cycles": 76644.0,
+     "moteurs": 355,
+     "taux_panne": 0.022535211267605635,
+     "vie_perdue_moyenne": 13.965417867435159,
+     "cout_par_cycle": 100.98637858149365
+    }
+   },
+   {
+    "S": 10,
+    "conformes": [
+     {
+      "alpha": 0.3,
+      "pannes": 35,
+      "entretiens": 320,
+      "cycles": 78351.0,
+      "moteurs": 355,
+      "taux_panne": 0.09859154929577464,
+      "vie_perdue_moyenne": 9.809375,
+      "cout_par_cycle": 126.35448175517863
+     },
+     {
+      "alpha": 0.2,
+      "pannes": 21,
+      "entretiens": 334,
+      "cycles": 77953.0,
+      "moteurs": 355,
+      "taux_panne": 0.059154929577464786,
+      "vie_perdue_moyenne": 10.589820359281438,
+      "cout_par_cycle": 112.63197054635485
+     },
+     {
+      "alpha": 0.1,
+      "pannes": 13,
+      "entretiens": 342,
+      "cycles": 77336.0,
+      "moteurs": 355,
+      "taux_panne": 0.036619718309859155,
+      "vie_perdue_moyenne": 12.146198830409357,
+      "cout_par_cycle": 105.25499120719975
+     },
+     {
+      "alpha": 0.05,
+      "pannes": 7,
+      "entretiens": 348,
+      "cycles": 76521.0,
+      "moteurs": 355,
+      "taux_panne": 0.01971830985915493,
+      "vie_perdue_moyenne": 14.278735632183908,
+      "cout_par_cycle": 100.10323963356464
+     },
+     {
+      "alpha": 0.02,
+      "pannes": 5,
+      "entretiens": 350,
+      "cycles": 75217.0,
+      "moteurs": 355,
+      "taux_panne": 0.014084507042253521,
+      "vie_perdue_moyenne": 17.922857142857143,
+      "cout_par_cycle": 99.71150138931358
+     },
+     {
+      "alpha": 0.01,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 74357.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 20.206798866855525,
+      "cout_par_cycle": 97.6370751913068
+     },
+     {
+      "alpha": 0.005,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 73887.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 21.53824362606232,
+      "cout_par_cycle": 98.2581509602501
+     }
+    ],
+    "ponctuelles": [
+     {
+      "seuil": 10,
+      "pannes": 81,
+      "entretiens": 274,
+      "cycles": 79503.0,
+      "moteurs": 355,
+      "taux_panne": 0.22816901408450704,
+      "vie_perdue_moyenne": 7.251824817518248,
+      "cout_par_cycle": 170.81116435857766
+     },
+     {
+      "seuil": 12,
+      "pannes": 43,
+      "entretiens": 312,
+      "cycles": 78692.0,
+      "moteurs": 355,
+      "taux_panne": 0.12112676056338029,
+      "vie_perdue_moyenne": 8.967948717948717,
+      "cout_par_cycle": 133.93991765363697
+     },
+     {
+      "seuil": 14,
+      "pannes": 22,
+      "entretiens": 333,
+      "cycles": 78033.0,
+      "moteurs": 355,
+      "taux_panne": 0.061971830985915494,
+      "vie_perdue_moyenne": 10.381381381381381,
+      "cout_par_cycle": 113.5417067138262
+     },
+     {
+      "seuil": 16,
+      "pannes": 13,
+      "entretiens": 342,
+      "cycles": 77336.0,
+      "moteurs": 355,
+      "taux_panne": 0.036619718309859155,
+      "vie_perdue_moyenne": 12.146198830409357,
+      "cout_par_cycle": 105.25499120719975
+     },
+     {
+      "seuil": 18,
+      "pannes": 9,
+      "entretiens": 346,
+      "cycles": 76749.0,
+      "moteurs": 355,
+      "taux_panne": 0.02535211267605634,
+      "vie_perdue_moyenne": 13.702312138728324,
+      "cout_par_cycle": 101.89057837887138
+     },
+     {
+      "seuil": 20,
+      "pannes": 7,
+      "entretiens": 348,
+      "cycles": 76087.0,
+      "moteurs": 355,
+      "taux_panne": 0.01971830985915493,
+      "vie_perdue_moyenne": 15.525862068965518,
+      "cout_par_cycle": 100.67422818615532
+     },
+     {
+      "seuil": 22,
+      "pannes": 4,
+      "entretiens": 351,
+      "cycles": 75330.0,
+      "moteurs": 355,
+      "taux_panne": 0.011267605633802818,
+      "vie_perdue_moyenne": 17.54985754985755,
+      "cout_par_cycle": 98.49993362538166
+     },
+     {
+      "seuil": 24,
+      "pannes": 3,
+      "entretiens": 352,
+      "cycles": 74700.0,
+      "moteurs": 355,
+      "taux_panne": 0.008450704225352112,
+      "vie_perdue_moyenne": 19.289772727272727,
+      "cout_par_cycle": 98.25970548862115
+     },
+     {
+      "seuil": 26,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 74087.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 20.97167138810198,
+      "cout_par_cycle": 97.9929002389083
+     },
+     {
+      "seuil": 28,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 73537.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 22.52974504249292,
+      "cout_par_cycle": 98.72581149625358
+     },
+     {
+      "seuil": 30,
+      "pannes": 1,
+      "entretiens": 354,
+      "cycles": 72782.0,
+      "moteurs": 355,
+      "taux_panne": 0.0028169014084507044,
+      "vie_perdue_moyenne": 24.598870056497177,
+      "cout_par_cycle": 98.65076529911242
+     },
+     {
+      "seuil": 32,
+      "pannes": 1,
+      "entretiens": 354,
+      "cycles": 72132.0,
+      "moteurs": 355,
+      "taux_panne": 0.0028169014084507044,
+      "vie_perdue_moyenne": 26.43502824858757,
+      "cout_par_cycle": 99.53973271224976
+     },
+     {
+      "seuil": 34,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 71480.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 28.197183098591548,
+      "cout_par_cycle": 99.32848349188585
+     },
+     {
+      "seuil": 36,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 70760.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 30.225352112676056,
+      "cout_par_cycle": 100.3391746749576
+     },
+     {
+      "seuil": 38,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 70180.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 31.859154929577464,
+      "cout_par_cycle": 101.16842405243659
+     },
+     {
+      "seuil": 40,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 69310.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 34.309859154929576,
+      "cout_par_cycle": 102.43832058865965
+     },
+     {
+      "seuil": 42,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 68760.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 35.859154929577464,
+      "cout_par_cycle": 103.25770796974986
+     },
+     {
+      "seuil": 44,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 67980.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 38.056338028169016,
+      "cout_par_cycle": 104.44248308325979
+     },
+     {
+      "seuil": 46,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 67340.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 39.859154929577464,
+      "cout_par_cycle": 105.43510543510544
+     },
+     {
+      "seuil": 48,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 66790.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 41.40845070422535,
+      "cout_par_cycle": 106.30333882317713
+     },
+     {
+      "seuil": 50,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 66020.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 43.57746478873239,
+      "cout_par_cycle": 107.54316873674644
+     },
+     {
+      "seuil": 52,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 65390.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 45.352112676056336,
+      "cout_par_cycle": 108.57929346994953
+     },
+     {
+      "seuil": 54,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 64800.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 47.014084507042256,
+      "cout_par_cycle": 109.5679012345679
+     },
+     {
+      "seuil": 56,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 63990.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 49.29577464788732,
+      "cout_par_cycle": 110.95483669323332
+     },
+     {
+      "seuil": 58,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 63260.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 51.352112676056336,
+      "cout_par_cycle": 112.23521972810623
+     },
+     {
+      "seuil": 60,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 62680.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 52.985915492957744,
+      "cout_par_cycle": 113.27377153797065
+     },
+     {
+      "seuil": 62,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 61920.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 55.12676056338028,
+      "cout_par_cycle": 114.6640826873385
+     },
+     {
+      "seuil": 64,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 61250.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 57.014084507042256,
+      "cout_par_cycle": 115.91836734693878
+     },
+     {
+      "seuil": 66,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 60550.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 58.985915492957744,
+      "cout_par_cycle": 117.25846407927332
+     },
+     {
+      "seuil": 68,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 59950.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 60.67605633802817,
+      "cout_par_cycle": 118.43202668890743
+     },
+     {
+      "seuil": 70,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 59320.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 62.45070422535211,
+      "cout_par_cycle": 119.68981793661497
+     }
+    ],
+    "ponctuelle_reglee": {
+     "seuil": 24,
+     "pannes": 3,
+     "entretiens": 352,
+     "cycles": 74700.0,
+     "moteurs": 355,
+     "taux_panne": 0.008450704225352112,
+     "vie_perdue_moyenne": 19.289772727272727,
+     "cout_par_cycle": 98.25970548862115
+    }
+   },
+   {
+    "S": 20,
+    "conformes": [
+     {
+      "alpha": 0.3,
+      "pannes": 19,
+      "entretiens": 336,
+      "cycles": 76415.0,
+      "moteurs": 355,
+      "taux_panne": 0.05352112676056338,
+      "vie_perdue_moyenne": 15.104166666666666,
+      "cout_par_cycle": 112.80507753713276
+     },
+     {
+      "alpha": 0.2,
+      "pannes": 15,
+      "entretiens": 340,
+      "cycles": 75960.0,
+      "moteurs": 355,
+      "taux_panne": 0.04225352112676056,
+      "vie_perdue_moyenne": 16.264705882352942,
+      "cout_par_cycle": 109.26803580832016
+     },
+     {
+      "alpha": 0.1,
+      "pannes": 12,
+      "entretiens": 343,
+      "cycles": 75267.0,
+      "moteurs": 355,
+      "taux_panne": 0.03380281690140845,
+      "vie_perdue_moyenne": 18.142857142857142,
+      "cout_par_cycle": 107.08544249139729
+     },
+     {
+      "alpha": 0.05,
+      "pannes": 5,
+      "entretiens": 350,
+      "cycles": 73890.0,
+      "moteurs": 355,
+      "taux_panne": 0.014084507042253521,
+      "vie_perdue_moyenne": 21.714285714285715,
+      "cout_par_cycle": 101.50223304912708
+     },
+     {
+      "alpha": 0.02,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 71797.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 27.458923512747877,
+      "cout_par_cycle": 101.11843113222001
+     },
+     {
+      "alpha": 0.01,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 70020.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 32.309859154929576,
+      "cout_par_cycle": 101.39960011425308
+     },
+     {
+      "alpha": 0.005,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 68400.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 36.87323943661972,
+      "cout_par_cycle": 103.80116959064327
+     }
+    ],
+    "ponctuelles": [
+     {
+      "seuil": 20,
+      "pannes": 52,
+      "entretiens": 303,
+      "cycles": 77865.0,
+      "moteurs": 355,
+      "taux_panne": 0.14647887323943662,
+      "vie_perdue_moyenne": 11.963696369636963,
+      "cout_par_cycle": 144.60925961600205
+     },
+     {
+      "seuil": 22,
+      "pannes": 35,
+      "entretiens": 320,
+      "cycles": 77219.0,
+      "moteurs": 355,
+      "taux_panne": 0.09859154929577464,
+      "vie_perdue_moyenne": 13.346875,
+      "cout_par_cycle": 128.20678848469936
+     },
+     {
+      "seuil": 24,
+      "pannes": 20,
+      "entretiens": 335,
+      "cycles": 76454.0,
+      "moteurs": 355,
+      "taux_panne": 0.056338028169014086,
+      "vie_perdue_moyenne": 15.032835820895523,
+      "cout_par_cycle": 113.79391529547179
+     },
+     {
+      "seuil": 26,
+      "pannes": 16,
+      "entretiens": 339,
+      "cycles": 76056.0,
+      "moteurs": 355,
+      "taux_panne": 0.04507042253521127,
+      "vie_perdue_moyenne": 16.029498525073745,
+      "cout_par_cycle": 110.18197117913117
+     },
+     {
+      "seuil": 28,
+      "pannes": 12,
+      "entretiens": 343,
+      "cycles": 75487.0,
+      "moteurs": 355,
+      "taux_panne": 0.03380281690140845,
+      "vie_perdue_moyenne": 17.50145772594752,
+      "cout_par_cycle": 106.77335170294222
+     },
+     {
+      "seuil": 30,
+      "pannes": 7,
+      "entretiens": 348,
+      "cycles": 74784.0,
+      "moteurs": 355,
+      "taux_panne": 0.01971830985915493,
+      "vie_perdue_moyenne": 19.270114942528735,
+      "cout_par_cycle": 102.4283269148481
+     },
+     {
+      "seuil": 32,
+      "pannes": 5,
+      "entretiens": 350,
+      "cycles": 74188.0,
+      "moteurs": 355,
+      "taux_panne": 0.014084507042253521,
+      "vie_perdue_moyenne": 20.86285714285714,
+      "cout_par_cycle": 101.0945166334178
+     },
+     {
+      "seuil": 34,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 73509.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 22.609065155807365,
+      "cout_par_cycle": 98.76341672448271
+     },
+     {
+      "seuil": 36,
+      "pannes": 2,
+      "entretiens": 353,
+      "cycles": 72769.0,
+      "moteurs": 355,
+      "taux_panne": 0.005633802816901409,
+      "vie_perdue_moyenne": 24.705382436260624,
+      "cout_par_cycle": 99.76775824870481
+     },
+     {
+      "seuil": 38,
+      "pannes": 1,
+      "entretiens": 354,
+      "cycles": 72212.0,
+      "moteurs": 355,
+      "taux_panne": 0.0028169014084507044,
+      "vie_perdue_moyenne": 26.2090395480226,
+      "cout_par_cycle": 99.4294577078602
+     },
+     {
+      "seuil": 40,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 71300.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 28.704225352112676,
+      "cout_par_cycle": 99.57924263674614
+     },
+     {
+      "seuil": 42,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 70720.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 30.338028169014084,
+      "cout_par_cycle": 100.39592760180996
+     },
+     {
+      "seuil": 44,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 69940.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 32.53521126760563,
+      "cout_par_cycle": 101.51558478696025
+     },
+     {
+      "seuil": 46,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 69320.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 34.28169014084507,
+      "cout_par_cycle": 102.42354298903635
+     },
+     {
+      "seuil": 48,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 68840.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 35.63380281690141,
+      "cout_par_cycle": 103.1377106333527
+     },
+     {
+      "seuil": 50,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 68000.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 38.0,
+      "cout_par_cycle": 104.41176470588235
+     },
+     {
+      "seuil": 52,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 67340.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 39.859154929577464,
+      "cout_par_cycle": 105.43510543510544
+     },
+     {
+      "seuil": 54,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 66820.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 41.32394366197183,
+      "cout_par_cycle": 106.25561209218797
+     },
+     {
+      "seuil": 56,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 66040.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 43.521126760563384,
+      "cout_par_cycle": 107.51059963658389
+     },
+     {
+      "seuil": 58,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 65380.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 45.38028169014085,
+      "cout_par_cycle": 108.59590088712145
+     },
+     {
+      "seuil": 60,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 64880.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 46.7887323943662,
+      "cout_par_cycle": 109.4327990135635
+     },
+     {
+      "seuil": 62,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 64120.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 48.929577464788736,
+      "cout_par_cycle": 110.72988147223955
+     },
+     {
+      "seuil": 64,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 63520.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 50.61971830985915,
+      "cout_par_cycle": 111.77581863979849
+     },
+     {
+      "seuil": 66,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 62760.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 52.76056338028169,
+      "cout_par_cycle": 113.12938177182919
+     },
+     {
+      "seuil": 68,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 62120.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 54.563380281690144,
+      "cout_par_cycle": 114.29491307147457
+     },
+     {
+      "seuil": 70,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 61580.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 56.08450704225352,
+      "cout_par_cycle": 115.2971744072751
+     },
+     {
+      "seuil": 72,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 60940.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 57.88732394366197,
+      "cout_par_cycle": 116.50804069576633
+     },
+     {
+      "seuil": 74,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 60360.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 59.521126760563384,
+      "cout_par_cycle": 117.62756792577866
+     },
+     {
+      "seuil": 76,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 59720.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 61.32394366197183,
+      "cout_par_cycle": 118.8881446751507
+     },
+     {
+      "seuil": 78,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 58900.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 63.63380281690141,
+      "cout_par_cycle": 120.54329371816638
+     },
+     {
+      "seuil": 80,
+      "pannes": 0,
+      "entretiens": 355,
+      "cycles": 58480.0,
+      "moteurs": 355,
+      "taux_panne": 0.0,
+      "vie_perdue_moyenne": 64.8169014084507,
+      "cout_par_cycle": 121.40902872777018
+     }
+    ],
+    "ponctuelle_reglee": {
+     "seuil": 38,
+     "pannes": 1,
+     "entretiens": 354,
+     "cycles": 72212.0,
+     "moteurs": 355,
+     "taux_panne": 0.0028169014084507044,
+     "vie_perdue_moyenne": 26.2090395480226,
+     "cout_par_cycle": 99.4294577078602
+    }
+   }
+  ],
+  "tranches": [
+   0,
+   10,
+   20,
+   35,
+   55,
+   80,
+   null
+  ],
+  "marges_90": [
+   3.6035704429007014,
+   5.982743234666039,
+   8.716566508746489,
+   13.751547872179401,
+   23.215408104620693,
+   19.135393785602005
+  ],
+  "moteurs_calibration": 354,
+  "moteurs_evaluation": 355
+ }
 }

@@ -92,6 +92,24 @@
     <p class="note" id="note_marche"></p>
   </section>
 
+  <section class="bloc">
+    <h2>Huit ans de concurrence : la spirale de l'antisélection</h2>
+    <p class="note" style="margin-top:0">Même marché, mais sur huit renouvellements. Chaque année, chaque assureur constate le rapport sinistres / primes de son portefeuille et corrige son niveau de prix pour revenir à sa cible (80 %, soit un chargement de 25 %), avec au plus 15 % de hausse ou de baisse par an. Les clients choisissent sur le prix seulement. Calcul sur les 136 133 contrats de test.</p>
+    <div class="grille">
+      <svg id="g_spirale" viewBox="0 0 520 260"></svg>
+      <table id="spirale"></table>
+    </div>
+    <p class="note" id="note_spirale"></p>
+  </section>
+
+  <section class="bloc">
+    <h2>Audit d'équité : chaque groupe paie-t-il son risque ?</h2>
+    <p class="note" style="margin-top:0">Pour chaque groupe d'assurés des contrats de test : primes pures prévues / coût réel des sinistres. 100 % : le groupe paie son risque ; au-dessus, il paie pour les autres. L'intervalle à 95 % (bootstrap) dit si l'écart dépasse le hasard des sinistres. Le sexe n'est pas dans les données, et il est de toute façon interdit en tarification dans l'Union européenne.</p>
+    <div class="outils" id="choixEquite"></div>
+    <svg id="g_equite" viewBox="0 0 1100 320"></svg>
+    <p class="note" id="note_equite"></p>
+  </section>
+
   <div class="grille">
     <section class="bloc">
       <h2>Passer au nouveau tarif : qui paierait plus, qui paierait moins ?</h2>
@@ -293,6 +311,43 @@ function tableaux() {
   document.getElementById("importance").innerHTML = D.importance.map(r => `<tr><td style="width:40%">${r.libelle}</td><td><div style="background:var(--gbm);opacity:.8;height:10px;border-radius:3px;width:${100 * r.valeur / imax}%"></div></td><td class="n">${fmt(r.valeur, 3)}</td></tr>`).join("");
 }
 
+function spirale() {
+  const T = D.spirale; if (!T) return;
+  const W = 520, H = 260, g = 46, b = 36, d = 14, x = a => g + a * (W - g - 60) / (T.length - 1);
+  let [y, h] = axes(W, H, g, b, d, 0.2, 0.8, v => pct(v, 0));
+  T.forEach(r => h += `<text x="${x(r.annee)}" y="${H - b + 15}" text-anchor="middle">${r.annee}</text>`);
+  h += `<text x="${(g + W) / 2}" y="${H - 4}" text-anchor="middle">années de renouvellement</text>`;
+  h += `<polyline fill="none" stroke="var(--glm)" stroke-width="2.4" points="${T.map(r => `${x(r.annee)},${y(r.part_a)}`).join(" ")}"/>`;
+  h += `<polyline fill="none" stroke="var(--gbm)" stroke-width="2.4" points="${T.map(r => `${x(r.annee)},${y(1 - r.part_a)}`).join(" ")}"/>`;
+  const L = T[T.length - 1];
+  h += `<text x="${x(L.annee) + 6}" y="${y(L.part_a) + 4}" style="fill:var(--glm)">A ${pct(L.part_a, 0)}</text><text x="${x(L.annee) + 6}" y="${y(1 - L.part_a) + 4}" style="fill:var(--gbm)">B ${pct(1 - L.part_a, 0)}</text>`;
+  h += `<text x="${g + 4}" y="${d}">part de marché</text>`;
+  document.getElementById("g_spirale").innerHTML = h;
+  const lignes = [0, 1, 2, 4, 8].map(a => T[a]).filter(Boolean);
+  document.getElementById("spirale").innerHTML = "<tr><th>Année</th><th class='n'>Prix A</th><th class='n'>S/P A</th><th class='n'>S/P B</th><th class='n'>Résultat A</th><th class='n'>Résultat B</th></tr>" +
+    lignes.map(r => `<tr><td>${r.annee}</td><td class="n">${r.annee ? (r.niveau_a >= 1 ? "+" : "") + pct(r.niveau_a - 1, 1) : "–"}</td><td class="n">${pct(r.s_sur_p_a)}</td><td class="n">${pct(r.s_sur_p_b)}</td><td class="n">${fmt(r.resultat_a / 1e6, 2)} M€</td><td class="n">${fmt(r.resultat_b / 1e6, 2)} M€</td></tr>`).join("");
+  document.getElementById("note_spirale").innerHTML = `Chaque hausse de A pour couvrir ses sinistres fait partir ses meilleurs clients, ce qui appelle une nouvelle hausse. En ${L.annee} ans, A passe de 50 % à ${pct(L.part_a, 0)} du marché, augmente ses prix de ${pct(L.niveau_a - 1, 1)} et gagne ${fmt(L.resultat_a / 1e6, 2)} M€ par an contre ${fmt(L.resultat_b / 1e6, 2)} M€ pour B. Ce n'est pas un effondrement mais une érosion continue : le coût réel d'un tarif moins précis.`;
+}
+let vEq = "bonus_malus";
+function equite(v) {
+  const E = D.equite; if (!E) return; vEq = v || vEq;
+  document.querySelectorAll("#choixEquite button").forEach(b => b.classList.toggle("actif", b.dataset.v === vEq));
+  const G = E[vEq].groupes, W = 1100, H = 320, g = 50, b = 70, d = 14, n = G.length, bw = (W - g - 10) / n;
+  const mn = Math.min(0.5, ...G.map(r => r.ic_gbm[0])), mx = Math.max(1.5, ...G.map(r => r.ic_gbm[1]));
+  let [y, h] = axes(W, H, g, b, d, mn, mx, v => pct(v, 0));
+  h += `<line x1="${g}" x2="${W - 10}" y1="${y(1)}" y2="${y(1)}" stroke="var(--texte)" stroke-dasharray="4 3"/>`;
+  G.forEach((r, i) => {
+    const cx = g + i * bw + bw / 2;
+    h += `<line x1="${cx + 5}" x2="${cx + 5}" y1="${y(r.ic_gbm[0])}" y2="${y(r.ic_gbm[1])}" stroke="var(--gbm)" opacity=".5" stroke-width="3"/>`;
+    h += `<line x1="${cx - 5}" x2="${cx - 5}" y1="${y(r.ic_glm[0])}" y2="${y(r.ic_glm[1])}" stroke="var(--glm)" opacity=".5" stroke-width="3"/>`;
+    h += `<circle cx="${cx - 5}" cy="${y(r.glm)}" r="4" fill="var(--glm)"/><circle cx="${cx + 5}" cy="${y(r.gbm)}" r="4" fill="var(--gbm)" ${r.significatif_gbm ? 'stroke="#b3261e" stroke-width="2"' : ''}/>`;
+    h += `<text transform="translate(${cx},${H - b + 12}) rotate(35)" font-size="11">${r.groupe.length > 16 ? r.groupe.slice(0, 15) + "…" : r.groupe}</text>`;
+  });
+  document.getElementById("g_equite").innerHTML = h;
+  const sig = G.filter(r => r.significatif_gbm || r.significatif_glm);
+  document.getElementById("note_equite").innerHTML = `<span style="color:var(--glm)">●</span> modèle linéaire · <span style="color:var(--gbm)">●</span> gradient boosting (cerclé de rouge : écart au-delà du hasard). Écart moyen à 100 % : ${pct(E[vEq].ecart_moyen.glm)} pour le linéaire, ${pct(E[vEq].ecart_moyen.gbm)} pour le gradient boosting. ` +
+    (sig.length ? "Écarts significatifs : " + sig.map(r => `${r.groupe} (linéaire ${pct(r.glm, 0)}, boosting ${pct(r.gbm, 0)})`).join(" ; ") + "." : "Aucun écart ne dépasse le hasard des sinistres.");
+}
 Promise.all([fetch("donnees.json").then(r => r.json()), fetch("modele.json").then(r => r.json())]).then(([d, m]) => {
   D = d; M = m;
   tableaux(); formulaire();
@@ -301,6 +356,12 @@ Promise.all([fetch("donnees.json").then(r => r.json()), fetch("modele.json").the
   document.querySelectorAll("#variables button").forEach(b => b.onclick = () => graphGrille(b.dataset.v));
   graphGrille("bonus_malus"); lorenz(); lift(); impact();
   ["c_charge", "c_fid", "c_sens", "c_tours"].forEach(id => document.getElementById(id).addEventListener("input", marche)); marche();
+  spirale();
+  if (D.equite) {
+    const noms = {bonus_malus: "Bonus-malus", age_conducteur: "Âge du conducteur", zone: "Zone (densité)", region: "Région", puissance: "Puissance"};
+    document.getElementById("choixEquite").innerHTML = Object.keys(D.equite).map(v => `<button data-v="${v}">${noms[v] || v}</button>`).join("");
+    document.querySelectorAll("#choixEquite button").forEach(b => b.onclick = () => equite(b.dataset.v)); equite("bonus_malus");
+  }
 });
 </script>
 </body>
