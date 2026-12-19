@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import re
+
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
@@ -45,16 +47,18 @@ def rue(ligne) -> str:
     return f"{adresse}\n{complement}" if complement and adresse else (adresse or complement)
 
 
+SIGLES = {"EDF", "GDF", "IBM", "BNP", "SFR", "CGM", "CMA", "RTE", "HLM", "SA", "SAS", "SARL", "ESAT", "EHPAD", "IME", "OGEC", "AP", "HP", "UGAP", "URSSAF", "CAF", "CPAM", "SNCF", "RATP", "ONET", "AXA", "BPI", "ADP", "CEA", "CNRS", "INRAE", "IRD", "ITER"}
 PETITS_MOTS = {"de", "du", "des", "en", "sur", "la", "le", "les", "et", "aux", "l", "d"}
 
 
 def _mot(m: str, premier: bool) -> str:
-    if len(m) <= 3 and m.isalpha() and m.isupper() and m.lower() not in PETITS_MOTS:
-        return m  # sigle court : SNCF, BTP, IBM
+    nu = m.strip("().,")
+    if nu.isalpha() and nu.isupper() and (nu in SIGLES or not re.search("[AEIOUY]", nu)):
+        return m  # sigle : BTP, SNCF, EDF
     parties = []
     for k, p in enumerate(m.split("-")):
         bas = p.lower()
-        parties.append(bas if (bas in PETITS_MOTS and (k > 0 or not premier)) else bas.capitalize())
+        parties.append(bas if (bas in PETITS_MOTS and (k > 0 or not premier)) else re.sub(r"[a-zà-ÿ]", lambda x: x.group().upper(), bas, count=1))
     return "-".join(parties)
 
 

@@ -34,6 +34,7 @@ Parcours : R&D géodata, jumeau numérique industriel, projet SI déployé aupr�
 | --- | --- |
 | Pilotage de projet, PMO, planification | [Pilotage de portefeuille](pilotage-portefeuille-projets) (météo, revue, chemin critique, valeur acquise) · [Étude de cas produit](etude-produit-pav) |
 | Excel avancé, Power Query, VBA | [Pilotage de portefeuille](pilotage-portefeuille-projets) : classeur de comité en formules, requête Power Query, macro VBA |
+| CRM Salesforce, qualité des données client | [Reprise CRM vers Salesforce](crm-salesforce-reprise) : modèle Account, métadonnées SFDX, règles de validation et de doublons, Bulk API 2.0, SOQL, rapprochement et dédoublonnage |
 | SQL, SQL Server, T-SQL | [Intégration bailleur social](integration-bailleur-social) ; SQL analytique dans la plupart des projets |
 | dbt, Airflow, Docker, Spark | [Pipeline énergie](pipeline-energie) · [Couche sémantique](couche-semantique-dvf) · [Territoires INSEE](territoires-insee-bi) · [Plateforme pricing VTC](plateforme-pricing-vtc) |
 | PostgreSQL, FastAPI, MLOps | [Moteur de décision de crédit](moteur-decision-credit) · [API de prix immobilier](api-prix-immobilier-mlops) |
@@ -56,6 +57,7 @@ Parcours : R&D géodata, jumeau numérique industriel, projet SI déployé aupr�
 | **Inférence causale, politiques publiques** | [Passoires énergétiques](passoires-interdiction-location) · [Péage urbain de New York](peage-urbain-new-york) · [Commande publique](commande-publique-seuils) |
 | **Géodata, SIG, LiDAR** | [Jumeau numérique de Marseille](jumeau-numerique-marseille) · [Crues de l'Huveaune](jumeau-crues-huveaune) · [Déserts médicaux](acces-medecins-2sfca) |
 | **PMO, chef de projet** | [Pilotage de portefeuille : 163 grands projets numériques de l'État](pilotage-portefeuille-projets) · [Intégration bailleur social (recette, qualification)](integration-bailleur-social) · [Étude de cas produit : points d'apport volontaire](etude-produit-pav) |
+| **CRM, données client** | [Reprise CRM vers Salesforce (SFDX, Bulk API, SOQL, dédoublonnage)](crm-salesforce-reprise) · [Intégration bailleur social (contrat d'interface, recette)](integration-bailleur-social) · [Couche sémantique (une définition par métrique)](couche-semantique-dvf) |
 | **Product Manager** | [Étude de cas produit : points d'apport volontaire](etude-produit-pav) · [Collecte du verre à Paris](collecte-verre-paris) · [Déchets ménagers par collectivité](dechets-collectivites-ademe) |
 | **Backend data, MLOps** | [Moteur de décision de crédit (FastAPI, PostgreSQL)](moteur-decision-credit) · [API de prix immobilier (MLOps)](api-prix-immobilier-mlops) · [Tri des messages clients (NLP)](service-client-nlp) |
 | **Environnement, économie circulaire** | [Déchets ménagers par collectivité (ADEME)](dechets-collectivites-ademe) · [PFAS dans l'eau du robinet](pfas-eau-potable) · [Îlots de chaleur](ilots-de-chaleur-marseille) |
@@ -64,11 +66,12 @@ Dans chaque dossier : un `README.md` (question, données, méthode, résultats, 
 
 ## In English
 
-Data and project professional based in Marseille, France: geodata R&D, an industrial digital twin, an information system rolled out to 2,300 city staff, then head of the ecological transition department of a city, run on KPIs. All projects below use **public data only** (professional work is under NDA). Each one starts from a concrete question, runs end to end on real data in **GitHub Actions** (download, computation, tests, publication) and ends with an **online dashboard**. READMEs are in French; each showcase project opens with an English summary.
+Data and project professional based in Marseille, France: geodata R&D, an industrial digital twin, an information system rolled out to 2,300 city staff, then head of the ecological transition department of a city, run on KPIs. All projects below use **public data only** (professional work is under NDA). Each one starts from a concrete question, runs end to end on real data in **GitHub Actions** (download, computation, tests, publication) and ends with an **online dashboard**. READMEs are in French; each showcase project opens with an English summary, and the PMO project comes with a [full case study in English](pilotage-portefeuille-projets/CASE_STUDY.md).
 
 | Showcase project | In one sentence |
 | --- | --- |
 | [Project portfolio management (PMO)](pilotage-portefeuille-projets) | 163 French government IT projects over 22 editions: RAG status, portfolio review, reference class forecasting, critical path, Excel steering report. |
+| [CRM migration to Salesforce](crm-salesforce-reprise) | 12,486 establishments from the French business register: account hierarchy, SFDX metadata, Bulk API 2.0 upsert files, SOQL checks; legacy records matched at 99.7% precision. |
 | [SQL Server data integration](integration-bailleur-social) | 168,800 social housing units: interface contract, BULK INSERT, 13 T-SQL quality rules, idempotent MERGE into a star schema, automated acceptance tests, Power BI. |
 | [Electricity data pipeline](pipeline-energie) | API to warehouse with dbt, Airflow, Docker and Spark; weather separated from energy savings: −7.2% at equal weather. |
 | [Digital twin of Marseille](jumeau-numerique-marseille) | 330 LiDAR tiles and nine sources: 259,226 buildings in 3D, rooftop solar, trees per home, Ising models. |
@@ -80,10 +83,10 @@ Data and project professional based in Marseille, France: geodata R&D, an indust
 
 ---
 
-## Tous les projets (40), par thème
+## Tous les projets (41), par thème
 
 <details>
-<summary><b>Déplier la liste complète des 40 projets</b></summary>
+<summary><b>Déplier la liste complète des 41 projets</b></summary>
 
 ### Produits data par secteur
 
@@ -250,6 +253,10 @@ Random Forest sur 8 719 ventes (DVF 2024) : erreur réduite de **37 %** par rapp
 #### [Plateforme de pricing VTC : lakehouse Delta, AWS, Terraform, Kubernetes, RGPD](plateforme-pricing-vtc)
 **61 millions de courses Uber et Lyft** de New York (août à octobre 2026) traversent un lakehouse **Delta Lake en PySpark** : bronze par mois, **MERGE idempotent** en silver (rejeu du dernier mois : 0 insertion), contraintes `CHECK`, marts gold k-anonymes. Pseudonymisation **HMAC** avec une clé **KMS**, publication chiffrée sur **S3**, rôles **IAM** au moindre privilège, le tout créé par **Terraform** (appliqué sur LocalStack) ; **Unity Catalog** et job **Databricks** en Terraform ; **API sur Kubernetes** ; DAG **Airflow** compatible MWAA.
 `PySpark` `Delta Lake` `Terraform` `AWS` `Kubernetes` `Airflow` `RGPD` · [Tableau de bord](https://freedat.github.io/MyProjects/plateforme-pricing-vtc/docs/)
+
+#### [CRM : reprise de comptes vers Salesforce](crm-salesforce-reprise)
+Les 12 486 établissements d'au moins 10 salariés des Bouches-du-Rhône, tirés de Sirene, deviennent des comptes Salesforce hiérarchisés : métadonnées SFDX (dont la clé de Luhn du SIRET en règle de validation), fichiers Bulk API 2.0, contrôles SOQL. L'export d'un ancien CRM est rapproché et dédoublonné : **95,5 % des fiches retrouvées automatiquement, 99,7 % de rapprochements justes**, contre 47,5 % avec le seul SIRET saisi.
+`Salesforce` `SFDX` `Bulk API 2.0` `SOQL` `DuckDB` `rapidfuzz` · [Tableau de bord](https://freedat.github.io/MyProjects/crm-salesforce-reprise/docs/)
 
 #### [Couche sémantique et agent IA : interroger les ventes immobilières en français](couche-semantique-dvf)
 Toutes les ventes de logements de France (DVF, 15,8 millions de lignes) modélisées avec dbt dans DuckDB, une couche sémantique qui définit chaque métrique une seule fois, et un agent qui traduit une question en requête de métriques sans jamais écrire de SQL : il refuse ce que les données ne contiennent pas et montre le SQL exécuté. 3,06 millions de ventes, 11 tests de données dbt, 48 questions annotées en non-régression (41 requêtes exactes, 7 refus justifiés).
