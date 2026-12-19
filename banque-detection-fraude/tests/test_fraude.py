@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -73,3 +74,29 @@ def test_api_de_score(jeu, tmp_path, monkeypatch):
     assert suspecte["probabilite"] > normale["probabilite"] and suspecte["alerte"] and not normale["alerte"]
     assert len(suspecte["raisons"]) == 3 and suspecte["duree_ms"] < 200
     api.charger.cache_clear()
+
+
+def test_equipe_et_file():
+    import robustesse as R
+    rng = np.random.default_rng(0)
+    n = 5000
+    y = (rng.random(n) < 0.02).astype(int)
+    p = np.clip(0.02 + 0.9 * y * rng.random(n), 0, 1)
+    montant = rng.lognormal(3, 1, n)
+    temps = np.sort(rng.uniform(0, 43200, n))
+    q = R.equipe(p, montant, y, temps, 12.0, 2.0, analystes=range(0, 6))
+    lignes = q["perte_attendue"]["lignes"]
+    assert lignes[0]["part_montant_arrete"] == 0.0
+    assert all(a["part_montant_arrete"] <= b["part_montant_arrete"] + 1e-12 for a, b in zip(lignes, lignes[1:]))
+    assert R.file_alertes(p, temps, 0).sum() == 0
+
+
+def test_adaptation_rapproche_des_honnetes():
+    import robustesse as R
+    rng = np.random.default_rng(1)
+    X = pd.DataFrame({"V1": [10.0, 10.0, 0.0], "V2": [5.0, 5.0, 0.0]})
+    fraude = np.array([True, True, False])
+    honnetes = pd.DataFrame({"V1": [0.0, 0.0], "V2": [0.0, 0.0]})
+    assert R.adapter(X, fraude, ["V1"], honnetes, 0.0, rng).equals(X)
+    Y = R.adapter(X, fraude, ["V1"], honnetes, 1.0, rng)
+    assert (Y.V1 == 0).all() and (Y.V2 == X.V2).all()

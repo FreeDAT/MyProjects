@@ -199,11 +199,15 @@ def main() -> None:
     periodes = {k: {"transactions": int(len(d)), "fraudes": int(d.Class.sum()), "heures": float((d.Time.max() - d.Time.min()) / 3600)}
                 for k, d in (("apprentissage", app), ("reglage", val), ("evaluation", tst))}
     importance = sorted(({"variable": v, "valeur": float(np.abs(phi[:, j]).mean())} for j, v in enumerate(VARIABLES)), key=lambda r: -r["valeur"])[:10]
+    from robustesse import equipe, resistance
+    dimension = equipe(p, mt, y, tt, heures, COUT_GENE)
+    adaptation = resistance(gbm, lin, ab, calibrer, appliquer_calibration, ajuster_gbm, app, val, tst, VARIABLES, importance, seuil)
     resultats = {"controles": controles, "periodes": periodes, "performance": perf, "arbres": gbm.num_trees(), "calibration": ab,
                  "regles": regles, "incertitude": incertitude, "hypotheses": {"cout_examen": COUT_EXAMEN, "cout_gene": COUT_GENE, "capacite": CAPACITE},
                  "derive": derive[:8], "derive_score": derive_score, "importance": importance,
                  "montants": {"fraude_median": float(df.Amount[df.Class == 1].median()), "honnete_median": float(df.Amount[df.Class == 0].median()),
-                              "fraude_total": float(df.Amount[df.Class == 1].sum())}}
+                              "fraude_total": float(df.Amount[df.Class == 1].sum())},
+                 "equipe": dimension, "resistance": adaptation}
     OUT.mkdir(exist_ok=True)
     (OUT / "resultats.json").write_text(json.dumps(resultats, ensure_ascii=False, indent=1))
     web = {**resultats, "pr": {k: courbe_pr(y, v["tst"]) for k, v in s.items()}, "flux": flux, "exemples": exemples, "simulation": sim,
@@ -212,6 +216,11 @@ def main() -> None:
     DOCS.mkdir(exist_ok=True)
     (DOCS / "donnees.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({"performance": perf, "incertitude": incertitude, "regles": regles, "periodes": periodes, "derive_score": derive_score}, indent=1))
+    for k, v in dimension.items():
+        print("équipe", k, [(r["analystes"], round(r["cout_par_jour"]), round(r["part_montant_arrete"], 3)) for r in v["lignes"]], "optimum", v["optimum"]["analystes"])
+    print("variables visées", adaptation["variables_visees"])
+    for r in adaptation["courbe"]:
+        print(r["adaptation"], {k: round(x, 3) for k, x in r["precision_moyenne"].items()}, r["fraudes_arretees"], {k: round(x, 3) for k, x in r["part_montant_arrete"].items()}, r["alertes_honnetes"])
 
 
 if __name__ == "__main__":
