@@ -1,0 +1,62 @@
+{
+  "01_etablissements_par_section": {
+    "cle": "Section_NAF__c",
+    "valeur": "établissements actifs par section",
+    "resultats": {
+      "G": 2092,
+      "Q": 1455,
+      "P": 1165,
+      "I": 1048,
+      "M": 1047,
+      "C": 964,
+      "N": 858,
+      "H": 842,
+      "F": 801,
+      "J": 408,
+      "O": 396,
+      "K": 393,
+      "S": 281,
+      "R": 243,
+      "L": 157,
+      "E": 135,
+      "A": 116,
+      "D": 66,
+      "B": 10,
+      "U": 9
+    }
+  },
+  "05_couverture_par_ville": {
+    "cle": "BillingCity",
+    "valeur": "villes de plus de 50 établissements",
+    "resultats": {
+      "Marseille": 4310,
+      "Aix-en-Provence": 1522,
+      "Vitrolles": 508,
+      "Aubagne": 489,
+      "Salon-de-Provence": 309,
+      "Arles": 289,
+      "La Ciotat": 215,
+      "Martigues": 211,
+      "Marignane": 194,
+      "Istres": 161,
+      "Gardanne": 143,
+      "Fos-sur-Mer": 135,
+      "Miramas": 122,
+      "Cabries": 121,
+      "Chateaurenard": 117,
+      "Bouc-Bel-Air": 114,
+      "Gemenos": 110,
+      "Meyreuil": 108,
+      "AIX en Provence": 104,
+      "Les Pennes-Mirabeau": 101
+    }
+  },
+  "06_controle_volumes": {
+    "cle": "RecordType.DeveloperName",
+    "valeur": "comptes par type d'enregistrement",
+    "resultats": {
+      "Entreprise": 9738,
+      "Etablissement": 12486
+    }
+  }
+}

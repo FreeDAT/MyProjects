@@ -1,0 +1,71 @@
+{
+  "lignes": 5486,
+  "etablissements_reels": 4900,
+  "trouvables": 4915,
+  "absents_du_referentiel": 571,
+  "decisions": {
+    "auto": 4705,
+    "aucun": 547,
+    "revue": 234
+  },
+  "auto": {
+    "precision": 0.9974,
+    "rappel": 0.9548
+  },
+  "auto_et_revue": {
+    "precision": 0.968,
+    "rappel": 0.9727
+  },
+  "revue_justes": 0.3761,
+  "faux_positifs_auto_sur_absents": 10,
+  "par_methode": [
+    {
+      "methode": "SIREN + adresse",
+      "lignes": 132,
+      "precision": 0.9924
+    },
+    {
+      "methode": "SIREN, établissement unique",
+      "lignes": 469,
+      "precision": 0.9957
+    },
+    {
+      "methode": "SIRET",
+      "lignes": 2336,
+      "precision": 1.0
+    },
+    {
+      "methode": "flou",
+      "lignes": 1768,
+      "precision": 0.9949
+    }
+  ],
+  "reference_siret_exact": {
+    "rappel": 0.4753
+  },
+  "controle_siret": {
+    "valide": 2612,
+    "absent": 2072,
+    "SIREN seul": 656,
+    "clé invalide": 146
+  },
+  "doublons": {
+    "vraies_paires": 586,
+    "paires_trouvees": 524,
+    "precision": 0.979,
+    "rappel": 0.8754
+  },
+  "seuils": {
+    "auto": 88.0,
+    "marge": 3.0,
+    "revue": 75.0
+  },
+  "actions": {
+    "Reprendre sur le compte Établissement": 3350,
+    "Fusionner dans le compte maître": 523,
+    "Créer sans SIRET, à qualifier": 518,
+    "Reprendre hors cible (moins de 10 salariés)": 489,
+    "Archiver : établissement fermé": 385,
+    "À valider par un gestionnaire": 221
+  }
+}
