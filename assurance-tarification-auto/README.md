@@ -48,7 +48,7 @@ Pour chaque groupe d'assurés des contrats de test, on rapporte les primes pures
 
 - **Le tarif plus précis n'est pas plus inéquitable.** Écart moyen à 100 % par âge du conducteur : 4,3 % pour le modèle linéaire, 4,4 % pour le gradient boosting. Par région : 8,6 % contre 7,8 %. Par zone de densité : 5,7 % contre 5,3 %.
 - **La plupart des écarts sont dans le bruit.** Les jeunes conducteurs de 21 à 25 ans paient 104 % à 109 % de leur risque, mais l'intervalle va de 89 % à 126 % : rien ne permet de conclure.
-- **Deux groupes paient nettement plus que leur risque, avec les deux tarifs** : les bonus-malus de 76 à 90 (116 % avec le modèle linéaire, 122 % avec le gradient boosting) et les véhicules de 5 chevaux fiscaux (115 % et 114 %). C'est ce qu'un actuaire irait examiner en premier avant la prochaine révision du tarif.
+- **Deux groupes paient nettement plus que leur risque, avec les deux tarifs** : les bonus-malus de 76 à 90 (116 % avec le modèle linéaire, 122 % avec le gradient boosting) et les véhicules de 5 chevaux fiscaux (115 % et 114 %). C'est ce qu'un actuaire irait examiner en premier avant la prochaine révision du tarif. Le gradient boosting a aussi deux écarts tout juste significatifs : les 26-30 ans (113 %) et la zone B, qui paie moins que son risque (86 %).
 - Le sexe n'est pas dans les données, et il est de toute façon interdit en tarification dans l'Union européenne depuis 2012. L'audit porte sur les variables du tarif et sur l'âge, la variable la plus sensible qui reste autorisée.
 
 ## Le produit

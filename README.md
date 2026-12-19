@@ -93,7 +93,7 @@ Data and project professional based in Marseille, France: geodata R&D, an indust
 Dix produits construits comme dans une entreprise, sur des données réelles : la donnée préparée et contrôlée en SQL, un modèle évalué honnêtement, une décision chiffrée en euros, et souvent une API.
 
 #### [Assurance : moteur de tarification automobile](assurance-tarification-auto)
-677 991 contrats réels d'un assureur français. Modèle linéaire généralisé des actuaires contre gradient boosting (Gini **0,296 → 0,319**), grille tarifaire, devis en ligne. Une simulation de marché montre qu'un tarif moins précis fait passer le rapport sinistres / primes de **79 % à 83 %** en un renouvellement, par antisélection.
+677 991 contrats réels d'un assureur français. Modèle linéaire généralisé des actuaires contre gradient boosting (Gini **0,296 → 0,319**), grille tarifaire, devis en ligne. Une simulation de marché montre qu'un tarif moins précis fait passer le rapport sinistres / primes de **79 % à 83 %** en un renouvellement, par antisélection. Sur huit ans, l'assureur au tarif le moins précis passe de **50 % à 33 %** du marché ; un audit d'équité avec intervalles de confiance repère les deux groupes que les deux tarifs font trop payer.
 `GLM Poisson-Gamma` `LightGBM` `Shapley` `FastAPI` `Docker` `DuckDB` · [Tableau de bord](https://freedat.github.io/MyProjects/assurance-tarification-auto/docs/)
 
 #### [Marketing : ce que rapporte vraiment la publicité](marketing-incrementalite)
@@ -101,7 +101,7 @@ Test d'incrémentalité de Criteo, **13,98 millions d'internautes**. Le contrôl
 `A/B testing` `CUPED` `AIPW` `Variable instrumentale` `Uplift` · [Tableau de bord](https://freedat.github.io/MyProjects/marketing-incrementalite/docs/)
 
 #### [Banque : détection de fraude à la carte](banque-detection-fraude)
-284 807 paiements réels, découpage chronologique comme en production. Précision moyenne **0,80**, probabilités calibrées et trois règles d'alerte comparées en euros (seuil, capacité de l'équipe, perte attendue) : le coût de la fraude est **divisé par 3,5**. Surveillance de la dérive, API de score en 1 ms.
+284 807 paiements réels, découpage chronologique comme en production. Précision moyenne **0,80**, probabilités calibrées et trois règles d'alerte comparées en euros (seuil, capacité de l'équipe, perte attendue) : le coût de la fraude est **divisé par 3,5**. Surveillance de la dérive, API de score en 1 ms. Au-delà : trier la file d'alertes par perte attendue coûte **18 % de moins** par jour, et un test de résistance montre qu'un modèle réappris avec des fraudes « adaptées » arrête encore **64 %** du montant fraudé quand le modèle actuel n'arrête plus rien.
 `LightGBM` `Calibration` `Coût métier` `PSI` `FastAPI` · [Tableau de bord](https://freedat.github.io/MyProjects/banque-detection-fraude/docs/)
 
 #### [Retail : clients et ventes d'un distributeur](retail-clients-ventes)
@@ -109,7 +109,7 @@ Test d'incrémentalité de Criteo, **13,98 millions d'internautes**. Le contrôl
 `DuckDB` `Modélisation en étoile` `RFM` `LightGBM Tweedie` · [Tableau de bord](https://freedat.github.io/MyProjects/retail-clients-ventes/docs/)
 
 #### [Industrie : maintenance prédictive de turboréacteurs](industrie-maintenance-predictive)
-1 416 moteurs simulés par la NASA, 6 régimes de vol. Durée de vie restante prévue à **14,2 cycles** près (20,4 en régression linéaire), puis politique d'entretien : **−37 %** de coût par cycle de vol face au meilleur entretien à intervalle fixe, 2 pannes sur 709 moteurs.
+1 416 moteurs simulés par la NASA, 6 régimes de vol. Durée de vie restante prévue à **14,2 cycles** près (20,4 en régression linéaire), puis politique d'entretien : **−37 %** de coût par cycle de vol face au meilleur entretien à intervalle fixe, 2 pannes sur 709 moteurs. Puis **prédiction conforme** : une borne basse garantie sur la durée de vie restante (90,4 % de couverture pour 90 % visés) et un entretien par créneaux dont le risque de panne est fixé à l'avance.
 `Séries temporelles` `LightGBM` `Validation groupée` `Optimisation` · [Tableau de bord](https://freedat.github.io/MyProjects/industrie-maintenance-predictive/docs/)
 
 #### [Santé : le marché du médicament de ville](sante-marche-medicament)

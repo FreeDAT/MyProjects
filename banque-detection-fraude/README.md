@@ -7,6 +7,8 @@ Un modèle de fraude ne sert que par la décision qu'il déclenche : bloquer un 
 - la surveillance de la dérive des données ;
 - une API de score en temps réel, avec les raisons de chaque alerte.
 
+> **In English.** Card fraud detection on 284,807 real payments: calibrated LightGBM score, alert rules compared in euros, drift monitoring and a real-time API. Beyond the score: team sizing (prioritising the alert queue by expected loss instead of probability cuts daily cost by 18%), and an adversarial stress test: when fraudsters imitate honest payments on the model's top three variables, the current model stops almost nothing (1 fraud out of 114), while a model retrained with adapted frauds still stops 64% of the fraud amount at the same alert volume.
+
 **[Tableau de bord](https://freedat.github.io/MyProjects/banque-detection-fraude/docs/)**
 
 ## Résultats
@@ -44,6 +46,35 @@ L'indice de stabilité de population (PSI) entre l'apprentissage et l'évaluatio
 
 L'API répond en 1,3 ms en médiane (11 ms au 99e centile, premier appel compris), mesure faite dans le CI.
 
+### Combien d'analystes ? Dimensionner l'équipe
+
+Un analyste coûte sa journée, qu'il ait des alertes ou non. Hypothèses : 300 € par analyste et par jour, 60 alertes traitées par analyste et par jour. Pour chaque taille d'équipe, la file est simulée sur les 12 heures d'évaluation, avec deux ordres de priorité.
+
+| Ordre de la file | Équipe la moins coûteuse | Montant fraudé arrêté | Coût total par jour |
+| --- | ---: | ---: | ---: |
+| Aucune équipe | 0 | 0 % | 32 829 € |
+| Probabilité de fraude | 4 analystes | 74 % | 9 830 € |
+| **Perte attendue (probabilité × montant)** | **6 analystes** | **83 %** | **8 049 €** |
+
+- **Trier la file par perte attendue coûte 18 % de moins par jour** et arrête 83 % du montant fraudé, contre 74 %.
+- **Avec un seul analyste**, la file triée par perte attendue arrête déjà 71 % du montant fraudé, contre 34 % si elle est triée par probabilité : les gros paiements suspects passent en premier.
+- Au-delà de 6 analystes, chaque analyste de plus coûte plus en salaire qu'il n'évite de fraude.
+
+### Test de résistance : quand les fraudeurs s'adaptent
+
+Un fraudeur qui sait ce que le modèle regarde peut faire ressembler ses paiements à des paiements honnêtes. On le simule : sur les trois variables qui pèsent le plus dans le score (V14, V22, V4), chaque fraude de l'évaluation est rapprochée d'un vrai paiement honnête tiré au hasard, de 0 % (aucune adaptation) à 100 % (copie exacte de ces trois variables). Parade testée : réapprendre le modèle en ajoutant à l'apprentissage des fraudes ainsi adaptées, avec un seuil qui donne le même volume d'alertes.
+
+| Adaptation des fraudeurs | Montant arrêté, modèle actuel | Montant arrêté, modèle réappris | Fraudes arrêtées, actuel | Fraudes arrêtées, réappris |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 % | 74 % | 74 % | 85 / 114 | 81 / 114 |
+| 50 % | 56 % | 74 % | 70 / 114 | 81 / 114 |
+| 75 % | 26 % | 74 % | 31 / 114 | 82 / 114 |
+| 100 % | 0 % | 64 % | 1 / 114 | 79 / 114 |
+
+- **Le modèle actuel est fragile** : il repose sur trois variables. Si les fraudeurs les imitent parfaitement, il n'arrête plus qu'une fraude sur 114.
+- **Le modèle réappris résiste** : il arrête encore 64 % du montant fraudé face à une imitation parfaite, en apprenant à s'appuyer sur les autres variables.
+- **La parade ne coûte presque rien sans attaque** : 74 % du montant arrêté dans les deux cas, précision moyenne de 0,77 contre 0,80, et 12 alertes sur des clients honnêtes au lieu de 8 sur les 12 heures.
+
 ## Méthode
 
 | Étape | Fichier | Détail |
@@ -54,7 +85,8 @@ L'API répond en 1,3 ms en médiane (11 ms au 99e centile, premier appel compris
 | Règles d'alerte | `src/fraude.py`, `docs/` | Seuil fixe au coût minimal sur la période de réglage, capacité journalière, perte attendue. Le bilan de chaque règle : fraudes manquées, examens, gêne des clients honnêtes. |
 | Surveillance | `src/fraude.py` | PSI par variable et pour le score. File des alertes expliquées par les valeurs de Shapley des arbres. |
 | API | `src/api.py`, `Dockerfile` | FastAPI `POST /score` : probabilité, perte attendue, décision, trois raisons principales. L'image Docker est construite et la latence mesurée dans le CI. |
-| Qualité | `tests/` | 6 tests : découpage chronologique, détection et calibration, bilan d'une règle, règles de capacité et de perte attendue, PSI, API. Ils tournent sur de fausses transactions au format réel. |
+| Équipe et résistance | `src/robustesse.py` | File d'alertes par taille d'équipe et ordre de priorité. Adaptation des fraudes vers des paiements honnêtes tirés au hasard sur les variables les plus importantes ; réapprentissage avec des fraudes adaptées d'une fraction aléatoire, seuil réglé pour garder le même volume d'alertes sur la période de réglage. |
+| Qualité | `tests/` | 8 tests : découpage chronologique, détection et calibration, bilan d'une règle, règles de capacité et de perte attendue, PSI, API, file d'alertes par équipe, adaptation des fraudes. Ils tournent sur de fausses transactions au format réel. |
 
 ```bash
 pip install -r requirements.txt
@@ -66,6 +98,7 @@ pytest -q
 ## Limites
 
 - Deux jours de données seulement, de septembre 2013. Les fraudeurs changent de méthode, et un vrai système apprend en continu.
+- Le test de résistance suppose un fraudeur qui connaît les variables du modèle et peut les modifier librement. Sur des variables anonymisées, c'est un scénario de stress, pas la description d'une attaque réelle. Les coûts d'analyste sont des hypothèses.
 - Les variables sont anonymisées par la banque : les raisons d'une alerte ne parlent qu'à elle.
 - Les 12 heures d'évaluation ne comptent que 114 fraudes. Les écarts de quelques pour cent entre règles sont dans l'incertitude.
 
