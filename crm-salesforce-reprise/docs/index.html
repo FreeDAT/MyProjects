@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reprise de comptes CRM vers Salesforce</title>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2433; --doux:#5f6b7a; --ligne:#e3e6eb; --acc:#0b5cab; --ok:#047857; --alerte:#b45309; --rouge:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:1180px; margin:0 auto; padding:32px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 22px; max-width:920px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .bloc { background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; }
+  .kpi .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .l { color:var(--doux); font-size:13px; }
+  .zone { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:900px) { .zone { grid-template-columns:1fr; } }
+  .bloc { margin-bottom:16px; overflow-x:auto; } .zone .bloc { margin-bottom:0; }
+  svg text { font:12px system-ui, sans-serif; fill:var(--doux); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 8px; border-bottom:1px solid var(--ligne); text-align:left; vertical-align:top; }
+  th { white-space:nowrap; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .note { color:var(--doux); font-size:13px; } a { color:var(--acc); }
+  .defile { max-height:420px; overflow:auto; }
+  .leg { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--doux); margin-top:6px; } .leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .flux { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; margin-bottom:14px; }
+  .flux span { background:var(--carte); border:1px solid var(--ligne); border-radius:8px; padding:6px 10px; } .flux b { color:var(--doux); font-weight:400; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; background:#eef2f6; white-space:nowrap; }
+  .gros { font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; }
+  ul.fichiers { margin:0; padding-left:18px; } ul.fichiers li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reprise de comptes CRM vers Salesforce</h1>
+  <p class="sous">Les <b>établissements d'au moins 10 salariés des Bouches-du-Rhône</b>, tirés du répertoire Sirene de l'Insee, deviennent des comptes Salesforce hiérarchisés (entreprise → établissements). Un export d'ancien CRM, dégradé comme le serait une saisie commerciale de plusieurs années, est ensuite rapproché, dédoublonné et repris sans créer de doublon. Mis à jour le <span id="date"></span>.</p>
+  <div class="flux">
+    <span>Stocks Sirene <b>Insee, Parquet</b></span>→<span>Référentiel <b>Bouches-du-Rhône</b></span>→<span>Modèle Account <b>Entreprise / Établissement</b></span>→<span>Bulk API 2.0 <b>upsert par clé externe</b></span>→<span>Ancien CRM <b>rapprochement, doublons</b></span>→<span>Recette <b>avant chargement</b></span>→<span>Contrôles SOQL <b>après chargement</b></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Les établissements chargés</h2>
+      <svg id="carte" viewBox="0 0 540 380" width="100%"></svg>
+      <div class="leg" id="legCarte"></div>
+    </section>
+    <section class="bloc">
+      <h2>Par secteur (section NAF)</h2>
+      <svg id="sections" viewBox="0 0 540 380" width="100%"></svg>
+      <p class="note">Le champ standard <code>Industry</code> est déduit de la division NAF par un référentiel versionné ; le code NAF exact reste dans <code>Code_NAF__c</code>.</p>
+    </section>
+  </div>
+
+  <h2 style="margin:24px 0 12px">Reprise de l'ancien CRM</h2>
+  <div class="kpis" id="kpisReprise"></div>
+  <div class="zone">
+    <section class="bloc">
+      <h2>Ce que devient chaque fiche</h2>
+      <svg id="actions" viewBox="0 0 540 250" width="100%"></svg>
+    </section>
+    <section class="bloc">
+      <h2>Qualité du rapprochement</h2>
+      <table id="qualite"></table>
+      <p class="note">Mesurée contre la vérité terrain : chaque fiche de l'ancien CRM vient d'un établissement réel dont on connaît le SIRET. Une partie vient d'établissements retirés du référentiel, pour compter les faux rapprochements.</p>
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>File de validation : les cas que l'algorithme ne tranche pas seul</h2>
+    <div class="defile"><table id="revue"></table></div>
+    <p class="note">Score : similarité pondérée de la raison sociale (ou de l'enseigne) et de l'adresse, normalisées, plus 3 points si le code postal est identique. Marge : écart avec le deuxième candidat.</p>
+  </section>
+
+  <div class="zone">
+    <section class="bloc">
+      <h2>Groupes aux nombreux établissements dans le département</h2>
+      <table id="groupes"></table>
+      <p class="note">Hiérarchie de comptes : chaque établissement est rattaché à son entreprise par <code>Parent.SIREN__c</code>, résolu par clé externe au chargement.</p>
+    </section>
+    <section class="bloc">
+      <h2>Livrables Salesforce</h2>
+      <ul class="fichiers">
+        <li><a href="https://github.com/FreeDAT/MyProjects/tree/main/crm-salesforce-reprise/salesforce/force-app/main/default">Métadonnées SFDX</a> : 13 champs, 2 types d'enregistrement, 5 règles de validation (dont la clé de Luhn du SIRET), règle de correspondance et règle de doublons.</li>
+        <li><a href="https://github.com/FreeDAT/MyProjects/tree/main/crm-salesforce-reprise/outputs/bulk">Fichiers Bulk API 2.0</a> : entreprises, établissements, reprise de l'ancien CRM.</li>
+        <li><a href="https://github.com/FreeDAT/MyProjects/tree/main/crm-salesforce-reprise/salesforce/soql">Requêtes SOQL</a> : contrôles post-chargement, hiérarchies, comptes fermés avec opportunités ouvertes.</li>
+        <li><a href="https://github.com/FreeDAT/MyProjects/blob/main/crm-salesforce-reprise/salesforce/charger_org.py">Script de chargement</a> : Bulk API 2.0, résolution des types d'enregistrement, comparaison aux résultats attendus.</li>
+        <li><a href="https://github.com/FreeDAT/MyProjects/blob/main/crm-salesforce-reprise/outputs/plan_de_reprise.csv">Plan de reprise</a> : l'action retenue pour chaque fiche.</li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="note">Sources : <a href="https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret">base Sirene des entreprises et de leurs établissements</a> (Insee, Licence Ouverte 2.0). Entrepreneurs individuels et établissements en diffusion partielle exclus. L'export d'ancien CRM est fabriqué à partir d'établissements réels, aucun export réel n'étant public. · <a href="https://github.com/FreeDAT/MyProjects/tree/main/crm-salesforce-reprise">Code et méthode</a></p>
+</main>
+<script>
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("fr-FR");
+const pct = x => x == null ? "–" : (100 * x).toLocaleString("fr-FR", {maximumFractionDigits: 1}) + " %";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const COUL = {C:"#7c3aed", F:"#b45309", G:"#0b5cab", H:"#0891b2", I:"#db2777", J:"#16a34a", M:"#65a30d", N:"#64748b", Q:"#dc2626", autres:"#a3a3a3"};
+const col = s => COUL[s] || COUL.autres;
+const NS = "http://www.w3.org/2000/svg";
+function el(p, t, a, txt) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+
+function barres(svg, items, opts = {}) {
+  const W = 540, gauche = opts.gauche || 210, h = opts.h || 22, max = Math.max(...items.map(d => d.v));
+  svg.setAttribute("viewBox", `0 0 ${W} ${items.length * h + 10}`);
+  items.forEach((d, i) => {
+    const y = i * h + 4, w = (W - gauche - 70) * d.v / max;
+    el(svg, "text", {x: gauche - 8, y: y + 14, "text-anchor": "end"}, d.l.length > 34 ? d.l.slice(0, 33) + "…" : d.l);
+    el(svg, "rect", {x: gauche, y, width: Math.max(w, 1), height: h - 7, rx: 3, fill: d.c || "#0b5cab"});
+    el(svg, "text", {x: gauche + w + 6, y: y + 14}, d.t || fmt(d.v));
+  });
+}
+
+fetch("donnees.json").then(r => r.json()).then(D => {
+  document.getElementById("date").textContent = D.date;
+  const k = D.kpis, E = D.evaluation;
+  const kpis = [[fmt(k.etablissements), "comptes Établissement"], [fmt(k.entreprises), "comptes Entreprise"],
+    [fmt(k.multi_etablissements), "entreprises à plusieurs établissements"], [fmt(k.eti_ge), "ETI et grandes entreprises"],
+    [fmt(k.fermes_depuis_2023), "établissements fermés depuis 2023"]];
+  document.getElementById("kpis").innerHTML = kpis.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const kr = [[fmt(E.lignes), "fiches dans l'ancien CRM"], [pct(E.auto.precision), "de rapprochements automatiques justes"],
+    [pct(E.auto.rappel), "des fiches retrouvées sans intervention"], [pct(E.reference_siret_exact.rappel), "avec le seul SIRET saisi"],
+    [fmt(E.doublons.paires_trouvees), "paires de doublons détectées"]];
+  document.getElementById("kpisReprise").innerHTML = kr.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // Carte : projection équirectangulaire corrigée de la latitude.
+  const svg = document.getElementById("carte"), P = D.points;
+  const lons = P.map(p => p[0]), lats = P.map(p => p[1]);
+  const x0 = Math.min(...lons), x1 = Math.max(...lons), y0 = Math.min(...lats), y1 = Math.max(...lats);
+  const kx = Math.cos(43.5 * Math.PI / 180), sx = 520 / ((x1 - x0) * kx), sy = 360 / (y1 - y0), s = Math.min(sx, sy);
+  const ox = (540 - (x1 - x0) * kx * s) / 2, oy = (380 - (y1 - y0) * s) / 2;
+  const g = el(svg, "g", {});
+  P.forEach(p => el(g, "circle", {cx: ox + (p[0] - x0) * kx * s, cy: oy + (y1 - p[1]) * s, r: 1.3, fill: col(p[2]), "fill-opacity": .55}));
+  const LIB = {C:"Industrie", F:"Construction", G:"Commerce", H:"Transports", I:"Hôtellerie-restauration", J:"Information-communication", M:"Services spécialisés", N:"Services administratifs", Q:"Santé et action sociale"};
+  document.getElementById("legCarte").innerHTML = Object.keys(LIB).map(c => `<span><i style="background:${COUL[c]}"></i>${LIB[c]}</span>`).join("") + `<span><i style="background:${COUL.autres}"></i>Autres secteurs</span>`;
+
+  barres(document.getElementById("sections"), D.sections.slice(0, 14).map(d => ({l: d.libelle, v: d.n, c: col(d.code)})), {gauche: 250});
+
+  const libAct = {"Reprendre sur le compte Établissement": "#047857", "Fusionner dans le compte maître": "#0b5cab", "À valider par un gestionnaire": "#b45309",
+    "Archiver : établissement fermé": "#6b7280", "Reprendre hors cible (moins de 10 salariés)": "#0891b2", "Créer sans SIRET, à qualifier": "#b91c1c"};
+  barres(document.getElementById("actions"), Object.entries(E.actions).map(([l, v]) => ({l, v, c: libAct[l]})), {gauche: 270, h: 30});
+
+  const lignes = [
+    ["Rapprochement automatique", pct(E.auto.precision), pct(E.auto.rappel)],
+    ["Automatique + validation humaine", pct(E.auto_et_revue.precision), pct(E.auto_et_revue.rappel)],
+    ["Référence : SIRET saisi seulement", "100 %", pct(E.reference_siret_exact.rappel)],
+    ["Détection des doublons (paires)", pct(E.doublons.precision), pct(E.doublons.rappel)],
+  ];
+  const meth = (E.par_methode || []).map(m => `<tr><td>dont ${esc(m.methode)}</td><td class="n">${pct(m.precision)}</td><td class="n">${fmt(m.lignes)} fiches</td></tr>`).join("");
+  document.getElementById("qualite").innerHTML = `<tr><th></th><th class="n">Précision</th><th class="n">Rappel</th></tr>` +
+    lignes.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("") + meth +
+    `<tr><td>Faux rapprochements automatiques sur ${fmt(E.absents_du_referentiel)} fiches introuvables</td><td class="n" colspan="2">${fmt(E.faux_positifs_auto_sur_absents)}</td></tr>` +
+    `<tr><td>SIRET saisis à la clé invalide</td><td class="n" colspan="2">${fmt((E.controle_siret || {})["clé invalide"])}</td></tr>`;
+
+  document.getElementById("revue").innerHTML = `<tr><th>Fiche</th><th>Saisi dans l'ancien CRM</th><th>Candidat Sirene</th><th class="n">Score</th><th class="n">Marge</th></tr>` +
+    D.revue.map(r => `<tr><td><span class="pill">${esc(r.id)}</span></td><td>${esc(r.saisi)}<br><span class="note">${esc(r.ville)}</span></td><td>${esc(r.propose)}<br><span class="note">${esc(r.ville_propose)}</span></td><td class="n">${esc(r.score)}</td><td class="n">${esc(r.marge)}</td></tr>`).join("");
+
+  document.getElementById("groupes").innerHTML = `<tr><th>Entreprise</th><th>SIREN</th><th class="n">Établissements</th></tr>` +
+    D.groupes.map(r => `<tr><td>${esc(r.nom)}</td><td>${esc(r.siren)}</td><td class="n">${fmt(r.n)}</td></tr>`).join("");
+});
+</script>
+</body>
+</html>

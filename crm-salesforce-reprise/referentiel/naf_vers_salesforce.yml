@@ -1,0 +1,124 @@
+# Correspondance entre les divisions de la NAF rév. 2 (deux premiers chiffres du code APE)
+# et la liste de valeurs standard du champ Industry de l'objet Account dans Salesforce.
+# Les divisions absentes prennent la valeur « Other ». Le secteur NAF exact reste porté
+# par les champs personnalisés Code_NAF__c et Section_NAF__c : Industry sert aux rapports
+# standard et aux règles d'affectation, pas à l'analyse fine.
+industry:
+  "01": Agriculture
+  "02": Agriculture
+  "03": Agriculture
+  "05": Energy
+  "06": Energy
+  "07": Energy
+  "08": Energy
+  "09": Energy
+  "10": Food & Beverage
+  "11": Food & Beverage
+  "12": Food & Beverage
+  "13": Apparel
+  "14": Apparel
+  "15": Apparel
+  "16": Manufacturing
+  "17": Manufacturing
+  "18": Manufacturing
+  "19": Energy
+  "20": Chemicals
+  "21": Biotechnology
+  "22": Manufacturing
+  "23": Manufacturing
+  "24": Manufacturing
+  "25": Manufacturing
+  "26": Electronics
+  "27": Electronics
+  "28": Machinery
+  "29": Manufacturing
+  "30": Manufacturing
+  "31": Manufacturing
+  "32": Manufacturing
+  "33": Machinery
+  "35": Utilities
+  "36": Utilities
+  "37": Environmental
+  "38": Environmental
+  "39": Environmental
+  "41": Construction
+  "42": Construction
+  "43": Construction
+  "45": Retail
+  "46": Retail
+  "47": Retail
+  "49": Transportation
+  "50": Shipping
+  "51": Transportation
+  "52": Shipping
+  "53": Shipping
+  "55": Hospitality
+  "56": Hospitality
+  "58": Media
+  "59": Media
+  "60": Media
+  "61": Telecommunications
+  "62": Technology
+  "63": Technology
+  "64": Banking
+  "65": Insurance
+  "66": Finance
+  "69": Consulting
+  "70": Consulting
+  "71": Engineering
+  "72": Engineering
+  "73": Media
+  "74": Consulting
+  "84": Government
+  "85": Education
+  "86": Healthcare
+  "87": Healthcare
+  "88": Not For Profit
+  "90": Entertainment
+  "91": Entertainment
+  "92": Entertainment
+  "93": Recreation
+  "94": Not For Profit
+
+# Sections de la NAF : bornes des divisions et libellé court.
+sections:
+  - [A, "01", "03", "Agriculture, sylviculture et pêche"]
+  - [B, "05", "09", "Industries extractives"]
+  - [C, "10", "33", "Industrie manufacturière"]
+  - [D, "35", "35", "Énergie"]
+  - [E, "36", "39", "Eau, assainissement, déchets"]
+  - [F, "41", "43", "Construction"]
+  - [G, "45", "47", "Commerce"]
+  - [H, "49", "53", "Transports et entreposage"]
+  - [I, "55", "56", "Hébergement et restauration"]
+  - [J, "58", "63", "Information et communication"]
+  - [K, "64", "66", "Finance et assurance"]
+  - [L, "68", "68", "Immobilier"]
+  - [M, "69", "75", "Activités spécialisées, scientifiques et techniques"]
+  - [N, "77", "82", "Services administratifs et de soutien"]
+  - [O, "84", "84", "Administration publique"]
+  - [P, "85", "85", "Enseignement"]
+  - [Q, "86", "88", "Santé humaine et action sociale"]
+  - [R, "90", "93", "Arts, spectacles et loisirs"]
+  - [S, "94", "96", "Autres activités de services"]
+  - [T, "97", "98", "Activités des ménages"]
+  - [U, "99", "99", "Activités extraterritoriales"]
+
+# Tranches d'effectif salarié de la base Sirene : libellé et borne basse,
+# utilisée pour NumberOfEmployees (Salesforce attend un entier).
+tranches:
+  "00": ["0 salarié", 0]
+  "01": ["1 ou 2 salariés", 1]
+  "02": ["3 à 5 salariés", 3]
+  "03": ["6 à 9 salariés", 6]
+  "11": ["10 à 19 salariés", 10]
+  "12": ["20 à 49 salariés", 20]
+  "21": ["50 à 99 salariés", 50]
+  "22": ["100 à 199 salariés", 100]
+  "31": ["200 à 249 salariés", 200]
+  "32": ["250 à 499 salariés", 250]
+  "41": ["500 à 999 salariés", 500]
+  "42": ["1 000 à 1 999 salariés", 1000]
+  "51": ["2 000 à 4 999 salariés", 2000]
+  "52": ["5 000 à 9 999 salariés", 5000]
+  "53": ["10 000 salariés et plus", 10000]

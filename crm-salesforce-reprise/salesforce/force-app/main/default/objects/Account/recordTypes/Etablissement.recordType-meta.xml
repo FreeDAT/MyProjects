@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Etablissement</fullName>
+    <active>true</active>
+    <description>Établissement (SIRET), rattaché à son entreprise par le champ Parent.</description>
+    <label>Établissement</label>
+</RecordType>

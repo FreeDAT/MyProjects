@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SIREN_format</fullName>
+    <active>true</active>
+    <description>Le SIREN compte 9 chiffres.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(SIREN__c)), NOT(REGEX(SIREN__c, "[0-9]{9}")))</errorConditionFormula>
+    <errorDisplayField>SIREN__c</errorDisplayField>
+    <errorMessage>Le SIREN doit compter exactement 9 chiffres.</errorMessage>
+</ValidationRule>

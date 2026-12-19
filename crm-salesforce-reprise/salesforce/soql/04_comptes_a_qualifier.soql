@@ -1,0 +1,5 @@
+// Comptes repris de l'ancien CRM sans SIRET : file de qualification des gestionnaires de données.
+SELECT Id, Name, BillingPostalCode, BillingCity, Ancien_Id_CRM__c, CreatedDate
+FROM Account
+WHERE SIRET__c = null AND SIREN__c = null AND Ancien_Id_CRM__c != null
+ORDER BY BillingPostalCode, Name

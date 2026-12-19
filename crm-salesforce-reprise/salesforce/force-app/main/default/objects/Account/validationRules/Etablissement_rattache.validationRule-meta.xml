@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Etablissement_rattache</fullName>
+    <active>true</active>
+    <description>Un établissement est rattaché à son entreprise.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = "Etablissement", ISBLANK(ParentId))</errorConditionFormula>
+    <errorDisplayField>ParentId</errorDisplayField>
+    <errorMessage>Un compte Établissement doit avoir une entreprise parente.</errorMessage>
+</ValidationRule>

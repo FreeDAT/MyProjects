@@ -1,0 +1,60 @@
+name: Reprise CRM vers Salesforce
+
+on:
+  push:
+    paths: ["crm-salesforce-reprise/**", ".github/workflows/crm-salesforce-reprise.yml", "!crm-salesforce-reprise/docs/donnees.json"]
+  schedule:
+    - cron: "23 5 4 * *"  # le stock Sirene est publié au début de chaque mois
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: crm-salesforce-reprise
+
+jobs:
+  reprise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: crm-salesforce-reprise/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests unitaires et métadonnées à jour
+        run: pytest -q tests/test_regles.py
+      - name: Téléchargement des stocks Sirene (Insee, Parquet)
+        run: |
+          mkdir -p data/brut
+          curl -fsSL --retry 3 -o data/brut/StockEtablissement.parquet https://www.data.gouv.fr/api/1/datasets/r/a29c1297-1f92-4e2a-8f6b-8c902ce96c5f
+          curl -fsSL --retry 3 -o data/brut/StockUniteLegale.parquet https://www.data.gouv.fr/api/1/datasets/r/350182c9-148a-46e0-8389-76c2ec1374a3
+          ls -lh data/brut
+      - name: Référentiel des Bouches-du-Rhône
+        run: python -m pipeline.extraire
+      - name: Modèle Account et fichiers Bulk API 2.0
+        run: python -m pipeline.modele
+      - name: Export de l'ancien CRM et rapprochement
+        run: |
+          python -m pipeline.ancien_crm
+          python -m pipeline.rapprocher
+      - name: Résultats attendus et tableau de bord
+        run: python -m pipeline.exporter
+      - name: Recette avant chargement
+        run: pytest -q tests/test_recette.py
+      - name: Plan de chargement
+        run: python salesforce/charger_org.py
+      - name: Publier les résultats
+        run: |
+          rm -rf data/brut
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs outputs
+          git diff --cached --quiet || (git commit -m "Résultats de la reprise CRM vers Salesforce" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)

@@ -1,0 +1,8 @@
+// Couverture géographique : villes de plus de 50 établissements actifs (attendu dans outputs/attendus_soql.json).
+SELECT BillingCity, COUNT(Id) nb
+FROM Account
+WHERE RecordType.DeveloperName = 'Etablissement' AND Statut_Sirene__c = 'Actif'
+GROUP BY BillingCity
+HAVING COUNT(Id) > 50
+ORDER BY COUNT(Id) DESC
+LIMIT 20

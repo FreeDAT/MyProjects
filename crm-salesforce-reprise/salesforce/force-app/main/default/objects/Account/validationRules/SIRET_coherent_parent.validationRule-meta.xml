@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SIRET_coherent_parent</fullName>
+    <active>true</active>
+    <description>Les 9 premiers chiffres du SIRET sont le SIREN de l'entreprise parente.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(SIRET__c)), NOT(ISBLANK(ParentId)), NOT(ISBLANK(Parent.SIREN__c)), LEFT(SIRET__c, 9) &lt;&gt; Parent.SIREN__c)</errorConditionFormula>
+    <errorDisplayField>SIRET__c</errorDisplayField>
+    <errorMessage>Ce SIRET n'appartient pas à l'entreprise parente : ses 9 premiers chiffres diffèrent de son SIREN.</errorMessage>
+</ValidationRule>

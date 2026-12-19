@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SIRET_cle_Luhn</fullName>
+    <active>true</active>
+    <description>Clé de contrôle du SIRET (algorithme de Luhn ; exception des établissements de La Poste, SIREN 356000000).</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(SIRET__c)),
+  REGEX(SIRET__c, "[0-9]{14}"),
+  IF(
+    LEFT(SIRET__c, 9) = "356000000",
+    MOD(VALUE(MID(SIRET__c, 1, 1)) + VALUE(MID(SIRET__c, 2, 1)) + VALUE(MID(SIRET__c, 3, 1)) + VALUE(MID(SIRET__c, 4, 1)) + VALUE(MID(SIRET__c, 5, 1)) + VALUE(MID(SIRET__c, 6, 1)) + VALUE(MID(SIRET__c, 7, 1)) + VALUE(MID(SIRET__c, 8, 1)) + VALUE(MID(SIRET__c, 9, 1)) + VALUE(MID(SIRET__c, 10, 1)) + VALUE(MID(SIRET__c, 11, 1)) + VALUE(MID(SIRET__c, 12, 1)) + VALUE(MID(SIRET__c, 13, 1)) + VALUE(MID(SIRET__c, 14, 1)), 5) &lt;&gt; 0,
+    MOD(
+    IF(VALUE(MID(SIRET__c, 1, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 1, 1)) * 2 - 9, VALUE(MID(SIRET__c, 1, 1)) * 2) +
+    VALUE(MID(SIRET__c, 2, 1)) +
+    IF(VALUE(MID(SIRET__c, 3, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 3, 1)) * 2 - 9, VALUE(MID(SIRET__c, 3, 1)) * 2) +
+    VALUE(MID(SIRET__c, 4, 1)) +
+    IF(VALUE(MID(SIRET__c, 5, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 5, 1)) * 2 - 9, VALUE(MID(SIRET__c, 5, 1)) * 2) +
+    VALUE(MID(SIRET__c, 6, 1)) +
+    IF(VALUE(MID(SIRET__c, 7, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 7, 1)) * 2 - 9, VALUE(MID(SIRET__c, 7, 1)) * 2) +
+    VALUE(MID(SIRET__c, 8, 1)) +
+    IF(VALUE(MID(SIRET__c, 9, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 9, 1)) * 2 - 9, VALUE(MID(SIRET__c, 9, 1)) * 2) +
+    VALUE(MID(SIRET__c, 10, 1)) +
+    IF(VALUE(MID(SIRET__c, 11, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 11, 1)) * 2 - 9, VALUE(MID(SIRET__c, 11, 1)) * 2) +
+    VALUE(MID(SIRET__c, 12, 1)) +
+    IF(VALUE(MID(SIRET__c, 13, 1)) * 2 &gt; 9, VALUE(MID(SIRET__c, 13, 1)) * 2 - 9, VALUE(MID(SIRET__c, 13, 1)) * 2) +
+    VALUE(MID(SIRET__c, 14, 1)), 10) &lt;&gt; 0
+  )
+)</errorConditionFormula>
+    <errorDisplayField>SIRET__c</errorDisplayField>
+    <errorMessage>Ce SIRET n'existe pas : sa clé de contrôle est fausse. Vérifiez une faute de frappe.</errorMessage>
+</ValidationRule>

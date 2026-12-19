@@ -1,0 +1,7 @@
+// Entreprises d'au moins 250 salariés et leurs établissements du département (relation enfant ChildAccounts).
+SELECT Name, SIREN__c, NumberOfEmployees, Categorie_Entreprise__c,
+       (SELECT Name, SIRET__c, BillingCity, Siege__c FROM ChildAccounts ORDER BY BillingCity)
+FROM Account
+WHERE RecordType.DeveloperName = 'Entreprise' AND NumberOfEmployees >= 250
+ORDER BY NumberOfEmployees DESC
+LIMIT 50
