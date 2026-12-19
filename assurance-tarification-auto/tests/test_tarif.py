@@ -111,3 +111,29 @@ def test_api_de_cotation(tmp_path, monkeypatch):
     assert len(jeune["gbm"]["contributions"]) == len(T.GBM_VARS)
     assert client.post("/devis", json={**risque, "region": "Atlantide"}).status_code == 422
     api.charger.cache_clear()
+
+
+def test_spirale_antiselection():
+    """Un tarif qui ignore un facteur de risque perd des parts de marché année après année."""
+    rng = np.random.default_rng(0)
+    risque = rng.choice([50.0, 150.0], 20000)         # deux classes de risque réelles
+    expo = np.ones(20000)
+    cout = risque
+    precis, grossier = risque.copy(), np.full(20000, 100.0)
+    t = T.spirale(grossier, precis, cout, expo, annees=5)
+    parts = [r["part_a"] for r in t]
+    assert parts[0] == 0.5 and max(parts[1:]) < 0.5 and parts[-1] < 0.40
+    assert t[-1]["niveau_a"] > 1.0                    # l'assureur imprécis a dû augmenter ses prix
+
+
+def test_equite_tarif_juste():
+    """Un tarif égal au coût réel donne 100 % dans chaque groupe."""
+    rng = np.random.default_rng(1)
+    n = 6000
+    df = pd.DataFrame({"age_conducteur": rng.integers(18, 80, n), "age_vehicule": rng.integers(0, 20, n),
+                       "puissance": rng.integers(4, 12, n), "bonus_malus": rng.integers(50, 120, n), "densite": 100,
+                       "zone": rng.choice(list("ABC"), n), "marque": "B1", "carburant": "Diesel", "region": rng.choice(["R1", "R2"], n)})
+    cout = rng.gamma(2.0, 50.0, n)
+    expo = np.full(n, 1.0)
+    a = T.equite(df, {"glm": cout.copy(), "gbm": cout.copy()}, cout, expo, variables=("zone",))
+    assert all(abs(g["glm"] - 1) < 1e-9 for g in a["zone"]["groupes"])

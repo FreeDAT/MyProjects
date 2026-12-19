@@ -279,6 +279,66 @@ def simuler_marche(pa, pb, cout, expo, chargement=CHARGEMENT, fidelite=0.9, sens
             "depart": {"A_glm": bilan(np.full(len(pa), 0.5), Pa), "B_gbm": bilan(np.full(len(pa), 0.5), Pb)}}
 
 
+def spirale(pa, pb, cout, expo, annees=8, chargement=CHARGEMENT, fidelite=0.9, sensibilite=8.0, plafond=0.15) -> list[dict]:
+    """Antisélection sur plusieurs années. Chaque année : renouvellement aux prix du moment, puis chaque assureur
+    constate le rapport sinistres / primes de son portefeuille et corrige son niveau de prix pour revenir à la cible
+    1 / (1 + chargement), avec une hausse ou une baisse plafonnée à 15 % par an (lissage commercial). Les clients
+    choisissent sur le prix seulement : le coût observé de chaque contrat sert de risque réel, sans fuite."""
+    cible = 1 / (1 + chargement)
+    a0 = np.log(fidelite / (1 - fidelite))
+    ka = kb = 1.0
+    chez_a = np.full(len(pa), 0.5)
+    trajet = []
+    for an in range(annees + 1):
+        Pa, Pb = pa * (1 + chargement) * expo * ka, pb * (1 + chargement) * expo * kb
+        if an > 0:
+            reste_a = 1 / (1 + np.exp(-(a0 - sensibilite * np.log(Pa / Pb))))
+            reste_b = 1 / (1 + np.exp(-(a0 - sensibilite * np.log(Pb / Pa))))
+            chez_a = chez_a * reste_a + (1 - chez_a) * (1 - reste_b)
+        sa, sb = float((chez_a * cout).sum() / (chez_a * Pa).sum()), float(((1 - chez_a) * cout).sum() / ((1 - chez_a) * Pb).sum())
+        trajet.append({"annee": an, "part_a": float((chez_a * expo).sum() / expo.sum()), "s_sur_p_a": sa, "s_sur_p_b": sb,
+                       "niveau_a": ka, "niveau_b": kb,
+                       "resultat_a": float((chez_a * (Pa - cout)).sum()), "resultat_b": float(((1 - chez_a) * (Pb - cout)).sum()),
+                       "prime_moyenne_a": float((chez_a * Pa).sum() / (chez_a * expo).sum()),
+                       "prime_moyenne_b": float(((1 - chez_a) * Pb).sum() / ((1 - chez_a) * expo).sum())})
+        ka *= float(np.clip(sa / cible, 1 - plafond, 1 + plafond))
+        kb *= float(np.clip(sb / cible, 1 - plafond, 1 + plafond))
+    return trajet
+
+
+def equite(tst: pd.DataFrame, pp: dict, cout, expo, variables=("age_conducteur", "zone", "region", "bonus_malus", "puissance")) -> dict:
+    """Équité actuarielle : pour chaque groupe d'assurés, primes pures prévues / coût réel. 100 % = chacun paie son
+    risque ; au-dessus, le groupe subventionne les autres. On mesure aussi l'écart moyen pondéré à 100 %."""
+    cl = classes(tst)
+    rng = np.random.default_rng(GRAINE)
+    out = {}
+    for v in variables:
+        lignes = []
+        for m, idx in cl.groupby(v).groups.items():
+            i = np.asarray(idx)
+            c, e = float(cout[i].sum()), float(expo[i].sum())
+            if e < 2000 or c <= 0:
+                continue
+            # intervalle à 95 % par bootstrap de Poisson : un groupe dont l'intervalle contient 100 % ne s'écarte
+            # pas de son risque au-delà du hasard des sinistres
+            w = rng.poisson(1.0, size=(200, len(i)))
+            ic = {}
+            for k in ("glm", "gbm"):
+                r = (w @ (pp[k][i] * expo[i])) / np.maximum(w @ cout[i], 1e-9)
+                ic[k] = [float(np.quantile(r, 0.025)), float(np.quantile(r, 0.975))]
+            lignes.append({"groupe": str(m), "exposition": e, "cout_par_an": c / e,
+                           "glm": float((pp["glm"][i] * expo[i]).sum() / c), "gbm": float((pp["gbm"][i] * expo[i]).sum() / c),
+                           "ic_glm": ic["glm"], "ic_gbm": ic["gbm"],
+                           "significatif_glm": not (ic["glm"][0] <= 1 <= ic["glm"][1]),
+                           "significatif_gbm": not (ic["gbm"][0] <= 1 <= ic["gbm"][1])})
+        ordre = [l for _, l in BANDES[v]] if v in BANDES else sorted(r["groupe"] for r in lignes)
+        lignes.sort(key=lambda r: ordre.index(r["groupe"]) if r["groupe"] in ordre else 99)
+        w = np.array([r["exposition"] for r in lignes])
+        ecart = {k: float(np.average([abs(r[k] - 1) for r in lignes], weights=w)) for k in ("glm", "gbm")}
+        out[v] = {"groupes": lignes, "ecart_moyen": ecart}
+    return out
+
+
 def contributions(m: lgb.Booster, X: pd.DataFrame) -> np.ndarray:
     return m.predict(X, pred_contrib=True)        # valeurs de Shapley exactes des arbres (échelle log)
 
@@ -339,6 +399,8 @@ def main() -> None:
     impact = [{"de": bornes[i], "a": None if np.isinf(bornes[i + 1]) else bornes[i + 1],
                "part": float(expo[(rapport >= bornes[i]) & (rapport < bornes[i + 1])].sum() / expo.sum())} for i in range(len(bornes) - 1)]
     marche = simuler_marche(pp["glm"], pp["gbm"], observe, expo)
+    trajet = spirale(pp["glm"], pp["gbm"], observe, expo)
+    audit = equite(tst, pp, observe, expo)
 
     # importance des variables (valeurs de Shapley moyennes en valeur absolue, échelle log de la prime)
     ech = np.random.default_rng(GRAINE).choice(len(tst), 20_000, replace=False)
@@ -369,7 +431,8 @@ def main() -> None:
                     "prime_pure_moyenne": float((df.cout_ecrete.sum() + charge_grave * df.exposition.sum()) / df.exposition.sum()),
                     "contrats_test": int(len(tst)), "charge_grave": charge_grave}
     resultats = {"portefeuille": portefeuille, "qualite": qualite, "metriques": metriques, "double_lift": lift, "impact": impact,
-                 "marche_defaut": marche, "importance": importance, "chargement": CHARGEMENT}
+                 "marche_defaut": marche, "importance": importance, "chargement": CHARGEMENT,
+                 "spirale": trajet, "equite": audit}
     OUT.mkdir(exist_ok=True)
     (OUT / "resultats.json").write_text(json.dumps(resultats, ensure_ascii=False, indent=1))
 
@@ -383,6 +446,10 @@ def main() -> None:
     (DOCS / "modele.json").write_text(json.dumps({"tarif": tarif, "frequence": exporter_arbres(f_gbm), "cout": exporter_arbres(c_gbm)},
                                                  ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({k: metriques[k] for k in metriques}, indent=1), json.dumps(marche, indent=1), sep="\n")
+    for r in trajet:
+        print(r["annee"], f"part A {r['part_a']:.3f}  S/P A {r['s_sur_p_a']:.3f} B {r['s_sur_p_b']:.3f}  niveau A {r['niveau_a']:.3f} B {r['niveau_b']:.3f}  résultat A {r['resultat_a']/1e6:.2f} M€ B {r['resultat_b']/1e6:.2f} M€")
+    for v, a in audit.items():
+        print(v, {k: round(x, 3) for k, x in a["ecart_moyen"].items()}, [(g["groupe"], round(g["glm"], 2), round(g["gbm"], 2), [round(x, 2) for x in g["ic_gbm"]], g["significatif_glm"], g["significatif_gbm"]) for g in a["groupes"]])
 
 
 if __name__ == "__main__":
