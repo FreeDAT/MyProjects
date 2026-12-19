@@ -1,0 +1,79 @@
+# Champs personnalisés de l'objet Account. Source unique : les fichiers de métadonnées
+# (force-app/) en sont générés par salesforce/generer_metadonnees.py, et la recette vérifie
+# que chaque colonne des fichiers de chargement correspond à un champ standard ou à un champ décrit ici.
+champs:
+  - nom: SIREN__c
+    libelle: SIREN
+    type: Text
+    longueur: 9
+    externe: true
+    unique: true
+    aide: Identifiant de l'entreprise au répertoire Sirene (9 chiffres). Renseigné sur les comptes Entreprise.
+  - nom: SIRET__c
+    libelle: SIRET
+    type: Text
+    longueur: 14
+    externe: true
+    unique: true
+    aide: Identifiant de l'établissement (SIREN + NIC). Clé de rapprochement et d'upsert des comptes Établissement.
+  - nom: Code_NAF__c
+    libelle: Code NAF
+    type: Text
+    longueur: 6
+    aide: Activité principale exercée, nomenclature NAF rév. 2 (ex. 62.01Z).
+  - nom: Section_NAF__c
+    libelle: Section NAF
+    type: Picklist
+    valeurs: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U]
+    aide: Section de la NAF (21 grands secteurs), pour les rapports par secteur.
+  - nom: Tranche_Effectif__c
+    libelle: Tranche d'effectif
+    type: Picklist
+    valeurs: ["0 salarié", "1 ou 2 salariés", "3 à 5 salariés", "6 à 9 salariés", "10 à 19 salariés", "20 à 49 salariés", "50 à 99 salariés", "100 à 199 salariés", "200 à 249 salariés", "250 à 499 salariés", "500 à 999 salariés", "1 000 à 1 999 salariés", "2 000 à 4 999 salariés", "5 000 à 9 999 salariés", "10 000 salariés et plus"]
+    aide: Tranche d'effectif salarié déclarée à Sirene. NumberOfEmployees porte la borne basse.
+  - nom: Categorie_Entreprise__c
+    libelle: Catégorie d'entreprise
+    type: Picklist
+    valeurs: [PME, ETI, GE]
+    aide: Catégorie Insee (loi de modernisation de l'économie) de l'entreprise.
+  - nom: Categorie_Juridique__c
+    libelle: Catégorie juridique
+    type: Text
+    longueur: 4
+    aide: Code de catégorie juridique Insee (ex. 5710 pour une SAS).
+  - nom: Siege__c
+    libelle: Siège social
+    type: Checkbox
+    aide: Coché quand l'établissement est le siège de l'entreprise.
+  - nom: ESS__c
+    libelle: Économie sociale et solidaire
+    type: Checkbox
+    aide: Entreprise appartenant au champ de l'économie sociale et solidaire.
+  - nom: Date_Creation__c
+    libelle: Date de création
+    type: Date
+    aide: Date de création de l'établissement ou de l'entreprise au répertoire Sirene.
+  - nom: Statut_Sirene__c
+    libelle: Statut Sirene
+    type: Picklist
+    valeurs: [Actif, Fermé]
+    aide: État administratif au répertoire. Un établissement fermé ne reçoit plus d'opportunité.
+  - nom: Source_Donnees__c
+    libelle: Source des données
+    type: Text
+    longueur: 80
+    aide: Origine et date de la dernière mise à jour du compte (ex. Sirene 2026-12).
+  - nom: Ancien_Id_CRM__c
+    libelle: Identifiant dans l'ancien CRM
+    type: Text
+    longueur: 20
+    externe: true
+    aide: Identifiant du compte dans l'outil remplacé, conservé pour la traçabilité de la reprise.
+
+types_enregistrement:
+  - nom: Entreprise
+    libelle: Entreprise
+    description: Unité légale (SIREN), compte parent des établissements.
+  - nom: Etablissement
+    libelle: Établissement
+    description: Établissement (SIRET), rattaché à son entreprise par le champ Parent.

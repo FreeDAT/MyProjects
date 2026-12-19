@@ -1,0 +1,6 @@
+// Établissements actifs par section NAF : contrôle post-chargement (attendu dans outputs/attendus_soql.json).
+SELECT Section_NAF__c, COUNT(Id) nb
+FROM Account
+WHERE RecordType.DeveloperName = 'Etablissement' AND Statut_Sirene__c = 'Actif'
+GROUP BY Section_NAF__c
+ORDER BY COUNT(Id) DESC

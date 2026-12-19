@@ -1,0 +1,5 @@
+// Volumes par type d'enregistrement après chargement (attendu dans outputs/attendus_soql.json).
+SELECT RecordType.DeveloperName, COUNT(Id) nb
+FROM Account
+WHERE Source_Donnees__c LIKE 'Sirene%'
+GROUP BY RecordType.DeveloperName

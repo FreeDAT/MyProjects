@@ -2,9 +2,9 @@
 
 Ce que fait un **PMO** (Project Management Office), appliqué à un vrai portefeuille : **163 grands projets numériques de l'État**, suivis sur les **22 éditions** du Panorama publié par la DINUM de novembre 2016 à décembre 2025. Chaque projet est comparé à sa première estimation publiée : dérive de coût, glissement de la fin prévue, météo vert-orange-rouge, revue de portefeuille d'une édition à l'autre, signal d'alerte précoce et provision à prévoir pour les prochains projets. Une boîte à outils complète la démonstration : chemin critique d'un planning GanttProject et indicateurs de valeur acquise.
 
-> **In English.** What a PMO does, on a real portfolio: 163 French government IT projects tracked over the 22 editions of the DINUM Panorama (2016-2025). Project referential (196 published names mapped to 163 projects), cost and schedule drift against each project's first published estimate, RAG status, portfolio review between editions, early-warning signal and reference class forecasting for contingency. 74% of projects saw their cost revised upwards; median overrun +13%, one in five above +49%; median schedule slip 12 months. Toolkit: critical path from a GanttProject file, earned value indicators, and an Excel steering report driven by formulas, with a Power Query script and a VBA macro.
+> **In English.** What a PMO does, on a real portfolio: 163 French government IT projects tracked over the 22 editions of the DINUM Panorama (2016-2025). Project referential (196 published names mapped to 163 projects), cost and schedule drift against each project's first published estimate, RAG status, portfolio review between editions, early-warning signal and reference class forecasting for contingency. 74% of projects saw their cost revised upwards; median overrun +13%, one in five above +49%; median schedule slip 12 months. Toolkit: critical path from a GanttProject file, earned value indicators, and an Excel steering report driven by formulas, with a Power Query script and a VBA macro. [Read the full case study in English](CASE_STUDY.md).
 
-**[Tableau de bord](https://freedat.github.io/MyProjects/pilotage-portefeuille-projets/docs/)**
+**[Tableau de bord](https://freedat.github.io/MyProjects/pilotage-portefeuille-projets/docs/)** · **[Full case study in English](CASE_STUDY.md)**
 
 ## Résultats
 

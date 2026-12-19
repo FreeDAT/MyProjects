@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SIRET_format</fullName>
+    <active>true</active>
+    <description>Le SIRET compte 14 chiffres.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(SIRET__c)), NOT(REGEX(SIRET__c, "[0-9]{14}")))</errorConditionFormula>
+    <errorDisplayField>SIRET__c</errorDisplayField>
+    <errorMessage>Le SIRET doit compter exactement 14 chiffres.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,6 @@
+// Établissements fermés au répertoire qui portent encore des opportunités ouvertes : à réaffecter ou clôturer.
+SELECT Id, Name, SIRET__c, Owner.Name,
+       (SELECT Id, Name, StageName, Amount, CloseDate FROM Opportunities WHERE IsClosed = false)
+FROM Account
+WHERE Statut_Sirene__c = 'Fermé'
+  AND Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false)
