@@ -33,32 +33,32 @@
    "precision_moyenne_reglage": 0.68645500081146
   },
   "gbm": {
-   "auc_roc": 0.9758504248980907,
-   "precision_moyenne": 0.7986254811496781,
-   "precision_moyenne_reglage": 0.7923226913656556
+   "auc_roc": 0.9779774873742281,
+   "precision_moyenne": 0.7964539127955479,
+   "precision_moyenne_reglage": 0.7839836227921135
   }
  },
- "arbres": 557,
+ "arbres": 310,
  "calibration": [
-  0.8423591122384911,
-  -0.9334606104412102
+  0.926243986387356,
+  -0.8156331268038143
  ],
  "regles": {
   "seuil": {
-   "alertes": 93,
-   "alertes_par_jour": 186.03445082422672,
-   "fraudes_detectees": 85,
+   "alertes": 88,
+   "alertes_par_jour": 176.03259862937583,
+   "fraudes_detectees": 82,
    "fraudes": 114,
-   "rappel": 0.7456140350877193,
-   "precision": 0.9139784946236559,
-   "montant_detecte": 12150.68,
+   "rappel": 0.7192982456140351,
+   "precision": 0.9318181818181818,
+   "montant_detecte": 11113.509999999998,
    "montant_fraude": 16411.64,
-   "part_montant_detecte": 0.7403696400847204,
-   "fraude_manquee": 4260.959999999999,
-   "cout_total": 4741.959999999999,
-   "cout_par_jour": 9485.676606779032,
-   "economie_par_jour": 23343.682904241527,
-   "seuil": 0.2126564361202677
+   "part_montant_detecte": 0.6771724215252101,
+   "fraude_manquee": 5298.129999999999,
+   "cout_total": 5750.129999999999,
+   "cout_par_jour": 11502.3900722356,
+   "economie_par_jour": 21326.96943878496,
+   "seuil": 0.3987480948905897
   },
   "capacite": {
    "alertes": 100,
@@ -76,19 +76,19 @@
    "economie_par_jour": 23245.664752731987
   },
   "perte_attendue": {
-   "alertes": 98,
-   "alertes_par_jour": 196.03630301907762,
+   "alertes": 104,
+   "alertes_par_jour": 208.0385256528987,
    "fraudes_detectees": 40,
    "fraudes": 114,
    "rappel": 0.3508771929824561,
-   "precision": 0.40816326530612246,
+   "precision": 0.38461538461538464,
    "montant_detecte": 12096.580000000002,
    "montant_fraude": 16411.64,
    "part_montant_detecte": 0.737073199265887,
    "fraude_manquee": 4315.06,
-   "cout_total": 4921.06,
-   "cout_par_jour": 9843.942952398593,
-   "economie_par_jour": 22985.41655862196
+   "cout_total": 4963.06,
+   "cout_par_jour": 9927.95851083534,
+   "economie_par_jour": 22901.401000185215
   },
   "aucune": {
    "alertes": 0,
@@ -112,31 +112,31 @@
    "haut": 0.7171662564450297
   },
   "ap_gbm": {
-   "bas": 0.7343431233294772,
-   "haut": 0.8461390849460291
+   "bas": 0.7346331713774095,
+   "haut": 0.8421773207698985
   },
   "cout_seuil": {
-   "bas": 3363.8879422115206,
-   "haut": 15318.422744952768
+   "bas": 5540.178959066495,
+   "haut": 17968.56751250231
   },
   "cout_capacite": {
-   "bas": 3506.1112798666422,
-   "haut": 15377.233635858487
+   "bas": 3491.0644934247084,
+   "haut": 15355.20455639933
   },
   "cout_perte_attendue": {
-   "bas": 3788.1415076866083,
-   "haut": 15723.61278014447
+   "bas": 3792.7623634006295,
+   "haut": 15818.902426375254
   },
   "ecart_ap": {
-   "bas": 0.10706654178113294,
-   "haut": 0.2858443954209344
+   "bas": 0.10423732663838484,
+   "haut": 0.28531509690702955
   },
   "ecart_seuil_perte": {
-   "bas": 169.04830524171265,
-   "haut": 548.5395814039636
+   "bas": -5588.619929616595,
+   "haut": 603.3827375439882
   },
   "part_ecart_ap_positif": 1.0,
-  "part_seuil_meilleur": 1.0,
+  "part_seuil_meilleur": 0.35,
   "tirages": 1000
  },
  "hypotheses": {
@@ -178,47 +178,47 @@
    "psi": 0.3008103576963329
   }
  ],
- "derive_score": 0.13567346342936154,
+ "derive_score": 0.12545603726287843,
  "importance": [
   {
    "variable": "V14",
-   "valeur": 0.6264240702923436
-  },
-  {
-   "variable": "V22",
-   "valeur": 0.4585016266213531
+   "valeur": 0.5557875286182271
   },
   {
    "variable": "V4",
-   "valeur": 0.43932248880260344
+   "valeur": 0.4327484981782004
+  },
+  {
+   "variable": "V22",
+   "valeur": 0.34463944905275073
   },
   {
    "variable": "V8",
-   "valeur": 0.38319374217932245
+   "valeur": 0.32528056326040095
   },
   {
    "variable": "V12",
-   "valeur": 0.2959961909714145
+   "valeur": 0.25904277494314243
   },
   {
    "variable": "V24",
-   "valeur": 0.262303325650165
-  },
-  {
-   "variable": "V28",
-   "valeur": 0.22289056485329783
+   "valeur": 0.18998258314966843
   },
   {
    "variable": "V26",
-   "valeur": 0.210344802649328
+   "valeur": 0.1641624545888799
   },
   {
    "variable": "montant_log",
-   "valeur": 0.20817712439937172
+   "valeur": 0.1595184590533885
+  },
+  {
+   "variable": "V10",
+   "valeur": 0.1570414399755132
   },
   {
    "variable": "V11",
-   "valeur": 0.2057314909367048
+   "valeur": 0.1535594553555922
   }
  ],
  "montants": {
@@ -240,15 +240,15 @@
      "analystes": 1,
      "alertes_par_jour": 60.011113169105386,
      "fraudes_arretees": 30,
-     "part_montant_arrete": 0.34042789142340435,
-     "cout_par_jour": 21953.329875902942
+     "part_montant_arrete": 0.33691757801170386,
+     "cout_par_jour": 22068.571216892018
     },
     {
      "analystes": 2,
      "alertes_par_jour": 120.02222633821077,
      "fraudes_arretees": 60,
-     "part_montant_arrete": 0.5436866760421262,
-     "cout_par_jour": 15580.474161881828
+     "part_montant_arrete": 0.5433917634069477,
+     "cout_par_jour": 15590.155954806445
     },
     {
      "analystes": 3,
@@ -261,8 +261,8 @@
      "analystes": 4,
      "alertes_par_jour": 240.04445267642154,
      "fraudes_arretees": 89,
-     "part_montant_arrete": 0.7409113287885915,
-     "cout_par_jour": 9829.738099648084
+     "part_montant_arrete": 0.7408223675391369,
+     "cout_par_jour": 9832.658640488979
     },
     {
      "analystes": 5,
@@ -295,9 +295,9 @@
     {
      "analystes": 9,
      "alertes_par_jour": 540.1000185219484,
-     "fraudes_arretees": 93,
-     "part_montant_arrete": 0.7851360375928305,
-     "cout_par_jour": 10461.97740322282
+     "fraudes_arretees": 92,
+     "part_montant_arrete": 0.7558446322244455,
+     "cout_par_jour": 11427.596221522503
     },
     {
      "analystes": 10,
@@ -316,17 +316,17 @@
     {
      "analystes": 12,
      "alertes_par_jour": 720.1333580292646,
-     "fraudes_arretees": 94,
-     "part_montant_arrete": 0.786195651379143,
-     "cout_par_jour": 11683.256899425818
+     "fraudes_arretees": 93,
+     "part_montant_arrete": 0.7851360375928305,
+     "cout_par_jour": 11722.044082237451
     }
    ],
    "optimum": {
     "analystes": 4,
     "alertes_par_jour": 240.04445267642154,
     "fraudes_arretees": 89,
-    "part_montant_arrete": 0.7409113287885915,
-    "cout_par_jour": 9829.738099648084
+    "part_montant_arrete": 0.7408223675391369,
+    "cout_par_jour": 9832.658640488979
    }
   },
   "perte_attendue": {
@@ -341,9 +341,9 @@
     {
      "analystes": 1,
      "alertes_par_jour": 60.011113169105386,
-     "fraudes_arretees": 28,
-     "part_montant_arrete": 0.7130311169389532,
-     "cout_par_jour": 9729.006112243005
+     "fraudes_arretees": 27,
+     "part_montant_arrete": 0.7082850952129098,
+     "cout_par_jour": 9888.815706612333
     },
     {
      "analystes": 2,
@@ -362,16 +362,16 @@
     {
      "analystes": 4,
      "alertes_par_jour": 240.04445267642154,
-     "fraudes_arretees": 41,
-     "part_montant_arrete": 0.7663646046342718,
-     "cout_par_jour": 9186.158918318206
+     "fraudes_arretees": 40,
+     "part_montant_arrete": 0.7659539205100769,
+     "cout_par_jour": 9203.642155954807
     },
     {
      "analystes": 5,
      "alertes_par_jour": 300.0555658455269,
-     "fraudes_arretees": 43,
-     "part_montant_arrete": 0.7811242508366013,
-     "cout_par_jour": 9113.62993146879
+     "fraudes_arretees": 41,
+     "part_montant_arrete": 0.7663646046342718,
+     "cout_par_jour": 9606.181144656417
     },
     {
      "analystes": 6,
@@ -397,16 +397,16 @@
     {
      "analystes": 9,
      "alertes_par_jour": 540.1000185219484,
-     "fraudes_arretees": 49,
-     "part_montant_arrete": 0.8264640218771555,
-     "cout_par_jour": 9281.23874791628
+     "fraudes_arretees": 47,
+     "part_montant_arrete": 0.8262202924265948,
+     "cout_par_jour": 9297.241711428042
     },
     {
      "analystes": 10,
      "alertes_par_jour": 600.1111316910539,
-     "fraudes_arretees": 49,
-     "part_montant_arrete": 0.8264640218771555,
-     "cout_par_jour": 9701.260974254492
+     "fraudes_arretees": 48,
+     "part_montant_arrete": 0.8263421571518751,
+     "cout_par_jour": 9709.262456010372
     },
     {
      "analystes": 11,
@@ -418,9 +418,9 @@
     {
      "analystes": 12,
      "alertes_par_jour": 720.1333580292646,
-     "fraudes_arretees": 50,
-     "part_montant_arrete": 0.8265609043337534,
-     "cout_par_jour": 10534.12409705501
+     "fraudes_arretees": 49,
+     "part_montant_arrete": 0.8264640218771555,
+     "cout_par_jour": 10541.305426930914
     }
    ],
    "optimum": {
@@ -435,112 +435,112 @@
  "resistance": {
   "variables_visees": [
    "V14",
-   "V22",
-   "V4"
+   "V4",
+   "V22"
   ],
   "fraudes": 114,
   "courbe": [
    {
     "adaptation": 0.0,
     "precision_moyenne": {
-     "gbm": 0.7986254811496781,
+     "gbm": 0.7964539127955479,
      "lineaire": 0.6063268074596357,
-     "gbm_reappris": 0.7690503796845309
+     "gbm_reappris": 0.7692904687842687
     },
     "fraudes_arretees": {
-     "gbm": 85,
-     "gbm_reappris": 81
+     "gbm": 82,
+     "gbm_reappris": 74
     },
     "part_montant_arrete": {
-     "gbm": 0.7403696400847204,
-     "gbm_reappris": 0.7369086818867585
+     "gbm": 0.6771724215252101,
+     "gbm_reappris": 0.6150287235157487
     },
     "alertes_honnetes": {
-     "gbm": 8,
-     "gbm_reappris": 12
+     "gbm": 6,
+     "gbm_reappris": 7
     }
    },
    {
     "adaptation": 0.25,
     "precision_moyenne": {
-     "gbm": 0.7763226393309461,
+     "gbm": 0.7703386919919624,
      "lineaire": 0.4624357709011999,
-     "gbm_reappris": 0.7720256690834888
+     "gbm_reappris": 0.7734184954474882
     },
     "fraudes_arretees": {
-     "gbm": 81,
-     "gbm_reappris": 81
+     "gbm": 74,
+     "gbm_reappris": 76
     },
     "part_montant_arrete": {
-     "gbm": 0.6770651805669635,
-     "gbm_reappris": 0.7369086818867585
+     "gbm": 0.5727477570797314,
+     "gbm_reappris": 0.6152724529663093
     },
     "alertes_honnetes": {
-     "gbm": 8,
-     "gbm_reappris": 12
+     "gbm": 6,
+     "gbm_reappris": 7
     }
    },
    {
     "adaptation": 0.5,
     "precision_moyenne": {
-     "gbm": 0.7150545544849302,
+     "gbm": 0.6991780275774561,
      "lineaire": 0.22954280161122342,
-     "gbm_reappris": 0.7767037431577184
+     "gbm_reappris": 0.7772111920916961
     },
     "fraudes_arretees": {
-     "gbm": 70,
-     "gbm_reappris": 81
+     "gbm": 59,
+     "gbm_reappris": 76
     },
     "part_montant_arrete": {
-     "gbm": 0.5575469605718868,
-     "gbm_reappris": 0.7369086818867585
+     "gbm": 0.4735973979443858,
+     "gbm_reappris": 0.6152724529663093
     },
     "alertes_honnetes": {
-     "gbm": 8,
-     "gbm_reappris": 12
+     "gbm": 6,
+     "gbm_reappris": 7
     }
    },
    {
     "adaptation": 0.75,
     "precision_moyenne": {
-     "gbm": 0.49569700240539477,
+     "gbm": 0.43196305044141514,
      "lineaire": 0.06846115914455174,
-     "gbm_reappris": 0.7762978066949608
+     "gbm_reappris": 0.7760646436262894
     },
     "fraudes_arretees": {
-     "gbm": 31,
-     "gbm_reappris": 82
+     "gbm": 15,
+     "gbm_reappris": 76
     },
     "part_montant_arrete": {
-     "gbm": 0.26017814185541493,
-     "gbm_reappris": 0.7370439517318197
+     "gbm": 0.04228645034865497,
+     "gbm_reappris": 0.6152724529663093
     },
     "alertes_honnetes": {
-     "gbm": 8,
-     "gbm_reappris": 12
+     "gbm": 6,
+     "gbm_reappris": 7
     }
    },
    {
     "adaptation": 1.0,
     "precision_moyenne": {
-     "gbm": 0.040717376643255046,
+     "gbm": 0.022882707300724222,
      "lineaire": 0.006796753431537918,
-     "gbm_reappris": 0.7675425492013976
+     "gbm_reappris": 0.7680865197876718
     },
     "fraudes_arretees": {
-     "gbm": 1,
-     "gbm_reappris": 79
+     "gbm": 0,
+     "gbm_reappris": 74
     },
     "part_montant_arrete": {
-     "gbm": 6.09323626401749e-05,
-     "gbm_reappris": 0.6358005659397842
+     "gbm": 0.0,
+     "gbm_reappris": 0.5324763399635868
     },
     "alertes_honnetes": {
-     "gbm": 8,
-     "gbm_reappris": 12
+     "gbm": 6,
+     "gbm_reappris": 7
     }
    }
   ],
-  "seuil_reappris": 0.1774964927930181
+  "seuil_reappris": 0.37921529481901434
  }
 }
