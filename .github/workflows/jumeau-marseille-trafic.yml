@@ -1,0 +1,26 @@
+name: Jumeau de Marseille - trafic et météo
+
+on:
+  push:
+    paths: ["jumeau-numerique-marseille/src/trafic.py", "jumeau-numerique-marseille/src/explorer_trafic.py", ".github/workflows/jumeau-marseille-trafic.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: jumeau-numerique-marseille
+
+jobs:
+  trafic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas pyarrow shapely
+      - name: Exploration
+        run: python src/explorer_trafic.py
