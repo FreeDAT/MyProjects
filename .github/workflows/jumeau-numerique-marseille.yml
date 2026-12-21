@@ -2,7 +2,7 @@ name: Jumeau numérique de Marseille (ville entière)
 
 on:
   push:
-    paths: ["jumeau-numerique-marseille/**", ".github/workflows/jumeau-numerique-marseille.yml"]
+    paths: ["jumeau-numerique-marseille/**", ".github/workflows/jumeau-numerique-marseille.yml", "!jumeau-numerique-marseille/src/trafic.py", "!jumeau-numerique-marseille/src/explorer_trafic.py", "!jumeau-numerique-marseille/docs/**", "!jumeau-numerique-marseille/README.md"]
   workflow_dispatch:
 
 concurrency:

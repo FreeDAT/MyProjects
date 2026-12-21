@@ -2,8 +2,18 @@ name: Jumeau de Marseille - trafic et météo
 
 on:
   push:
-    paths: ["jumeau-numerique-marseille/src/trafic.py", "jumeau-numerique-marseille/src/explorer_trafic.py", ".github/workflows/jumeau-marseille-trafic.yml"]
+    paths: ["jumeau-numerique-marseille/src/trafic.py", ".github/workflows/jumeau-marseille-trafic.yml"]
+  schedule:
+    - cron: "55 4 * * 1-5"   # 5 h 55 UTC : capture de la pointe du matin, de 6 h 55 à 9 h 55 à Paris en hiver (7 h 55 à 10 h 55 en été)
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Durée de la capture, en minutes (0 : base routière seulement)"
+        default: "180"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -15,12 +25,22 @@ defaults:
 jobs:
   trafic:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install requests pandas pyarrow shapely
-      - name: Exploration
-        run: python src/explorer_trafic.py
+      - run: pip install requests pandas pyproj numpy
+      - name: Base routière (TMJA des tronçons de Marseille)
+        if: github.event_name != 'schedule'
+        run: python src/trafic.py routes
+      - name: Capture du trafic en temps réel (Bison Futé, DATEX II, toutes les 6 minutes)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.minutes != '0'
+        run: python src/trafic.py capture --minutes ${{ github.event.inputs.minutes || (github.event_name == 'push' && '150') || '180' }}
+      - name: Publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/trafic_*
+          git diff --cached --quiet || (git commit -m "Jumeau de Marseille : trafic" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
