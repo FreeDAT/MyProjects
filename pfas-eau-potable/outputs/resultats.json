@@ -1,40 +1,40 @@
 {
   "periode": [
     "2023-01-09",
-    "2026-09-30"
+    "2026-10-30"
   ],
   "periode_recente_depuis": "2025-01-01",
-  "resultats": 541207,
-  "prelevements_somme_20": 32628,
-  "part_prelevements_somme_20_quantifiee": 0.38872185193751185,
-  "part_prelevements_somme_20_au_dessus_0_1": 0.019070246630642752,
+  "resultats": 574162,
+  "prelevements_somme_20": 34466,
+  "part_prelevements_somme_20_quantifiee": 0.3898204186923306,
+  "part_prelevements_somme_20_au_dessus_0_1": 0.0182359361047723,
   "exposition": {
     "somme_20 > 0,1 µg/L (France, UE)": {
-      "reseaux_mesures": 17686,
-      "reseaux_en_depassement": 83,
-      "communes_couvertes": 32403,
-      "communes_au_moins_un_reseau": 180,
-      "habitants_borne_basse": 505122,
-      "habitants_borne_haute": 1016625,
-      "habitants_couverts": 66154794
+      "reseaux_mesures": 17955,
+      "reseaux_en_depassement": 85,
+      "communes_couvertes": 32719,
+      "communes_au_moins_un_reseau": 182,
+      "habitants_borne_basse": 504412,
+      "habitants_borne_haute": 1018941,
+      "habitants_couverts": 66303608
     },
     "somme_4 > 0,02 µg/L (Allemagne 2028)": {
-      "reseaux_mesures": 8839,
-      "reseaux_en_depassement": 264,
-      "communes_couvertes": 16751,
-      "communes_au_moins_un_reseau": 857,
-      "habitants_borne_basse": 2676953,
-      "habitants_borne_haute": 3736688,
-      "habitants_couverts": 39587527
+      "reseaux_mesures": 9280,
+      "reseaux_en_depassement": 272,
+      "communes_couvertes": 17338,
+      "communes_au_moins_un_reseau": 894,
+      "habitants_borne_basse": 2690278,
+      "habitants_borne_haute": 3787955,
+      "habitants_couverts": 39961293
     },
     "somme_4 > 0,002 µg/L (Danemark)": {
-      "reseaux_mesures": 8839,
-      "reseaux_en_depassement": 1498,
-      "communes_couvertes": 16751,
-      "communes_au_moins_un_reseau": 3773,
-      "habitants_borne_basse": 13312184,
-      "habitants_borne_haute": 19528870,
-      "habitants_couverts": 39587527
+      "reseaux_mesures": 9280,
+      "reseaux_en_depassement": 1591,
+      "communes_couvertes": 17338,
+      "communes_au_moins_un_reseau": 3922,
+      "habitants_borne_basse": 13543031,
+      "habitants_borne_haute": 19908540,
+      "habitants_couverts": 39961293
     }
   },
   "evolution_reseaux_en_depassement": [
@@ -95,51 +95,57 @@
     {
       "date": "2025Q2",
       "mediane": 0.126,
-      "prelevements": 216,
-      "part_au_dessus": 0.5787
+      "prelevements": 215,
+      "part_au_dessus": 0.5814
     },
     {
       "date": "2025Q3",
       "mediane": 0.09,
-      "prelevements": 283,
-      "part_au_dessus": 0.4876
+      "prelevements": 285,
+      "part_au_dessus": 0.4842
     },
     {
       "date": "2025Q4",
-      "mediane": 0.067,
-      "prelevements": 267,
-      "part_au_dessus": 0.3596
+      "mediane": 0.0665,
+      "prelevements": 268,
+      "part_au_dessus": 0.3582
     },
     {
       "date": "2026Q1",
       "mediane": 0.049,
-      "prelevements": 214,
-      "part_au_dessus": 0.2243
+      "prelevements": 215,
+      "part_au_dessus": 0.2233
     },
     {
       "date": "2026Q2",
-      "mediane": 0.036,
-      "prelevements": 178,
-      "part_au_dessus": 0.1573
+      "mediane": 0.0375,
+      "prelevements": 176,
+      "part_au_dessus": 0.1591
     },
     {
       "date": "2026Q3",
       "mediane": 0.0322,
-      "prelevements": 186,
-      "part_au_dessus": 0.1505
+      "prelevements": 184,
+      "part_au_dessus": 0.1467
+    },
+    {
+      "date": "2026Q4",
+      "mediane": 0.032,
+      "prelevements": 62,
+      "part_au_dessus": 0.1613
     }
   ],
   "signatures": {
     "PFHxA + PFPeA": {
       "PFBA": 0.0,
-      "PFPeA": 0.384,
-      "PFHxA": 0.424,
-      "PFHpA": 0.122,
+      "PFPeA": 0.383,
+      "PFHxA": 0.425,
+      "PFHpA": 0.121,
       "PFOA": 0.0,
       "PFNA": 0.014,
       "PFDA": 0.0,
-      "PFBS": 0.016,
-      "PFHxS": 0.04,
+      "PFBS": 0.017,
+      "PFHxS": 0.041,
       "PFOS": 0.0
     },
     "PFOS + PFHxS": {
@@ -150,40 +156,40 @@
       "PFOA": 0.0,
       "PFNA": 0.006,
       "PFDA": 0.0,
-      "PFBS": 0.055,
-      "PFHxS": 0.301,
-      "PFOS": 0.639
+      "PFBS": 0.056,
+      "PFHxS": 0.297,
+      "PFOS": 0.641
     },
     "PFOA + PFHpA": {
       "PFBA": 0.003,
       "PFPeA": 0.0,
       "PFHxA": 0.023,
-      "PFHpA": 0.097,
+      "PFHpA": 0.099,
       "PFOA": 0.829,
       "PFNA": 0.014,
       "PFDA": 0.011,
       "PFBS": 0.013,
       "PFHxS": 0.0,
-      "PFOS": 0.009
+      "PFOS": 0.008
     },
     "PFBA + PFPeA": {
-      "PFBA": 0.853,
-      "PFPeA": 0.087,
+      "PFBA": 0.852,
+      "PFPeA": 0.089,
       "PFHxA": 0.0,
       "PFHpA": 0.0,
       "PFOA": 0.0,
       "PFNA": 0.006,
       "PFDA": 0.0,
-      "PFBS": 0.034,
+      "PFBS": 0.033,
       "PFHxS": 0.02,
       "PFOS": 0.0
     }
   },
   "signatures_part_prelevements": {
     "PFOS + PFHxS": 0.332,
-    "PFBA + PFPeA": 0.247,
-    "PFOA + PFHpA": 0.219,
-    "PFHxA + PFPeA": 0.203
+    "PFBA + PFPeA": 0.249,
+    "PFOA + PFHpA": 0.218,
+    "PFHxA + PFPeA": 0.201
   },
   "foyers": [
     {
@@ -243,7 +249,7 @@
     {
       "communes": 6,
       "habitants": 29631.0,
-      "maximum": 0.135,
+      "maximum": 0.153,
       "departements": "39",
       "commune_principale": "Dole",
       "lon": 5.4802,
@@ -371,9 +377,9 @@
       "reseau": "007001560",
       "parametre": "somme_20",
       "maximum": 1.207,
-      "derniere": 0.086,
-      "prelevements": 24,
-      "date_derniere": "2026-09-29",
+      "derniere": 0.554,
+      "prelevements": 26,
+      "date_derniere": "2026-10-15",
       "nom_reseau": "MARIAC TRAPAYAC",
       "distributeur": "SAUR ANNONAY",
       "commune_prelevement": "07150"
@@ -383,8 +389,8 @@
       "parametre": "somme_20",
       "maximum": 1.19,
       "derniere": 0.0,
-      "prelevements": 18,
-      "date_derniere": "2026-07-24",
+      "prelevements": 19,
+      "date_derniere": "2026-10-09",
       "nom_reseau": "HARAUCOURT",
       "distributeur": "MAIRIE DE HARAUCOURT",
       "commune_prelevement": "08211"
@@ -394,19 +400,30 @@
       "parametre": "somme_20",
       "maximum": 1.1,
       "derniere": 0.0,
-      "prelevements": 15,
-      "date_derniere": "2026-07-31",
+      "prelevements": 16,
+      "date_derniere": "2026-10-08",
       "nom_reseau": "ARRENTES-DE-CORCIEUX",
       "distributeur": "COMMUNAUTE D'AGGLOMERATION DE SAINT-DIE-DES-VOSGES",
       "commune_prelevement": "88014"
     },
     {
+      "reseau": "008000627",
+      "parametre": "somme_20",
+      "maximum": 1.053,
+      "derniere": 1.053,
+      "prelevements": 12,
+      "date_derniere": "2026-10-06",
+      "nom_reseau": "LA FERTE SUR CHIERS",
+      "distributeur": "MAIRIE DE LA FERTE-SUR-CHIERS",
+      "commune_prelevement": "08168"
+    },
+    {
       "reseau": "068006583",
       "parametre": "somme_20",
       "maximum": 0.72,
-      "derniere": 0.055,
-      "prelevements": 25,
-      "date_derniere": "2026-09-29",
+      "derniere": 0.071,
+      "prelevements": 26,
+      "date_derniere": "2026-10-09",
       "nom_reseau": "BLOTZHEIM",
       "distributeur": "VEOLIA EAU",
       "commune_prelevement": "68042"
@@ -415,31 +432,20 @@
       "reseau": "008000714",
       "parametre": "somme_20",
       "maximum": 0.706,
-      "derniere": 0.706,
-      "prelevements": 5,
-      "date_derniere": "2026-01-14",
+      "derniere": 0.568,
+      "prelevements": 6,
+      "date_derniere": "2026-10-06",
       "nom_reseau": "MALANDRY",
       "distributeur": "MAIRIE DE MALANDRY",
       "commune_prelevement": "08269"
     },
     {
-      "reseau": "008000627",
-      "parametre": "somme_20",
-      "maximum": 0.648,
-      "derniere": 0.0,
-      "prelevements": 11,
-      "date_derniere": "2026-06-03",
-      "nom_reseau": "LA FERTE SUR CHIERS",
-      "distributeur": "MAIRIE DE LA FERTE-SUR-CHIERS",
-      "commune_prelevement": "08168"
-    },
-    {
       "reseau": "008000994",
       "parametre": "somme_20",
       "maximum": 0.623,
-      "derniere": 0.623,
-      "prelevements": 11,
-      "date_derniere": "2026-05-20",
+      "derniere": 0.0,
+      "prelevements": 14,
+      "date_derniere": "2026-10-09",
       "nom_reseau": "S20 VALLEE DE LA CHIERS",
       "distributeur": "SIAEP DE LA VALLÉE DE LA CHIERS",
       "commune_prelevement": "08067"
@@ -470,9 +476,9 @@
       "reseau": "068001081",
       "parametre": "somme_20",
       "maximum": 0.56,
-      "derniere": 0.017,
-      "prelevements": 24,
-      "date_derniere": "2026-09-11",
+      "derniere": 0.036,
+      "prelevements": 25,
+      "date_derniere": "2026-10-26",
       "nom_reseau": "NEUWILLER",
       "distributeur": "SAINT LOUIS AGGLOMERATION - AEP",
       "commune_prelevement": "68232"
