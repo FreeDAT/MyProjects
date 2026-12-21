@@ -62,10 +62,30 @@
       <span id="deux" style="display:none"><select id="sel_x" aria-label="Première variable"></select> × <select id="sel_y" aria-label="Deuxième variable"></select></span>
       <span class="sep"></span><span id="fonds"></span>
       <label><input type="checkbox" id="c_arr" checked> arrondissements</label>
+      <label><input type="checkbox" id="c_trafic"> trafic routier</label>
+    </div>
+    <div class="outils" id="trafic_ctrl" style="display:none">
+      <button id="b_lecture" aria-label="Lecture">▶</button>
+      <input type="range" id="c_pas" min="0" max="0" value="0" style="flex:1;min-width:160px" aria-label="Heure de la capture">
+      <span id="v_pas" style="font-size:13px;color:var(--doux);min-width:220px"></span>
     </div>
     <div id="carte"></div>
     <div class="legende" id="legende"></div>
     <p class="note" id="note_carte"></p>
+  </section>
+
+  <section class="bloc" id="trafic">
+    <h2>Trafic routier et météo</h2>
+    <p class="note" style="margin-top:0">Deux sources de trafic. La <b>base routière de la Métropole</b> donne le trafic moyen journalier de chaque rue (2020, en partie modélisé pour la carte du bruit). Le flux <b>Bison Futé</b> donne, toutes les 6 minutes, la vitesse et le débit mesurés aux stations des autoroutes urbaines (A7, A50, A55…). Ce flux ne peut pas être lu directement par une page web : une capture automatique enregistre chaque matin de semaine trois heures de pointe, rejouées ici et sur la carte (case « trafic routier »). La météo, elle, est lue en direct.</p>
+    <div class="kpis" id="kpis_trafic"></div>
+    <div class="grille">
+      <div><svg id="g_trafic" viewBox="0 0 560 250"></svg><p class="note" id="note_trafic"></p></div>
+      <div><table id="t_axes"></table><p class="note" id="note_routes"></p></div>
+    </div>
+    <div class="grille" style="margin-top:12px">
+      <div><h2 style="font-size:15px">Les pointes capturées</h2><div style="overflow-x:auto"><table id="t_histo"></table></div><p class="note" id="note_histo"></p></div>
+      <div><h2 style="font-size:15px">La météo en ce moment</h2><div class="kpis" id="kpis_meteo" style="margin-bottom:8px"></div><svg id="g_meteo" viewBox="0 0 560 220"></svg><p class="note" id="note_meteo"></p></div>
+    </div>
   </section>
 
   <section class="bloc">
@@ -296,6 +316,115 @@ function majCarte() {
   }
 }
 
+// ---------- Trafic routier et météo ----------
+let TR = null, TC = null, TH = null, iPas = 0, lecture = null;
+const COUL_VIT = ["#b3261e", "#e8590c", "#f5b041", "#7cb342", "#1e7a3a"];
+function couleurRatio(r) { return r == null ? "#9aa3ae" : r < 0.4 ? COUL_VIT[0] : r < 0.6 ? COUL_VIT[1] : r < 0.8 ? COUL_VIT[2] : r < 0.95 ? COUL_VIT[3] : COUL_VIT[4]; }
+async function chargerTrafic() {
+  const lire = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
+  [TR, TC, TH] = await Promise.all([lire("trafic_routes_resume.json"), lire("trafic_capture.json"), lire("trafic_historique.json")]);
+  panneauTrafic();
+}
+function geoStations(k) {
+  return { type: "FeatureCollection", features: (TC ? TC.stations : []).map(s => {
+    const v = s.v[k], r = v != null && s.fluide ? v / s.fluide : null;
+    const ligne = Math.abs(s.lon2 - s.lon) + Math.abs(s.lat2 - s.lat) > 1e-4;
+    return { type: "Feature", geometry: ligne ? { type: "LineString", coordinates: [[s.lon, s.lat], [s.lon2, s.lat2]] } : { type: "Point", coordinates: [s.lon, s.lat] },
+      properties: { c: couleurRatio(r), v: v, q: s.q[k], axe: s.axe, sens: s.sens, f: s.fluide } }; }) };
+}
+function coucheTrafic(visible) {
+  if (!carte || !carte.getLayer("batiments")) return;
+  if (visible && !carte.getSource("routes")) {
+    carte.addSource("routes", { type: "geojson", data: "trafic_routes.geojson" });
+    carte.addLayer({ id: "routes", type: "line", source: "routes", layout: { "line-cap": "round" }, paint: {
+      "line-color": ["interpolate", ["linear"], ["get", "t"], 2000, "#c6dbef", 10000, "#6baed6", 30000, "#2171b5", 80000, "#08306b"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["interpolate", ["linear"], ["get", "t"], 0, 0.3, 100000, 4], 16, ["interpolate", ["linear"], ["get", "t"], 0, 1.5, 100000, 14]],
+      "line-opacity": 0.85 } }, "batiments");
+    carte.addSource("stations", { type: "geojson", data: geoStations(iPas) });
+    carte.addLayer({ id: "stations_l", type: "line", source: "stations", filter: ["==", ["geometry-type"], "LineString"], layout: { "line-cap": "round" },
+      paint: { "line-color": ["get", "c"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, 5, 16, 16] } });
+    carte.addLayer({ id: "stations_p", type: "circle", source: "stations", filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-color": ["get", "c"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 5, 16, 11], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
+    const info = e => { const p = e.features[0].properties;
+      return p.t != null ? `<b>${p.a || "Rue"}</b><br>${fmt(p.t)} véhicules par jour en moyenne${p.pl ? ", dont " + fmt(p.pl) + " poids lourds" : ""}<br>${p.m == 1 ? "Valeur issue de comptages" : "Valeur modélisée"} · base routière de la Métropole, 2020`
+        : `<b>${p.axe} ${p.sens || ""}</b><br>${p.v != null && p.v !== "null" ? fmt(+p.v) + " km/h" : "pas de mesure"}${p.q != null && p.q !== "null" ? ", " + fmt(+p.q) + " véhicules par heure" : ""}<br>Vitesse fluide de la station : ${fmt(+p.f)} km/h<br>${TC.resume.date} à ${TC.pas[iPas]}`; };
+    ["routes", "stations_l", "stations_p"].forEach(id => {
+      carte.on("click", id, e => new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(e.lngLat).setHTML(info(e)).addTo(carte));
+      carte.on("mouseenter", id, () => carte.getCanvas().style.cursor = "pointer"); carte.on("mouseleave", id, () => carte.getCanvas().style.cursor = "");
+    });
+  }
+  ["routes", "stations_l", "stations_p"].forEach(id => carte.getLayer(id) && carte.setLayoutProperty(id, "visibility", visible ? "visible" : "none"));
+  document.getElementById("trafic_ctrl").style.display = visible && TC ? "" : "none";
+}
+function majPas(k) {
+  if (!TC) return; iPas = k; c_pas.value = k;
+  const P = TC.par_pas;
+  v_pas.textContent = `${TC.resume.jour} ${TC.resume.date.split("-").reverse().join("/")}, ${TC.pas[k]} : ${fmt(P.vitesse[k])} km/h en moyenne, ${pct(P.congestion[k])} des stations en congestion`;
+  if (carte && carte.getSource("stations")) carte.getSource("stations").setData(geoStations(k));
+}
+function panneauTrafic() {
+  if (TC) {
+    const R = TC.resume, M = R.meteo || {};
+    c_pas.max = TC.pas.length - 1; majPas(0);
+    document.getElementById("kpis_trafic").innerHTML = [
+      [`${R.debut}–${R.fin}`, `pointe capturée le ${R.jour} ${R.date.split("-").reverse().join("/")}, ${R.publications} relevés de ${R.stations} stations`],
+      [fmt(R.vitesse_moyenne) + " km/h", "vitesse moyenne pondérée par le débit sur les autoroutes urbaines"],
+      [pct(R.pic_congestion), `des stations en congestion au pire moment, à ${R.heure_pic} (vitesse sous 60 % de la vitesse fluide)`],
+      [M.temperature != null ? `${fmt(M.temperature, 1)} °C, ${fmt(M.pluie_mm, 1)} mm` : "–", "météo pendant la capture (température moyenne, pluie cumulée)"]
+    ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+    const W = 560, H = 250, g = 44, b = 34, d = 14, n = TC.pas.length, x = k => g + k * (W - g - 46) / Math.max(n - 1, 1);
+    const vmax = Math.max(...TC.par_pas.vitesse) * 1.1;
+    let [y, h] = axes(W, H, g, b, d, 0, vmax, v => fmt(v));
+    for (let k = 0; k < n; k += Math.max(1, Math.round(n / 6))) h += `<text x="${x(k)}" y="${H - b + 15}" text-anchor="middle">${TC.pas[k]}</text>`;
+    h += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${TC.par_pas.vitesse.map((v, k) => `${x(k)},${y(v)}`).join(" ")}"/>`;
+    const y2 = v => H - b - v * (H - b - d);
+    h += TC.par_pas.congestion.map((c, k) => `<rect x="${x(k) - 3}" y="${y2(c)}" width="6" height="${H - b - y2(c)}" fill="${COUL_VIT[0]}" opacity=".35"/>`).join("");
+    h += `<text x="${g + 4}" y="${d}">km/h (ligne) · part des stations en congestion (barres, 0 à 100 %)</text>`;
+    document.getElementById("g_trafic").innerHTML = h;
+    document.getElementById("note_trafic").textContent = "Sur la carte, chaque station prend la couleur de sa vitesse rapportée à sa vitesse fluide (90e centile de ses vitesses observées) : rouge sous 40 %, orange sous 60 %, jaune sous 80 %, vert au-delà.";
+  } else document.getElementById("kpis_trafic").innerHTML = `<div class="kpi"><div class="l">La première capture du trafic n'est pas encore publiée.</div></div>`;
+  if (TR) {
+    document.getElementById("t_axes").innerHTML = "<tr><th>Axes les plus chargés</th><th class='n'>Véhicules par jour</th></tr>" + TR.axes.slice(0, 8).map(a => `<tr><td>${a.axe}</td><td class="n">${fmt(a.tmja)}</td></tr>`).join("");
+    const km = TR.km_par_classe, tot = km.reduce((s, c) => s + c.km, 0), fort = km.filter(c => c.de >= 20000).reduce((s, c) => s + c.km, 0);
+    document.getElementById("note_routes").textContent = `${fmt(TR.troncons)} tronçons, ${fmt(tot)} km de voies. ${fmt(fort)} km portent plus de 20 000 véhicules par jour. ${pct(TR.part_mesuree)} des tronçons ont une valeur issue de comptages, les autres sont modélisés.`;
+  }
+  if (TH && TH.jours && TH.jours.length) {
+    const J = TH.jours.slice(-12).reverse();
+    document.getElementById("t_histo").innerHTML = "<tr><th>Jour</th><th>Heures</th><th class='n'>Vitesse moyenne</th><th class='n'>Pic de congestion</th><th class='n'>Pluie</th></tr>" +
+      J.map(j => `<tr><td>${j.jour} ${j.date.split("-").reverse().slice(0, 2).join("/")}</td><td>${j.debut}–${j.fin}</td><td class="n">${fmt(j.vitesse_moyenne)} km/h</td><td class="n">${pct(j.pic_congestion)} à ${j.heure_pic}</td><td class="n">${j.meteo && j.meteo.pluie_mm != null ? fmt(j.meteo.pluie_mm, 1) + " mm" : "–"}</td></tr>`).join("");
+    document.getElementById("note_histo").textContent = `${TH.jours.length} pointe(s) capturée(s). L'historique s'allonge chaque matin de semaine : il permettra de comparer les jours de pluie aux jours secs.`;
+  }
+}
+async function meteoDirect() {
+  try {
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=43.2965&longitude=5.3698&timezone=Europe%2FParis&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,shortwave_radiation,weather_code&hourly=temperature_2m,precipitation,shortwave_radiation&forecast_days=2";
+    const M = await fetch(u).then(r => r.json()), C = M.current;
+    const V = D.ville, horizontal = D.controles.soleil_pvgis.pvgis_horizontal;
+    const mw = g => V.pv_gwh * 1000 * (g / 1000) / horizontal;          // production des toits retenus s'ils étaient équipés
+    const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"], dir = dirs[Math.round(C.wind_direction_10m / 45) % 8];
+    document.getElementById("kpis_meteo").innerHTML = [
+      [`${fmt(C.temperature_2m, 1)} °C`, `ressenti ${fmt(C.apparent_temperature, 1)} °C`],
+      [`${fmt(C.wind_speed_10m)} km/h`, `vent de ${dir}${C.wind_direction_10m >= 292 || C.wind_direction_10m <= 22 ? " (mistral possible)" : ""}`],
+      [`${fmt(C.shortwave_radiation)} W/m²`, `de soleil : ${fmt(mw(C.shortwave_radiation))} MW possibles si tous les toits retenus étaient équipés`]
+    ].map(([v, l]) => `<div class="kpi"><div class="v" style="font-size:20px">${v}</div><div class="l">${l}</div></div>`).join("");
+    const H = M.hourly, n = H.time.length, W = 560, Hh = 220, g = 40, b = 30, d = 14, x = k => g + k * (W - g - 40) / (n - 1);
+    const tmin = Math.floor(Math.min(...H.temperature_2m) - 1), tmax = Math.ceil(Math.max(...H.temperature_2m) + 1);
+    let [y, h] = axes(W, Hh, g, b, d, tmin, tmax, v => fmt(v) + "°");
+    const pmax = Math.max(1, ...H.precipitation), yp = v => Hh - b - v / pmax * (Hh - b - d) * 0.6;
+    const smax = 1000, ys = v => Hh - b - v / smax * (Hh - b - d);
+    h += `<polygon fill="#f5b041" opacity=".25" points="${g},${Hh - b} ${H.shortwave_radiation.map((v, k) => `${x(k)},${ys(v)}`).join(" ")} ${x(n - 1)},${Hh - b}"/>`;
+    h += H.precipitation.map((p, k) => p > 0 ? `<rect x="${x(k) - 2}" y="${yp(p)}" width="4" height="${Hh - b - yp(p)}" fill="#2457c5" opacity=".7"/>` : "").join("");
+    h += `<polyline fill="none" stroke="var(--chaud)" stroke-width="2" points="${H.temperature_2m.map((v, k) => `${x(k)},${y(v)}`).join(" ")}"/>`;
+    for (let k = 0; k < n; k += 6) h += `<text x="${x(k)}" y="${Hh - b + 14}" text-anchor="middle">${H.time[k].slice(8, 10)}/${H.time[k].slice(5, 7)} ${H.time[k].slice(11, 13)} h</text>`;
+    const maintenant = H.time.findIndex(t => t >= C.time.slice(0, 13));
+    if (maintenant >= 0) h += `<line x1="${x(maintenant)}" x2="${x(maintenant)}" y1="${d}" y2="${Hh - b}" stroke="var(--texte)" stroke-dasharray="3 3"/>`;
+    h += `<text x="${g + 4}" y="${d}">température (ligne), soleil (aire jaune), pluie (barres bleues)</text>`;
+    document.getElementById("g_meteo").innerHTML = h;
+    const pic = Math.max(...H.shortwave_radiation);
+    document.getElementById("note_meteo").innerHTML = `Prévision Open-Meteo au Vieux-Port, lue à l'ouverture de la page (${C.time.replace("T", " à ")}). Production solaire : potentiel annuel des toits retenus (${fmt(V.pv_gwh)} GWh, simulateur ci-dessous) réparti selon le rayonnement du moment, rapporté au rayonnement annuel de PVGIS (${fmt(horizontal)} kWh/m²). Au pic prévu de ces deux jours, ${fmt(mw(pic))} MW.`;
+  } catch (e) { document.getElementById("note_meteo").textContent = "Météo indisponible pour le moment."; }
+}
+
 // ---------- Graphiques ----------
 function axes(W, H, g, b, d, ymin, ymax, fy, n = 4) {
   const y = v => H - b - (v - ymin) / (ymax - ymin) * (H - b - d); let h = "";
@@ -452,6 +581,10 @@ function init() {
   sel_car.value = attrCar; sel_x.value = biX; sel_y.value = biY;
   sel_bat.onchange = () => { attrBat = sel_bat.value; majCarte(); }; sel_car.onchange = () => { attrCar = sel_car.value; majCarte(); };
   sel_x.onchange = () => { biX = sel_x.value; majCarte(); }; sel_y.onchange = () => { biY = sel_y.value; majCarte(); }; c_arr.onchange = majCarte;
+  c_trafic.onchange = () => coucheTrafic(c_trafic.checked);
+  c_pas.oninput = () => majPas(+c_pas.value);
+  b_lecture.onclick = () => { if (lecture) { clearInterval(lecture); lecture = null; b_lecture.textContent = "▶"; return; } b_lecture.textContent = "⏸"; lecture = setInterval(() => majPas((iPas + 1) % TC.pas.length), 700); };
+  chargerTrafic(); meteoDirect();
   document.getElementById("c_usages").innerHTML = D.solaire.par_usage.map(u => { const k = Object.entries(USAGES).find(([, [n]]) => n === u.usage)[0]; return `<label><input type="checkbox" value="${k}" checked> ${u.usage} (${fmt(u.gwh)} GWh)</label>`; }).join("");
   document.querySelectorAll("#c_usages input, #c_taille, #c_part").forEach(i => i.addEventListener("input", simulateur));
   sel_dec.innerHTML = Object.entries(DEC).filter(([k]) => D.deciles.some(q => q[k] != null)).map(([k, [n]]) => `<option value="${k}">${n.charAt(0).toUpperCase() + n.slice(1)}</option>`).join(""); sel_dec.onchange = deciles;
