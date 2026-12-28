@@ -1,12 +1,12 @@
 {
  "volumes": {
   "fichiers": 918,
-  "lignes": 512344860,
-  "octets": 14761920225,
-  "stations": 5653,
-  "stations_metropole": 5166,
+  "lignes": 512699350,
+  "octets": 14772340300,
+  "stations": 5670,
+  "stations_metropole": 5183,
   "premiere_annee": 1950,
-  "derniere_mesure": "2026-12-21 16:00:00"
+  "derniere_mesure": "2026-12-28 16:00:00"
  },
  "panel": {
   "stations": 398,
