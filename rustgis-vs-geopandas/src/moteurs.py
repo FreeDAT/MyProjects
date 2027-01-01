@@ -156,7 +156,12 @@ class MoteurRustGIS:
         s = self.session
         for couche in list(self.couches.values()):
             couche.remove()
-        self.couches = {nom: s.add_data(str(getattr(self.entrees, nom)), name=nom) for nom in ("batiments", "parcelles", "adresses", "arrondissements")}
+        self.couches = {}
+        for nom in ("batiments", "parcelles", "adresses", "arrondissements"):
+            couche = s.add_data(str(getattr(self.entrees, nom)), name=nom)
+            if not hasattr(couche, "count"):
+                raise RuntimeError(f"RustGIS n'a pas lu {nom} comme une couche : {couche}")
+            self.couches[nom] = couche
 
     def _outil(self, outil: str, **params):
         return self.session.run_tool(outil, **params)

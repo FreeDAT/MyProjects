@@ -48,10 +48,12 @@ def cadastre(couche: str) -> list[dict]:
     for code in CODES:
         brut = telecharger(CADASTRE.format(code=code, couche=couche))
         donnees = json.loads(gzip.decompress(brut) if brut[:2] == b"\x1f\x8b" else brut)
-        for f in donnees["features"]:
+        for i, f in enumerate(donnees["features"]):
             p = f.get("properties") or {}
-            ident = p.get("id") or f.get("id")
-            if not ident or not f.get("geometry"):
+            # Les parcelles ont un identifiant ; les bâtiments du cadastre Etalab n'en ont pas :
+            # on leur en donne un, stable pour un même fichier (arrondissement et rang).
+            ident = p.get("id") or f.get("id") or f"{code}-B{i:06d}"
+            if not f.get("geometry"):
                 continue
             entites.append({"type": "Feature", "properties": {"id": str(ident), "commune": str(p.get("commune", code))}, "geometry": f["geometry"]})
     # Un bâtiment à cheval sur deux arrondissements peut figurer dans les deux fichiers.
