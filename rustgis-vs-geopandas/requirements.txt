@@ -1,0 +1,8 @@
+rustgis==0.14.0
+geopandas>=1.0
+shapely>=2.0
+pyogrio>=0.9
+pyproj>=3.6
+pandas>=2.0
+numpy>=1.26
+pytest>=8

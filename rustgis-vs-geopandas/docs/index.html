@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RustGIS face à GeoPandas : banc d'essai sur Marseille</title>
+<style>
+  :root { --ink:#1B1F24; --muted:#5B6470; --line:#E5E7EB; --accent:#243B6B; --rust:#B4533A; --gp:#6B7A99; --bg:#F8F9FB; --ok:#2F7D4F; --warn:#A16207; --bad:#B42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1200px; margin:auto; padding-left:24px; padding-right:24px; }
+  header { padding-top:20px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { padding-top:16px; padding-bottom:20px; display:grid; gap:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns:repeat(2,1fr);} }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; overflow-x:auto; }
+  .kpi b { display:block; font-size:26px; color:var(--accent); } .kpi span { font-size:13px; color:var(--muted); }
+  .kpi small { display:block; font-size:12px; color:var(--muted); margin-top:4px; }
+  .seg { display:flex; gap:6px; margin-bottom:10px; font-size:13px; color:var(--muted); align-items:center; flex-wrap:wrap; }
+  .seg button { padding:6px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-size:13px; }
+  .seg button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .leg { display:flex; gap:16px; font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .leg i { display:inline-block; width:12px; height:12px; margin-right:6px; vertical-align:-1px; border-radius:2px; }
+  svg text { font-size:12px; fill:var(--ink); } svg .m { fill:var(--muted); font-size:11px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  td.n { text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .v { font-weight:600; } .v.identique { color:var(--ok); } .v.équivalent { color:var(--warn); } .v.écart { color:var(--bad); }
+  .note { font-size:13px; color:var(--muted); line-height:1.5; }
+  footer { font-size:12px; color:var(--muted); padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RustGIS face à GeoPandas : la même chaîne de géotraitements sur les données réelles de Marseille</h1>
+  <p>Huit opérations sur le cadastre Etalab (bâtiments, parcelles), la Base Adresse Nationale et les seize arrondissements. Pour chacune : les résultats sont-ils les mêmes, et combien de temps prend chaque moteur ?</p>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel">
+    <h2>Temps par opération (médiane de <span id="rep"></span> passages)</h2>
+    <div class="seg">RustGIS :
+      <button data-m="rustgis_1_coeur" class="on">sur 1 cœur, comme GeoPandas</button>
+      <button data-m="rustgis_tous_coeurs">sur tous les cœurs</button>
+    </div>
+    <div class="leg"><span><i style="background:var(--gp)"></i>GeoPandas</span><span><i style="background:var(--rust)"></i>RustGIS</span></div>
+    <svg id="barres" width="100%"></svg>
+  </div>
+  <div class="panel">
+    <h2>Les résultats concordent-ils ?</h2>
+    <table id="tab"><thead><tr><th>Opération</th><th>Verdict</th><th>Entités (GeoPandas / RustGIS)</th><th>Écart mesuré</th></tr></thead><tbody></tbody></table>
+    <p class="note">« Identique » : mêmes entités, valeurs à 0,01 % près. « Équivalent » : mêmes entités, surfaces à 0,5 % près pour 99 % d'entre elles et recouvrement médian (intersection sur union) au-dessus de 0,995. Seuils fixés avant de lancer le banc, dans <code>src/comparer.py</code>.</p>
+  </div>
+  <div class="panel note" id="contexte"></div>
+</main>
+<footer>© 2025-2026 Linda Ben Rais. Tous droits réservés : consultation libre, aucune réutilisation sans accord écrit. Données : cadastre Etalab, Base Adresse Nationale, API Découpage administratif (Licence Ouverte 2.0).</footer>
+<script>
+const fr = (x, d = 0) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = t => t < 1 ? fr(t * 1000, 0) + " ms" : fr(t, t < 10 ? 2 : 1) + " s";
+const pct = x => x < 1e-4 ? "< 0,01 %" : fr(x * 100, x < 0.01 ? 3 : 2) + " %";
+let D, mode = "rustgis_1_coeur";
+
+function ecart(o) {
+  const c = o.comparaison;
+  if (o.id === "lecture") return "Mêmes nombres d'entités dans les quatre couches";
+  if (o.id === "comptage") return `${c.arrondissements_egaux} arrondissements sur ${c.arrondissements} au même compte ; écart total ${fr(c.ecart_total)} adresse(s)`;
+  if (o.id === "jointure") return `${pct(c.meme_parcelle).replace("< 0,01 %", "0 %")} des adresses dans la même parcelle ; ${fr(c.desaccords)} désaccord(s) ; hors parcelle : ${fr(c.sans_parcelle_geopandas)} / ${fr(c.sans_parcelle_rustgis)}`;
+  const e = c.ecarts_surface || {};
+  let s = `Surface : écart médian ${pct(e.mediane || 0)}, 99e centile ${pct(e.p99 || 0)}, max ${pct(e.max || 0)}`;
+  if (c.iou) s += ` · IoU médian ${fr(c.iou.mediane, 5)} (min ${fr(c.iou.min, 3)}, ${fr(c.iou.echantillon)} entités)`;
+  if (c.seulement_geopandas || c.seulement_rustgis) s += ` · sans correspondant : ${fr(c.seulement_geopandas)} / ${fr(c.seulement_rustgis)}`;
+  return s;
+}
+
+function kpis() {
+  const t = D.temps_total_s, n = D.operations.length;
+  const ok = D.operations.filter(o => o.comparaison.verdict !== "écart").length;
+  const v = D.volumes;
+  const box = (b, s, m) => `<div class="panel kpi"><b>${b}</b><span>${s}</span>${m ? `<small>${m}</small>` : ""}</div>`;
+  document.getElementById("kpis").innerHTML =
+    box(`${ok} / ${n}`, "opérations aux résultats concordants", "identiques ou équivalents selon les seuils") +
+    box(sec(t.geopandas), "chaîne complète avec GeoPandas", "un seul cœur") +
+    box(sec(t.rustgis_1_coeur), "avec RustGIS sur 1 cœur", `×${fr(t.geopandas / t.rustgis_1_coeur, 1)} par rapport à GeoPandas`) +
+    box(sec(t.rustgis_tous_coeurs), `avec RustGIS sur ${D.machine.coeurs} cœurs`, `${fr(v.batiments)} bâtiments, ${fr(v.parcelles)} parcelles, ${fr(v.adresses)} adresses`);
+}
+
+function barres() {
+  const svg = document.getElementById("barres"), W = svg.clientWidth || 900, L = 330, H = 46;
+  const max = Math.max(...D.operations.map(o => Math.max(o.temps_s.geopandas, o.temps_s[mode])));
+  const x = t => (W - L - 90) * t / max;
+  svg.setAttribute("height", D.operations.length * H + 6);
+  svg.innerHTML = D.operations.map((o, i) => {
+    const y = i * H + 4, g = o.temps_s.geopandas, r = o.temps_s[mode], k = g / r;
+    return `<text x="0" y="${y + 15}">${o.libelle}</text>
+      <text class="m" x="0" y="${y + 31}">${k >= 1 ? "RustGIS ×" + fr(k, 1) + " plus rapide" : "GeoPandas ×" + fr(1 / k, 1) + " plus rapide"}</text>
+      <rect x="${L}" y="${y + 2}" width="${Math.max(1, x(g))}" height="15" fill="var(--gp)" rx="2"/><text class="m" x="${L + x(g) + 6}" y="${y + 14}">${sec(g)}</text>
+      <rect x="${L}" y="${y + 20}" width="${Math.max(1, x(r))}" height="15" fill="var(--rust)" rx="2"/><text class="m" x="${L + x(r) + 6}" y="${y + 32}">${sec(r)}</text>`;
+  }).join("");
+}
+
+function tableau() {
+  document.querySelector("#tab tbody").innerHTML = D.operations.map(o => {
+    const c = o.comparaison;
+    return `<tr><td>${o.libelle}</td><td class="v ${c.verdict}">${c.verdict}</td><td class="n">${fr(c.entites_geopandas)} / ${fr(c.entites_rustgis)}</td><td>${ecart(o)}</td></tr>`;
+  }).join("");
+}
+
+function contexte() {
+  const v = D.versions, s = D.source || {};
+  document.getElementById("contexte").innerHTML = `<h2>Conditions de mesure</h2>
+    RustGIS ${v.rustgis} (paquet Python, moteur en Rust) · GeoPandas ${v.geopandas}, Shapely ${v.shapely}, GEOS ${v.geos}, pyogrio ${v.pyogrio} (GDAL ${v.gdal}) · Python ${v.python}.<br>
+    Machine : ${D.machine.systeme}, ${D.machine.coeurs} cœurs (exécuteur GitHub Actions, partagé : les temps varient d'un passage à l'autre). Mesuré le ${D.genere_le.slice(0, 10)}.<br>
+    RustGIS mesure sur l'ellipsoïde WGS 84 ; GeoPandas dans une projection équivalente centrée sur Marseille (la reprojection est comptée dans son temps). Tampons : 32 segments par quart de cercle pour les deux moteurs.<br>
+    ${s.cadastre ? `Sources : ${s.cadastre} ; ${s.adresses} ; ${s.arrondissements}. Téléchargées le ${s.telecharge_le}.` : ""}`;
+}
+
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+  mode = b.dataset.m; barres();
+});
+fetch("donnees.json").then(r => r.json()).then(d => {
+  D = d; document.getElementById("rep").textContent = d.repetitions;
+  kpis(); barres(); tableau(); contexte();
+  addEventListener("resize", barres);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+name: RustGIS face à GeoPandas (banc d'essai sur Marseille)
+
+on:
+  push:
+    paths: ["rustgis-vs-geopandas/src/**", "rustgis-vs-geopandas/tests/**", "rustgis-vs-geopandas/requirements.txt", ".github/workflows/rustgis-vs-geopandas.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: rustgis-vs-geopandas
+
+jobs:
+  banc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: rustgis-vs-geopandas/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests (jeu fictif)
+        run: pytest -q -p no:warnings
+      - name: Données de Marseille (cadastre Etalab, BAN, contours)
+        run: python src/donnees.py
+      - name: Banc d'essai
+        run: python src/banc.py --repetitions 3
+      - name: Publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs docs/donnees.json
+          git diff --cached --quiet || (git commit -m "Résultats du banc RustGIS face à GeoPandas" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
