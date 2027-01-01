@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import pickle
+import resource
 import zlib
 import subprocess
 import json
@@ -91,6 +92,8 @@ def mesurer_moteur(cle: str, entrees: Entrees, repetitions: int) -> dict:
         # Le passage sur tous les cœurs ne sert qu'aux temps : on n'en garde que la taille.
         resultat = alleger(op, mesure.resultat) if cle != "rustgis" else len(mesure.resultat)
         sortie["operations"][op] = (resultat, mesure.temps)
+    # Mémoire maximale du processus (Linux : en kio), chargement des données compris.
+    sortie["memoire_max_mo"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     if cle == "geopandas":
         sortie["invalides"] = m.invalides()
     else:
@@ -144,6 +147,7 @@ def lancer(entrees: Entrees, repetitions: int = 3, source: str = "", isoler: boo
         "temps_total_s": {"geopandas": total["geopandas"], "rustgis_1_coeur": total["rustgis_1"], "rustgis_tous_coeurs": total["rustgis"]},
         "operations": operations,
         "geometries_invalides": bruts["geopandas"]["invalides"],
+        "memoire_max_mo": {"geopandas": bruts["geopandas"]["memoire_max_mo"], "rustgis_1_coeur": bruts["rustgis_1"]["memoire_max_mo"], "rustgis_tous_coeurs": bruts["rustgis"]["memoire_max_mo"]},
         "avis_rustgis": avis_rg[:40],
     }
 
