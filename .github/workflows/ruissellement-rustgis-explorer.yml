@@ -1,4 +1,4 @@
-name: Ruissellement (RustGIS) : outils disponibles
+name: "Ruissellement (RustGIS) - outils disponibles"
 
 on:
   workflow_dispatch:
