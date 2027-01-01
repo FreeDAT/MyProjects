@@ -1,0 +1,17 @@
+name: Ruissellement (RustGIS) : outils disponibles
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ruissellement-rustgis/src/explorer.py"]
+
+jobs:
+  explorer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install rustgis==0.14.0
+      - run: python ruissellement-rustgis/src/explorer.py
