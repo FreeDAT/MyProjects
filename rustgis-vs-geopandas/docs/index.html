@@ -61,13 +61,14 @@
 const fr = (x, d = 0) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sec = t => t < 1 ? fr(t * 1000, 0) + " ms" : fr(t, t < 10 ? 2 : 1) + " s";
 const pct = x => x < 1e-4 ? "< 0,01 %" : fr(x * 100, x < 0.01 ? 3 : 2) + " %";
+const vitesse = (g, r) => g >= r ? `${fr(g / r, 1)} fois plus rapide que GeoPandas` : `${fr(r / g, 1)} fois plus lent que GeoPandas`;
 let D, mode = "rustgis_1_coeur";
 
 function ecart(o) {
   const c = o.comparaison;
   if (o.id === "lecture") return "Mêmes nombres d'entités dans les quatre couches";
   if (o.id === "comptage") return `${c.arrondissements_egaux} arrondissements sur ${c.arrondissements} au même compte ; écart total ${fr(c.ecart_total)} adresse(s)`;
-  if (o.id === "jointure") return `${pct(c.meme_parcelle).replace("< 0,01 %", "0 %")} des adresses dans la même parcelle ; ${fr(c.desaccords)} désaccord(s) ; hors parcelle : ${fr(c.sans_parcelle_geopandas)} / ${fr(c.sans_parcelle_rustgis)}`;
+  if (o.id === "jointure") return `${fr(c.meme_parcelle * 100, 3)} % des adresses dans la même parcelle ; ${fr(c.desaccords)} désaccord(s) ; hors parcelle : ${fr(c.sans_parcelle_geopandas)} / ${fr(c.sans_parcelle_rustgis)}`;
   const e = c.ecarts_surface || {};
   let s = `Surface : écart médian ${pct(e.mediane || 0)}, 99e centile ${pct(e.p99 || 0)}, max ${pct(e.max || 0)}`;
   if (c.iou) s += ` · IoU médian ${fr(c.iou.mediane, 5)} (min ${fr(c.iou.min, 3)}, ${fr(c.iou.echantillon)} entités)`;
@@ -81,10 +82,10 @@ function kpis() {
   const v = D.volumes;
   const box = (b, s, m) => `<div class="panel kpi"><b>${b}</b><span>${s}</span>${m ? `<small>${m}</small>` : ""}</div>`;
   document.getElementById("kpis").innerHTML =
-    box(`${ok} / ${n}`, "opérations aux résultats concordants", "identiques ou équivalents selon les seuils") +
+    box(`${ok} / ${n}`, "opérations aux résultats concordants", `${fr(v.batiments)} bâtiments, ${fr(v.parcelles)} parcelles, ${fr(v.adresses)} adresses`) +
     box(sec(t.geopandas), "chaîne complète avec GeoPandas", "un seul cœur") +
-    box(sec(t.rustgis_1_coeur), "avec RustGIS sur 1 cœur", `×${fr(t.geopandas / t.rustgis_1_coeur, 1)} par rapport à GeoPandas`) +
-    box(sec(t.rustgis_tous_coeurs), `avec RustGIS sur ${D.machine.coeurs} cœurs`, `${fr(v.batiments)} bâtiments, ${fr(v.parcelles)} parcelles, ${fr(v.adresses)} adresses`);
+    box(sec(t.rustgis_1_coeur), "avec RustGIS sur 1 cœur", vitesse(t.geopandas, t.rustgis_1_coeur)) +
+    box(sec(t.rustgis_tous_coeurs), `avec RustGIS sur ${D.machine.coeurs} cœurs`, vitesse(t.geopandas, t.rustgis_tous_coeurs));
 }
 
 function barres() {
@@ -95,7 +96,7 @@ function barres() {
   svg.innerHTML = D.operations.map((o, i) => {
     const y = i * H + 4, g = o.temps_s.geopandas, r = o.temps_s[mode], k = g / r;
     return `<text x="0" y="${y + 15}">${o.libelle}</text>
-      <text class="m" x="0" y="${y + 31}">${k >= 1 ? "RustGIS ×" + fr(k, 1) + " plus rapide" : "GeoPandas ×" + fr(1 / k, 1) + " plus rapide"}</text>
+      <text class="m" x="0" y="${y + 31}">${o.id === "lecture" ? "non comparable : RustGIS lit au premier traitement" : k >= 1 ? "RustGIS " + fr(k, 1) + " fois plus rapide" : "GeoPandas " + fr(1 / k, 1) + " fois plus rapide"}</text>
       <rect x="${L}" y="${y + 2}" width="${Math.max(1, x(g))}" height="15" fill="var(--gp)" rx="2"/><text class="m" x="${L + x(g) + 6}" y="${y + 14}">${sec(g)}</text>
       <rect x="${L}" y="${y + 20}" width="${Math.max(1, x(r))}" height="15" fill="var(--rust)" rx="2"/><text class="m" x="${L + x(r) + 6}" y="${y + 32}">${sec(r)}</text>`;
   }).join("");

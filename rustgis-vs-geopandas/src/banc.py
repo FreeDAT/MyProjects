@@ -152,8 +152,19 @@ def lancer(entrees: Entrees, repetitions: int = 3, source: str = "", isoler: boo
     }
 
 
+def _sans_nan(v):
+    """JSON strict : NaN (absence de valeur côté pandas) devient null."""
+    if isinstance(v, float) and v != v:
+        return None
+    if isinstance(v, dict):
+        return {k: _sans_nan(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_sans_nan(x) for x in v]
+    return v
+
+
 def ecrire(rapport: dict) -> None:
-    texte = json.dumps(rapport, ensure_ascii=False, indent=1, default=float)
+    texte = json.dumps(_sans_nan(rapport), ensure_ascii=False, indent=1, default=float, allow_nan=False)
     for chemin in (RACINE / "outputs" / "resultats.json", RACINE / "docs" / "donnees.json"):
         chemin.parent.mkdir(parents=True, exist_ok=True)
         chemin.write_text(texte, encoding="utf-8")
