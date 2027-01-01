@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import pickle
+import zlib
 import subprocess
 import json
 import os
@@ -61,6 +62,26 @@ def _fabriquer(cle: str, entrees: Entrees):
     return MoteurRustGIS(entrees, threads=1 if cle == "rustgis_1" else None)
 
 
+def _dans_echantillon(cle: str, taux: int = 100) -> bool:
+    """Un échantillon déterministe d'environ 1 % des clés, le même pour les deux moteurs."""
+    return zlib.crc32(cle.encode("utf-8")) % taux == 0
+
+
+def alleger(op: str, resultat):
+    """Ne garde des géométries que celles de l'échantillon : les comparaisons de surface portent
+    sur toutes les entités, le recouvrement (IoU) sur l'échantillon. Sans cela, des centaines de
+    milliers de polygones passeraient d'un processus à l'autre."""
+    if not hasattr(resultat, "geometry") or op == "fusion":
+        return resultat
+    cles = ["id", "code"] if op == "intersection" else ["id"]
+    if len(resultat) <= 5000:
+        return resultat
+    garder = resultat[cles].astype(str).agg("|".join, axis=1).map(_dans_echantillon)
+    r = resultat[cles + ["surface_m2"]].copy()
+    r["geometry"] = resultat.geometry.where(garder, None).values
+    return r
+
+
 def mesurer_moteur(cle: str, entrees: Entrees, repetitions: int) -> dict:
     """Toute la chaîne avec un moteur : {op: (résultat, temps)} et ce que le moteur a signalé."""
     m = _fabriquer(cle, entrees)
@@ -68,7 +89,7 @@ def mesurer_moteur(cle: str, entrees: Entrees, repetitions: int) -> dict:
     for op in OPERATIONS:
         mesure = m.mesurer(op, repetitions)
         # Le passage sur tous les cœurs ne sert qu'aux temps : on n'en garde que la taille.
-        resultat = mesure.resultat if cle != "rustgis" else len(mesure.resultat)
+        resultat = alleger(op, mesure.resultat) if cle != "rustgis" else len(mesure.resultat)
         sortie["operations"][op] = (resultat, mesure.temps)
     if cle == "geopandas":
         sortie["invalides"] = m.invalides()

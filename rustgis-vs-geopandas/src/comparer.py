@@ -122,9 +122,12 @@ def comparer(nom: str, gp: pd.DataFrame, rg: pd.DataFrame, echantillon_iou: int 
 
     iou_median = None
     if "geometry_gp" in m and len(m):
-        e = m.sample(min(len(m), echantillon_iou), random_state=graine)
-        v = iou(e["geometry_gp"], e["geometry_rg"])
-        iou_median = float(np.median(v))
-        sortie["iou"] = {"echantillon": int(len(e)), "mediane": iou_median, "min": float(v.min()), "p01": float(np.quantile(v, 0.01))}
+        # Seules les entités de l'échantillon (banc.alleger) ont encore leur géométrie.
+        m_geo = m[m["geometry_gp"].notna() & m["geometry_rg"].notna()]
+        e = m_geo.sample(min(len(m_geo), echantillon_iou), random_state=graine) if len(m_geo) else m.head(0)
+        if len(e):
+            v = iou(e["geometry_gp"], e["geometry_rg"])
+            iou_median = float(np.median(v))
+            sortie["iou"] = {"echantillon": int(len(e)), "mediane": iou_median, "min": float(v.min()), "p01": float(np.quantile(v, 0.01))}
     sortie["verdict"] = _verdict(a == b == 0, ecarts, iou_median)
     return sortie
