@@ -98,8 +98,27 @@ pub fn url_iris(code: &str) -> String {
     )
 }
 
+/// Paris, Lyon et Marseille : le cadastre range un arrondissement sous le code de la commune et
+/// le numéro d'arrondissement (13201 → commune 13055, arrondissement 201).
+pub fn commune_et_arrondissement(code: &str) -> (&str, Option<&str>) {
+    let parent = match &code[..3] {
+        "132" if ("13201".."13217").contains(&code) => Some("13055"),
+        "693" if ("69381".."69390").contains(&code) => Some("69123"),
+        "751" if ("75101".."75121").contains(&code) => Some("75056"),
+        _ => None,
+    };
+    match parent {
+        Some(p) => (p, Some(&code[2..])),
+        None => (code, None),
+    }
+}
+
 pub fn url_parcelles(code: &str, section: Option<&str>, debut: usize) -> String {
-    let mut u = format!("{API_CARTO}?code_insee={code}&_limit={PAGE_PARCELLES}&_start={debut}");
+    let (commune, arrondissement) = commune_et_arrondissement(code);
+    let mut u = format!("{API_CARTO}?code_insee={commune}&_limit={PAGE_PARCELLES}&_start={debut}");
+    if let Some(a) = arrondissement {
+        u.push_str(&format!("&code_arr={a}"));
+    }
     if let Some(s) = section.map(str::trim).filter(|s| !s.is_empty()) {
         u.push_str(&format!("&section={}", encoder(&s.to_ascii_uppercase())));
     }
@@ -414,7 +433,11 @@ mod tests {
         assert_eq!(encoder("12 rue d'Aix, Marseille"), "12%20rue%20d%27Aix%2C%20Marseille");
         assert_eq!(url_dvf("13201", 2023), "https://files.data.gouv.fr/geo-dvf/latest/csv/2023/communes/13/13201.csv");
         assert_eq!(url_dvf("97411", 2022), "https://files.data.gouv.fr/geo-dvf/latest/csv/2022/communes/974/97411.csv");
-        assert!(url_parcelles("13201", Some("ab"), 2000).ends_with("code_insee=13201&_limit=1000&_start=2000&section=AB"));
+        assert!(url_parcelles("13201", Some("ab"), 2000).ends_with("code_insee=13055&_limit=1000&_start=2000&code_arr=201&section=AB"));
+        assert!(url_parcelles("84007", None, 0).ends_with("code_insee=84007&_limit=1000&_start=0"));
+        assert_eq!(commune_et_arrondissement("75116"), ("75056", Some("116")));
+        assert_eq!(commune_et_arrondissement("69385"), ("69123", Some("385")));
+        assert_eq!(commune_et_arrondissement("13055"), ("13055", None));
         assert!(url_iris("13201").ends_with("CQL_FILTER=code_insee%3D%2713201%27"));
         assert!(url_commune_par_code("13201").contains("arrondissement-municipal"));
     }

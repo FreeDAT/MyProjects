@@ -89,8 +89,21 @@ class MoteurGeoPandas:
         for nom in ("batiments", "parcelles", "adresses", "arrondissements"):
             self.couches[nom] = gpd.read_file(getattr(self.entrees, nom), engine="pyogrio")
 
-    def _plan(self, nom: str) -> gpd.GeoDataFrame:
-        return self.couches[nom].to_crs(LAEA_MARSEILLE)
+    def _plan(self, nom: str, valider: bool = False) -> gpd.GeoDataFrame:
+        """La couche dans le plan LAEA. `valider` répare les géométries invalides (make_valid) :
+        GEOS refuse une fusion ou une superposition sur une géométrie invalide (« TopologyException »),
+        ce qu'on rencontre dans le cadastre réel. La réparation est comptée dans le temps."""
+        g = self.couches[nom].to_crs(LAEA_MARSEILLE)
+        if valider:
+            invalides = ~g.is_valid
+            if invalides.any():
+                g = g.copy()
+                g.loc[invalides, "geometry"] = g.loc[invalides, "geometry"].make_valid()
+        return g
+
+    def invalides(self) -> dict:
+        """Nombre de géométries invalides (au sens de GEOS) par couche lue."""
+        return {n: int((~g.is_valid).sum()) for n, g in self.couches.items()}
 
     def operation(self, nom: str) -> gpd.GeoDataFrame | pd.DataFrame:
         c = self.couches
@@ -116,18 +129,18 @@ class MoteurGeoPandas:
             n = j.groupby("code").size()
             return pd.DataFrame({"code": c["arrondissements"]["code"].values, "adresses": n.reindex(c["arrondissements"]["code"]).fillna(0).astype(int).values})
         if nom == "fusion":
-            p = self._plan("parcelles")
+            p = self._plan("parcelles", valider=True)
             f = p[["commune", "geometry"]].dissolve(by="commune", as_index=False)
             f["surface_m2"] = f.area
             return f.to_crs(4326)
         if nom == "decoupe":
-            a = self._plan("arrondissements")
+            a = self._plan("arrondissements", valider=True)
             zone = a[a["code"] == ARRONDISSEMENT_DECOUPE]
-            d = gpd.clip(self._plan("batiments")[["id", "geometry"]], zone)
+            d = gpd.clip(self._plan("batiments", valider=True)[["id", "geometry"]], zone)
             d["surface_m2"] = d.area
             return d.to_crs(4326)
         if nom == "intersection":
-            i = gpd.overlay(self._plan("batiments")[["id", "geometry"]], self._plan("arrondissements")[["code", "geometry"]], how="intersection", keep_geom_type=True)
+            i = gpd.overlay(self._plan("batiments", valider=True)[["id", "geometry"]], self._plan("arrondissements", valider=True)[["code", "geometry"]], how="intersection", keep_geom_type=True)
             i["surface_m2"] = i.area
             return i.to_crs(4326)
         raise ValueError(f"opération inconnue : {nom}")

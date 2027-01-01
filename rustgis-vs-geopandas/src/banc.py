@@ -90,6 +90,7 @@ def lancer(entrees: Entrees, repetitions: int = 3, source: str = "") -> dict:
         "volumes": volumes,
         "temps_total_s": {"geopandas": total["geopandas"], "rustgis_1_coeur": total["rustgis_1"], "rustgis_tous_coeurs": total["rustgis"]},
         "operations": operations,
+        "geometries_invalides": gp.invalides(),
         "avis_rustgis": avis_rg[:40],
     }
 
