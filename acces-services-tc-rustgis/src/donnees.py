@@ -41,7 +41,7 @@ BAN = "https://adresse.data.gouv.fr/data/ban/adresses/latest/csv/adresses-13.csv
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 LYCEES = (
     "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-annuaire-education/exports/json"
-    "?where=code_commune%20like%20%22132%25%22%20and%20type_etablissement%3D%22Lyc%C3%A9e%22"
+    "?where=code_postal%20like%20%22130%25%22%20and%20nom_commune%20like%20%22Marseille%25%22%20and%20type_etablissement%3D%22Lyc%C3%A9e%22"
     "&select=identifiant_de_l_etablissement,nom_etablissement,statut_public_prive,latitude,longitude"
 )
 
@@ -159,6 +159,8 @@ def destinations() -> dict:
         for e in overpass(filtre):
             lon, lat = (e["lon"], e["lat"]) if "lon" in e else (e["center"]["lon"], e["center"]["lat"])
             entites.append(point(lon, lat, {"id": f"{e['type']}/{e['id']}", "nom": e.get("tags", {}).get("name", "")}))
+        if not entites:
+            raise RuntimeError(f"Overpass : aucun {nom}")
         ecrire(f"{nom}.geojson", collection(entites))
         volumes[nom] = len(entites)
     lycees = [
@@ -166,6 +168,8 @@ def destinations() -> dict:
         for l in obtenir(LYCEES).json()
         if l.get("latitude") and l.get("longitude")
     ]
+    if not lycees:
+        raise RuntimeError("annuaire de l'Éducation nationale : aucun lycée à Marseille")
     ecrire("lycees.geojson", collection(lycees))
     volumes["lycees"] = len(lycees)
     return volumes
