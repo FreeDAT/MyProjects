@@ -232,4 +232,17 @@ class MoteurRustGIS:
             debut = time.perf_counter()
             brut = self.operation(nom)
             temps.append(time.perf_counter() - debut)
-        return Mesure(self.en_tableau(nom, brut), temps)
+        tableau = self.en_tableau(nom, brut)
+        # Le résultat est copié : la couche est retirée, pour que la mémoire que RustGIS tient
+        # ne grossisse pas d'une opération à l'autre. RustGIS règle la mémoire permise à un
+        # tampon sur ce qu'il tient déjà (un quart de la mémoire de la machine, moins quand il en
+        # occupe plus de la moitié).
+        if nom not in ("lecture", "surface"):
+            brut.remove()
+        return Mesure(tableau, temps)
+
+    def fermer(self) -> None:
+        """Retire toutes les couches de la session."""
+        for couche in list(self.couches.values()):
+            couche.remove()
+        self.couches = {}

@@ -33,13 +33,13 @@
     {
       "id": "parcelles",
       "label": "Parcelles\ncadastrales",
-      "help": "Ajoute les parcelles du cadastre d'une commune (API Carto de l'IGN, par pages de 1 000).",
+      "help": "Ajoute les parcelles du cadastre d'une commune (API Carto de l'IGN, par pages de 500).",
       "icon": "bookmark",
-      "params": "{\"code\": code INSEE, \"section\"?: section cadastrale (AB…), \"pages\"?: nombre de pages de 1 000 parcelles au plus (10 par défaut)}",
+      "params": "{\"code\": code INSEE, \"section\"?: section cadastrale (AB…), \"pages\"?: nombre de pages de 500 parcelles au plus (20 par défaut, 60 au plus)}",
       "form": [
         { "name": "code", "label": "Code INSEE", "kind": "text" },
         { "name": "section", "label": "Section (facultatif)", "kind": "text" },
-        { "name": "pages", "label": "Pages de 1 000 parcelles au plus", "kind": "number", "default": 10 }
+        { "name": "pages", "label": "Pages de 500 parcelles au plus", "kind": "number", "default": 20 }
       ]
     },
     {
@@ -88,7 +88,7 @@
       "Code INSEE": "INSEE code",
       "ou nom de la commune": "or municipality name",
       "Section (facultatif)": "Section (optional)",
-      "Pages de 1 000 parcelles au plus": "At most this many pages of 1,000 parcels",
+      "Pages de 500 parcelles au plus": "At most this many pages of 500 parcels",
       "Année": "Year",
       "Adresse": "Address",
       "Résultats": "Results",

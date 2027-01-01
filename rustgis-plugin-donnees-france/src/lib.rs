@@ -5,7 +5,7 @@
 //! - `commune` : contour d'une commune ou d'un arrondissement municipal (API Découpage
 //!   administratif, geo.api.gouv.fr) ;
 //! - `iris` : contours des IRIS (service WFS de la Géoplateforme) ;
-//! - `parcelles` : parcelles du cadastre (API Carto de l'IGN, par pages de 1 000) ;
+//! - `parcelles` : parcelles du cadastre (API Carto de l'IGN, par pages de 500) ;
 //! - `dvf` : mutations foncières géolocalisées d'une année (fichiers DVF d'Etalab, lus par
 //!   RustGIS lui-même comme un CSV à colonnes longitude/latitude) ;
 //! - `adresse` : géocodage d'une adresse (service de la Géoplateforme, sur la Base Adresse
@@ -29,7 +29,9 @@ const WFS: &str = "https://data.geopf.fr/wfs/ows";
 const API_CARTO: &str = "https://apicarto.ign.fr/api/cadastre/parcelle";
 const GEOCODAGE: &str = "https://data.geopf.fr/geocodage/search";
 const DVF: &str = "https://files.data.gouv.fr/geo-dvf/latest/csv";
-const PAGE_PARCELLES: usize = 1000;
+/// 500 parcelles tiennent sous la limite ordinaire d'un document (2 Mio) ; une commande peut en
+/// demander 64 pages, soit 32 000 parcelles.
+const PAGE_PARCELLES: usize = 500;
 /// Bornes d'un prix au m² plausible : en dehors, la ligne DVF est tenue pour une erreur de saisie
 /// ou une vente qui n'est pas celle d'un logement seul (lot de plusieurs biens, dépendances).
 const PRIX_M2_PLAUSIBLE: (f64, f64) = (100.0, 50_000.0);
@@ -204,7 +206,7 @@ fn iris(req: &Request) -> Result<Value, String> {
 }
 
 /// Le contenu du tableau `features` d'une FeatureCollection écrite en JSON, et le nombre de ses
-/// éléments, lus sans construire l'arbre JSON : une page de 1 000 parcelles analysée dans le module
+/// éléments, lus sans construire l'arbre JSON : une page de 500 parcelles analysée dans le module
 /// coûterait des centaines de millions d'instructions, au-delà du budget d'un plugin. On suit
 /// seulement les crochets, les accolades et les chaînes (avec leurs échappements).
 pub fn tableau_entites(texte: &str) -> Option<(&str, usize)> {
@@ -243,11 +245,11 @@ pub fn tableau_entites(texte: &str) -> Option<(&str, usize)> {
 fn parcelles(req: &Request) -> Result<Value, String> {
     let code = code_requis(req)?;
     let section = req.str("section");
-    let pages = req.f64("pages").unwrap_or(10.0).clamp(1.0, 50.0) as usize;
+    let pages = req.f64("pages").unwrap_or(20.0).clamp(1.0, 60.0) as usize;
     let (mut morceaux, mut total, mut complet) = (Vec::new(), 0usize, false);
     for page in 0..pages {
         let url = url_parcelles(&code, section, page * PAGE_PARCELLES);
-        let r = host::call("host.fetch", json!({"url": url, "json": false, "maxBytes": 16 * 1024 * 1024}))?;
+        let r = host::call("host.fetch", json!({"url": url, "json": false}))?;
         if r.get("pending").is_some() {
             return attente();
         }
@@ -483,8 +485,8 @@ mod tests {
         assert_eq!(encoder("12 rue d'Aix, Marseille"), "12%20rue%20d%27Aix%2C%20Marseille");
         assert_eq!(url_dvf("13201", 2023), "https://files.data.gouv.fr/geo-dvf/latest/csv/2023/communes/13/13201.csv");
         assert_eq!(url_dvf("97411", 2022), "https://files.data.gouv.fr/geo-dvf/latest/csv/2022/communes/974/97411.csv");
-        assert!(url_parcelles("13201", Some("ab"), 2000).ends_with("code_insee=13055&_limit=1000&_start=2000&code_arr=201&section=AB"));
-        assert!(url_parcelles("84007", None, 0).ends_with("code_insee=84007&_limit=1000&_start=0"));
+        assert!(url_parcelles("13201", Some("ab"), 2000).ends_with("code_insee=13055&_limit=500&_start=2000&code_arr=201&section=AB"));
+        assert!(url_parcelles("84007", None, 0).ends_with("code_insee=84007&_limit=500&_start=0"));
         assert_eq!(commune_et_arrondissement("75116"), ("75056", Some("116")));
         assert_eq!(commune_et_arrondissement("69385"), ("69123", Some("385")));
         assert_eq!(commune_et_arrondissement("13055"), ("13055", None));

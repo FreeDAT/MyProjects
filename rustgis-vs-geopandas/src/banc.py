@@ -13,6 +13,7 @@ Sortie : outputs/resultats.json et docs/donnees.json (le même contenu, lu par l
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import platform
@@ -60,6 +61,9 @@ def lancer(entrees: Entrees, repetitions: int = 3, source: str = "") -> dict:
         resultats["rustgis_1"][op] = rg1.mesurer(op, repetitions)
     avis_rg = [t for t, erreur in rg1.session.notices()]
     rg1.session.run("gp.threads", threads=None)
+    rg1.fermer()
+    del rg1
+    gc.collect()
     rgn = MoteurRustGIS(entrees)
     for op in OPERATIONS:
         resultats["rustgis"][op] = rgn.mesurer(op, repetitions)

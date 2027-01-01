@@ -52,7 +52,7 @@ def main() -> int:
     commandes = [
         c("commune", {"code": o.code}),
         c("iris", {"code": o.code}),
-        c("parcelles", {"code": o.code, "pages": 3}),
+        c("parcelles", {"code": o.code, "pages": 20}),
         c("dvf", {"code": o.code, "annee": o.annee}),
         c("adresse", {"q": "2 quai du Port 13002 Marseille", "limite": 3}),
         "gp.run=" + json.dumps({"tool": f"plugin:{ID}/prix-m2", "params": {"zones": f"IRIS {o.code}", "ventes": f"DVF {o.code} {o.annee}", "minimum": 5}}),
