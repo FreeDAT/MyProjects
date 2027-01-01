@@ -1,0 +1,150 @@
+{
+ "commune": "13201",
+ "annee_dvf": 2023,
+ "couches": {
+  "IRIS 13201 prix au m²": {
+   "entites": 19,
+   "etendue": [
+    5.371078,
+    43.290965,
+    5.394447,
+    43.309395
+   ]
+  },
+  "Adresses : 2 quai du Port 13002 Marseille": {
+   "entites": 1,
+   "etendue": [
+    5.3737,
+    43.296327,
+    5.3737,
+    43.296327
+   ]
+  },
+  "DVF 13201 2023": {
+   "entites": 1908,
+   "etendue": [
+    5.371344,
+    43.291178,
+    5.394118,
+    43.306428
+   ]
+  },
+  "Parcelles 13201 (page 5)": {
+   "entites": 375,
+   "etendue": [
+    5.372241,
+    43.291337,
+    5.393121,
+    43.305911
+   ]
+  },
+  "Parcelles 13201 (page 4)": {
+   "entites": 1000,
+   "etendue": [
+    5.371438,
+    43.291669,
+    5.393492,
+    43.309338
+   ]
+  },
+  "Parcelles 13201 (page 3)": {
+   "entites": 1000,
+   "etendue": [
+    5.37135,
+    43.291802,
+    5.394313,
+    43.306551
+   ]
+  },
+  "Parcelles 13201 (page 2)": {
+   "entites": 1000,
+   "etendue": [
+    5.371283,
+    43.291505,
+    5.393963,
+    43.306785
+   ]
+  },
+  "Parcelles 13201 (page 1)": {
+   "entites": 1000,
+   "etendue": [
+    5.371237,
+    43.291069,
+    5.39381,
+    43.306131
+   ]
+  },
+  "IRIS 13201": {
+   "entites": 19,
+   "etendue": [
+    5.371078,
+    43.290965,
+    5.394447,
+    43.309395
+   ]
+  },
+  "Commune 13201": {
+   "entites": 1,
+   "etendue": [
+    5.371079,
+    43.290965,
+    5.394446,
+    43.309395
+   ]
+  }
+ },
+ "iris": 19,
+ "iris_avec_prix": 18,
+ "ventes_par_iris": {
+  "132010101": 17,
+  "132010301": 13,
+  "132010401": 21,
+  "132010505": 3,
+  "132010102": 52,
+  "132010103": 33,
+  "132010104": 29,
+  "132010201": 32,
+  "132010202": 43,
+  "132010203": 37,
+  "132010302": 55,
+  "132010303": 31,
+  "132010402": 70,
+  "132010501": 43,
+  "132010502": 48,
+  "132010503": 49,
+  "132010504": 42,
+  "132010601": 48,
+  "132010602": 56
+ },
+ "prix_m2_median_par_iris": {
+  "La Bourse": 3187.0,
+  "Rome": 3200.0,
+  "Saint-Ferréol": 4639.0,
+  "Saint-Charles-Gare": null,
+  "Thubaneau": 2566.0,
+  "Colbert-Providence": 3019.0,
+  "Bernard du Bois": 2625.0,
+  "Gambetta": 2633.0,
+  "Joseph Thierry": 3253.0,
+  "Vierge Dorée": 3077.0,
+  "Gare de l'Est": 2887.0,
+  "Domaine Ventre": 2937.0,
+  "d'Estienne d'Orves": 4049.0,
+  "Madeleine": 3267.0,
+  "Longchamp": 4088.0,
+  "Flammarion": 3444.0,
+  "Saint-Charles-Guibal": 2750.0,
+  "Gymnase": 3522.0,
+  "Les Réformés": 3470.0
+ },
+ "journal": [
+  "rustgis-cli: Données ouvertes françaises: 1 features added: Commune 13201",
+  "rustgis-cli: Données ouvertes françaises: 19 features added: IRIS 13201",
+  "rustgis-cli: Données ouvertes françaises: 4375 features added: Parcelles 13201",
+  "rustgis-cli: Données ouvertes françaises: 1 features added: Adresses : 2 quai du Port 13002 Marseille",
+  "rustgis-cli: 19 zones, 722 sales kept",
+  "rustgis-cli: Exported /home/runner/work/MyProjects/MyProjects/rustgis-plugin-donnees-france/sortie/iris_prix_m2.geojson"
+ ],
+ "parcelles": 4375,
+ "erreurs": []
+}
