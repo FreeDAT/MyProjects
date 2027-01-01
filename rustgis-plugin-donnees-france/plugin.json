@@ -1,0 +1,103 @@
+{
+  "id": "donnees-france",
+  "name": "Données ouvertes françaises",
+  "version": "0.1.0",
+  "description": "Charge dans RustGIS les données publiques françaises d'une commune (contour, IRIS, parcelles du cadastre, ventes DVF, adresses de la BAN) et calcule le prix au mètre carré des ventes par zone.",
+  "author": "Linda Ben Rais",
+  "homepage": "https://github.com/FreeDAT/MyProjects/tree/main/rustgis-plugin-donnees-france",
+  "license": "LicenseRef-Tous-droits-reserves",
+  "entry": "plugin.wasm",
+  "abi": 1,
+  "minRustgisVersion": "0.14.0",
+  "permissions": ["edit", "network"],
+  "commands": [
+    {
+      "id": "commune",
+      "label": "Contour de\ncommune",
+      "help": "Ajoute le contour d'une commune ou d'un arrondissement municipal (API Découpage administratif) et zoome dessus.",
+      "icon": "zoom_full",
+      "params": "{\"code\"?: code INSEE (13055, 13201…), \"nom\"?: nom de la commune}",
+      "form": [
+        { "name": "code", "label": "Code INSEE", "kind": "text", "help": "13055 pour Marseille, 13201 pour son 1er arrondissement" },
+        { "name": "nom", "label": "ou nom de la commune", "kind": "text" }
+      ]
+    },
+    {
+      "id": "iris",
+      "label": "IRIS",
+      "help": "Ajoute les IRIS d'une commune (Insee et IGN, service WFS de la Géoplateforme).",
+      "icon": "stats",
+      "params": "{\"code\": code INSEE}",
+      "form": [{ "name": "code", "label": "Code INSEE", "kind": "text" }]
+    },
+    {
+      "id": "parcelles",
+      "label": "Parcelles\ncadastrales",
+      "help": "Ajoute les parcelles du cadastre d'une commune (API Carto de l'IGN, par pages de 1 000).",
+      "icon": "bookmark",
+      "params": "{\"code\": code INSEE, \"section\"?: section cadastrale (AB…), \"pages\"?: nombre de pages de 1 000 parcelles au plus (10 par défaut)}",
+      "form": [
+        { "name": "code", "label": "Code INSEE", "kind": "text" },
+        { "name": "section", "label": "Section (facultatif)", "kind": "text" },
+        { "name": "pages", "label": "Pages de 1 000 parcelles au plus", "kind": "number", "default": 10 }
+      ]
+    },
+    {
+      "id": "dvf",
+      "label": "Ventes\nDVF",
+      "help": "Ajoute les mutations foncières géolocalisées d'une commune pour une année (DVF géolocalisées, Etalab).",
+      "icon": "stats",
+      "params": "{\"code\": code INSEE, \"annee\": 2020 à 2024}",
+      "form": [
+        { "name": "code", "label": "Code INSEE", "kind": "text" },
+        { "name": "annee", "label": "Année", "kind": "number", "default": 2023 }
+      ]
+    },
+    {
+      "id": "adresse",
+      "label": "Chercher\nune adresse",
+      "help": "Géocode une adresse avec le service de la Géoplateforme (Base Adresse Nationale) et ajoute les résultats.",
+      "icon": "bookmark",
+      "params": "{\"q\": adresse, \"limite\"?: 1 à 20 résultats (5 par défaut)}",
+      "form": [
+        { "name": "q", "label": "Adresse", "kind": "text" },
+        { "name": "limite", "label": "Résultats", "kind": "number", "default": 5 }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "prix-m2",
+      "name": "Prix au m² des ventes par zone",
+      "summary": "Pour chaque zone, le prix au m² médian et le nombre des ventes de maisons et d'appartements qu'elle contient (une mutation comptée une fois).",
+      "toolbox": "Données ouvertes françaises",
+      "params": [
+        { "name": "zones", "label": "Zones", "kind": "polygonLayer", "required": true },
+        { "name": "ventes", "label": "Ventes (DVF géolocalisées)", "kind": "pointLayer", "required": true },
+        { "name": "minimum", "label": "Ventes au moins pour publier un prix", "kind": "number", "default": 5 }
+      ]
+    }
+  ],
+  "i18n": {
+    "en": {
+      "Données ouvertes françaises": "French open data",
+      "Contour de\ncommune": "Municipality\noutline",
+      "Parcelles\ncadastrales": "Cadastral\nparcels",
+      "Ventes\nDVF": "DVF\nsales",
+      "Chercher\nune adresse": "Find an\naddress",
+      "Code INSEE": "INSEE code",
+      "ou nom de la commune": "or municipality name",
+      "Section (facultatif)": "Section (optional)",
+      "Pages de 1 000 parcelles au plus": "At most this many pages of 1,000 parcels",
+      "Année": "Year",
+      "Adresse": "Address",
+      "Résultats": "Results",
+      "Prix au m² des ventes par zone": "Sale price per m² by zone",
+      "Zones": "Zones",
+      "Ventes (DVF géolocalisées)": "Sales (geolocated DVF)",
+      "Ventes au moins pour publier un prix": "Minimum sales to publish a price",
+      "{n} zones, {ventes} ventes retenues": "{n} zones, {ventes} sales kept",
+      "{n} entités ajoutées : {nom}": "{n} features added: {nom}"
+    }
+  }
+}

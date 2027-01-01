@@ -1,0 +1,22 @@
+[package]
+name = "donnees-france"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Un plugin RustGIS est un module WebAssembly :
+#   cargo build --release --target wasm32-unknown-unknown
+# « rlib » en plus, pour que `cargo test` lance les tests sur la machine.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Le SDK des plugins RustGIS (MIT), épinglé à une version précise.
+rustgis-plugin = { git = "https://github.com/opengeos/rustgis-plugins", rev = "e9b3f4f81db0b317a0f9efe0a310fd85fb9d92fc" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

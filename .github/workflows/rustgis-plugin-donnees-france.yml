@@ -1,0 +1,52 @@
+name: Plugin RustGIS « Données ouvertes françaises » (Rust → WebAssembly)
+
+on:
+  push:
+    paths: ["rustgis-plugin-donnees-france/**", "!rustgis-plugin-donnees-france/README.md", "!rustgis-plugin-donnees-france/sortie/**", ".github/workflows/rustgis-plugin-donnees-france.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: rustgis-plugin-donnees-france
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install rustgis==0.14.0
+      - name: Format et lints
+        run: cargo fmt --check && cargo clippy --all-targets -- -D warnings
+      - name: Tests (sur la machine)
+        run: cargo test
+      - name: Module WebAssembly
+        run: cargo build --release --target wasm32-unknown-unknown && python scripts/empaqueter.py
+      - name: Essai de bout en bout dans RustGIS (Marseille 1er, vrais services)
+        run: python scripts/essai.py --code 13201 --annee 2023
+      - name: Garder le paquet
+        uses: actions/upload-artifact@v4
+        with:
+          name: donnees-france-rgplugin
+          path: rustgis-plugin-donnees-france/dist/*.rgplugin
+      - name: Publier le compte rendu de l'essai
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f sortie/essai.json sortie/iris_prix_m2.geojson 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Essai du plugin Données ouvertes françaises" && for i in 1 2 3 4 5; do (git pull --rebase -X theirs || (git rebase --abort; false)) && git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); done)
