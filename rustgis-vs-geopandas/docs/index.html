@@ -114,6 +114,9 @@ function contexte() {
     RustGIS ${v.rustgis} (paquet Python, moteur en Rust) · GeoPandas ${v.geopandas}, Shapely ${v.shapely}, GEOS ${v.geos}, pyogrio ${v.pyogrio} (GDAL ${v.gdal}) · Python ${v.python}.<br>
     Machine : ${D.machine.systeme}, ${D.machine.coeurs} cœurs (exécuteur GitHub Actions, partagé : les temps varient d'un passage à l'autre). Mesuré le ${D.genere_le.slice(0, 10)}.<br>
     RustGIS mesure sur l'ellipsoïde WGS 84 ; GeoPandas dans une projection équivalente centrée sur Marseille (la reprojection est comptée dans son temps). Tampons : 32 segments par quart de cercle pour les deux moteurs.<br>
+    Géométries invalides au sens de GEOS : ${D.geometries_invalides.batiments} bâtiments et ${D.geometries_invalides.parcelles} parcelles. GEOS refuse la fusion sans réparation préalable (make_valid, comptée dans le temps de GeoPandas) ; RustGIS les a traitées sans réparation.<br>
+    Lecture : RustGIS ouvre les grandes couches « en place » et ne charge les entités qu'au premier traitement, qui en porte le coût ; son temps de lecture n'est donc pas comparable à celui de GeoPandas.<br>
+    Mémoire maximale des processus : GeoPandas ${fr(D.memoire_max_mo.geopandas / 1024, 1)} Go, RustGIS ${fr(D.memoire_max_mo.rustgis_1_coeur / 1024, 1)} Go. Le processus de RustGIS convertit aussi chaque résultat en GeoDataFrame pour la comparaison : ce chiffre surestime RustGIS seul.<br>
     ${s.cadastre ? `Sources : ${s.cadastre} ; ${s.adresses} ; ${s.arrondissements}. Téléchargées le ${s.telecharge_le}.` : ""}`;
 }
 

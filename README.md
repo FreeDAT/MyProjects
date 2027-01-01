@@ -43,6 +43,7 @@ Parcours : R&D géodata, jumeau numérique industriel, projet SI déployé aupr�
 | A/B test, inférence causale | [Test A/B et uplift](marketing-incrementalite) · [Wikipédia et IA](wikipedia-ia-recherche) · [Péage de New York](peage-urbain-new-york) · [Passoires énergétiques](passoires-interdiction-location) · [Commande publique](commande-publique-seuils) |
 | Données massives | [Wikipédia](wikipedia-ia-recherche) (6 milliards de lignes) · [Péage de New York](peage-urbain-new-york) (3,6 milliards) · [Chaleur en France](chaleur-france) (512 millions) |
 | SIG, LiDAR, QGIS, télédétection | [Jumeau numérique de Marseille](jumeau-numerique-marseille) · [Crues de l'Huveaune](jumeau-crues-huveaune) · [Îlots de chaleur](ilots-de-chaleur-marseille) (projet QGIS) · [Végétation par satellite](vegetation-satellite-marseille) |
+| SIG en Rust, WebAssembly, évaluation d'outils | [RustGIS face à GeoPandas](rustgis-vs-geopandas) (banc d'essai sur 301 276 bâtiments) · [Plugin RustGIS « Données ouvertes françaises »](rustgis-plugin-donnees-france) (Rust compilé en WebAssembly) |
 | IA et agents | [Couche sémantique et agent](couche-semantique-dvf) |
 | Product management | [Étude de cas produit](etude-produit-pav) · [Collecte du verre](collecte-verre-paris) · [Moteur de décision de crédit](moteur-decision-credit) (simulation avant mise en production) |
 
@@ -83,7 +84,7 @@ Data and project professional based in Marseille, France: geodata R&D, an indust
 
 ---
 
-## Tous les projets (41), par thème
+## Tous les projets (43), par thème
 
 <details>
 <summary><b>Déplier la liste complète des 41 projets</b></summary>
@@ -230,6 +231,16 @@ Huit semaines de collecte simulées sur les 1 277 colonnes à verre de Paris, av
 Démarche produit complète, chiffrée avec les données de l'ADEME et la simulation de collecte : problème, marché, utilisateurs (hypothèses assumées, aucun entretien inventé), arbre de métriques, tests d'hypothèses, priorisation RICE, MVP avec critères d'acceptation, prototype interactif sur les 1 277 colonnes de Paris, plan de lancement.
 `Product management` `Discovery` `RICE` `PRD` `Prototype` · [Étude de cas](https://freedat.github.io/MyProjects/etude-produit-pav/docs/)
 
+### SIG en Rust : RustGIS
+
+#### [RustGIS face à GeoPandas : banc d'essai sur les données réelles de Marseille](rustgis-vs-geopandas)
+La même chaîne de huit géotraitements (surfaces, tampons, point dans polygone, fusion, découpe, intersection), écrite avec le nouveau SIG en Rust et avec GeoPandas, sur **301 276 bâtiments, 126 366 parcelles et 94 229 adresses**. Les résultats concordent pour les huit opérations, comparés entité par entité. Sur un cœur, GeoPandas va 1,7 fois plus vite ; sur 4 cœurs, RustGIS boucle la chaîne 1,4 fois plus vite, et fusionne les parcelles 14 fois plus vite. Écarts expliqués un par un, dont 10 géométries invalides du cadastre que GEOS refuse de fusionner.
+`RustGIS` `GeoPandas` `GEOS` `Benchmark` `Cadastre` · [Tableau de bord](https://freedat.github.io/MyProjects/rustgis-vs-geopandas/docs/)
+
+#### [Plugin RustGIS « Données ouvertes françaises » (Rust → WebAssembly)](rustgis-plugin-donnees-france)
+Un plugin écrit en Rust, compilé en WebAssembly et exécuté dans le bac à sable de RustGIS : contour de commune, IRIS, parcelles du cadastre, ventes DVF et adresses BAN depuis les services officiels, et un outil de **prix au m² médian par zone** qui compte chaque mutation DVF une fois. Essayé de bout en bout à chaque modification sur le 1er arrondissement de Marseille : 4 375 parcelles, 722 ventes retenues, prix médian de 2 566 à 4 639 €/m² selon l'IRIS.
+`Rust` `WebAssembly` `RustGIS` `API Carto` `DVF` `IRIS`
+
 ### Machine learning en production
 
 #### [Du modèle à la production : API de prix immobilier (MLOps)](api-prix-immobilier-mlops)
@@ -274,7 +285,7 @@ Extraction quotidienne des données RTE et des températures des 96 département
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · SQLAlchemy · Alembic · MLflow · OR-Tools · dbt · Airflow · Spark et Delta Lake · Docker · Kubernetes · Terraform · AWS (S3, KMS, IAM) · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
+Python (pandas, NumPy, SciPy, scikit-learn) · économétrie (effets fixes, erreurs groupées, discontinuités, ruptures de tendance, séries temporelles) · SQL · DuckDB et Parquet (milliards de lignes) · LightGBM · GLM · A/B testing et uplift (CUPED, AIPW) · NLP (TF-IDF, plongements de phrases) · FastAPI · SQLAlchemy · Alembic · MLflow · OR-Tools · dbt · Airflow · Spark et Delta Lake · Docker · Kubernetes · Terraform · AWS (S3, KMS, IAM) · OSRM · imagerie satellite (STAC, rasterio) · LiDAR HD · Numba · Rust et WebAssembly (RustGIS) · MapLibre (3D) · GTFS-RT · PostgreSQL · Power BI · QGIS · pytest · GitHub Actions
 
 📫 benraislnd@gmail.com · [LinkedIn](https://www.linkedin.com/in/lindabenrais/)
 
