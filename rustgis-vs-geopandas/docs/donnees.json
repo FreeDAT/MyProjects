@@ -1,0 +1,366 @@
+{
+ "genere_le": "2027-01-01T13:23:25Z",
+ "source": {
+  "cadastre": "Cadastre Etalab, millésime « latest » (cadastre.data.gouv.fr), Licence Ouverte 2.0",
+  "adresses": "Base Adresse Nationale (adresse.data.gouv.fr), Licence Ouverte 2.0",
+  "arrondissements": "API Découpage administratif (geo.api.gouv.fr)",
+  "telecharge_le": "2027-01-01"
+ },
+ "repetitions": 3,
+ "versions": {
+  "rustgis": "0.14.0",
+  "geopandas": "1.2.1",
+  "shapely": "2.2.0",
+  "geos": "3.14.1",
+  "pyogrio": "0.13.0",
+  "gdal": "3.12.4",
+  "python": "3.12.16"
+ },
+ "machine": {
+  "systeme": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "processeur": "x86_64",
+  "coeurs": 4
+ },
+ "volumes": {
+  "batiments": 301276,
+  "parcelles": 126366,
+  "adresses": 94229,
+  "arrondissements": 16
+ },
+ "temps_total_s": {
+  "geopandas": 32.820026041000034,
+  "rustgis_1_coeur": 56.67494193499999,
+  "rustgis_tous_coeurs": 23.515280145000077
+ },
+ "operations": [
+  {
+   "id": "lecture",
+   "libelle": "Lecture des quatre couches GeoJSON",
+   "temps_s": {
+    "geopandas": 3.8781037610000055,
+    "rustgis_1_coeur": 1.1604562489999921,
+    "rustgis_tous_coeurs": 1.1703028580000137
+   },
+   "acceleration": {
+    "1_coeur": 3.3418784761096427,
+    "tous_coeurs": 3.313760822243468
+   },
+   "comparaison": {
+    "entites_geopandas": 4,
+    "entites_rustgis": 4,
+    "par_couche": {
+     "batiments": [
+      301276,
+      301276
+     ],
+     "parcelles": [
+      126366,
+      126366
+     ],
+     "adresses": [
+      94229,
+      94229
+     ],
+     "arrondissements": [
+      16,
+      16
+     ]
+    },
+    "verdict": "identique"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "surface",
+   "libelle": "Surface de chaque bâtiment",
+   "temps_s": {
+    "geopandas": 0.5067321490000154,
+    "rustgis_1_coeur": 0.8329562870000018,
+    "rustgis_tous_coeurs": 0.3298795210000094
+   },
+   "acceleration": {
+    "1_coeur": 0.6083538318980409,
+    "tous_coeurs": 1.5361127828241299
+   },
+   "comparaison": {
+    "entites_geopandas": 301276,
+    "entites_rustgis": 301276,
+    "apparies": 301276,
+    "seulement_geopandas": 0,
+    "seulement_rustgis": 0,
+    "ecarts_surface": {
+     "n": 301276,
+     "mediane": 1.5028610999734437e-07,
+     "p99": 7.036812966452037e-06,
+     "max": 0.005410452974112938,
+     "part_au_dela_0_1_pct": 3.651137163265577e-05
+    },
+    "surface_totale_m2": [
+     26419167.620522298,
+     26419167.6166375
+    ],
+    "verdict": "équivalent"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "tampon",
+   "libelle": "Tampon de 10 m autour de chaque bâtiment",
+   "temps_s": {
+    "geopandas": 9.758495081000007,
+    "rustgis_1_coeur": 20.150381917000004,
+    "rustgis_tous_coeurs": 8.32847015699997
+   },
+   "acceleration": {
+    "1_coeur": 0.4842833808905223,
+    "tous_coeurs": 1.1717031936289186
+   },
+   "comparaison": {
+    "entites_geopandas": 301276,
+    "entites_rustgis": 301276,
+    "apparies": 301276,
+    "seulement_geopandas": 0,
+    "seulement_rustgis": 0,
+    "ecarts_surface": {
+     "n": 301276,
+     "mediane": 4.376296207427877e-08,
+     "p99": 4.925635124505514e-07,
+     "max": 0.03540610868440113,
+     "part_au_dela_0_1_pct": 3.3192156029687062e-06
+    },
+    "surface_totale_m2": [
+     217589209.29999465,
+     217589172.71612534
+    ],
+    "iou": {
+     "echantillon": 3000,
+     "mediane": 0.9999991255269282,
+     "min": 0.9993101035547044,
+     "p01": 0.9999973498991432
+    },
+    "verdict": "équivalent"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "jointure",
+   "libelle": "Parcelle de chaque adresse (point dans polygone)",
+   "temps_s": {
+    "geopandas": 0.1368572659999927,
+    "rustgis_1_coeur": 0.28300105900001427,
+    "rustgis_tous_coeurs": 0.6199798800000735
+   },
+   "acceleration": {
+    "1_coeur": 0.483592769877182,
+    "tous_coeurs": 0.22074468932762217
+   },
+   "comparaison": {
+    "entites_geopandas": 94229,
+    "entites_rustgis": 94229,
+    "adresses": 94229,
+    "meme_parcelle": 0.999968162667544,
+    "desaccords": 3,
+    "sans_parcelle_geopandas": 3476,
+    "sans_parcelle_rustgis": 3475,
+    "exemples_desaccords": [
+     [
+      "13209_7795_00375",
+      "132098510I0001",
+      NaN
+     ],
+     [
+      "13210_9459_00038",
+      NaN,
+      "132108590B0174"
+     ],
+     [
+      "13211_3210_00120",
+      NaN,
+      "132118650D0047"
+     ]
+    ],
+    "verdict": "équivalent"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "comptage",
+   "libelle": "Nombre d'adresses par arrondissement",
+   "temps_s": {
+    "geopandas": 0.05832448900000031,
+    "rustgis_1_coeur": 0.3388296480000008,
+    "rustgis_tous_coeurs": 0.1100929780000115
+   },
+   "acceleration": {
+    "1_coeur": 0.17213514031098062,
+    "tous_coeurs": 0.5297748326872784
+   },
+   "comparaison": {
+    "entites_geopandas": 16,
+    "entites_rustgis": 16,
+    "arrondissements_egaux": 16,
+    "arrondissements": 16,
+    "ecart_total": 0,
+    "verdict": "identique"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "fusion",
+   "libelle": "Fusion des parcelles par arrondissement",
+   "temps_s": {
+    "geopandas": 5.681831100000011,
+    "rustgis_1_coeur": 0.40312730199997304,
+    "rustgis_tous_coeurs": 0.38565873300001385
+   },
+   "acceleration": {
+    "1_coeur": 14.094384259789953,
+    "tous_coeurs": 14.732795121223942
+   },
+   "comparaison": {
+    "entites_geopandas": 16,
+    "entites_rustgis": 16,
+    "apparies": 16,
+    "seulement_geopandas": 0,
+    "seulement_rustgis": 0,
+    "ecarts_surface": {
+     "n": 16,
+     "mediane": 2.6759673818900684e-10,
+     "p99": 6.694651365327371e-10,
+     "max": 7.002727481395699e-10,
+     "part_au_dela_0_1_pct": 0.0
+    },
+    "surface_totale_m2": [
+     226783604.91861576,
+     226783604.91887346
+    ],
+    "iou": {
+     "echantillon": 16,
+     "mediane": 0.9999999821524089,
+     "min": 0.9999999399340395,
+     "p01": 0.9999999448283562
+    },
+    "verdict": "identique"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "decoupe",
+   "libelle": "Découpe des bâtiments par le 1er arrondissement",
+   "temps_s": {
+    "geopandas": 0.9051564910000138,
+    "rustgis_1_coeur": 0.36925288599996975,
+    "rustgis_tous_coeurs": 0.27801790099999835
+   },
+   "acceleration": {
+    "1_coeur": 2.451318663492011,
+    "tous_coeurs": 3.255748956251631
+   },
+   "comparaison": {
+    "entites_geopandas": 7676,
+    "entites_rustgis": 7676,
+    "apparies": 7676,
+    "seulement_geopandas": 0,
+    "seulement_rustgis": 0,
+    "ecarts_surface": {
+     "n": 7676,
+     "mediane": 0.0,
+     "p99": 3.8209747009657925e-16,
+     "max": 7.003108523220722e-06,
+     "part_au_dela_0_1_pct": 0.0
+    },
+    "surface_totale_m2": [
+     864194.3197572359,
+     864194.3157259335
+    ],
+    "iou": {
+     "echantillon": 77,
+     "mediane": 0.9999999999315242,
+     "min": 0.9999999988276679,
+     "p01": 0.9999999991797985
+    },
+    "verdict": "identique"
+   },
+   "rustgis_stable": true
+  },
+  {
+   "id": "intersection",
+   "libelle": "Intersection bâtiments × arrondissements",
+   "temps_s": {
+    "geopandas": 11.894525703999989,
+    "rustgis_1_coeur": 33.13693658700004,
+    "rustgis_tous_coeurs": 12.292878116999987
+   },
+   "acceleration": {
+    "1_coeur": 0.3589506734507961,
+    "tous_coeurs": 0.967594861902266
+   },
+   "comparaison": {
+    "entites_geopandas": 301396,
+    "entites_rustgis": 301396,
+    "apparies": 301396,
+    "seulement_geopandas": 0,
+    "seulement_rustgis": 0,
+    "ecarts_surface": {
+     "n": 301396,
+     "mediane": 0.0,
+     "p99": 3.9149362188240407e-16,
+     "max": 0.019064555198669984,
+     "part_au_dela_0_1_pct": 2.6543152530226015e-05
+    },
+    "surface_totale_m2": [
+     26415380.892454416,
+     26415381.400515743
+    ],
+    "iou": {
+     "echantillon": 3000,
+     "mediane": 0.9999999998894356,
+     "min": 0.9999908486826796,
+     "p01": 0.9999999989985906
+    },
+    "verdict": "équivalent"
+   },
+   "rustgis_stable": true
+  }
+ ],
+ "geometries_invalides": {
+  "batiments": 5,
+  "parcelles": 5,
+  "adresses": 0,
+  "arrondissements": 0
+ },
+ "memoire_max_mo": {
+  "geopandas": 5809.15234375,
+  "rustgis_1_coeur": 14949.390625,
+  "rustgis_tous_coeurs": 15186.66015625
+ },
+ "avis_rustgis": [
+  "batiments: 301276 features, read in place a view at a time (Load All Features loads them into memory)",
+  "parcelles: 126366 features, read in place a view at a time (Load All Features loads them into memory)",
+  "batiments: 301276 features, read in place a view at a time (Load All Features loads them into memory)",
+  "parcelles: 126366 features, read in place a view at a time (Load All Features loads them into memory)",
+  "batiments: 301276 features, read in place a view at a time (Load All Features loads them into memory)",
+  "parcelles: 126366 features, read in place a view at a time (Load All Features loads them into memory)",
+  "Calculated geometry attributes for batiments",
+  "Calculated geometry attributes for batiments",
+  "Calculated geometry attributes for batiments",
+  "Buffer: 301276 features at 10 Meters",
+  "Buffer: 301276 features at 10 Meters",
+  "Buffer: 301276 features at 10 Meters",
+  "Spatial Join: 94229 features joined (90754 matches)",
+  "Spatial Join: 94229 features joined (90754 matches)",
+  "Spatial Join: 94229 features joined (90754 matches)",
+  "Summarize Within: 94225 points counted",
+  "Summarize Within: 94225 points counted",
+  "Summarize Within: 94225 points counted",
+  "Dissolve: 16 features",
+  "Dissolve: 16 features",
+  "Dissolve: 16 features",
+  "Clip: 7676 features kept",
+  "Clip: 7676 features kept",
+  "Clip: 7676 features kept",
+  "Intersect: 301396 features",
+  "Intersect: 301396 features",
+  "Intersect: 301396 features"
+ ]
+}
