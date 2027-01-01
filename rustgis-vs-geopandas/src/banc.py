@@ -13,7 +13,8 @@ Sortie : outputs/resultats.json et docs/donnees.json (le même contenu, lu par l
 from __future__ import annotations
 
 import argparse
-import gc
+import pickle
+import subprocess
 import json
 import os
 import platform
@@ -27,7 +28,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from comparer import comparer  # noqa: E402
-from moteurs import LIBELLES, OPERATIONS, Entrees, MoteurGeoPandas, MoteurRustGIS  # noqa: E402
+from moteurs import LIBELLES, OPERATIONS, Entrees, Mesure, MoteurGeoPandas, MoteurRustGIS  # noqa: E402
 
 
 def versions() -> dict:
@@ -51,22 +52,49 @@ def machine() -> dict:
     return {"systeme": platform.platform(), "processeur": platform.processor() or platform.machine(), "coeurs": os.cpu_count()}
 
 
-def lancer(entrees: Entrees, repetitions: int = 3, source: str = "") -> dict:
-    """Fait tourner la chaîne et rend le rapport complet (dictionnaire sérialisable)."""
-    gp = MoteurGeoPandas(entrees)
-    rg1 = MoteurRustGIS(entrees, threads=1)
-    resultats = {"geopandas": {}, "rustgis_1": {}, "rustgis": {}}
+MOTEURS = {"geopandas": "GeoPandas", "rustgis_1": "RustGIS sur 1 cœur", "rustgis": "RustGIS sur tous les cœurs"}
+
+
+def _fabriquer(cle: str, entrees: Entrees):
+    if cle == "geopandas":
+        return MoteurGeoPandas(entrees)
+    return MoteurRustGIS(entrees, threads=1 if cle == "rustgis_1" else None)
+
+
+def mesurer_moteur(cle: str, entrees: Entrees, repetitions: int) -> dict:
+    """Toute la chaîne avec un moteur : {op: (résultat, temps)} et ce que le moteur a signalé."""
+    m = _fabriquer(cle, entrees)
+    sortie = {"operations": {}}
     for op in OPERATIONS:
-        resultats["geopandas"][op] = gp.mesurer(op, repetitions)
-        resultats["rustgis_1"][op] = rg1.mesurer(op, repetitions)
-    avis_rg = [t for t, erreur in rg1.session.notices()]
-    rg1.session.run("gp.threads", threads=None)
-    rg1.fermer()
-    del rg1
-    gc.collect()
-    rgn = MoteurRustGIS(entrees)
-    for op in OPERATIONS:
-        resultats["rustgis"][op] = rgn.mesurer(op, repetitions)
+        mesure = m.mesurer(op, repetitions)
+        # Le passage sur tous les cœurs ne sert qu'aux temps : on n'en garde que la taille.
+        resultat = mesure.resultat if cle != "rustgis" else len(mesure.resultat)
+        sortie["operations"][op] = (resultat, mesure.temps)
+    if cle == "geopandas":
+        sortie["invalides"] = m.invalides()
+    else:
+        sortie["avis"] = [t for t, erreur in m.session.notices()]
+    return sortie
+
+
+def _dans_un_processus(cle: str, entrees: Entrees, repetitions: int) -> dict:
+    """Lance un moteur dans un processus Python à lui : aucun ne hérite de la mémoire d'un autre.
+
+    RustGIS règle la mémoire permise à un tampon sur ce que le processus tient déjà : dans un
+    même processus, les tableaux de GeoPandas et d'un premier passage lui en retiraient."""
+    with tempfile.TemporaryDirectory() as d:
+        sortie = Path(d) / "resultat.pkl"
+        chemins = json.dumps({k: str(v) for k, v in vars(entrees).items()})
+        subprocess.run([sys.executable, __file__, "--moteur", cle, "--entrees", chemins, "--repetitions", str(repetitions), "--pickle", str(sortie)], check=True)
+        with sortie.open("rb") as f:
+            return pickle.load(f)
+
+
+def lancer(entrees: Entrees, repetitions: int = 3, source: str = "", isoler: bool = True) -> dict:
+    """Fait tourner la chaîne avec chaque moteur et rend le rapport complet (sérialisable)."""
+    bruts = {cle: (_dans_un_processus if isoler else mesurer_moteur)(cle, entrees, repetitions) for cle in MOTEURS}
+    resultats = {cle: {op: Mesure(*bruts[cle]["operations"][op]) for op in OPERATIONS} for cle in MOTEURS}
+    avis_rg = bruts["rustgis_1"]["avis"]
 
     operations = []
     for op in OPERATIONS:
@@ -80,7 +108,7 @@ def lancer(entrees: Entrees, repetitions: int = 3, source: str = "") -> dict:
                 "acceleration": {"1_coeur": tg / t1 if t1 else None, "tous_coeurs": tg / tn if tn else None},
                 "comparaison": comparer(op, g.resultat, r1.resultat),
                 # Les deux passages de RustGIS doivent rendre la même chose.
-                "rustgis_stable": len(r1.resultat) == len(rn.resultat),
+                "rustgis_stable": len(r1.resultat) == rn.resultat,
             }
         )
     volumes = {o["couche"]: int(o["entites"]) for o in resultats["geopandas"]["lecture"].resultat.to_dict("records")}
@@ -94,7 +122,7 @@ def lancer(entrees: Entrees, repetitions: int = 3, source: str = "") -> dict:
         "volumes": volumes,
         "temps_total_s": {"geopandas": total["geopandas"], "rustgis_1_coeur": total["rustgis_1"], "rustgis_tous_coeurs": total["rustgis"]},
         "operations": operations,
-        "geometries_invalides": gp.invalides(),
+        "geometries_invalides": bruts["geopandas"]["invalides"],
         "avis_rustgis": avis_rg[:40],
     }
 
@@ -110,7 +138,15 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--synthetique", action="store_true", help="petit jeu fictif, sans réseau")
     p.add_argument("--repetitions", type=int, default=3)
+    p.add_argument("--moteur", choices=list(MOTEURS), help=argparse.SUPPRESS)
+    p.add_argument("--entrees", help=argparse.SUPPRESS)
+    p.add_argument("--pickle", help=argparse.SUPPRESS)
     a = p.parse_args()
+    if a.moteur:  # un seul moteur, lancé par _dans_un_processus
+        entrees = Entrees(**{k: Path(v) for k, v in json.loads(a.entrees).items()})
+        with open(a.pickle, "wb") as f:
+            pickle.dump(mesurer_moteur(a.moteur, entrees, a.repetitions), f)
+        return
     if a.synthetique:
         from synthetique import fabriquer
 
