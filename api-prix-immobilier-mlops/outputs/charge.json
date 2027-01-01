@@ -1,46 +1,46 @@
 [
   {
     "scenario": "1 logement par appel, 1 appel(s) simultané(s)",
-    "logements_par_s": 56.5,
+    "logements_par_s": 56.8,
     "requetes": 600,
     "concurrence": 1,
     "erreurs": 0,
-    "requetes_par_s": 56.5,
-    "p50_ms": 17.4,
-    "p95_ms": 20.7,
-    "p99_ms": 25.4
+    "requetes_par_s": 56.8,
+    "p50_ms": 17.2,
+    "p95_ms": 19.1,
+    "p99_ms": 24.2
   },
   {
     "scenario": "1 logement par appel, 8 appel(s) simultané(s)",
-    "logements_par_s": 71.4,
+    "logements_par_s": 59.9,
     "requetes": 600,
     "concurrence": 8,
     "erreurs": 0,
-    "requetes_par_s": 71.4,
-    "p50_ms": 84.0,
-    "p95_ms": 221.7,
-    "p99_ms": 292.1
+    "requetes_par_s": 59.9,
+    "p50_ms": 130.3,
+    "p95_ms": 203.1,
+    "p99_ms": 232.3
   },
   {
     "scenario": "1 logement par appel, 32 appel(s) simultané(s)",
-    "logements_par_s": 68.2,
+    "logements_par_s": 57.0,
     "requetes": 600,
     "concurrence": 32,
     "erreurs": 0,
-    "requetes_par_s": 68.2,
-    "p50_ms": 445.9,
-    "p95_ms": 727.3,
-    "p99_ms": 808.5
+    "requetes_par_s": 57.0,
+    "p50_ms": 543.9,
+    "p95_ms": 873.2,
+    "p99_ms": 1101.0
   },
   {
     "scenario": "lots de 100 logements, 4 appels simultanés",
-    "logements_par_s": 5670.0,
+    "logements_par_s": 5460.0,
     "requetes": 30,
     "concurrence": 4,
     "erreurs": 0,
-    "requetes_par_s": 56.7,
-    "p50_ms": 72.0,
-    "p95_ms": 80.0,
-    "p99_ms": 81.9
+    "requetes_par_s": 54.6,
+    "p50_ms": 72.8,
+    "p95_ms": 88.0,
+    "p99_ms": 89.1
   }
 ]
