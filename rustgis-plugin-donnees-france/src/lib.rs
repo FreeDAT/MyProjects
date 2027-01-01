@@ -250,9 +250,7 @@ fn parcelles(req: &Request) -> Result<Value, String> {
         host::run("layer.rename", json!({"layer": couches[0], "name": nom}))?;
         let _ = host::run("layer.zoomTo", json!({"layer": nom}));
     } else {
-        for c in &couches {
-            host::run("layer.group", json!({"layer": c, "group": nom}))?;
-        }
+        host::run("group.add", json!({"name": nom, "layers": couches}))?;
         let _ = host::run("layer.zoomTo", json!({"layer": couches[0]}));
     }
     host::notify(&req.tr(MANIFEST, "{n} entités ajoutées : {nom}", &[("n", &total.to_string()), ("nom", &nom)]));
