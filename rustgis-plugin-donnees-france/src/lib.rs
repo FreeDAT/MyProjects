@@ -203,30 +203,80 @@ fn iris(req: &Request) -> Result<Value, String> {
     ajouter(req, &format!("IRIS {code}"), geojson::collection(entites))
 }
 
+/// Le contenu du tableau `features` d'une FeatureCollection écrite en JSON, et le nombre de ses
+/// éléments, lus sans construire l'arbre JSON : une page de 1 000 parcelles analysée dans le module
+/// coûterait des centaines de millions d'instructions, au-delà du budget d'un plugin. On suit
+/// seulement les crochets, les accolades et les chaînes (avec leurs échappements).
+pub fn tableau_entites(texte: &str) -> Option<(&str, usize)> {
+    let cle = texte.find("\"features\"")?;
+    let debut = cle + texte[cle..].find('[')? + 1;
+    let (mut profondeur, mut dans_chaine, mut echappe, mut n, mut vide) = (0i32, false, false, 0usize, true);
+    for (i, c) in texte[debut..].char_indices() {
+        if dans_chaine {
+            match (echappe, c) {
+                (true, _) => echappe = false,
+                (false, '\\') => echappe = true,
+                (false, '"') => dans_chaine = false,
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '"' => dans_chaine = true,
+            '{' | '[' => {
+                if profondeur == 0 && vide {
+                    vide = false;
+                    n = 1;
+                }
+                profondeur += 1;
+            }
+            '}' => profondeur -= 1,
+            ']' if profondeur == 0 => return Some((&texte[debut..debut + i], n)),
+            ']' => profondeur -= 1,
+            ',' if profondeur == 0 => n += 1,
+            _ => {}
+        }
+    }
+    None
+}
+
 fn parcelles(req: &Request) -> Result<Value, String> {
     let code = code_requis(req)?;
     let section = req.str("section");
     let pages = req.f64("pages").unwrap_or(10.0).clamp(1.0, 50.0) as usize;
-    let mut toutes = Vec::new();
-    let mut complet = false;
+    let (mut morceaux, mut total, mut complet) = (Vec::new(), 0usize, false);
     for page in 0..pages {
-        let Reponse::Prete(doc) = recuperer(&url_parcelles(&code, section, page * PAGE_PARCELLES))? else { return attente() };
-        let f = doc["features"].as_array().cloned().unwrap_or_default();
-        let n = f.len();
-        toutes.extend(f);
+        let url = url_parcelles(&code, section, page * PAGE_PARCELLES);
+        let r = host::call("host.fetch", json!({"url": url, "json": false, "maxBytes": 16 * 1024 * 1024}))?;
+        if r.get("pending").is_some() {
+            return attente();
+        }
+        let texte = r["text"].as_str().ok_or_else(|| format!("{url} : pas de texte"))?;
+        let (contenu, n) = tableau_entites(texte).ok_or_else(|| format!("{url} : pas une collection GeoJSON"))?;
+        if n > 0 {
+            morceaux.push(contenu.trim().to_string());
+        }
+        total += n;
         if n < PAGE_PARCELLES {
             complet = true;
             break;
         }
     }
+    if total == 0 {
+        return Err(format!("Parcelles {code} : le service n'a rien renvoyé"));
+    }
     let suffixe =
         section.map(str::trim).filter(|s| !s.is_empty()).map(|s| format!(" section {}", s.to_ascii_uppercase())).unwrap_or_default();
-    let mut r = ajouter(req, &format!("Parcelles {code}{suffixe}"), geojson::collection(toutes))?;
-    r["complet"] = json!(complet);
+    let nom = format!("Parcelles {code}{suffixe}");
+    let texte = format!("{{\"type\":\"FeatureCollection\",\"features\":[{}]}}", morceaux.join(","));
+    // RustGIS lit le GeoJSON lui-même, hors du budget du module.
+    host::run("layer.addDataText", json!({"fileName": "parcelles.geojson", "text": texte, "name": nom}))?;
+    let _ = host::run("layer.zoomTo", json!({"layer": nom}));
+    host::notify(&req.tr(MANIFEST, "{n} entités ajoutées : {nom}", &[("n", &total.to_string()), ("nom", &nom)]));
     if !complet {
         host::notify(&format!("Parcelles {code} : limite de {pages} pages atteinte, la commune en a davantage (augmentez « pages »)"));
     }
-    Ok(r)
+    Ok(json!({"layer": nom, "features": total, "complet": complet}))
 }
 
 fn dvf(req: &Request) -> Result<Value, String> {
@@ -440,6 +490,17 @@ mod tests {
         assert_eq!(commune_et_arrondissement("13055"), ("13055", None));
         assert!(url_iris("13201").ends_with("CQL_FILTER=code_insee%3D%2713201%27"));
         assert!(url_commune_par_code("13201").contains("arrondissement-municipal"));
+    }
+
+    #[test]
+    fn tableau_lu_sans_analyse() {
+        let t = r#"{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"n":"a,]}\"b"},"geometry":{"type":"Point","coordinates":[1,2]}},{"type":"Feature","properties":{},"geometry":null}],"totalFeatures":2}"#;
+        let (contenu, n) = tableau_entites(t).unwrap();
+        assert_eq!(n, 2);
+        let v: Value = rustgis_plugin::serde_json::from_str(&format!("[{contenu}]")).unwrap();
+        assert_eq!(v[0]["properties"]["n"], "a,]}\"b");
+        assert_eq!(tableau_entites(r#"{"features": [ ]}"#), Some((" ", 0)));
+        assert_eq!(tableau_entites(r#"{"type":"x"}"#), None);
     }
 
     #[test]
