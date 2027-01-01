@@ -5,7 +5,7 @@
 //! - `commune` : contour d'une commune ou d'un arrondissement municipal (API Découpage
 //!   administratif, geo.api.gouv.fr) ;
 //! - `iris` : contours des IRIS (service WFS de la Géoplateforme) ;
-//! - `parcelles` : parcelles du cadastre (API Carto de l'IGN, par pages de 500) ;
+//! - `parcelles` : parcelles du cadastre (API Carto de l'IGN, par pages de 1 000) ;
 //! - `dvf` : mutations foncières géolocalisées d'une année (fichiers DVF d'Etalab, lus par
 //!   RustGIS lui-même comme un CSV à colonnes longitude/latitude) ;
 //! - `adresse` : géocodage d'une adresse (service de la Géoplateforme, sur la Base Adresse
@@ -29,9 +29,8 @@ const WFS: &str = "https://data.geopf.fr/wfs/ows";
 const API_CARTO: &str = "https://apicarto.ign.fr/api/cadastre/parcelle";
 const GEOCODAGE: &str = "https://data.geopf.fr/geocodage/search";
 const DVF: &str = "https://files.data.gouv.fr/geo-dvf/latest/csv";
-/// 500 parcelles tiennent sous la limite ordinaire d'un document (2 Mio) ; une commande peut en
-/// demander 64 pages, soit 32 000 parcelles.
-const PAGE_PARCELLES: usize = 500;
+/// Le plus grand nombre de parcelles qu'API Carto rend par page.
+const PAGE_PARCELLES: usize = 1000;
 /// Bornes d'un prix au m² plausible : en dehors, la ligne DVF est tenue pour une erreur de saisie
 /// ou une vente qui n'est pas celle d'un logement seul (lot de plusieurs biens, dépendances).
 const PRIX_M2_PLAUSIBLE: (f64, f64) = (100.0, 50_000.0);
@@ -205,78 +204,57 @@ fn iris(req: &Request) -> Result<Value, String> {
     ajouter(req, &format!("IRIS {code}"), geojson::collection(entites))
 }
 
-/// Le contenu du tableau `features` d'une FeatureCollection écrite en JSON, et le nombre de ses
-/// éléments, lus sans construire l'arbre JSON : une page de 500 parcelles analysée dans le module
-/// coûterait des centaines de millions d'instructions, au-delà du budget d'un plugin. On suit
-/// seulement les crochets, les accolades et les chaînes (avec leurs échappements).
-pub fn tableau_entites(texte: &str) -> Option<(&str, usize)> {
-    let cle = texte.find("\"features\"")?;
-    let debut = cle + texte[cle..].find('[')? + 1;
-    let (mut profondeur, mut dans_chaine, mut echappe, mut n, mut vide) = (0i32, false, false, 0usize, true);
-    for (i, c) in texte[debut..].char_indices() {
-        if dans_chaine {
-            match (echappe, c) {
-                (true, _) => echappe = false,
-                (false, '\\') => echappe = true,
-                (false, '"') => dans_chaine = false,
-                _ => {}
-            }
-            continue;
-        }
-        match c {
-            '"' => dans_chaine = true,
-            '{' | '[' => {
-                if profondeur == 0 && vide {
-                    vide = false;
-                    n = 1;
-                }
-                profondeur += 1;
-            }
-            '}' => profondeur -= 1,
-            ']' if profondeur == 0 => return Some((&texte[debut..debut + i], n)),
-            ']' => profondeur -= 1,
-            ',' if profondeur == 0 => n += 1,
-            _ => {}
-        }
-    }
-    None
-}
-
 fn parcelles(req: &Request) -> Result<Value, String> {
     let code = code_requis(req)?;
     let section = req.str("section");
     let pages = req.f64("pages").unwrap_or(20.0).clamp(1.0, 60.0) as usize;
-    let (mut morceaux, mut total, mut complet) = (Vec::new(), 0usize, false);
+    let suffixe =
+        section.map(str::trim).filter(|s| !s.is_empty()).map(|s| format!(" section {}", s.to_ascii_uppercase())).unwrap_or_default();
+    let nom = format!("Parcelles {code}{suffixe}");
+    // Chaque page est lue par RustGIS lui-même (`layer.addUrl`), hors du module : analyser des
+    // mégaoctets de GeoJSON dans le module dépasserait son budget d'instructions.
+    let (mut couches, mut total, mut complet) = (Vec::new(), 0usize, false);
     for page in 0..pages {
-        let url = url_parcelles(&code, section, page * PAGE_PARCELLES);
-        let r = host::call("host.fetch", json!({"url": url, "json": false}))?;
+        let nom_page = format!("{nom} (page {})", page + 1);
+        let r = host::run(
+            "layer.addUrl",
+            json!({"url": url_parcelles(&code, section, page * PAGE_PARCELLES), "name": nom_page, "zoom": false}),
+        );
+        let r = match r {
+            Ok(r) => r,
+            // Une page vide n'est pas une couche : la commune est entièrement lue.
+            Err(_) if page > 0 => {
+                complet = true;
+                break;
+            }
+            Err(e) => return Err(e),
+        };
         if r.get("pending").is_some() {
             return attente();
         }
-        let texte = r["text"].as_str().ok_or_else(|| format!("{url} : pas de texte"))?;
-        let (contenu, n) = tableau_entites(texte).ok_or_else(|| format!("{url} : pas une collection GeoJSON"))?;
-        if n > 0 {
-            morceaux.push(contenu.trim().to_string());
-        }
+        let n = r["features"].as_u64().unwrap_or(0) as usize;
         total += n;
+        couches.push(nom_page);
         if n < PAGE_PARCELLES {
             complet = true;
             break;
         }
     }
     if total == 0 {
-        return Err(format!("Parcelles {code} : le service n'a rien renvoyé"));
+        return Err(format!("{nom} : le service n'a rien renvoyé"));
     }
-    let suffixe =
-        section.map(str::trim).filter(|s| !s.is_empty()).map(|s| format!(" section {}", s.to_ascii_uppercase())).unwrap_or_default();
-    let nom = format!("Parcelles {code}{suffixe}");
-    let texte = format!("{{\"type\":\"FeatureCollection\",\"features\":[{}]}}", morceaux.join(","));
-    // RustGIS lit le GeoJSON lui-même, hors du budget du module.
-    host::run("layer.addDataText", json!({"fileName": "parcelles.geojson", "text": texte, "name": nom}))?;
+    if couches.len() == 1 {
+        host::run("layer.rename", json!({"layer": couches[0], "name": nom}))?;
+    } else {
+        host::run("gp.run", json!({"tool": "merge", "params": {"inputs": couches, "attributes": true, "output": nom}}))?;
+        for c in &couches {
+            host::run("layer.remove", json!({"layer": c}))?;
+        }
+    }
     let _ = host::run("layer.zoomTo", json!({"layer": nom}));
     host::notify(&req.tr(MANIFEST, "{n} entités ajoutées : {nom}", &[("n", &total.to_string()), ("nom", &nom)]));
     if !complet {
-        host::notify(&format!("Parcelles {code} : limite de {pages} pages atteinte, la commune en a davantage (augmentez « pages »)"));
+        host::notify(&format!("{nom} : limite de {pages} pages atteinte, la commune en a davantage (augmentez « pages »)"));
     }
     Ok(json!({"layer": nom, "features": total, "complet": complet}))
 }
@@ -485,24 +463,13 @@ mod tests {
         assert_eq!(encoder("12 rue d'Aix, Marseille"), "12%20rue%20d%27Aix%2C%20Marseille");
         assert_eq!(url_dvf("13201", 2023), "https://files.data.gouv.fr/geo-dvf/latest/csv/2023/communes/13/13201.csv");
         assert_eq!(url_dvf("97411", 2022), "https://files.data.gouv.fr/geo-dvf/latest/csv/2022/communes/974/97411.csv");
-        assert!(url_parcelles("13201", Some("ab"), 2000).ends_with("code_insee=13055&_limit=500&_start=2000&code_arr=201&section=AB"));
-        assert!(url_parcelles("84007", None, 0).ends_with("code_insee=84007&_limit=500&_start=0"));
+        assert!(url_parcelles("13201", Some("ab"), 2000).ends_with("code_insee=13055&_limit=1000&_start=2000&code_arr=201&section=AB"));
+        assert!(url_parcelles("84007", None, 0).ends_with("code_insee=84007&_limit=1000&_start=0"));
         assert_eq!(commune_et_arrondissement("75116"), ("75056", Some("116")));
         assert_eq!(commune_et_arrondissement("69385"), ("69123", Some("385")));
         assert_eq!(commune_et_arrondissement("13055"), ("13055", None));
         assert!(url_iris("13201").ends_with("CQL_FILTER=code_insee%3D%2713201%27"));
         assert!(url_commune_par_code("13201").contains("arrondissement-municipal"));
-    }
-
-    #[test]
-    fn tableau_lu_sans_analyse() {
-        let t = r#"{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"n":"a,]}\"b"},"geometry":{"type":"Point","coordinates":[1,2]}},{"type":"Feature","properties":{},"geometry":null}],"totalFeatures":2}"#;
-        let (contenu, n) = tableau_entites(t).unwrap();
-        assert_eq!(n, 2);
-        let v: Value = rustgis_plugin::serde_json::from_str(&format!("[{contenu}]")).unwrap();
-        assert_eq!(v[0]["properties"]["n"], "a,]}\"b");
-        assert_eq!(tableau_entites(r#"{"features": [ ]}"#), Some((" ", 0)));
-        assert_eq!(tableau_entites(r#"{"type":"x"}"#), None);
     }
 
     #[test]
