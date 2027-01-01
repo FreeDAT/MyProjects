@@ -75,20 +75,24 @@ def main() -> int:
         "prix_m2_median_par_iris": {z["properties"].get("nom_iris", str(i)): z["properties"]["prix_m2_median"] for i, z in enumerate(zones)},
         "journal": [l for l in journal.splitlines() if l.strip()][-30:],
     }
-    (sortie / "essai.json").write_text(json.dumps(compte, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in compte.items() if k != "journal"}, ensure_ascii=False, indent=1))
-
     erreurs = []
-    for attendu in (f"Commune {o.code}", f"IRIS {o.code}", f"Parcelles {o.code}", f"DVF {o.code} {o.annee}"):
+    parcelles = sum(l.get("features") or 0 for n, l in couches.items() if n.startswith(f"Parcelles {o.code}"))
+    compte["parcelles"] = parcelles
+    if not parcelles:
+        erreurs.append("aucune parcelle")
+    for attendu in (f"Commune {o.code}", f"IRIS {o.code}", f"DVF {o.code} {o.annee}"):
         if not couches.get(attendu, {}).get("features"):
             erreurs.append(f"couche vide ou absente : {attendu}")
     etendue = couches.get(f"Commune {o.code}", {}).get("extent")
-    for nom in (f"IRIS {o.code}", f"Parcelles {o.code}"):
+    for nom in [f"IRIS {o.code}"] + [n for n in couches if n.startswith(f"Parcelles {o.code}")]:
         e = couches.get(nom, {}).get("extent")
         if etendue and e and not (e[0] >= etendue[0] - 0.01 and e[2] <= etendue[2] + 0.01 and e[1] >= etendue[1] - 0.01 and e[3] <= etendue[3] + 0.01):
             erreurs.append(f"{nom} déborde de la commune : {e} hors de {etendue}")
     if not prix or not all(500 <= p <= 20000 for p in prix):
         erreurs.append(f"prix au m² absents ou hors de 500-20 000 € : {prix}")
+    compte["erreurs"] = erreurs
+    (sortie / "essai.json").write_text(json.dumps(compte, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in compte.items() if k != "journal"}, ensure_ascii=False, indent=1))
     for e in erreurs:
         print("erreur :", e, file=sys.stderr)
     return 1 if erreurs else 0

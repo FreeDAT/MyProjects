@@ -243,20 +243,23 @@ fn parcelles(req: &Request) -> Result<Value, String> {
     if total == 0 {
         return Err(format!("{nom} : le service n'a rien renvoyé"));
     }
+    // Une page : une couche. Plusieurs : une couche par page, rangées dans un groupe. Les fusionner
+    // demanderait l'outil Merge, donc la permission `files` (écrire des fichiers), qu'un plugin de
+    // chargement n'a pas à demander.
     if couches.len() == 1 {
         host::run("layer.rename", json!({"layer": couches[0], "name": nom}))?;
+        let _ = host::run("layer.zoomTo", json!({"layer": nom}));
     } else {
-        host::run("gp.run", json!({"tool": "merge", "params": {"inputs": couches, "attributes": true, "output": nom}}))?;
         for c in &couches {
-            host::run("layer.remove", json!({"layer": c}))?;
+            host::run("layer.group", json!({"layer": c, "group": nom}))?;
         }
+        let _ = host::run("layer.zoomTo", json!({"layer": couches[0]}));
     }
-    let _ = host::run("layer.zoomTo", json!({"layer": nom}));
     host::notify(&req.tr(MANIFEST, "{n} entités ajoutées : {nom}", &[("n", &total.to_string()), ("nom", &nom)]));
     if !complet {
         host::notify(&format!("{nom} : limite de {pages} pages atteinte, la commune en a davantage (augmentez « pages »)"));
     }
-    Ok(json!({"layer": nom, "features": total, "complet": complet}))
+    Ok(json!({"layer": nom, "layers": couches, "features": total, "complet": complet}))
 }
 
 fn dvf(req: &Request) -> Result<Value, String> {
