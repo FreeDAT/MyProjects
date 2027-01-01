@@ -30,7 +30,9 @@ CODES = [f"132{i:02d}" for i in range(1, 17)]
 ENTETES = {"User-Agent": "portfolio-acces-services-tc (github.com/FreeDAT/MyProjects)"}
 
 GTFS_API = "https://transport.data.gouv.fr/api/datasets"
-OSM = ["https://download.bbbike.org/osm/bbbike/Marseille/Marseille.osm.pbf"]
+# Extrait de la ville (BBBike, quelques dizaines de Mo) ; à défaut, la région entière (Geofabrik),
+# que RustGIS découpe à la zone d'étude.
+OSM = ["https://download.bbbike.org/osm/bbbike/Marseille/Marseille.osm.pbf", "https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur-latest.osm.pbf"]
 WFS_IRIS = (
     "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=STATISTICALUNITS.IRIS:contours_iris"
     "&OUTPUTFORMAT=application/json&SRSNAME=CRS:84&CQL_FILTER=code_insee%3D%27{code}%27"
@@ -49,7 +51,7 @@ LYCEES = (
 def obtenir(url: str, essais: int = 5, **kw) -> requests.Response:
     for i in range(essais):
         try:
-            r = requests.get(url, headers=ENTETES, timeout=300, **kw)
+            r = requests.get(url, headers=ENTETES, timeout=(30, 600), **kw)
             r.raise_for_status()
             return r
         except requests.RequestException as erreur:
@@ -89,7 +91,7 @@ def gtfs() -> str:
 def rues() -> str:
     for url in OSM:
         try:
-            ecrire("marseille.osm.pbf", obtenir(url).content)
+            ecrire("marseille.osm.pbf", obtenir(url, essais=2).content)
             return url
         except RuntimeError as erreur:
             print("rues :", erreur)
